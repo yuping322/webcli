@@ -2,7 +2,7 @@
   "name": "lixinger-screener",
   "version": "1.0.0",
   "type": "module",
-  "description": "自然语言驱动的理杏仁股票筛选 skill",
+  "description": "\u81ea\u7136\u8bed\u8a00\u9a71\u52a8\u7684\u7406\u674f\u4ec1\u80a1\u7968\u7b5b\u9009 skill",
   "main": "main.js",
   "scripts": {
     "test": "node --test browser/test/*.test.js shared/test/*.test.js",
@@ -27,7 +27,6 @@
     "request:inspect": "node request/inspect-lixinger-screener.js"
   },
   "dependencies": {
-    "dotenv": "^16.0.0",
     "fast-check": "^3.0.0",
     "openai": "^4.0.0",
     "playwright": "^1.40.0"

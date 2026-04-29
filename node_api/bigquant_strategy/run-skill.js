@@ -25,7 +25,6 @@
  *   BigQuant:  node run-skill.js --strategy <path> --start-date <date> --end-date <date>
  */
 
-import './load-env.js';
 import { runStrategyTest } from './request/strategy-runner.js';
 
 function parseArgs(argv) {

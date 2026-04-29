@@ -2,7 +2,6 @@ import { JqkaBacktestClient } from './10jqka-client.js';
 import { normalizeConfig } from './config-normalizer.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import '../load-env.js';
 import { OUTPUT_ROOT } from '../paths.js';
 
 export class StrategyRunner {

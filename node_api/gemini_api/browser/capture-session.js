@@ -1,7 +1,6 @@
 import { chromium } from 'playwright';
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { PATHS } from '../paths.js';
-import { ENV } from '../load-env.js';
 
 /**
  * 使用 Playwright 打开浏览器，让用户完成 Google OAuth 登录
@@ -9,8 +8,8 @@ import { ENV } from '../load-env.js';
  */
 export async function captureSession(options = {}) {
   const {
-    headless = ENV.HEADLESS,
-    useProfile = ENV.CHROME_PROFILE_PATH,
+    headless = process.env.HEADLESS !== 'false',
+    useProfile = process.env.CHROME_PROFILE_PATH || '',
     timeout = 600000 // 10 minutes for user to login
   } = options;
 

@@ -1,4 +1,3 @@
-import './load-env.js';
 import { JoinQuantStrategyClient } from './request/joinquant-strategy-client.js';
 import { ensureJoinQuantSession } from './browser/session-manager.js';
 

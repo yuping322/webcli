@@ -1,7 +1,7 @@
 {
   "name": "thsquant-strategy",
   "version": "1.0.0",
-  "description": "同花顺量化平台策略运行器",
+  "description": "\u540c\u82b1\u987a\u91cf\u5316\u5e73\u53f0\u7b56\u7565\u8fd0\u884c\u5668",
   "type": "module",
   "scripts": {
     "run": "node run-skill.js",
@@ -13,7 +13,6 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "dotenv": "^16.3.1",
     "playwright": "^1.40.0"
   },
   "devDependencies": {

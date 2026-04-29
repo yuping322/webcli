@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 // run-skill.js - CLI entry point for lixinger-screener skill
-import '../load-env.js';
 
 import { main } from './main.js';
 

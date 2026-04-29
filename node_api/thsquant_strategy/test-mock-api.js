@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import './load-env.js';
 import { THSQuantClient } from './request/thsquant-client.js';
 import fs from 'fs';
 import path from 'path';

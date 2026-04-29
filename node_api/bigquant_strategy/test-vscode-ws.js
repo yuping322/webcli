@@ -3,7 +3,6 @@
  * 测试通过 VS Code WebSocket 发送执行命令
  * VS Code server 使用 JSON-RPC over WebSocket
  */
-import './load-env.js';
 import { SESSION_FILE } from './paths.js';
 import { WebSocket } from 'ws';
 import fs from 'fs';

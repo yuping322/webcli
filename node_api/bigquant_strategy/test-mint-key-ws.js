@@ -3,7 +3,6 @@
  * 用 mint-key 认证连接 VS Code WebSocket
  * mint-key 是 VS Code server 的认证 token
  */
-import './load-env.js';
 import { SESSION_FILE } from './paths.js';
 import { WebSocket } from 'ws';
 import fs from 'fs';

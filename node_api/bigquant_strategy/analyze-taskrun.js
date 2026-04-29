@@ -3,7 +3,6 @@
  * 深入分析 taskrun 数据结构
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function analyzeTaskRun() {

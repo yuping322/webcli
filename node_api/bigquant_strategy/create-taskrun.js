@@ -3,7 +3,6 @@
  * Create a taskrun to execute a BigQuant task
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function createTaskRun() {

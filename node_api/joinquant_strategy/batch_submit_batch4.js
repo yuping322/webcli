@@ -5,7 +5,6 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import './load-env.js';
 import { DATA_ROOT, REPO_ROOT } from './paths.js';
 import { ensureJoinQuantSession } from './request/ensure-session.js';
 import { JoinQuantStrategyClient } from './request/joinquant-strategy-client.js';

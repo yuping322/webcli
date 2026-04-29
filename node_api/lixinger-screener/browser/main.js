@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import {
   OUTPUT_ROOT,
   SESSION_FILE as SHARED_SESSION_FILE
-} from '../load-env.js';
+} from '../paths.js';
 import {
   conditionCatalogExists,
   loadBrowserMetricsCatalog,

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "在 BigQuant AIStudio 中运行策略代码和回测",
+  "description": "\u5728 BigQuant AIStudio \u4e2d\u8fd0\u884c\u7b56\u7565\u4ee3\u7801\u548c\u56de\u6d4b",
   "main": "run-skill.js",
   "scripts": {
     "capture": "node browser/capture-session.js",
@@ -20,7 +20,6 @@
     "test:backtest": "node test-backtest.js"
   },
   "dependencies": {
-    "dotenv": "^16.4.0",
     "minimist": "^1.2.8",
     "playwright": "^1.41.0",
     "ws": "^8.20.0"

@@ -1,5 +1,4 @@
 import { chromium } from 'playwright';
-import '../load-env.js';
 import { SESSION_FILE } from '../paths.js';
 import fs from 'fs';
 

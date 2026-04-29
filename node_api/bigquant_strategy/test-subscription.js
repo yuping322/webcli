@@ -3,7 +3,6 @@
  * 测试任务数据订阅 API
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function testSubscription() {

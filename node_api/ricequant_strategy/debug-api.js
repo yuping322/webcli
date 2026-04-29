@@ -1,4 +1,3 @@
-import './load-env.js';
 import { RiceQuantClient } from './request/ricequant-client.js';
 import { ensureRiceQuantSession } from './browser/session-manager.js';
 import fs from 'fs';

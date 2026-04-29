@@ -13,7 +13,6 @@
  *   BigQuant 不支持通过 API 直接运行任务，创建任务后需要在浏览器中打开 URL 运行。
  */
 
-import './load-env.js';
 import { BigQuantTaskClient } from './request/bigquant-task-client.js';
 import fs from 'fs';
 import path from 'path';

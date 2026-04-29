@@ -4,7 +4,6 @@
  * 运行: node probe-apis.js
  */
 
-import './load-env.js';
 import { ensureSession } from './request/bigquant-auth.js';
 import { BigQuantRunner } from './request/bigquant-runner.js';
 

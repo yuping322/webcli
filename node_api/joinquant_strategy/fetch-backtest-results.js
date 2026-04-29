@@ -15,7 +15,6 @@
  *   # 保存结果到文件
  *   node fetch-backtest-results.js --algorithm-id <id> --latest --save
  */
-import './load-env.js';
 import { JoinQuantStrategyClient } from './request/joinquant-strategy-client.js';
 import { ensureJoinQuantSession } from './request/ensure-session.js';
 import { parseArgs } from './utils/cli.js';

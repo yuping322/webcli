@@ -8,7 +8,6 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import '../load-env.js';
 import { SESSION_FILE, OUTPUT_ROOT } from '../paths.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

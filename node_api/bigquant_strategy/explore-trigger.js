@@ -5,7 +5,6 @@
  * 目标：找到触发 manual 队列执行的方法
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 import { chromium } from 'playwright';
 import fs from 'fs';

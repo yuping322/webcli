@@ -15,7 +15,6 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
-import '../load-env.js';
 import { ensureSession } from './bigquant-auth.js';
 import { BigQuantClient } from './bigquant-client.js';
 

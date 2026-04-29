@@ -9,7 +9,6 @@
  *   node run-backtest-api.js --strategy path/to/strategy.py --start-date 2022-01-01 --end-date 2023-12-31
  */
 
-import './load-env.js';
 import { BigQuantNotebookClient } from './request/bigquant-notebook-client.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 import fs from 'fs';

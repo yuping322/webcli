@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import '../load-env.js';
 import { LIXINGER_OUTPUT_DIR } from '../paths.js';
 
 const DEFAULT_AREA_CODE = 'cn';

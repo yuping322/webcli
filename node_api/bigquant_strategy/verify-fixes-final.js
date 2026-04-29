@@ -7,7 +7,6 @@
  * 2. GET /taskruns/{id} → 改用 GET /taskruns?constraints={"id":"xxx"}
  */
 
-import './load-env.js';
 import { BigQuantTaskClient } from './request/bigquant-task-client.js';
 
 async function verifyFixes() {

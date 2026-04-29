@@ -3,7 +3,6 @@
  * 解码 VS Code WebSocket 二进制帧格式
  * 参考: https://github.com/microsoft/vscode/blob/main/src/vs/base/parts/ipc/common/ipc.net.ts
  */
-import './load-env.js';
 import { SESSION_FILE } from './paths.js';
 import { WebSocket } from 'ws';
 import fs from 'fs';

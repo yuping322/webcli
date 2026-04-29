@@ -3,7 +3,6 @@
  * 检查已运行任务的结果格式
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function checkTaskResult() {

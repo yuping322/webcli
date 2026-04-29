@@ -8,7 +8,6 @@
  * - Waiting for results
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 import { BigQuantNotebookClient } from './request/bigquant-notebook-client.js';
 

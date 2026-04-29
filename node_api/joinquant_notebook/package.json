@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "在 JoinQuant Notebook 中运行策略代码，无时间限制",
+  "description": "\u5728 JoinQuant Notebook \u4e2d\u8fd0\u884c\u7b56\u7565\u4ee3\u7801\uff0c\u65e0\u65f6\u95f4\u9650\u5236",
   "main": "main.js",
   "scripts": {
     "capture": "node browser/capture-joinquant-session.js",
@@ -15,7 +15,6 @@
     "demo": "node run-strategy.js --strategy examples/strategy_runner_demo.py"
   },
   "dependencies": {
-    "dotenv": "^16.0.0",
     "playwright": "^1.40.0"
   },
   "engines": {

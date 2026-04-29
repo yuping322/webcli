@@ -12,7 +12,6 @@
  * 3. 获取运行结果
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 import fs from 'fs';
 import path from 'path';

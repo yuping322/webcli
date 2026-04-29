@@ -15,7 +15,6 @@
  * The API allows creating tasks but the scheduler might need manual triggering.
  */
 
-import '../load-env.js';
 import { BigQuantAPIClient } from './bigquant-api-client.js';
 import fs from 'fs';
 import path from 'path';

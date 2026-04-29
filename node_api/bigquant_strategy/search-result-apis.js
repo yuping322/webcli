@@ -3,7 +3,6 @@
  * 搜索 BigQuant 可能的结果获取 API
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function searchResultAPIs() {

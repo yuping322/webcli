@@ -3,7 +3,6 @@
  * 测试 code-server 特有的 API
  * code-server 6.x 有 /api/v0/ 端点
  */
-import './load-env.js';
 import { SESSION_FILE } from './paths.js';
 import fs from 'fs';
 

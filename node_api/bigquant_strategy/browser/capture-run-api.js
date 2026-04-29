@@ -3,7 +3,6 @@
  * 捕获 BigQuant AIStudio 运行 notebook 时的真实 HTTP 请求
  * 登录后打开 studio，等待用户点击运行，捕获所有网络请求
  */
-import '../load-env.js';
 import { SESSION_FILE } from '../paths.js';
 import { chromium } from 'playwright';
 import fs from 'fs';

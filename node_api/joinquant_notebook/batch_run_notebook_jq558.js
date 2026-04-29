@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import './load-env.js';
 import { runNotebookTest } from './request/test-joinquant-notebook.js';
 
 const __filename = fileURLToPath(import.meta.url);

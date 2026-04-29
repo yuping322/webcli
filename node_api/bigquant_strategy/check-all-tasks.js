@@ -3,7 +3,6 @@
  * 检查所有任务的详细信息和可能的输出
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function checkAllTasks() {

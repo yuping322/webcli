@@ -3,7 +3,6 @@
  * Check BigQuant resources
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function checkResources() {

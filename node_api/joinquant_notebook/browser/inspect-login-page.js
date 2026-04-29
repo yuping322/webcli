@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import '../load-env.js';
 import { DATA_ROOT, DEFAULT_NOTEBOOK_URL } from '../paths.js';
 
 const outputFile = path.join(DATA_ROOT, 'login-page-inspect.json');

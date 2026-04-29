@@ -3,7 +3,6 @@ import path from 'node:path';
 import { StrategyRunner } from './request/strategy-runner.js';
 import { loadSession, isSessionValid } from './browser/session-manager.js';
 import { login } from './browser/automated-login.js';
-import './load-env.js';
 
 async function main() {
   const args = process.argv.slice(2);

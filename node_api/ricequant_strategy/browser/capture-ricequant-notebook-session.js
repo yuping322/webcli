@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import '../load-env.js';
 import {
   CONTRACT_FILE,
   RAW_CAPTURE_FILE,

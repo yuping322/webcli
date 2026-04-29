@@ -11,7 +11,6 @@
  * 不等待回测完成！
  */
 
-import './load-env.js';
 import fs from 'fs';
 import { JoinQuantStrategyClient } from './request/joinquant-strategy-client.js';
 import { ensureJoinQuantSession } from './request/ensure-session.js';

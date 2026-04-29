@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "在 RiceQuant Notebook 中运行策略代码，无时间限制",
+  "description": "\u5728 RiceQuant Notebook \u4e2d\u8fd0\u884c\u7b56\u7565\u4ee3\u7801\uff0c\u65e0\u65f6\u95f4\u9650\u5236",
   "main": "run-strategy.js",
   "scripts": {
     "capture": "node browser/capture-ricequant-notebook-session.js",
@@ -22,7 +22,6 @@
     "report": "node fetch-report.js"
   },
   "dependencies": {
-    "dotenv": "^16.4.0",
     "playwright": "^1.41.0",
     "minimist": "^1.2.8"
   },

@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import './load-env.js';
 import { BigQuantClient } from './request/bigquant-client.js';
 import { ensureBigQuantSession } from './browser/session-manager.js';
 

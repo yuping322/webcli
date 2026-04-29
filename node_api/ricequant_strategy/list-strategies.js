@@ -1,4 +1,3 @@
-import './load-env.js';
 import { RiceQuantClient } from './request/ricequant-client.js';
 import { withAutoRelogin } from './browser/session-manager.js';
 

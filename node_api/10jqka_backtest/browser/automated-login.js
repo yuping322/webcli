@@ -1,7 +1,6 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
-import '../load-env.js';
 import { SESSION_FILE, DATA_DIR } from '../paths.js';
 import { saveSession } from './session-manager.js';
 

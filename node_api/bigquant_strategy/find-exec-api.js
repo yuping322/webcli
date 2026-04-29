@@ -3,7 +3,6 @@
  * 寻找 BigQuant 的执行 API
  * 重点探索 bigapis 下的所有可能端点
  */
-import './load-env.js';
 import { SESSION_FILE } from './paths.js';
 import fs from 'fs';
 

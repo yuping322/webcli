@@ -3,7 +3,6 @@
  * Test BigQuant Notebook Client - Check Task Status
  */
 
-import './load-env.js';
 import { BigQuantNotebookClient } from './request/bigquant-notebook-client.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 

@@ -13,7 +13,6 @@
  */
 import fs from 'fs';
 import path from 'path';
-import '../load-env.js';
 import {
   DEFAULT_CONDITION_CATALOG_PATH,
   loadConditionCatalog,

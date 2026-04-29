@@ -11,7 +11,6 @@
  */
 
 import { chromium } from 'playwright';
-import './load-env.js';
 import { BigQuantTaskClient } from './request/bigquant-task-client.js';
 import fs from 'fs';
 import path from 'path';

@@ -1,6 +1,5 @@
 import { chromium } from 'playwright';
 import { existsSync } from 'fs';
-import { ENV } from '../load-env.js';
 
 /**
  * 基于 Playwright 的 ChatGPT 客户端
@@ -25,7 +24,7 @@ export class ChatGPTBrowserClient {
       headless: this.headless,
       args: [
         '--disable-blink-features=AutomationControlled',
-        `--proxy-server=${ENV.HTTP_PROXY || ENV.HTTPS_PROXY}`
+        `--proxy-server=${process.env.HTTP_PROXY || process.env.HTTPS_PROXY || ''}`
       ].filter(Boolean)
     };
 

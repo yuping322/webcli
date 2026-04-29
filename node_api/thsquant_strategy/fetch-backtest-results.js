@@ -15,7 +15,6 @@
  *   # 保存结果到文件
  *   node fetch-backtest-results.js --algo-id <id> --latest --save
  */
-import './load-env.js';
 import { THSQuantClient } from './request/thsquant-client.js';
 import { ensureTHSQuantSession } from './browser/session-manager.js';
 

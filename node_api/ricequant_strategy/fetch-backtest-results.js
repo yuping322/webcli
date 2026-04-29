@@ -15,7 +15,6 @@
  *   # 保存结果到文件（任意模式均可加）
  *   node fetch-backtest-results.js --strategy-id <id> --latest --save
  */
-import './load-env.js';
 import { RiceQuantClient } from './request/ricequant-client.js';
 import { ensureRiceQuantSession } from './browser/session-manager.js';
 

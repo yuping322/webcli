@@ -19,7 +19,6 @@
  * 3. 通过 Web URL 在浏览器中运行/查看结果
  */
 
-import '../load-env.js';
 import { BigQuantAPIClient } from './bigquant-api-client.js';
 import fs from 'fs';
 import path from 'path';

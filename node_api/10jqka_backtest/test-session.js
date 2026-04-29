@@ -1,4 +1,3 @@
-import './load-env.js';
 import { JqkaBacktestClient } from './request/10jqka-client.js';
 import { SESSION_FILE } from './paths.js';
 import fs from 'node:fs';

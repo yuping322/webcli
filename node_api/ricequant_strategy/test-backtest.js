@@ -1,4 +1,3 @@
-import './load-env.js';
 import { RiceQuantClient } from './request/ricequant-client.js';
 import fs from 'fs';
 import path from 'path';

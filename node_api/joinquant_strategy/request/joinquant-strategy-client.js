@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import '../load-env.js';
 import { OUTPUT_ROOT, SESSION_FILE } from '../paths.js';
 import { SecureHttpClient, USER_AGENT, SEC_CH_UA } from '../../common/http-security.js';
 

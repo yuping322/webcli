@@ -8,7 +8,6 @@
  * 3. 返回 Web URL 供用户查看结果
  */
 
-import './load-env.js';
 import { BigQuantTaskClient } from './request/bigquant-task-client.js';
 import fs from 'fs';
 import path from 'path';

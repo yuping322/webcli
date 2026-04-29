@@ -10,7 +10,6 @@
  * - 连接后发送 auth 消息
  * - 然后发送 extensionHostProxy 消息
  */
-import './load-env.js';
 import { SESSION_FILE } from './paths.js';
 import { WebSocket } from 'ws';
 import fs from 'fs';

@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import './load-env.js';
 import { WizardClient } from './request/wizard-client.js';
 import { validateWizardConfig, normalizeConfig } from './lib/config-validator.js';
 import { EXAMPLES_DIR, DATA_DIR } from './paths.js';

@@ -1,0 +1,12 @@
+{
+  "name": "webcli-shared",
+  "private": true,
+  "workspaces": [
+    "*/package.json"
+  ],
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "minimist": "^1.2.8",
+    "playwright": "^1.59.1"
+  }
+}

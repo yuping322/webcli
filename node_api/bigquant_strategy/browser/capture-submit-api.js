@@ -3,7 +3,6 @@
  * 专门捕获"提交模拟"按钮的 API 请求
  * 同时也捕获"全部运行"的完整流程
  */
-import '../load-env.js';
 import { SESSION_FILE } from '../paths.js';
 import { chromium } from 'playwright';
 import fs from 'fs';

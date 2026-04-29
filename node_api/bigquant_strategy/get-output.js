@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import './load-env.js';
 import { runStrategyTest } from './request/strategy-runner.js';
 
 const result = await runStrategyTest({

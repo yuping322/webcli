@@ -4,7 +4,6 @@ import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { PATHS } from './paths.js';
-import { ENV } from './load-env.js';
 
 function parseArgs(argv) {
   const args = {};
@@ -152,7 +151,7 @@ async function captureHeaders() {
     headless: args.headless ? true : false,
     args: [
       '--disable-blink-features=AutomationControlled',
-      ENV.HTTP_PROXY || ENV.HTTPS_PROXY ? `--proxy-server=${ENV.HTTPS_PROXY || ENV.HTTP_PROXY}` : null
+      process.env.HTTP_PROXY || process.env.HTTPS_PROXY ? `--proxy-server=${process.env.HTTPS_PROXY || process.env.HTTP_PROXY}` : null
     ].filter(Boolean)
   };
 

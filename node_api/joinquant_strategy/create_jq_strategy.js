@@ -16,7 +16,6 @@
  *   { "strategy_id": "...", "algorithmId": "...", "strategy_name": "...", "action": "created" }
  */
 
-import './load-env.js';
 import fs from 'fs';
 import { JoinQuantStrategyClient } from './request/joinquant-strategy-client.js';
 import { ensureJoinQuantSession } from './request/ensure-session.js';

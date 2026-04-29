@@ -9,7 +9,6 @@
  * 假设: 需要先激活 studio instance，taskrun 才能被执行
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 import { BigQuantTaskClient } from './request/bigquant-task-client.js';
 import fs from 'fs';

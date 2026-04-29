@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import './load-env.js';
 import { SESSION_FILE } from './paths.js';
 import fs from 'fs';
 

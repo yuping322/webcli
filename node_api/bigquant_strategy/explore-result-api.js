@@ -3,7 +3,6 @@
  * 探索 BigQuant 任务结果获取方式
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function exploreResultAPI() {

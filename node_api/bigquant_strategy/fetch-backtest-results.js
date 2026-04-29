@@ -22,7 +22,6 @@
  *   # 保存结果到文件
  *   node fetch-backtest-results.js --name-prefix rfscore7 --latest --save
  */
-import './load-env.js';
 import { ensureSession } from './request/bigquant-auth.js';
 import { BigQuantClient } from './request/bigquant-client.js';
 

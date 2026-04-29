@@ -7,7 +7,6 @@ import { importCookies } from './import-cookies.js';
 import { SessionManager } from './browser/session-manager.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
 import { sendMessageWithBrowser, sendBatchMessagesWithBrowser } from './request/browser-message-sender.js';
-import { ENV } from './load-env.js';
 
 /**
  * 解析命令行参数
@@ -149,7 +148,7 @@ async function main() {
       // Use stealth mode by default
       await captureSessionStealth({
         headless: !args.headed,
-        useProfile: args['use-profile'] || ENV.CHROME_PROFILE_PATH
+        useProfile: args['use-profile'] || process.env.CHROME_PROFILE_PATH || ''
       });
       
       console.log('');
@@ -507,7 +506,7 @@ async function main() {
 
     // Send message
     const options = {
-      model: args.model || ENV.DEFAULT_MODEL,
+      model: args.model || process.env.DEFAULT_MODEL || 'gpt-4',
       conversationId: args.conversation || null
     };
 

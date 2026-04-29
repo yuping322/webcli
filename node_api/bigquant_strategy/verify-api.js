@@ -4,7 +4,6 @@
  * 对照技术方案检查实现状态
  */
 
-import './load-env.js';
 import { BigQuantAPIClient } from './request/bigquant-api-client.js';
 
 async function verifyAPIs() {

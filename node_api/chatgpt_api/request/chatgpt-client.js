@@ -1,5 +1,4 @@
 import { SessionManager } from '../browser/session-manager.js';
-import { ENV } from '../load-env.js';
 import { proxyFetch } from './proxy-fetch.js';
 import { SecureHttpClient } from '../../common/http-security.js';
 
@@ -12,7 +11,7 @@ export class ChatGPTClient {
     this.sessionManager = new SessionManager();
     this.baseUrl = 'https://chatgpt.com';
     this.apiUrl = 'https://chatgpt.com/backend-api';
-    this.model = options.model || ENV.DEFAULT_MODEL;
+    this.model = options.model || process.env.DEFAULT_MODEL || 'gpt-4';
     
     // Initialize secure HTTP client
     this.secureClient = new SecureHttpClient({

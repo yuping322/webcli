@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import './load-env.js';
 import { runStrategyWorkflow } from './request/strategy-runner.js';
 
 function parseArgs(argv) {

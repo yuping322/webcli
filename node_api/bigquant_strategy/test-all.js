@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import './load-env.js';
 
 console.log('='.repeat(60));
 console.log('BigQuant Comprehensive Test Suite');

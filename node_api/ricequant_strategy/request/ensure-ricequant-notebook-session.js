@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import '../load-env.js';
 import { SESSION_FILE } from '../paths.js';
 import { captureRiceQuantNotebookSession } from '../browser/capture-ricequant-notebook-session.js';
 import { RiceQuantNotebookClient } from './ricequant-notebook-client.js';

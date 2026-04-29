@@ -13,7 +13,6 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
-import '../load-env.js';
 import { OUTPUT_ROOT } from '../paths.js';
 import { extractUserId } from './bigquant-auth.js';
 import { SecureHttpClient, USER_AGENT, SEC_CH_UA } from '../../common/http-security.js';

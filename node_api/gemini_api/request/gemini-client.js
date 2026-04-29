@@ -1,5 +1,4 @@
 import { SessionManager } from '../browser/session-manager.js';
-import { ENV } from '../load-env.js';
 import { SecureHttpClient } from '../../common/http-security.js';
 
 /**
@@ -11,7 +10,7 @@ export class GeminiClient {
     this.sessionManager = new SessionManager();
     this.baseUrl = 'https://gemini.google.com';
     this.apiUrl = 'https://gemini.google.com/api';
-    this.model = options.model || ENV.DEFAULT_MODEL || 'gemini-pro';
+    this.model = options.model || process.env.DEFAULT_MODEL || 'gpt-4' || 'gemini-pro';
     
     // Initialize secure HTTP client
     this.secureClient = new SecureHttpClient({

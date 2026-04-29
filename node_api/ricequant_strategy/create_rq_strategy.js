@@ -19,7 +19,6 @@
  *   { "strategy_id": "2418671", "strategy_name": "autoresearch_rfscore7_pb10", "action": "created|reused" }
  */
 
-import './load-env.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

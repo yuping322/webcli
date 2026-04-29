@@ -2,7 +2,6 @@
 /**
  * 测试修改 task queue 是否能触发执行
  */
-import './load-env.js';
 import { SESSION_FILE } from './paths.js';
 import fs from 'fs';
 

@@ -1,7 +1,6 @@
 import { chromium } from 'playwright';
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { PATHS } from '../paths.js';
-import { ENV } from '../load-env.js';
 import {
   resolveChromeProfile,
   formatResolvedChromeProfile,
@@ -14,8 +13,8 @@ import {
  */
 export async function captureSessionStealth(options = {}) {
   const {
-    headless = ENV.HEADLESS,
-    useProfile = ENV.CHROME_PROFILE_PATH,
+    headless = process.env.HEADLESS !== 'false',
+    useProfile = process.env.CHROME_PROFILE_PATH || '',
     timeout = 600000 // 10 minutes for user to login
   } = options;
 

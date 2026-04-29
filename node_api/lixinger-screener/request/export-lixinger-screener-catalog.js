@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
-import '../load-env.js';
 import { LIXINGER_OUTPUT_DIR } from '../paths.js';
 
 // ─── 各页面配置 ───────────────────────────────────────────────────────────────
