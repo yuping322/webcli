@@ -1,9 +1,0 @@
-{
-  "success": false,
-  "count": 0,
-  "strategies": [],
-  "raw": {
-    "raw": "callback({\"errorcode\":-1,\"errormsg\":\"\\u60a8\\u5c1a\\u672a\\u767b\\u5f55\\uff0c\\u8bf7\\u5148\\u767b\\u5f55\\u3002\",\"result\":\"\"});",
-    "parseError": "Unexpected token 'c', \"callback({\"... is not valid JSON"
-  }
-}

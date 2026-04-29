@@ -215,14 +215,13 @@ async function loginWithPasswordAlt(username, password, initCookies) {
 }
 
 /**
- * 确保有效 session，自动刷新
+ * 确保有效 session（优先使用统一认证）
  */
 export async function ensureSession(options = {}) {
   const sessionFile = options.sessionFile || SESSION_FILE;
   const existing = loadJson(sessionFile);
 
   if (isSessionValid(existing)) {
-    // 补充 userId（兼容旧格式）
     if (!existing.userId) {
       existing.userId = extractUserId(existing);
     }
@@ -230,6 +229,16 @@ export async function ensureSession(options = {}) {
     return existing;
   }
 
+  // 优先使用统一认证
+  try {
+    const { ensureBigQuantSession } = await import('./ensure-session.js');
+    const auth = await ensureBigQuantSession({ forceRefresh: true });
+    return loadJson(sessionFile) || { cookies: auth.cookies };
+  } catch (e) {
+    console.warn('[Auth] 统一认证失败，回退到 API 登录:', e.message);
+  }
+
+  // 回退到 API 登录
   const username = options.username || process.env.BIGQUANT_USERNAME;
   const password = options.password || process.env.BIGQUANT_PASSWORD;
 

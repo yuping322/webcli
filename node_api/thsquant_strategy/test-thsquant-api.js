@@ -32,7 +32,7 @@ const loadEnv = () => {
 loadEnv();
 
 const SESSION_FILE = process.env.THSQUANT_SESSION_FILE ||
-  '/Users/fengzhi/Downloads/git/testlixingren/skills/.sessions/thsquant.json';
+  pathJoin(__dirname, '..', '.sessions', 'thsquant.json');
 const OUTPUT_ROOT = pathJoin(__dirname, 'data');
 
 // HTTP 客户端

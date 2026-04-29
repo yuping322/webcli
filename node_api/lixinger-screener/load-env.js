@@ -1,7 +1,4 @@
-import dotenv from 'dotenv';
-import { resolve } from 'node:path';
-import { SKILL_ROOT } from './paths.js';
-
-dotenv.config({ path: resolve(SKILL_ROOT, '.env') });
+import { loadLocalEnv } from '../../common/load-env.js';
+loadLocalEnv(import.meta.url);
 
 export * from './paths.js';

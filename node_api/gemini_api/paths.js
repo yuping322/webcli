@@ -1,20 +1,7 @@
 import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { dirname } from 'path';
+import { createPaths } from '../../common/paths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const paths = createPaths(import.meta.url, 'gemini', { pattern: 'object' });
 
-export const PATHS = {
-  root: __dirname,
-  data: join(__dirname, 'data'),
-  browser: join(__dirname, 'browser'),
-  request: join(__dirname, 'request'),
-  examples: join(__dirname, 'examples'),
-  
-  // Data files
-  sessionFile: '/Users/fengzhi/Downloads/git/testlixingren/skills/.sessions/gemini.json',
-  conversationsFile: join(__dirname, 'data', 'conversations.json'),
-  
-  // Browser data
-  userDataDir: join(__dirname, 'data', 'browser-profile')
-};
+export const PATHS = paths;

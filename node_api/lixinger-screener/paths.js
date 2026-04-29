@@ -1,13 +1,19 @@
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath } from 'url';
+import { dirname, resolve } from 'path';
+import { createPaths } from '../../common/paths.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
-export const SKILL_ROOT = __dirname;
-export const BROWSER_ROOT = resolve(SKILL_ROOT, 'browser');
-export const REQUEST_ROOT = resolve(SKILL_ROOT, 'request');
+const paths = createPaths(import.meta.url, 'lixinger', { pattern: 'expanded' });
+
+export const SKILL_ROOT = paths.skillRoot;
+export const BROWSER_ROOT = paths.browserRoot;
+export const REQUEST_ROOT = paths.requestRoot;
+export const DATA_ROOT = paths.dataRoot;
+export const SESSION_FILE = paths.sessionFile;
+
 export const REPO_ROOT = resolve(SKILL_ROOT, '..', '..');
 export const OUTPUT_ROOT = resolve(REPO_ROOT, 'output');
-export const LIXINGER_OUTPUT_DIR = resolve(SKILL_ROOT, 'data');
-export const SESSION_FILE = '/Users/fengzhi/Downloads/git/testlixingren/skills/.sessions/lixinger.json';
+export const LIXINGER_OUTPUT_DIR = paths.dataRoot;
 export const CHROME_USER_DATA_DIR = resolve(REPO_ROOT, 'stock-crawler', 'chrome_user_data');

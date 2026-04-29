@@ -1,12 +1,5 @@
-import { config } from 'dotenv';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// Load .env file
-config({ path: join(__dirname, '.env') });
+import { loadLocalEnv } from '../../common/load-env.js';
+loadLocalEnv(import.meta.url);
 
 export const ENV = {
   GOOGLE_EMAIL: process.env.GOOGLE_EMAIL || '',
@@ -17,7 +10,6 @@ export const ENV = {
   HTTPS_PROXY: process.env.HTTPS_PROXY || ''
 };
 
-// Set proxy for Node.js fetch
 if (ENV.HTTP_PROXY) {
   process.env.HTTP_PROXY = ENV.HTTP_PROXY;
 }
