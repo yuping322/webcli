@@ -1,0 +1,52 @@
+{
+  "capturedAt": "2026-04-29T04:56:44.068Z",
+  "notebookUrl": "https://www.ricequant.com/research/user/user_497381/notebooks/%E7%AD%96%E7%95%A5%E6%B5%8B%E8%AF%95_600216_20260429_125640.ipynb",
+  "notebookPath": "策略测试_600216_20260429_125640.ipynb",
+  "kernelId": "1e5788a6-2e98-4c73-8bee-d98fae808359",
+  "sessionId": "873ffe6e-e94f-4fc1-a127-1710be7b85ce",
+  "appendedCellIndex": 0,
+  "managedCellIndex": 0,
+  "mode": "partial",
+  "targetCellIndices": [
+    0
+  ],
+  "notebookMetadata": {
+    "name": "策略测试_600216_20260429_125640.ipynb",
+    "path": "策略测试_600216_20260429_125640.ipynb",
+    "last_modified": "2026-04-29T04:56:45.784550Z",
+    "created": "2026-04-29T04:56:45.784550Z",
+    "content": null,
+    "format": null,
+    "mimetype": null,
+    "size": 684,
+    "writable": true,
+    "type": "notebook"
+  },
+  "executions": [
+    {
+      "cellIndex": 0,
+      "source": "print('hello')",
+      "msgId": "78a9af667df84868b4abaa118427b2d0",
+      "websocketSessionId": "d040598bfdc34c0faeafd2c0ad612168",
+      "executionCount": 1,
+      "status": "ok",
+      "textOutput": "hello\n",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "hello\n"
+        }
+      ]
+    }
+  ],
+  "newNotebookCreated": true,
+  "reuseNotebook": false,
+  "strategyBaseName": "策略测试_600216",
+  "shutdownResult": {
+    "success": false,
+    "sessionId": "873ffe6e-e94f-4fc1-a127-1710be7b85ce",
+    "error": "接口未返回 JSON https://www.ricequant.com/research/user/user_497381/api/sessions/873ffe6e-e94f-4fc1-a127-1710be7b85ce: "
+  },
+  "autoShutdown": true
+}

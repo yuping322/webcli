@@ -1,0 +1,1 @@
+../../strategies/joinquant_strategy/fake_weak_cap_20_100.py

@@ -1,0 +1,101 @@
+{
+  "name": "错杀反转树",
+  "description": "探索市场过度定价带来的反转机会。核心命题：市场是不是把一个问题定价得过重了。研究破发反转、大跌后修复、基本面强+股价弱、困境反转四种错杀场景。收益来自预期修正而非长期复利。",
+  "formula": [
+    "非ST",
+    "净利润同比增长率大于30%",
+    "近60日股价跌幅大于15%"
+  ],
+  "daysForSaleStrategy": "2,4",
+  "startDate": "2024-01-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 6,
+  "dailyBuyCount": 3,
+  "takeProfit": 40,
+  "stopLoss": 18,
+  "trailingStopLoss": 12,
+  "seed_metadata": {
+    "core_formula": [
+      "非ST",
+      "净利润同比增长率大于30%",
+      "近60日股价跌幅大于15%"
+    ],
+    "locked_formula": [
+      "非ST"
+    ],
+    "forbidden_formula": [],
+    "parameter_priors": {
+      "maxPositions": {
+        "type": "discrete",
+        "values": [
+          3,
+          5,
+          8,
+          10
+        ],
+        "preferred": 6
+      },
+      "takeProfit": {
+        "type": "range",
+        "min": 15,
+        "max": 30,
+        "step": 5,
+        "preferred": 40
+      },
+      "stopLoss": {
+        "type": "range",
+        "min": 7,
+        "max": 12,
+        "step": 1,
+        "preferred": 18
+      },
+      "trailingStopLoss": {
+        "type": "range",
+        "min": 3,
+        "max": 8,
+        "step": 1,
+        "preferred": 12
+      }
+    },
+    "expected_holding_profile": "medium_term",
+    "expected_position_range": [
+      4,
+      9
+    ],
+    "recency_weight_profile": {
+      "recent6m": 0.4,
+      "recent12m": 0.4,
+      "prior12m": 0.15,
+      "full24m": 0.05
+    }
+  },
+  "tree_tags": ["mispricing_reversal"],
+  "search_hints": {
+    "coarse_step_sizes": {
+      "growth_rates": 5,
+      "profitability": 2,
+      "valuation": 10,
+      "turnover": 1
+    },
+    "fine_step_sizes": {
+      "growth_rates": 2,
+      "profitability": 1,
+      "valuation": 5,
+      "turnover": 0.5
+    },
+    "avoid_extreme_values": {
+      "maxPositions": {
+        "min": 4,
+        "max": 12
+      },
+      "takeProfit": {
+        "min": 10,
+        "max": 35
+      },
+      "stopLoss": {
+        "min": 5,
+        "max": 15
+      }
+    }
+  }
+}

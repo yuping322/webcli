@@ -1,0 +1,404 @@
+{
+  "resultFile": "/Users/fengzhi/Downloads/git/testlixingren/skills/joinquant_notebook/hot_industry_concept/output/joinquant-notebook-result-1774604235681.json",
+  "sourceNotebookUrl": "https://www.joinquant.com/user/21333940833/notebooks/hot_industry_concept_analysis.ipynb",
+  "capturedAt": "2026-03-27T09:37:15.670Z",
+  "summaryGeneratedAt": "2026-03-27T10:53:13.648Z",
+  "analysisWindow": {
+    "auctionDate": "2026-03-27",
+    "endDate": "2026-03-26",
+    "watchDays": 15
+  },
+  "latestIndustry": {
+    "date": "2026-03-26",
+    "entries": [
+      {
+        "rank": 1,
+        "date": "2026-03-26",
+        "category": "火电III",
+        "stockCount": 28,
+        "pctOfAttack": 14.29,
+        "combinedInfo": "火电III (28只, 14.29%攻击)"
+      },
+      {
+        "rank": 2,
+        "date": "2026-03-26",
+        "category": "化学原料药III",
+        "stockCount": 42,
+        "pctOfAttack": 7.14,
+        "combinedInfo": "化学原料药III (42只, 7.14%攻击)"
+      },
+      {
+        "rank": 3,
+        "date": "2026-03-26",
+        "category": "线缆部件及其他III",
+        "stockCount": 35,
+        "pctOfAttack": 8.57,
+        "combinedInfo": "线缆部件及其他III (35只, 8.57%攻击)"
+      },
+      {
+        "rank": 4,
+        "date": "2026-03-26",
+        "category": "纸包装III",
+        "stockCount": 19,
+        "pctOfAttack": 10.53,
+        "combinedInfo": "纸包装III (19只, 10.53%攻击)"
+      },
+      {
+        "rank": 5,
+        "date": "2026-03-26",
+        "category": "其他电子III",
+        "stockCount": 33,
+        "pctOfAttack": 6.06,
+        "combinedInfo": "其他电子III (33只, 6.06%攻击)"
+      }
+    ]
+  },
+  "latestConcepts": [
+    {
+      "rank": 1,
+      "category": "火电",
+      "date": "2026-03-26",
+      "score": 4,
+      "stockCount": 28,
+      "pctOfAttack": 14.29,
+      "combinedInfo": "火电 (28只, 14.29%攻击)"
+    },
+    {
+      "rank": 2,
+      "category": "龙头股",
+      "date": "2026-03-26",
+      "score": 6,
+      "stockCount": 50,
+      "pctOfAttack": 12,
+      "combinedInfo": "龙头股 (50只, 12.0%攻击)"
+    },
+    {
+      "rank": 3,
+      "category": "包装印刷概念",
+      "date": "2026-03-26",
+      "score": 4,
+      "stockCount": 58,
+      "pctOfAttack": 6.9,
+      "combinedInfo": "包装印刷概念 (58只, 6.9%攻击)"
+    },
+    {
+      "rank": 4,
+      "category": "绿色电力",
+      "date": "2026-03-26",
+      "score": 6,
+      "stockCount": 150,
+      "pctOfAttack": 4,
+      "combinedInfo": "绿色电力 (150只, 4.0%攻击)"
+    },
+    {
+      "rank": 5,
+      "category": "大飞机",
+      "date": "2026-03-26",
+      "score": 5,
+      "stockCount": 128,
+      "pctOfAttack": 3.91,
+      "combinedInfo": "大飞机 (128只, 3.91%攻击)"
+    },
+    {
+      "rank": 6,
+      "category": "核电概念",
+      "date": "2026-03-26",
+      "score": 5,
+      "stockCount": 212,
+      "pctOfAttack": 2.36,
+      "combinedInfo": "核电概念 (212只, 2.36%攻击)"
+    },
+    {
+      "rank": 7,
+      "category": "风电概念",
+      "date": "2026-03-26",
+      "score": 6,
+      "stockCount": 275,
+      "pctOfAttack": 2.18,
+      "combinedInfo": "风电概念 (275只, 2.18%攻击)"
+    },
+    {
+      "rank": 8,
+      "category": "太阳能概念",
+      "date": "2026-03-26",
+      "score": 6,
+      "stockCount": 298,
+      "pctOfAttack": 2.01,
+      "combinedInfo": "太阳能概念 (298只, 2.01%攻击)"
+    },
+    {
+      "rank": 9,
+      "category": "充电桩",
+      "date": "2026-03-26",
+      "score": 5,
+      "stockCount": 259,
+      "pctOfAttack": 1.93,
+      "combinedInfo": "充电桩 (259只, 1.93%攻击)"
+    },
+    {
+      "rank": 10,
+      "category": "商业航天",
+      "date": "2026-03-26",
+      "score": 5,
+      "stockCount": 260,
+      "pctOfAttack": 1.92,
+      "combinedInfo": "商业航天 (260只, 1.92%攻击)"
+    }
+  ],
+  "actionableConcepts": [
+    {
+      "rank": 1,
+      "category": "火电",
+      "date": "2026-03-26",
+      "score": 4,
+      "stockCount": 28,
+      "pctOfAttack": 14.29,
+      "combinedInfo": "火电 (28只, 14.29%攻击)"
+    },
+    {
+      "rank": 3,
+      "category": "包装印刷概念",
+      "date": "2026-03-26",
+      "score": 4,
+      "stockCount": 58,
+      "pctOfAttack": 6.9,
+      "combinedInfo": "包装印刷概念 (58只, 6.9%攻击)"
+    },
+    {
+      "rank": 4,
+      "category": "绿色电力",
+      "date": "2026-03-26",
+      "score": 6,
+      "stockCount": 150,
+      "pctOfAttack": 4,
+      "combinedInfo": "绿色电力 (150只, 4.0%攻击)"
+    },
+    {
+      "rank": 5,
+      "category": "大飞机",
+      "date": "2026-03-26",
+      "score": 5,
+      "stockCount": 128,
+      "pctOfAttack": 3.91,
+      "combinedInfo": "大飞机 (128只, 3.91%攻击)"
+    },
+    {
+      "rank": 6,
+      "category": "核电概念",
+      "date": "2026-03-26",
+      "score": 5,
+      "stockCount": 212,
+      "pctOfAttack": 2.36,
+      "combinedInfo": "核电概念 (212只, 2.36%攻击)"
+    }
+  ],
+  "hotSelection": {
+    "industry": {
+      "category": "火电III",
+      "stockCount": 28
+    },
+    "conceptByScore": {
+      "category": "龙头股",
+      "stockCount": 50
+    },
+    "conceptByPct": {
+      "category": "火电",
+      "stockCount": 28
+    },
+    "conceptUnionStockCount": 73,
+    "totalUnionStockCount": 79
+  },
+  "rotationHighlights": [
+    {
+      "date": "2026-03-26",
+      "items": [
+        {
+          "type": "攻击家数最多的概念",
+          "category": "风电概念",
+          "metricLabel": "攻击家数",
+          "value": 6
+        },
+        {
+          "type": "攻击比例最高的概念",
+          "category": "火电",
+          "metricLabel": "攻击比例",
+          "value": 14.29
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "包装印刷概念",
+          "metricLabel": "攻击比例",
+          "value": 6.9
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "龙头股",
+          "metricLabel": "攻击比例",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "date": "2026-03-25",
+      "items": [
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "绿色电力",
+          "metricLabel": "攻击比例",
+          "value": 10
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "福建",
+          "metricLabel": "攻击比例",
+          "value": 6.63
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "光通信",
+          "metricLabel": "攻击比例",
+          "value": 11.39
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "双百企业",
+          "metricLabel": "攻击比例",
+          "value": 5.2
+        }
+      ]
+    },
+    {
+      "date": "2026-03-24",
+      "items": [
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "氢能源",
+          "metricLabel": "攻击比例",
+          "value": 5.61
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "太阳能概念",
+          "metricLabel": "攻击比例",
+          "value": 6.38
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "智能电网",
+          "metricLabel": "攻击比例",
+          "value": 6.06
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "充电桩",
+          "metricLabel": "攻击比例",
+          "value": 5.02
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "股权转让",
+          "metricLabel": "攻击比例",
+          "value": 5.34
+        }
+      ]
+    },
+    {
+      "date": "2026-03-20",
+      "items": [
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "钙钛矿电池",
+          "metricLabel": "攻击比例",
+          "value": 8.62
+        },
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "HJT/HIT电池",
+          "metricLabel": "攻击比例",
+          "value": 7.27
+        }
+      ]
+    },
+    {
+      "date": "2026-03-19",
+      "items": [
+        {
+          "type": "攻击比例大于5%的概念",
+          "category": "算力租赁",
+          "metricLabel": "攻击比例",
+          "value": 8.33
+        }
+      ]
+    }
+  ],
+  "moneyFlow": {
+    "inflow": [
+      {
+        "rank": 1,
+        "category": "电池II",
+        "stockCount": 95,
+        "value": 402754.27
+      },
+      {
+        "rank": 2,
+        "category": "能源金属II",
+        "stockCount": 13,
+        "value": 74253.45
+      },
+      {
+        "rank": 3,
+        "category": "化学制品II",
+        "stockCount": 170,
+        "value": 55999.1
+      },
+      {
+        "rank": 4,
+        "category": "塑料II",
+        "stockCount": 72,
+        "value": 45478.74
+      },
+      {
+        "rank": 5,
+        "category": "油服工程II",
+        "stockCount": 13,
+        "value": 23283.6
+      }
+    ],
+    "outflow": [
+      {
+        "rank": 1,
+        "category": "半导体II",
+        "stockCount": 171,
+        "value": -849099.24
+      },
+      {
+        "rank": 2,
+        "category": "通信设备II",
+        "stockCount": 85,
+        "value": -702421.03
+      },
+      {
+        "rank": 3,
+        "category": "电力II",
+        "stockCount": 102,
+        "value": -543388.74
+      },
+      {
+        "rank": 4,
+        "category": "IT服务II",
+        "stockCount": 119,
+        "value": -473738.45
+      },
+      {
+        "rank": 5,
+        "category": "软件开发II",
+        "stockCount": 132,
+        "value": -438820.96
+      }
+    ]
+  },
+  "warnings": [
+    "概念榜包含泛概念：龙头股，更适合做观察，不宜直接当交易主线。",
+    "热度最强的是 火电III，但资金流里 电力II 为净流出，说明板块可能处于分歧阶段。"
+  ]
+}

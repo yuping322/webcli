@@ -1,0 +1,48 @@
+{
+  "capturedAt": "2026-04-29T05:17:27.823Z",
+  "notebookUrl": "https://www.ricequant.com/research/user/user_497381/notebooks/%E7%AD%96%E7%95%A5%E6%B5%8B%E8%AF%95_844918_20260429_131724.ipynb",
+  "notebookPath": "策略测试_844918_20260429_131724.ipynb",
+  "kernelId": "d35ba466-f6d0-41e0-8337-339a775afbc5",
+  "sessionId": "5732c65e-0655-4cf2-af75-dce4aebf968d",
+  "appendedCellIndex": 0,
+  "managedCellIndex": 0,
+  "mode": "partial",
+  "targetCellIndices": [
+    0
+  ],
+  "notebookMetadata": {
+    "name": "策略测试_844918_20260429_131724.ipynb",
+    "path": "策略测试_844918_20260429_131724.ipynb",
+    "last_modified": "2026-04-29T05:17:29.981745Z",
+    "created": "2026-04-29T05:17:29.981745Z",
+    "content": null,
+    "format": null,
+    "mimetype": null,
+    "size": 2548,
+    "writable": true,
+    "type": "notebook"
+  },
+  "executions": [
+    {
+      "cellIndex": 0,
+      "source": "import json\nimport pandas as pd\nfrom datetime import datetime, timedelta\n\ndef _normalize_symbol(symbol):\n    if not symbol:\n        return symbol\n    symbol = str(symbol).strip()\n    if '.' not in symbol:\n        if symbol.startswith('6'):\n            symbol = symbol + '.XSHG'\n        elif symbol.startswith(('0', '3')):\n            symbol = symbol + '.XSHE'\n    return symbol\n\nfunction_name = \"get_trading_calendar\"\nkwargs = {\"count\":5}\n\n_result = None\n_error = None\n\ntry:\n\n    start_date = kwargs.get('start_date')\n    end_date = kwargs.get('end_date')\n    count = kwargs.get('count')\n\n    if count and not start_date:\n        end_dt = end_date or datetime.today().strftime('%Y-%m-%d')\n        dates = get_trading_dates(\n            (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d'),\n            end_dt\n        )\n        dates = sorted(list(dates))[-count:]\n    else:\n        dates = get_trading_dates(start_date, end_date)\n        dates = sorted(list(dates))\n\n    date_strs = [d.strftime('%Y-%m-%d') if hasattr(d, 'strftime') else str(d)[:10] for d in dates]\n    _result = {\"data\": date_strs, \"count\": len(date_strs)}\n\nexcept Exception as e:\n    _error = str(e)\n\nif _error:\n    print(json.dumps({\"error\": _error, \"function\": function_name}))\nelse:\n    print(json.dumps(_result, ensure_ascii=False, default=str))\n",
+      "msgId": "a0111dbd30eb4b469ee04b0fa686e916",
+      "websocketSessionId": "05b0674401134a04b5930ccafc97d79c",
+      "executionCount": 1,
+      "status": "ok",
+      "textOutput": "{\"data\": [\"2026-04-23\", \"2026-04-24\", \"2026-04-27\", \"2026-04-28\", \"2026-04-29\"], \"count\": 5}\n",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "{\"data\": [\"2026-04-23\", \"2026-04-24\", \"2026-04-27\", \"2026-04-28\", \"2026-04-29\"], \"count\": 5}\n"
+        }
+      ]
+    }
+  ],
+  "newNotebookCreated": true,
+  "reuseNotebook": false,
+  "strategyBaseName": "策略测试_844918",
+  "shutdownResult": null,
+  "autoShutdown": false
+}

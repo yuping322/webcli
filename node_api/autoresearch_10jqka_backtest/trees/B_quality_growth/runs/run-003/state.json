@@ -1,0 +1,89 @@
+{
+  "current_iter": 29,
+  "champion_score": 1.1595207667731628,
+  "champion_robust_score": 1.2104029666207423,
+  "consecutive_failures": 21,
+  "last_update": "2026-04-22T19:58:29.317635",
+  "objective_version": "v4_tree_profile",
+  "seed_name": "质量成长树",
+  "search_mode": "tree_profile",
+  "phase": "fine_search",
+  "direction_status": "ACTIVE",
+  "direction_reason": "recent_6m / recent_12m 均未明显弱于 baseline",
+  "champion_metrics": {
+    "annual_return": 5.0,
+    "max_drawdown": 0.08,
+    "sortino": 0.0,
+    "information_ratio": 0.0,
+    "win_rate": 0.4952076677316294,
+    "trade_count": 450,
+    "sharpe": 1.5664465692040004,
+    "avg_holding_days": 3.0
+  },
+  "champion_windows": {
+    "recent_6m": {
+      "score": 1.1626315789473682,
+      "annual_return": 8.0,
+      "max_drawdown": 0.08,
+      "sortino": 0.0,
+      "information_ratio": 0.0,
+      "win_rate": 0.5263157894736842,
+      "trade_count": 448,
+      "sharpe": 1.9596767848723249,
+      "avg_holding_days": 3.0
+    },
+    "recent_12m": {
+      "score": 1.1595207667731628,
+      "annual_return": 5.0,
+      "max_drawdown": 0.08,
+      "sortino": 0.0,
+      "information_ratio": 0.0,
+      "win_rate": 0.4952076677316294,
+      "trade_count": 450,
+      "sharpe": 1.5664465692040004,
+      "avg_holding_days": 3.0
+    },
+    "prior_12m": {
+      "score": 1.1592268041237113,
+      "annual_return": 4.0,
+      "max_drawdown": 0.09,
+      "sortino": 0.0,
+      "information_ratio": 0.0,
+      "win_rate": 0.49226804123711343,
+      "trade_count": 446,
+      "sharpe": 1.336499544686611,
+      "avg_holding_days": 5.0
+    },
+    "full_24m": {
+      "score": 1.1584374999999998,
+      "annual_return": 3.0,
+      "max_drawdown": 0.1,
+      "sortino": 0.0,
+      "information_ratio": 0.0,
+      "win_rate": 0.484375,
+      "trade_count": 444,
+      "sharpe": 1.2127230290261055,
+      "avg_holding_days": 5.0
+    }
+  },
+  "baseline_window_scores": {},
+  "baseline_metrics_by_window": {},
+  "stable_param_ranges": {
+    "毛利率": {
+      "kind": "formula_threshold",
+      "lower": 33,
+      "upper": 35,
+      "current": 34,
+      "tested": 2
+    }
+  },
+  "last_keep_reason": "first version, automatically champion",
+  "last_mutation_type": "coarse_threshold_adjust",
+  "final_recommendation": "继续跟踪 champion，并优先在稳定参数带内微调。",
+  "stop_reason": "BacktestFailedError: 回测失败 (exit=1)\nfile:///Users/fengzhi/Downloads/git/testlixingren/skills/10jqka_backtest/paths.js:3\n<<<<<<< HEAD\n^^\n\nSyntaxError: Unexpected token '<<'\n    at compileSourceTextModule (node:internal/modules/esm/utils:344:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:106:18)\n    at #translate (node:internal/modules/esm/loader:534:12)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:581:27)\n\nNode.js v23.11.0\n",
+  "tree_profile": {
+    "tree_id": "B_quality_growth",
+    "run_id": "run-003"
+  },
+  "param_penalty": 0.0
+}

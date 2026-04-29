@@ -1,0 +1,1 @@
+../../strategies/joinquant_strategy/simple_first_board.py

@@ -1,0 +1,12 @@
+[recover] 检测到不一致：current_iter=1 但 history/0000.json 不存在，回退 current_iter → 0
+[recover] strategy.py 已恢复到 champion 0000_baseline
+[iter_0000] preflight OK
+[run_backtest] algorithmId=86a392768e34be210a92518bcb985bfc, backtestId=58004891155d46c71b3a95e230d44b30
+[iter_0000] backtest_id=58004891155d46c71b3a95e230d44b30
+[等待回测] backtest_id=58004891155d46c71b3a95e230d44b30 初始化 elapsed=0s
+[等待回测] backtest_id=58004891155d46c71b3a95e230d44b30 运行中 elapsed=10s
+[等待回测] backtest_id=58004891155d46c71b3a95e230d44b30 运行中 elapsed=20s
+[等待回测] backtest_id=58004891155d46c71b3a95e230d44b30 完成 elapsed=31s
+[iter_0000] score=0.0000 champion=0.0000 annual=0.00% dd=0.00% sharpe=0.00
+[iter_0000] 决策: rollback — new_score 0.000000 <= champion_score 0.000000 (diff: 0.000000)
+[iter_0000] git rollback → champion 0000_baseline

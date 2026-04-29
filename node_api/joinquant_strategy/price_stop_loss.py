@@ -1,0 +1,1 @@
+../../strategies/joinquant_strategy/price_stop_loss.py

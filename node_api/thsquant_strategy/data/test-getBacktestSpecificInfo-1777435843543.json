@@ -1,0 +1,63 @@
+{
+  "success": true,
+  "info": {
+    "table": {
+      "2023-06": {
+        "1": {
+          "benchmark_yield": 0.0167,
+          "yield": 0.0025
+        },
+        "3": {
+          "yield": null,
+          "benchmark_yield": null
+        },
+        "6": {
+          "yield": null,
+          "benchmark_yield": null
+        },
+        "12": {
+          "yield": null,
+          "benchmark_yield": null
+        }
+      }
+    },
+    "chart": {
+      "2023-06": {
+        "benchmark_yield": 0.0167,
+        "yield": 0.0025
+      }
+    }
+  },
+  "raw": {
+    "errorcode": 0,
+    "errormsg": "",
+    "result": {
+      "table": {
+        "2023-06": {
+          "1": {
+            "benchmark_yield": 0.0167,
+            "yield": 0.0025
+          },
+          "3": {
+            "yield": null,
+            "benchmark_yield": null
+          },
+          "6": {
+            "yield": null,
+            "benchmark_yield": null
+          },
+          "12": {
+            "yield": null,
+            "benchmark_yield": null
+          }
+        }
+      },
+      "chart": {
+        "2023-06": {
+          "benchmark_yield": 0.0167,
+          "yield": 0.0025
+        }
+      }
+    }
+  }
+}

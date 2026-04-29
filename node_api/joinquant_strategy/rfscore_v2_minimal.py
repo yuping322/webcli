@@ -1,0 +1,1 @@
+../../strategies/joinquant_strategy/rfscore_v2_minimal.py

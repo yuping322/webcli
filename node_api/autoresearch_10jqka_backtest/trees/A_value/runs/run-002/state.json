@@ -1,0 +1,110 @@
+{
+  "current_iter": 66,
+  "champion_score": -0.24934667935666174,
+  "champion_robust_score": 0.30366629590639965,
+  "consecutive_failures": 0,
+  "last_update": "2026-04-22T18:21:53.934532",
+  "objective_version": "v4_tree_profile",
+  "seed_name": "价值树",
+  "search_mode": "tree_profile",
+  "phase": "fine_search",
+  "direction_status": "ACTIVE",
+  "direction_reason": "recent_6m / recent_12m 均未明显弱于 baseline",
+  "champion_metrics": {
+    "annual_return": 0.0551284188308796,
+    "max_drawdown": 0.17,
+    "sortino": 0.0,
+    "information_ratio": 0.0,
+    "win_rate": 0.533678756476684,
+    "trade_count": 169,
+    "sharpe": 0.3351627884313154,
+    "avg_holding_days": 5.0
+  },
+  "champion_windows": {
+    "recent_6m": {
+      "score": 1.151063829787234,
+      "annual_return": 2.0,
+      "max_drawdown": 0.18,
+      "sortino": 0.0,
+      "information_ratio": 0.0,
+      "win_rate": 0.5106382978723404,
+      "trade_count": 168,
+      "sharpe": 1.4172223004140523,
+      "avg_holding_days": 5.0
+    },
+    "recent_12m": {
+      "score": -0.24934667935666174,
+      "annual_return": 0.0551284188308796,
+      "max_drawdown": 0.17,
+      "sortino": 0.0,
+      "information_ratio": 0.0,
+      "win_rate": 0.533678756476684,
+      "trade_count": 169,
+      "sharpe": 0.3351627884313154,
+      "avg_holding_days": 5.0
+    },
+    "prior_12m": {
+      "score": -0.18745393021430942,
+      "annual_return": 0.0860074765352743,
+      "max_drawdown": 0.16,
+      "sortino": 0.0,
+      "information_ratio": 0.0,
+      "win_rate": 0.5128205128205128,
+      "trade_count": 146,
+      "sharpe": 0.47648778346588966,
+      "avg_holding_days": 5.0
+    },
+    "full_24m": {
+      "score": -0.22544411474769496,
+      "annual_return": 0.06525231629040684,
+      "max_drawdown": 0.16,
+      "sortino": 0.0,
+      "information_ratio": 0.0,
+      "win_rate": 0.522077922077922,
+      "trade_count": 147,
+      "sharpe": 0.3555741275545282,
+      "avg_holding_days": 5.0
+    }
+  },
+  "baseline_window_scores": {},
+  "baseline_metrics_by_window": {},
+  "stable_param_ranges": {
+    "takeProfit": {
+      "kind": "parameter",
+      "lower": 10,
+      "upper": 20,
+      "current": 15,
+      "tested": 2
+    },
+    "stopLoss": {
+      "kind": "parameter",
+      "lower": 5,
+      "upper": 9,
+      "current": 7,
+      "tested": 2
+    },
+    "trailingStopLoss": {
+      "kind": "parameter",
+      "lower": 3,
+      "upper": 7,
+      "current": 5,
+      "tested": 2
+    },
+    "maxPositions": {
+      "kind": "parameter",
+      "lower": 4,
+      "upper": 10,
+      "current": 4,
+      "tested": 4
+    }
+  },
+  "last_keep_reason": "robust_score 0.3037 > champion -0.1246 (diff=0.4283, relative=343.63%)",
+  "last_mutation_type": "replace_formula_condition",
+  "final_recommendation": "继续跟踪 champion，并优先在稳定参数带内微调。",
+  "stop_reason": "",
+  "tree_profile": {
+    "tree_id": "A_value",
+    "run_id": "run-002"
+  },
+  "param_penalty": 0.0
+}

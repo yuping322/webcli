@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "count": 1,
+  "trades": [
+    {
+      "trade_date": "2023-06-01 09:31:00",
+      "asset_code": "000001.SZ",
+      "stock_name": "平安银行",
+      "operation_type": "BUY",
+      "trade_price": 11.6116,
+      "trade_amount": 800,
+      "trade_value": 9289.279999999999,
+      "commissions": 5,
+      "pnl": null,
+      "source_algo_name": null,
+      "cost": null,
+      "margin": null
+    }
+  ],
+  "raw": {
+    "errorcode": 0,
+    "errormsg": "",
+    "result": {
+      "data": [
+        {
+          "trade_date": "2023-06-01 09:31:00",
+          "asset_code": "000001.SZ",
+          "stock_name": "平安银行",
+          "operation_type": "BUY",
+          "trade_price": 11.6116,
+          "trade_amount": 800,
+          "trade_value": 9289.279999999999,
+          "commissions": 5,
+          "pnl": null,
+          "source_algo_name": null,
+          "cost": null,
+          "margin": null
+        }
+      ],
+      "total": 1,
+      "message": ""
+    }
+  }
+}

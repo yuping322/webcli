@@ -1,0 +1,103 @@
+{
+  "name": "股东户数下降筹码集中策略",
+  "description": "筛选股东户数减少大于10%、机构持股上升的筹码集中股",
+  "formula": [
+    "非ST",
+    "股东户数报告期增长率小于-10%",
+    "机构持股占流通股比例增长值大于0"
+  ],
+  "daysForSaleStrategy": "4,8",
+  "startDate": "2024-01-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 6,
+  "dailyBuyCount": 2,
+  "takeProfit": 25,
+  "stopLoss": 12,
+  "trailingStopLoss": 8,
+  "seed_metadata": {
+    "core_formula": [
+      "非ST",
+      "股东户数报告期增长率小于-10%",
+      "机构持股占流通股比例增长值大于0"
+    ],
+    "locked_formula": [
+      "非ST"
+    ],
+    "forbidden_formula": [],
+    "parameter_priors": {
+      "maxPositions": {
+        "type": "discrete",
+        "values": [
+          3,
+          5,
+          8,
+          10
+        ],
+        "preferred": 6
+      },
+      "takeProfit": {
+        "type": "range",
+        "min": 15,
+        "max": 30,
+        "step": 5,
+        "preferred": 25
+      },
+      "stopLoss": {
+        "type": "range",
+        "min": 7,
+        "max": 12,
+        "step": 1,
+        "preferred": 12
+      },
+      "trailingStopLoss": {
+        "type": "range",
+        "min": 3,
+        "max": 8,
+        "step": 1,
+        "preferred": 8
+      }
+    },
+    "expected_holding_profile": "medium_term",
+    "expected_position_range": [
+      4,
+      9
+    ],
+    "recency_weight_profile": {
+      "recent6m": 0.4,
+      "recent12m": 0.4,
+      "prior12m": 0.15,
+      "full24m": 0.05
+    }
+  },
+  "tree_tags": [
+    "fund_flow"
+  ],
+  "search_hints": {
+    "coarse_step_sizes": {
+      "growth_rates": 5,
+      "profitability": 2,
+      "valuation": 10,
+      "turnover": 1
+    },
+    "fine_step_sizes": {
+      "growth_rates": 2,
+      "profitability": 1,
+      "valuation": 5,
+      "turnover": 0.5
+    },
+    "avoid_extreme_values": {
+      "maxPositions": {
+        "min": 4,
+        "max": 12
+      },
+      "takeProfit": {
+        "min": 10,
+        "max": 35
+      },
+      "stopLoss": {
+        "min": 5,
+        "max": 15
+      }
+    }
+  }
+}

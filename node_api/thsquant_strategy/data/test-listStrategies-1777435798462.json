@@ -1,0 +1,9 @@
+{
+  "success": false,
+  "count": 0,
+  "strategies": [],
+  "raw": {
+    "raw": "callback({\"errorcode\":0,\"errormsg\":\"\",\"result\":{\"strategys\":[{\"algo_id\":\"69cf985358734f6983e5af20\",\"algo_name\":\"test_bar_verify_20260403_20230601~20230602_6694\",\"config\":[],\"modified\":\"2026-04-03 18:37:07\",\"backtest_id\":\"69cf985404f2145508d45c34\",\"algonote\":\"\",\"backtest_number\":1,\"running_number\":0,\"source\":\"CLOUD\",\"stock_market\":\"STOCK\",\"new_flag\":true,\"folder_id\":-1},{\"algo_id\":\"69cf94b34c3a9c91a939afbb\",\"algo_name\":\"fake_weak_log_20260403_20230601~20230602_8742\",\"config\":[],\"modified\":\"2026-0",
+    "parseError": "Unexpected token 'c', \"callback({\"... is not valid JSON"
+  }
+}

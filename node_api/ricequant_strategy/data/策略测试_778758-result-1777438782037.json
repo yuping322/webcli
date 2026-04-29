@@ -1,0 +1,55 @@
+{
+  "capturedAt": "2026-04-29T04:59:42.037Z",
+  "notebookUrl": "https://www.ricequant.com/research/user/user_497381/notebooks/%E7%AD%96%E7%95%A5%E6%B5%8B%E8%AF%95_778758_20260429_125938.ipynb",
+  "notebookPath": "策略测试_778758_20260429_125938.ipynb",
+  "kernelId": "f4a5d98d-b88b-4b5f-8e8a-4881cc360c24",
+  "sessionId": "c1607629-f3e0-4aa1-8f03-dc4d1ac2451d",
+  "appendedCellIndex": 0,
+  "managedCellIndex": 0,
+  "mode": "partial",
+  "targetCellIndices": [
+    0
+  ],
+  "notebookMetadata": {
+    "name": "策略测试_778758_20260429_125938.ipynb",
+    "path": "策略测试_778758_20260429_125938.ipynb",
+    "last_modified": "2026-04-29T04:59:43.756579Z",
+    "created": "2026-04-29T04:59:43.757579Z",
+    "content": null,
+    "format": null,
+    "mimetype": null,
+    "size": 2522,
+    "writable": true,
+    "type": "notebook"
+  },
+  "executions": [
+    {
+      "cellIndex": 0,
+      "source": "\nimport json\nimport pandas as pd\nfrom datetime import datetime, timedelta\n\ndef _normalize_symbol(symbol):\n    if not symbol:\n        return symbol\n    symbol = str(symbol).strip()\n    if '.' not in symbol:\n        if symbol.startswith('6'):\n            symbol = symbol + '.XSHG'\n        elif symbol.startswith(('0', '3')):\n            symbol = symbol + '.XSHE'\n    return symbol\n\ndef _to_json_result(data, columns=None, shape=None):\n    result = {\"data\": data}\n    if columns:\n        result[\"columns\"] = columns\n    if shape:\n        result[\"shape\"] = shape\n    return result\n\nfunction_name = \"get_index_components\"\n_func_kwargs = {\"index_symbol\":\"000300.XSHG\"}\n\n_result = None\n_error = None\n\ntry:\n\nindex_symbol = kwargs.get('index_symbol', '000300.XSHG')\nstocks = index_components(index_symbol)\n_result = {{\"data\": stocks, \"count\": len(stocks)}}\n\nexcept Exception as e:\n    _error = str(e)\n\nif _error:\n    print(json.dumps({\"error\": _error, \"function\": function_name}))\nelse:\n    print(json.dumps(_result, ensure_ascii=False, default=str))\n",
+      "msgId": "0c43fc2a79744d45bd9d0e0e29620dbd",
+      "websocketSessionId": "5c88852a1acd46b0882b77a00027728c",
+      "executionCount": 1,
+      "status": "error",
+      "textOutput": "IndentationError: expected an indented block (<ipython-input-1-dac0543323ff>, line 32)",
+      "outputs": [
+        {
+          "output_type": "error",
+          "ename": "IndentationError",
+          "evalue": "expected an indented block (<ipython-input-1-dac0543323ff>, line 32)",
+          "traceback": [
+            "\u001b[0;36m  File \u001b[0;32m\"<ipython-input-1-dac0543323ff>\"\u001b[0;36m, line \u001b[0;32m32\u001b[0m\n\u001b[0;31m    index_symbol = kwargs.get('index_symbol', '000300.XSHG')\u001b[0m\n\u001b[0m               ^\u001b[0m\n\u001b[0;31mIndentationError\u001b[0m\u001b[0;31m:\u001b[0m expected an indented block\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "newNotebookCreated": true,
+  "reuseNotebook": false,
+  "strategyBaseName": "策略测试_778758",
+  "shutdownResult": {
+    "success": false,
+    "sessionId": "c1607629-f3e0-4aa1-8f03-dc4d1ac2451d",
+    "error": "接口未返回 JSON https://www.ricequant.com/research/user/user_497381/api/sessions/c1607629-f3e0-4aa1-8f03-dc4d1ac2451d: "
+  },
+  "autoShutdown": true
+}

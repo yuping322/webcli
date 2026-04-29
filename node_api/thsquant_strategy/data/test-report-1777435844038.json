@@ -1,0 +1,2056 @@
+{
+  "timestamp": "2026-04-29T04:10:44.038Z",
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "name": "checkLogin",
+      "success": true,
+      "result": {
+        "success": true,
+        "logged": true,
+        "userId": "772028948",
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "algorithm_quota": 3,
+            "auto_simu": 0,
+            "metal_enable": false,
+            "third_parties": "",
+            "backtest_analysis": 0,
+            "inner": 0,
+            "simulate_quota": 5,
+            "backtest_monitor_quota": 10,
+            "name_server_quota": 0,
+            "sfactor_quota": 3,
+            "jupyter_cron": "crontabs",
+            "dash_server_quota": 0,
+            "cpu_request": 0,
+            "auto_enable": 0,
+            "cpu_quota": 2,
+            "vip": false,
+            "sfactor_monitor_quota": 3,
+            "inactive_limit": 0,
+            "tick_enable": false,
+            "sklearn_enable": 0,
+            "disk_quota": 1024,
+            "forex_enable": false,
+            "memory_quota": 2048,
+            "image_spec": "",
+            "vip_apis": [],
+            "download_quota": 50,
+            "user_id": "772028948",
+            "memory_request": 0,
+            "node_selector": "",
+            "factor_num_quota": 5,
+            "sfactor_enable": 1,
+            "research_age": 24,
+            "auto_trade": false,
+            "factor_group_quota": 3,
+            "terminals_enable": false,
+            "jupyter_share": "",
+            "broker_quota": 3
+          }
+        }
+      }
+    },
+    {
+      "name": "listStrategies",
+      "success": true,
+      "result": {
+        "success": true,
+        "count": 65,
+        "strategies": [
+          {
+            "id": "69cf985358734f6983e5af20",
+            "name": "test_bar_verify_20260403_20230601~20230602_6694",
+            "backtestCount": 1
+          },
+          {
+            "id": "69cf94b34c3a9c91a939afbb",
+            "name": "fake_weak_log_20260403_20230601~20230602_8742",
+            "backtestCount": 1
+          },
+          {
+            "id": "69cf900249e6c6488122aaa1",
+            "name": "fake_weak_simple_20260403_20230601~20230605_7522",
+            "backtestCount": 1
+          },
+          {
+            "id": "69cf868fad2a7960ca33be02",
+            "name": "fake_weak_opt_20260403_20230601~20230605_7505",
+            "backtestCount": 1
+          },
+          {
+            "id": "69cf7bc73d1ca464df041c0f",
+            "name": "fake_weak_final_20260403_20230601~20230630_9144",
+            "backtestCount": 1
+          }
+        ],
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "strategys": [
+              {
+                "algo_id": "69cf985358734f6983e5af20",
+                "algo_name": "test_bar_verify_20260403_20230601~20230602_6694",
+                "config": [],
+                "modified": "2026-04-03 18:37:07",
+                "backtest_id": "69cf985404f2145508d45c34",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": true,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf94b34c3a9c91a939afbb",
+                "algo_name": "fake_weak_log_20260403_20230601~20230602_8742",
+                "config": [],
+                "modified": "2026-04-03 18:21:39",
+                "backtest_id": "69cf94b3ad2a7960ca33be2d",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf900249e6c6488122aaa1",
+                "algo_name": "fake_weak_simple_20260403_20230601~20230605_7522",
+                "config": [],
+                "modified": "2026-04-03 18:01:38",
+                "backtest_id": "69cf9002ace95e7c2472ceeb",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf868fad2a7960ca33be02",
+                "algo_name": "fake_weak_opt_20260403_20230601~20230605_7505",
+                "config": [],
+                "modified": "2026-04-03 17:21:19",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf7bc73d1ca464df041c0f",
+                "algo_name": "fake_weak_final_20260403_20230601~20230630_9144",
+                "config": [],
+                "modified": "2026-04-03 16:35:19",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf630f5faefd5a48632a33",
+                "algo_name": "rfscore7_pb10_ths_v13_20260403_20230101~20241231_9940",
+                "config": [],
+                "modified": "2026-04-03 14:49:50",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf4a9b6eaceb25a9afdddd",
+                "algo_name": "fake_weak_final_20260403_20230601~20230630_1145",
+                "config": [],
+                "modified": "2026-04-03 13:05:31",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf4526de4169928c08982d",
+                "algo_name": "test_bar2_20260403_20230601~20230602_4102",
+                "config": [],
+                "modified": "2026-04-03 12:42:14",
+                "backtest_id": "69cf452641e36e74f00ecee5",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf43e5df74a568a377efab",
+                "algo_name": "test_ultra_20260403_20230601~20230605_2921",
+                "config": [],
+                "modified": "2026-04-03 12:36:53",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf435f6a4ddf760d15cff1",
+                "algo_name": "fake_weak_debug_20260403_20230601~20230605_8474",
+                "config": [],
+                "modified": "2026-04-03 12:34:39",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf432e2a27324a80b44d5f",
+                "algo_name": "rfscore7_pb10_ths_v12_20260403_20230101~20241231_9568",
+                "config": [],
+                "modified": "2026-04-03 12:33:50",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf43087d805052373c7b0e",
+                "algo_name": "rfscore7_pb10_ths_v11_20260403_20230101~20241231_1916",
+                "config": [],
+                "modified": "2026-04-03 12:33:12",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf4268dce60350e93664cc",
+                "algo_name": "fake_weak_final_20260403_20230601~20230630_1678",
+                "config": [],
+                "modified": "2026-04-03 12:30:32",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf423a6a4ddf760d15cfef",
+                "algo_name": "test_bar_20260403_20230601~20230605_6462",
+                "config": [],
+                "modified": "2026-04-03 12:29:46",
+                "backtest_id": "69cf423b3d1ca464df041b53",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf42093d1ca464df041b52",
+                "algo_name": "test_order_20260403_20230601~20230605_6654",
+                "config": [],
+                "modified": "2026-04-03 12:28:57",
+                "backtest_id": "69cf4209df74a568a377efa2",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf41cd58734f6983e5ae0d",
+                "algo_name": "test_min_20260403_20230601~20230605_7449",
+                "config": [],
+                "modified": "2026-04-03 12:27:57",
+                "backtest_id": "69cf41ce5faefd5a486329e2",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf41c27d805052373c7b0a",
+                "algo_name": "ma_strategy_test_20260403_20230601~20230605_5666",
+                "config": [],
+                "modified": "2026-04-03 12:27:46",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf41ad49e6c6488122a9a4",
+                "algo_name": "rfscore7_pb10_ths_v10_20260403_20230101~20241231_5049",
+                "config": [],
+                "modified": "2026-04-03 12:27:25",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf41a711f774471117eade",
+                "algo_name": "test_attr_20260403_20230601~20230605_8914",
+                "config": [],
+                "modified": "2026-04-03 12:27:19",
+                "backtest_id": "69cf41a73d1ca464df041b4f",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf417face95e7c2472cdfd",
+                "algo_name": "test_handle_20260403_20230601~20230605_8749",
+                "config": [],
+                "modified": "2026-04-03 12:26:39",
+                "backtest_id": "69cf417f49e6c6488122a9a2",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf405f4c3a9c91a939aeba",
+                "algo_name": "rfscore7_pb10_ths_v9_20260403_20230101~20241231_0731",
+                "config": [],
+                "modified": "2026-04-03 12:21:51",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf3ffd04f2145508d45b16",
+                "algo_name": "test_simple_20260403_20230601~20230605_2614",
+                "config": [],
+                "modified": "2026-04-03 12:20:13",
+                "backtest_id": "69cf3ffd41e36e74f00eced7",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf3dcbdf74a568a377ef9e",
+                "algo_name": "test_api_20260403_20230601~20230605_1167",
+                "config": [],
+                "modified": "2026-04-03 12:10:51",
+                "backtest_id": "69cf3dcc49e6c6488122a999",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf3d904c3a9c91a939aeb2",
+                "algo_name": "rfscore7_pb10_ths_v8_20260403_20230101~20241231_1125",
+                "config": [],
+                "modified": "2026-04-03 12:09:52",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf39606eaceb25a9afdd9c",
+                "algo_name": "rfscore7_pb10_ths_v7_20260403_20230101~20241231_0274",
+                "config": [],
+                "modified": "2026-04-03 11:52:00",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf381e04f2145508d45afc",
+                "algo_name": "fake_weak_test_20260403_20230601~20230630_7814",
+                "config": [],
+                "modified": "2026-04-03 11:46:38",
+                "backtest_id": "69cf381e41e36e74f00ecebf",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf34965faefd5a486329b6",
+                "algo_name": "rfscore7_pb10_ths_v6_20260403_20230101~20241231_3865",
+                "config": [],
+                "modified": "2026-04-03 11:31:34",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf3346e59bf474912b891b",
+                "algo_name": "rfscore7_pb10_ths_v5_20260403_20230101~20241231_7909",
+                "config": [],
+                "modified": "2026-04-03 11:25:58",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf31fb5faefd5a486329b0",
+                "algo_name": "rfscore7_pb10_ths_v4_20260403_20230101~20241231_6612",
+                "config": [],
+                "modified": "2026-04-03 11:20:27",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf308711f774471117eab8",
+                "algo_name": "rfscore7_pb10_ths_v3_20260403_20230101~20241231_4355",
+                "config": [],
+                "modified": "2026-04-03 11:14:15",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf30815308b76d8603c0d4",
+                "algo_name": "fake_weak_final_20260403_20230101~20241231_9276",
+                "config": [],
+                "modified": "2026-04-03 11:14:09",
+                "backtest_id": "69cf3082ad2a7960ca33bd1a",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf3055df74a568a377ef7b",
+                "algo_name": "fake_weak_ths_test",
+                "config": [],
+                "modified": "2026-04-03 11:13:25",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2f4211f774471117eab3",
+                "algo_name": "test_debug5",
+                "config": [],
+                "modified": "2026-04-03 11:08:49",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2f0d5faefd5a486329a6",
+                "algo_name": "test_debug4",
+                "config": [],
+                "modified": "2026-04-03 11:07:57",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2f0149e6c6488122a971",
+                "algo_name": "rfscore7_pb10_ths_v2_20260403_20230101~20241231_4988",
+                "config": [],
+                "modified": "2026-04-03 11:07:45",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2e594c3a9c91a939ae90",
+                "algo_name": "test_direct3",
+                "config": [],
+                "modified": "2026-04-03 11:04:57",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2df12a27324a80b44d2c",
+                "algo_name": "test_direct2",
+                "config": [],
+                "modified": "2026-04-03 11:03:13",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2d52df74a568a377ef6e",
+                "algo_name": "test_direct",
+                "config": [],
+                "modified": "2026-04-03 11:00:34",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2cc84c3a9c91a939ae8a",
+                "algo_name": "rfscore7_pb10_ths_20260403_20230101~20241231_5468",
+                "config": [],
+                "modified": "2026-04-03 10:58:16",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2b53e59bf474912b88fa",
+                "algo_name": "test_debug",
+                "config": [],
+                "modified": "2026-04-03 10:52:03",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2b356eaceb25a9afdd7d",
+                "algo_name": "test",
+                "config": [],
+                "modified": "2026-04-03 10:51:33",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2b22de4169928c0897e9",
+                "algo_name": "fake_weak_test3",
+                "config": [],
+                "modified": "2026-04-03 10:51:14",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2b1c6a4ddf760d15cfb9",
+                "algo_name": "fake_weak_test2",
+                "config": [],
+                "modified": "2026-04-03 10:51:08",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2b104c3a9c91a939ae81",
+                "algo_name": "state_router_v1_20260403_20220101~20241231_5556",
+                "config": [],
+                "modified": "2026-04-03 10:50:56",
+                "backtest_id": "69cf2b106eaceb25a9afdd7b",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2b013d1ca464df041b13",
+                "algo_name": "fake_weak_ths",
+                "config": [],
+                "modified": "2026-04-03 10:50:41",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2afb11f774471117eaa4",
+                "algo_name": "test_simple",
+                "config": [],
+                "modified": "2026-04-03 10:50:35",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2a7c6eaceb25a9afdd7a",
+                "algo_name": "state_router_v1_20260403_20220101~20241231_7694",
+                "config": [],
+                "modified": "2026-04-03 10:48:28",
+                "backtest_id": "69cf2a7ca6c62b5faac9f2d6",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2a6e2a27324a80b44d26",
+                "algo_name": "fake_weak_final_20260403_20230101~20241231_3963",
+                "config": [],
+                "modified": "2026-04-03 10:48:14",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf2938e59bf474912b88f5",
+                "algo_name": "state_router_v1_20260403_20230101~20241231_3690",
+                "config": [],
+                "modified": "2026-04-03 10:43:04",
+                "backtest_id": "69cf29386a4ddf760d15cfb2",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf27ef04f2145508d45ac7",
+                "algo_name": "simple_ma_test_20260403_20240101~20240630_4706",
+                "config": [],
+                "modified": "2026-04-03 10:37:35",
+                "backtest_id": "69cf27eface95e7c2472cdaa",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf26c441e36e74f00ece8c",
+                "algo_name": "simple_ma_test_20260403_20240101~20240331_6147",
+                "config": [],
+                "modified": "2026-04-03 10:32:36",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf1d984c3a9c91a939ae50",
+                "algo_name": "test_check_result",
+                "config": [],
+                "modified": "2026-04-03 09:53:28",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf1d7f4c3a9c91a939ae4f",
+                "algo_name": "simple_ma_test_20260403_20240101~20240331",
+                "config": [],
+                "modified": "2026-04-03 09:53:03",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "69cf1d6b41e36e74f00ece73",
+                "algo_name": "test_auto_create_v1",
+                "config": [],
+                "modified": "2026-04-03 09:52:43",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67c935e607887b957629ad72",
+                "algo_name": "PSY交易策略",
+                "config": [],
+                "modified": "2026-04-02 15:53:31",
+                "backtest_id": "69ce207bace95e7c2472cbc7",
+                "algonote": "",
+                "backtest_number": 4,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67da5bb71d3a656411312359",
+                "algo_name": "高股息-小市值优选策略(副本)",
+                "config": [],
+                "modified": "2025-03-19 13:55:02",
+                "backtest_id": "67da5c372626dd7b856cd590",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67d91c5707887bfc5a2cae7d",
+                "algo_name": "112(副本)",
+                "config": [],
+                "modified": "2025-03-19 08:56:54",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67d8d13b14af672ef8850fd0",
+                "algo_name": "tt",
+                "config": [],
+                "modified": "2025-03-18 09:59:00",
+                "backtest_id": "67d8d22a1d10da749f9c8685",
+                "algonote": "",
+                "backtest_number": 2,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67c939922626dd4214718b7a",
+                "algo_name": "三因子选股模型",
+                "config": [],
+                "modified": "2025-03-06 13:59:44",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67c90a8a1544e184b67ed697",
+                "algo_name": "SAR交易策略",
+                "config": [],
+                "modified": "2025-03-06 10:39:05",
+                "backtest_id": "67c90a976aada88ead2d4d33",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67c905a61544e184b67ed690",
+                "algo_name": "多因子alpha",
+                "config": [],
+                "modified": "2025-03-06 10:18:13",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67c8ff700f7cad1155d115a7",
+                "algo_name": "彼得林奇PEG价值选股策略",
+                "config": [],
+                "modified": "2025-03-06 09:59:42",
+                "backtest_id": "67c9016bd6aa7c457a87975e",
+                "algonote": "",
+                "backtest_number": 2,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67c81be1e57bbe251ebdb749",
+                "algo_name": "MACD交易策略",
+                "config": [],
+                "modified": "2025-03-05 17:40:47",
+                "backtest_id": "67c81c066aada88ead2d4b1d",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67c81b1909b3e32628f49240",
+                "algo_name": "222",
+                "config": [],
+                "modified": "2025-03-05 17:37:29",
+                "backtest_id": false,
+                "algonote": "",
+                "backtest_number": 0,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              },
+              {
+                "algo_id": "67c819251d10da308ef50099",
+                "algo_name": "ff",
+                "config": [],
+                "modified": "2025-03-05 17:36:11",
+                "backtest_id": "67c8198c0f7cad1155d113b9",
+                "algonote": "",
+                "backtest_number": 1,
+                "running_number": 0,
+                "source": "CLOUD",
+                "stock_market": "STOCK",
+                "new_flag": false,
+                "folder_id": -1
+              }
+            ],
+            "folders": []
+          }
+        }
+      }
+    },
+    {
+      "name": "getBacktestInfo",
+      "success": true,
+      "result": {
+        "success": true,
+        "info": {
+          "modified_by": "hxquantdclient",
+          "stop_run_time": "2026-04-03T12:29:47",
+          "algo_gen_method": "MANUAL",
+          "code": "# Test with handle_bar\nfrom mindgo_api import *\n\n\ndef init(context):\n    set_benchmark(\"000300.SH\")\n    context.stock = \"000001.SZ\"\n\n\ndef handle_bar(context, bar_dict):\n    log.info(\"HANDLE_BAR CALLED\")\n    stock = context.stock\n    if stock in bar_dict:\n        log.info(\"Stock in bar_dict: \" + stock)\n        log.info(\"Close: \" + str(bar_dict[stock].close))\n    position = context.portfolio.positions.get(stock)\n    if not position:\n        order_target_percent(stock, 0.1)\n        log.info(\"ORDER SENT: \" + stock)\n",
+          "algo_name": "test_bar_20260403_20230601~20230605_6462",
+          "simu_on": false,
+          "capital_base": 100000,
+          "run_env": "py35",
+          "algo_id": "69cf423a6a4ddf760d15cfef",
+          "status": "SUCCESS",
+          "frequency": "DAILY",
+          "modified": "2026-04-03T12:29:47",
+          "progress": 1,
+          "_id": "69cf423b3d1ca464df041b53",
+          "start_run_time": "2026-04-03T12:29:47",
+          "style": "NORMAL",
+          "benchmark": "000300.SH",
+          "begin_date": "2023-06-01",
+          "created": "2026-04-03T12:29:47",
+          "stock_market": "STOCK",
+          "inner": false,
+          "name": "test_bar_20260403_20230601~20230605_6462",
+          "end_date": "2023-06-05"
+        },
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "modified_by": "hxquantdclient",
+            "stop_run_time": "2026-04-03T12:29:47",
+            "algo_gen_method": "MANUAL",
+            "code": "# Test with handle_bar\nfrom mindgo_api import *\n\n\ndef init(context):\n    set_benchmark(\"000300.SH\")\n    context.stock = \"000001.SZ\"\n\n\ndef handle_bar(context, bar_dict):\n    log.info(\"HANDLE_BAR CALLED\")\n    stock = context.stock\n    if stock in bar_dict:\n        log.info(\"Stock in bar_dict: \" + stock)\n        log.info(\"Close: \" + str(bar_dict[stock].close))\n    position = context.portfolio.positions.get(stock)\n    if not position:\n        order_target_percent(stock, 0.1)\n        log.info(\"ORDER SENT: \" + stock)\n",
+            "algo_name": "test_bar_20260403_20230601~20230605_6462",
+            "simu_on": false,
+            "capital_base": 100000,
+            "run_env": "py35",
+            "algo_id": "69cf423a6a4ddf760d15cfef",
+            "status": "SUCCESS",
+            "frequency": "DAILY",
+            "modified": "2026-04-03T12:29:47",
+            "progress": 1,
+            "_id": "69cf423b3d1ca464df041b53",
+            "start_run_time": "2026-04-03T12:29:47",
+            "style": "NORMAL",
+            "benchmark": "000300.SH",
+            "begin_date": "2023-06-01",
+            "created": "2026-04-03T12:29:47",
+            "stock_market": "STOCK",
+            "inner": false,
+            "name": "test_bar_20260403_20230601~20230605_6462",
+            "end_date": "2023-06-05"
+          }
+        }
+      }
+    },
+    {
+      "name": "getBacktestDetail",
+      "success": true,
+      "result": {
+        "success": true,
+        "hasData": true,
+        "keys": [
+          "performance",
+          "profit",
+          "is_collection"
+        ],
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "performance": {
+              "win_rate": 0.3332,
+              "sortino": 1.7863,
+              "trade_winrate": null,
+              "progress": 1,
+              "benchmark_win_rate": 0.3333,
+              "drawdown_more": "20230531",
+              "drawdown_most": "20230531",
+              "beta": 0.1624,
+              "benchmark_annual_yield": 1.7094,
+              "annual_yield": 0.2148,
+              "max_drawdown": 0.0002,
+              "sharpe_ratio": 7.3383,
+              "yield": 0.0023,
+              "downside_risk": 0.1092,
+              "alpha": -0.0793,
+              "tracking_error": 0.1044,
+              "information_ratio": -7.7722,
+              "volatility": 0.0266,
+              "benchmark_yield": 0.012
+            },
+            "profit": {
+              "total": 4,
+              "list": {
+                "20230531": {
+                  "profit_and_loss": 0,
+                  "log_benchmark_profit": 0,
+                  "algo_profit": 0,
+                  "log_algo_profit": 0,
+                  "trade_record": [],
+                  "excess_income": 0,
+                  "max_drawdown": 0,
+                  "benchmark_profit": 0,
+                  "log_excess_income": 0,
+                  "total_asset_value": 100000
+                },
+                "20230601": {
+                  "profit_and_loss": -0.000223,
+                  "log_excess_income": -0.002412,
+                  "log_benchmark_profit": 0.002189,
+                  "algo_profit": -0.000223,
+                  "benchmark_profit": 0.002191,
+                  "excess_income": -0.002409,
+                  "trade_record": {
+                    "BUY": 9289.279999999999
+                  },
+                  "log_algo_profit": -0.000223,
+                  "total_asset_value": 99977.72,
+                  "max_drawdown": -0.000223
+                },
+                "20230602": {
+                  "profit_and_loss": 0.002721,
+                  "log_excess_income": -0.01403,
+                  "log_benchmark_profit": 0.016524,
+                  "algo_profit": 0.002497,
+                  "benchmark_profit": 0.016662,
+                  "excess_income": -0.013932,
+                  "trade_record": [],
+                  "log_algo_profit": 0.002494,
+                  "total_asset_value": 100249.72,
+                  "max_drawdown": 0
+                },
+                "20230605": {
+                  "profit_and_loss": -0.00016,
+                  "log_excess_income": -0.009626,
+                  "log_benchmark_profit": 0.011961,
+                  "algo_profit": 0.002337,
+                  "benchmark_profit": 0.012032,
+                  "excess_income": -0.00958,
+                  "trade_record": [],
+                  "log_algo_profit": 0.002334,
+                  "total_asset_value": 100233.72,
+                  "max_drawdown": -0.00016
+                }
+              }
+            },
+            "is_collection": false
+          }
+        }
+      }
+    },
+    {
+      "name": "getBacktestPerformance",
+      "success": true,
+      "result": {
+        "success": true,
+        "performance": {
+          "win_rate": 0.3332,
+          "sortino": 1.7863,
+          "trade_winrate": null,
+          "progress": 1,
+          "benchmark_win_rate": 0.3333,
+          "drawdown_more": "20230531",
+          "drawdown_most": "20230531",
+          "beta": 0.1624,
+          "benchmark_annual_yield": 1.7094,
+          "annual_yield": 0.2148,
+          "max_drawdown": 0.0002,
+          "sharpe_ratio": 7.3383,
+          "yield": 0.0023,
+          "downside_risk": 0.1092,
+          "alpha": -0.0793,
+          "tracking_error": 0.1044,
+          "information_ratio": -7.7722,
+          "volatility": 0.0266,
+          "benchmark_yield": 0.012
+        },
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "win_rate": 0.3332,
+            "sortino": 1.7863,
+            "trade_winrate": null,
+            "progress": 1,
+            "benchmark_win_rate": 0.3333,
+            "drawdown_more": "20230531",
+            "drawdown_most": "20230531",
+            "beta": 0.1624,
+            "benchmark_annual_yield": 1.7094,
+            "annual_yield": 0.2148,
+            "max_drawdown": 0.0002,
+            "sharpe_ratio": 7.3383,
+            "yield": 0.0023,
+            "downside_risk": 0.1092,
+            "alpha": -0.0793,
+            "tracking_error": 0.1044,
+            "information_ratio": -7.7722,
+            "volatility": 0.0266,
+            "benchmark_yield": 0.012
+          }
+        }
+      }
+    },
+    {
+      "name": "getTradeLog",
+      "success": true,
+      "result": {
+        "success": true,
+        "count": 1,
+        "trades": [
+          {
+            "trade_date": "2023-06-01 09:31:00",
+            "asset_code": "000001.SZ",
+            "stock_name": "平安银行",
+            "operation_type": "BUY",
+            "trade_price": 11.6116,
+            "trade_amount": 800,
+            "trade_value": 9289.279999999999,
+            "commissions": 5,
+            "pnl": null,
+            "source_algo_name": null,
+            "cost": null,
+            "margin": null
+          }
+        ],
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "data": [
+              {
+                "trade_date": "2023-06-01 09:31:00",
+                "asset_code": "000001.SZ",
+                "stock_name": "平安银行",
+                "operation_type": "BUY",
+                "trade_price": 11.6116,
+                "trade_amount": 800,
+                "trade_value": 9289.279999999999,
+                "commissions": 5,
+                "pnl": null,
+                "source_algo_name": null,
+                "cost": null,
+                "margin": null
+              }
+            ],
+            "total": 1,
+            "message": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "getBacktestLog",
+      "success": true,
+      "result": {
+        "success": true,
+        "count": 10,
+        "logs": [
+          {
+            "type": "INFO",
+            "time": "2026-04-03 12:29:47",
+            "value": "INFO :回测开始运行",
+            "now": "2026-04-03 12:29:47.165204"
+          },
+          {
+            "type": "INFO",
+            "time": "2026-04-03 12:29:47",
+            "value": "回测开始",
+            "now": "2026-04-03 12:29:47.224649"
+          },
+          {
+            "type": "INFO",
+            "time": "2023-06-01 09:31:00",
+            "value": "HANDLE_BAR CALLED",
+            "now": "2026-04-03 12:29:47.611728"
+          }
+        ],
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "total": 11,
+            "list": [
+              {
+                "type": "INFO",
+                "time": "2026-04-03 12:29:47",
+                "value": "INFO :回测开始运行",
+                "now": "2026-04-03 12:29:47.165204"
+              },
+              {
+                "type": "INFO",
+                "time": "2026-04-03 12:29:47",
+                "value": "回测开始",
+                "now": "2026-04-03 12:29:47.224649"
+              },
+              {
+                "type": "INFO",
+                "time": "2023-06-01 09:31:00",
+                "value": "HANDLE_BAR CALLED",
+                "now": "2026-04-03 12:29:47.611728"
+              },
+              {
+                "type": "INFO",
+                "time": "2023-06-01 09:31:00",
+                "value": "ORDER SENT: 000001.SZ",
+                "now": "2026-04-03 12:29:47.616755"
+              },
+              {
+                "type": "INFO",
+                "time": "2023-06-02 09:31:00",
+                "value": "HANDLE_BAR CALLED",
+                "now": "2026-04-03 12:29:47.702070"
+              },
+              {
+                "type": "WARN",
+                "time": "2023-06-02 09:31:00",
+                "value": "000001.SZ 下单股数为0,订单无效.",
+                "now": "2026-04-03 12:29:47.702653"
+              },
+              {
+                "type": "INFO",
+                "time": "2023-06-02 09:31:00",
+                "value": "ORDER SENT: 000001.SZ",
+                "now": "2026-04-03 12:29:47.703060"
+              },
+              {
+                "type": "INFO",
+                "time": "2023-06-05 09:31:00",
+                "value": "HANDLE_BAR CALLED",
+                "now": "2026-04-03 12:29:47.711408"
+              },
+              {
+                "type": "WARN",
+                "time": "2023-06-05 09:31:00",
+                "value": "000001.SZ 下单股数为0,订单无效.",
+                "now": "2026-04-03 12:29:47.711988"
+              },
+              {
+                "type": "INFO",
+                "time": "2023-06-05 09:31:00",
+                "value": "ORDER SENT: 000001.SZ",
+                "now": "2026-04-03 12:29:47.712193"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "getDailyPositionGains",
+      "success": true,
+      "result": {
+        "success": true,
+        "count": 4,
+        "sample": [
+          {
+            "position_date": "2023-06-05T15:15:00",
+            "total_asset_value": 100233.72,
+            "ending_cash": 90705.72,
+            "profit_and_loss": 233.7199999999928,
+            "daily_position": [
+              {
+                "asset_code": "000001.SZ",
+                "stock_name": "平安银行",
+                "pos_amount": 800,
+                "pos_value": 9528,
+                "pos_create_date": 0,
+                "profit_and_loss": 233.720000000001,
+                "profit_and_loss_rate": 0,
+                "close_price": 11.91,
+                "cost_price": null,
+                "markup": -0.0016764459346185728,
+                "avg_price": 11.617849999999999,
+                "pos_type": "STOCK",
+                "pos_direction": null,
+                "margin": null
+              }
+            ]
+          },
+          {
+            "position_date": "2023-06-02T15:15:00",
+            "total_asset_value": 100249.72,
+            "ending_cash": 90705.72,
+            "profit_and_loss": 249.72000000000884,
+            "daily_position": [
+              {
+                "asset_code": "000001.SZ",
+                "stock_name": "平安银行",
+                "pos_amount": 800,
+                "pos_value": 9544,
+                "pos_create_date": 0,
+                "profit_and_loss": 249.72000000000065,
+                "profit_and_loss_rate": 0,
+                "close_price": 11.93,
+                "cost_price": null,
+                "markup": 0.029335634167385664,
+                "avg_price": 11.617849999999999,
+                "pos_type": "STOCK",
+                "pos_direction": null,
+                "margin": null
+              }
+            ]
+          }
+        ],
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "data": [
+              {
+                "position_date": "2023-06-05T15:15:00",
+                "total_asset_value": 100233.72,
+                "ending_cash": 90705.72,
+                "profit_and_loss": 233.7199999999928,
+                "daily_position": [
+                  {
+                    "asset_code": "000001.SZ",
+                    "stock_name": "平安银行",
+                    "pos_amount": 800,
+                    "pos_value": 9528,
+                    "pos_create_date": 0,
+                    "profit_and_loss": 233.720000000001,
+                    "profit_and_loss_rate": 0,
+                    "close_price": 11.91,
+                    "cost_price": null,
+                    "markup": -0.0016764459346185728,
+                    "avg_price": 11.617849999999999,
+                    "pos_type": "STOCK",
+                    "pos_direction": null,
+                    "margin": null
+                  }
+                ]
+              },
+              {
+                "position_date": "2023-06-02T15:15:00",
+                "total_asset_value": 100249.72,
+                "ending_cash": 90705.72,
+                "profit_and_loss": 249.72000000000884,
+                "daily_position": [
+                  {
+                    "asset_code": "000001.SZ",
+                    "stock_name": "平安银行",
+                    "pos_amount": 800,
+                    "pos_value": 9544,
+                    "pos_create_date": 0,
+                    "profit_and_loss": 249.72000000000065,
+                    "profit_and_loss_rate": 0,
+                    "close_price": 11.93,
+                    "cost_price": null,
+                    "markup": 0.029335634167385664,
+                    "avg_price": 11.617849999999999,
+                    "pos_type": "STOCK",
+                    "pos_direction": null,
+                    "margin": null
+                  }
+                ]
+              },
+              {
+                "position_date": "2023-06-01T15:15:00",
+                "total_asset_value": 99977.72,
+                "ending_cash": 90705.72,
+                "profit_and_loss": -22.279999999996747,
+                "daily_position": [
+                  {
+                    "asset_code": "000001.SZ",
+                    "stock_name": "平安银行",
+                    "pos_amount": 800,
+                    "pos_value": 9272,
+                    "pos_create_date": 0,
+                    "profit_and_loss": -22.279999999999234,
+                    "profit_and_loss_rate": 0,
+                    "close_price": 11.59,
+                    "cost_price": null,
+                    "markup": -0.000862068965517223,
+                    "avg_price": 11.617849999999999,
+                    "pos_type": "STOCK",
+                    "pos_direction": null,
+                    "margin": null
+                  }
+                ]
+              },
+              {
+                "position_date": "2023-05-31T15:30:00",
+                "total_asset_value": 100000,
+                "ending_cash": 100000,
+                "profit_and_loss": 0,
+                "daily_position": []
+              }
+            ],
+            "total": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "getBacktestSpecificInfo",
+      "success": true,
+      "result": {
+        "success": true,
+        "info": {
+          "table": {
+            "2023-06": {
+              "1": {
+                "benchmark_yield": 0.0167,
+                "yield": 0.0025
+              },
+              "3": {
+                "yield": null,
+                "benchmark_yield": null
+              },
+              "6": {
+                "yield": null,
+                "benchmark_yield": null
+              },
+              "12": {
+                "yield": null,
+                "benchmark_yield": null
+              }
+            }
+          },
+          "chart": {
+            "2023-06": {
+              "benchmark_yield": 0.0167,
+              "yield": 0.0025
+            }
+          }
+        },
+        "raw": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "table": {
+              "2023-06": {
+                "1": {
+                  "benchmark_yield": 0.0167,
+                  "yield": 0.0025
+                },
+                "3": {
+                  "yield": null,
+                  "benchmark_yield": null
+                },
+                "6": {
+                  "yield": null,
+                  "benchmark_yield": null
+                },
+                "12": {
+                  "yield": null,
+                  "benchmark_yield": null
+                }
+              }
+            },
+            "chart": {
+              "2023-06": {
+                "benchmark_yield": 0.0167,
+                "yield": 0.0025
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "getRiskAnalysis",
+      "success": true,
+      "result": {
+        "success": false,
+        "risk": "",
+        "raw": {
+          "errorcode": -404,
+          "errormsg": "参数设置错误",
+          "result": ""
+        }
+      }
+    },
+    {
+      "name": "pollBacktestStatus",
+      "success": true,
+      "result": {
+        "success": true,
+        "status": "SUCCESS",
+        "raw": {
+          "performance": {
+            "beta": 0.1624,
+            "information_ratio": -7.7722,
+            "sortino": 1.7863,
+            "benchmark_yield": 0.012,
+            "sharpe_ratio": 7.3383,
+            "alpha": -0.0793,
+            "win_rate": 0.3332,
+            "max_drawdown": 0.0002,
+            "volatility": 0.0266,
+            "benchmark_annual_yield": 1.7094,
+            "progress": 1,
+            "downside_risk": 0.1092,
+            "yield": 0.0023,
+            "annual_yield": 0.2148,
+            "tracking_error": 0.1044
+          },
+          "status": "SUCCESS",
+          "profit": {
+            "total": 4,
+            "list": {
+              "20230531": {
+                "log_algo_profit": 0,
+                "trade_record": {
+                  "sale": 0,
+                  "buy": 0
+                },
+                "profit_and_loss": 0,
+                "log_benchmark_profit": 0,
+                "total_asset_value": 100000,
+                "max_drawdown": 0,
+                "benchmark_profit": 0,
+                "algo_profit": 0,
+                "log_excess_income": 0,
+                "excess_income": 0
+              },
+              "20230601": {
+                "log_algo_profit": -0.00022282482360716906,
+                "trade_record": {
+                  "sale": 0,
+                  "buy": 0
+                },
+                "log_excess_income": -0.002411924925099544,
+                "profit_and_loss": -0.00022279999999998837,
+                "log_benchmark_profit": 0.002189100101492375,
+                "benchmark_profit": 0.0021914979304962453,
+                "algo_profit": -0.00022279999999998837,
+                "total_asset_value": 99977.72,
+                "excess_income": -0.0024090185712827283,
+                "max_drawdown": -0.00022279999999996747
+              },
+              "20230602": {
+                "log_algo_profit": 0.002494087177230447,
+                "trade_record": {
+                  "sale": 0,
+                  "buy": 0
+                },
+                "log_excess_income": -0.014030357853000674,
+                "profit_and_loss": 0.002720606151050454,
+                "log_benchmark_profit": 0.016524445030231122,
+                "benchmark_profit": 0.016661728808995604,
+                "algo_profit": 0.0024972000000000115,
+                "total_asset_value": 100249.72,
+                "excess_income": -0.013932391087042362,
+                "max_drawdown": 0
+              },
+              "20230605": {
+                "log_algo_profit": 0.0023344729962887704,
+                "trade_record": {
+                  "sale": 0,
+                  "buy": 0
+                },
+                "log_excess_income": -0.00962616685575366,
+                "profit_and_loss": -0.00015960144327585154,
+                "log_benchmark_profit": 0.01196063985204243,
+                "benchmark_profit": 0.01203245433499593,
+                "algo_profit": 0.0023372000000000115,
+                "total_asset_value": 100233.72,
+                "excess_income": -0.009579983619563581,
+                "max_drawdown": -0.00015960144327586967
+              }
+            }
+          },
+          "record": false,
+          "debug": false
+        }
+      }
+    },
+    {
+      "name": "getFullReport",
+      "success": true,
+      "result": {
+        "success": true,
+        "backtestId": "69cf423b3d1ca464df041b53",
+        "detail": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "performance": {
+              "win_rate": 0.3332,
+              "sortino": 1.7863,
+              "trade_winrate": null,
+              "progress": 1,
+              "benchmark_win_rate": 0.3333,
+              "drawdown_more": "20230531",
+              "drawdown_most": "20230531",
+              "beta": 0.1624,
+              "benchmark_annual_yield": 1.7094,
+              "annual_yield": 0.2148,
+              "max_drawdown": 0.0002,
+              "sharpe_ratio": 7.3383,
+              "yield": 0.0023,
+              "downside_risk": 0.1092,
+              "alpha": -0.0793,
+              "tracking_error": 0.1044,
+              "information_ratio": -7.7722,
+              "volatility": 0.0266,
+              "benchmark_yield": 0.012
+            },
+            "profit": {
+              "total": 4,
+              "list": {
+                "20230531": {
+                  "profit_and_loss": 0,
+                  "log_benchmark_profit": 0,
+                  "algo_profit": 0,
+                  "log_algo_profit": 0,
+                  "trade_record": [],
+                  "excess_income": 0,
+                  "max_drawdown": 0,
+                  "benchmark_profit": 0,
+                  "log_excess_income": 0,
+                  "total_asset_value": 100000
+                },
+                "20230601": {
+                  "profit_and_loss": -0.000223,
+                  "log_excess_income": -0.002412,
+                  "log_benchmark_profit": 0.002189,
+                  "algo_profit": -0.000223,
+                  "benchmark_profit": 0.002191,
+                  "excess_income": -0.002409,
+                  "trade_record": {
+                    "BUY": 9289.279999999999
+                  },
+                  "log_algo_profit": -0.000223,
+                  "total_asset_value": 99977.72,
+                  "max_drawdown": -0.000223
+                },
+                "20230602": {
+                  "profit_and_loss": 0.002721,
+                  "log_excess_income": -0.01403,
+                  "log_benchmark_profit": 0.016524,
+                  "algo_profit": 0.002497,
+                  "benchmark_profit": 0.016662,
+                  "excess_income": -0.013932,
+                  "trade_record": [],
+                  "log_algo_profit": 0.002494,
+                  "total_asset_value": 100249.72,
+                  "max_drawdown": 0
+                },
+                "20230605": {
+                  "profit_and_loss": -0.00016,
+                  "log_excess_income": -0.009626,
+                  "log_benchmark_profit": 0.011961,
+                  "algo_profit": 0.002337,
+                  "benchmark_profit": 0.012032,
+                  "excess_income": -0.00958,
+                  "trade_record": [],
+                  "log_algo_profit": 0.002334,
+                  "total_asset_value": 100233.72,
+                  "max_drawdown": -0.00016
+                }
+              }
+            },
+            "is_collection": false
+          }
+        },
+        "performance": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "win_rate": 0.3332,
+            "sortino": 1.7863,
+            "trade_winrate": null,
+            "progress": 1,
+            "benchmark_win_rate": 0.3333,
+            "drawdown_more": "20230531",
+            "drawdown_most": "20230531",
+            "beta": 0.1624,
+            "benchmark_annual_yield": 1.7094,
+            "annual_yield": 0.2148,
+            "max_drawdown": 0.0002,
+            "sharpe_ratio": 7.3383,
+            "yield": 0.0023,
+            "downside_risk": 0.1092,
+            "alpha": -0.0793,
+            "tracking_error": 0.1044,
+            "information_ratio": -7.7722,
+            "volatility": 0.0266,
+            "benchmark_yield": 0.012
+          }
+        },
+        "tradeLog": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "data": [
+              {
+                "trade_date": "2023-06-01 09:31:00",
+                "asset_code": "000001.SZ",
+                "stock_name": "平安银行",
+                "operation_type": "BUY",
+                "trade_price": 11.6116,
+                "trade_amount": 800,
+                "trade_value": 9289.279999999999,
+                "commissions": 5,
+                "pnl": null,
+                "source_algo_name": null,
+                "cost": null,
+                "margin": null
+              }
+            ],
+            "total": 1,
+            "message": ""
+          }
+        },
+        "backtestLog": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "total": 11,
+            "list": [
+              {
+                "value": "INFO :回测开始运行",
+                "type": "INFO",
+                "now": "2026-04-03 12:29:47.165204",
+                "time": "2026-04-03 12:29:47"
+              },
+              {
+                "value": "回测开始",
+                "type": "INFO",
+                "now": "2026-04-03 12:29:47.224649",
+                "time": "2026-04-03 12:29:47"
+              },
+              {
+                "value": "HANDLE_BAR CALLED",
+                "type": "INFO",
+                "now": "2026-04-03 12:29:47.611728",
+                "time": "2023-06-01 09:31:00"
+              },
+              {
+                "value": "ORDER SENT: 000001.SZ",
+                "type": "INFO",
+                "now": "2026-04-03 12:29:47.616755",
+                "time": "2023-06-01 09:31:00"
+              },
+              {
+                "value": "HANDLE_BAR CALLED",
+                "type": "INFO",
+                "now": "2026-04-03 12:29:47.702070",
+                "time": "2023-06-02 09:31:00"
+              },
+              {
+                "value": "000001.SZ 下单股数为0,订单无效.",
+                "type": "WARN",
+                "now": "2026-04-03 12:29:47.702653",
+                "time": "2023-06-02 09:31:00"
+              },
+              {
+                "value": "ORDER SENT: 000001.SZ",
+                "type": "INFO",
+                "now": "2026-04-03 12:29:47.703060",
+                "time": "2023-06-02 09:31:00"
+              },
+              {
+                "value": "HANDLE_BAR CALLED",
+                "type": "INFO",
+                "now": "2026-04-03 12:29:47.711408",
+                "time": "2023-06-05 09:31:00"
+              },
+              {
+                "value": "000001.SZ 下单股数为0,订单无效.",
+                "type": "WARN",
+                "now": "2026-04-03 12:29:47.711988",
+                "time": "2023-06-05 09:31:00"
+              },
+              {
+                "value": "ORDER SENT: 000001.SZ",
+                "type": "INFO",
+                "now": "2026-04-03 12:29:47.712193",
+                "time": "2023-06-05 09:31:00"
+              }
+            ]
+          }
+        },
+        "dailyGains": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "data": [
+              {
+                "position_date": "2023-06-05T15:15:00",
+                "total_asset_value": 100233.72,
+                "ending_cash": 90705.72,
+                "profit_and_loss": 233.7199999999928,
+                "daily_position": [
+                  {
+                    "asset_code": "000001.SZ",
+                    "stock_name": "平安银行",
+                    "pos_amount": 800,
+                    "pos_value": 9528,
+                    "pos_create_date": 0,
+                    "profit_and_loss": 233.720000000001,
+                    "profit_and_loss_rate": 0,
+                    "close_price": 11.91,
+                    "cost_price": null,
+                    "markup": -0.0016764459346185728,
+                    "avg_price": 11.617849999999999,
+                    "pos_type": "STOCK",
+                    "pos_direction": null,
+                    "margin": null
+                  }
+                ]
+              },
+              {
+                "position_date": "2023-06-02T15:15:00",
+                "total_asset_value": 100249.72,
+                "ending_cash": 90705.72,
+                "profit_and_loss": 249.72000000000884,
+                "daily_position": [
+                  {
+                    "asset_code": "000001.SZ",
+                    "stock_name": "平安银行",
+                    "pos_amount": 800,
+                    "pos_value": 9544,
+                    "pos_create_date": 0,
+                    "profit_and_loss": 249.72000000000065,
+                    "profit_and_loss_rate": 0,
+                    "close_price": 11.93,
+                    "cost_price": null,
+                    "markup": 0.029335634167385664,
+                    "avg_price": 11.617849999999999,
+                    "pos_type": "STOCK",
+                    "pos_direction": null,
+                    "margin": null
+                  }
+                ]
+              },
+              {
+                "position_date": "2023-06-01T15:15:00",
+                "total_asset_value": 99977.72,
+                "ending_cash": 90705.72,
+                "profit_and_loss": -22.279999999996747,
+                "daily_position": [
+                  {
+                    "asset_code": "000001.SZ",
+                    "stock_name": "平安银行",
+                    "pos_amount": 800,
+                    "pos_value": 9272,
+                    "pos_create_date": 0,
+                    "profit_and_loss": -22.279999999999234,
+                    "profit_and_loss_rate": 0,
+                    "close_price": 11.59,
+                    "cost_price": null,
+                    "markup": -0.000862068965517223,
+                    "avg_price": 11.617849999999999,
+                    "pos_type": "STOCK",
+                    "pos_direction": null,
+                    "margin": null
+                  }
+                ]
+              },
+              {
+                "position_date": "2023-05-31T15:30:00",
+                "total_asset_value": 100000,
+                "ending_cash": 100000,
+                "profit_and_loss": 0,
+                "daily_position": []
+              }
+            ],
+            "total": 4
+          }
+        },
+        "specificInfo": {
+          "errorcode": 0,
+          "errormsg": "",
+          "result": {
+            "table": {
+              "2023-06": {
+                "1": {
+                  "benchmark_yield": 0.0167,
+                  "yield": 0.0025
+                },
+                "3": {
+                  "yield": null,
+                  "benchmark_yield": null
+                },
+                "6": {
+                  "yield": null,
+                  "benchmark_yield": null
+                },
+                "12": {
+                  "yield": null,
+                  "benchmark_yield": null
+                }
+              }
+            },
+            "chart": {
+              "2023-06": {
+                "benchmark_yield": 0.0167,
+                "yield": 0.0025
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "getSessionInfo",
+      "success": true,
+      "result": {
+        "success": true,
+        "hasCookies": true,
+        "cookieCount": 25,
+        "timestamp": 1777435486831,
+        "age": 357206,
+        "cookieNames": [
+          "uid",
+          "_ga",
+          "_ga_KQBDS1VPQF",
+          "PHPSESSID",
+          "ta_random_userid",
+          "u_ukey",
+          "u_uver",
+          "u_dpass",
+          "u_did",
+          "u_ttype",
+          "ttype",
+          "ths_login_uname",
+          "user",
+          "userid",
+          "u_name",
+          "escapename",
+          "ticket",
+          "user_status",
+          "utk",
+          "sess_tk",
+          "cuc",
+          "v",
+          "v_c",
+          "QUANT_RESEARCH_SESSIONID",
+          "quantoken"
+        ]
+      }
+    }
+  ]
+}

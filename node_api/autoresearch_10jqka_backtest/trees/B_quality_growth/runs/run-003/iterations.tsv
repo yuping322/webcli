@@ -1,0 +1,153 @@
+iter	backtest_id	status	annual_return	max_drawdown	sharpe	score	decision	mutation	robust_score	recent6	recent12	prior12	full24	sensitivity	trade_count	complexity	reason
+0001		crash	0.0000	0.0000	0.0000	0.000000	crash	tree_run:run-003 round:1	0.000000	0.000000	0.000000	0.000000	0.000000	0.0000	0	8	BacktestFailedError: 回测失败 (exit=1)
+🧮 格式化策略参数...
+📝 提交给问财引擎的参数: {
+  "name": "质量成长树-run-003",
+  "description": "探索高质量成长机会 | Run run-003",
+  "query": "非ST，净资产收益率大于19%",
+  "start_date": "20251024",
+  "end_date": "20260422",
+  "stock_hold": 4,
+  "day_buy_stock_num": 2,
+  "upper_income": 20,
+  "lower_income": 10,
+  "fall_income": 6,
+  "period": "3,5",
+  "capital": "10000000",
+  "engine": "undefined"
+}
+
+🚀 正在提交10jqka问财回测...
+
+❌ 回测执行失败: fetch failed
+{"status":"error","error":"execution_failed","message":"fetch failed"}
+
+0002		crash	0.0000	0.0000	0.0000	0.000000	crash	tree_run:run-003 round:2	0.000000	0.000000	0.000000	0.000000	0.000000	0.0000	0	9	BacktestFailedError: 回测失败 (exit=1)
+🧮 格式化策略参数...
+📝 提交给问财引擎的参数: {
+  "name": "质量成长树-run-003",
+  "description": "探索高质量成长机会 | Run run-003",
+  "query": "非ST，净利润增长率大于20%，净资产收益率大于19%",
+  "start_date": "20251024",
+  "end_date": "20260422",
+  "stock_hold": 4,
+  "day_buy_stock_num": 2,
+  "upper_income": 20,
+  "lower_income": 10,
+  "fall_income": 6,
+  "period": "3,5",
+  "capital": "10000000",
+  "engine": "undefined"
+}
+
+🚀 正在提交10jqka问财回测...
+
+❌ 回测执行失败: fetch failed
+{"status":"error","error":"execution_failed","message":"fetch failed"}
+
+0003		crash	0.0000	0.0000	0.0000	0.000000	crash	tree_run:run-003 round:3	0.000000	0.000000	0.000000	0.000000	0.000000	0.0000	0	9	BacktestFailedError: 回测失败 (exit=1)
+🧮 格式化策略参数...
+📝 提交给问财引擎的参数: {
+  "name": "质量成长树-run-003",
+  "description": "探索高质量成长机会 | Run run-003",
+  "query": "非ST，净资产收益率大于19%，营业收入增长率大于15%",
+  "start_date": "20251024",
+  "end_date": "20260422",
+  "stock_hold": 4,
+  "day_buy_stock_num": 2,
+  "upper_income": 20,
+  "lower_income": 10,
+  "fall_income": 6,
+  "period": "3,5",
+  "capital": "10000000",
+  "engine": "undefined"
+}
+
+🚀 正在提交10jqka问财回测...
+
+❌ 回测执行失败: fetch failed
+{"status":"error","error":"execution_failed","message":"fetch failed"}
+
+0004		crash	0.0000	0.0000	0.0000	0.000000	crash	tree_run:run-003 round:4	0.000000	0.000000	0.000000	0.000000	0.000000	0.0000	0	9	BacktestFailedError: 回测失败 (exit=1)
+🧮 格式化策略参数...
+📝 提交给问财引擎的参数: {
+  "name": "质量成长树-run-003",
+  "description": "探索高质量成长机会 | Run run-003",
+  "query": "非ST，净资产收益率大于10%，营业收入增长率大于15%",
+  "start_date": "20251024",
+  "end_date": "20260422",
+  "stock_hold": 4,
+  "day_buy_stock_num": 2,
+  "upper_income": 20,
+  "lower_income": 10,
+  "fall_income": 6,
+  "period": "3,5",
+  "capital": "10000000",
+  "engine": "undefined"
+}
+
+🚀 正在提交10jqka问财回测...
+
+❌ 回测执行失败: fetch failed
+{"status":"error","error":"execution_failed","message":"fetch failed"}
+
+0005		crash	0.0000	0.0000	0.0000	0.000000	crash	tree_run:run-003 round:5	0.000000	0.000000	0.000000	0.000000	0.000000	0.0000	0	9	BacktestFailedError: 回测失败 (exit=1)
+🧮 格式化策略参数...
+📝 提交给问财引擎的参数: {
+  "name": "质量成长树-run-003",
+  "description": "探索高质量成长机会 | Run run-003",
+  "query": "非ST，净资产收益率大于8%，营业收入增长率大于15%",
+  "start_date": "20251024",
+  "end_date": "20260422",
+  "stock_hold": 4,
+  "day_buy_stock_num": 2,
+  "upper_income": 20,
+  "lower_income": 10,
+  "fall_income": 6,
+  "period": "3,5",
+  "capital": "10000000",
+  "engine": "undefined"
+}
+
+🚀 正在提交10jqka问财回测...
+
+❌ 回测执行失败: fetch failed
+{"status":"error","error":"execution_failed","message":"fetch failed"}
+
+0006		crash	0.0000	0.0000	0.0000	0.000000	crash	tree_run:run-003 round:6	0.000000	0.000000	0.000000	0.000000	0.000000	0.0000	0	9	BacktestFailedError: 回测失败 (exit=1)
+🧮 格式化策略参数...
+📝 提交给问财引擎的参数: {
+  "name": "质量成长树-run-003",
+  "description": "探索高质量成长机会 | Run run-003",
+  "query": "非ST，毛利率大于30%，营业收入增长率大于15%",
+  "start_date": "20251024",
+  "end_date": "20260422",
+  "stock_hold": 4,
+  "day_buy_stock_num": 2,
+  "upper_income": 20,
+  "lower_income": 10,
+  "fall_income": 6,
+  "period": "3,5",
+  "capital": "10000000",
+  "engine": "undefined"
+}
+
+🚀 正在提交10jqka问财回测...
+
+❌ 回测执行失败: fetch failed
+{"status":"error","error":"execution_failed","message":"fetch failed"}
+
+0007	jqka_1776858256011	ok	5.0000	0.0800	1.5664	1.159521	keep	tree_run:run-003 round:7 | [粗调阈值] 毛利率 30.0 → 34	1.210403	1.162632	1.159521	1.159227	1.158437	0.0000	450	9	first version, automatically champion
+0028		crash	0.0000	0.0000	0.0000	0.000000	crash	tree_run:run-003 round:28	0.000000	1.152000	1.150162	0.000000	0.000000	0.0004	0	9	BacktestFailedError: 回测失败 (exit=1)
+file:///Users/fengzhi/Downloads/git/testlixingren/skills/10jqka_backtest/paths.js:3
+<<<<<<< HEAD
+^^
+
+SyntaxError: Unexpected token '<<'
+    at compileSourceTextModule (node:internal/modules/esm/utils:344:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:106:18)
+    at #translate (node:internal/modules/esm/loader:534:12)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:581:27)
+
+Node.js v23.11.0
+

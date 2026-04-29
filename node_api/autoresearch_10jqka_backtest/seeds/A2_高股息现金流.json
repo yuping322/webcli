@@ -1,0 +1,105 @@
+{
+  "name": "高股息现金流价值策略",
+  "description": "筛选高股息且现金流健康的公司，适合震荡市和利率下行阶段",
+  "formula": [
+    "非ST",
+    "近两年股息率大于3%",
+    "经营活动产生的现金流量净额大于净利润",
+    "资产负债率小于60%"
+  ],
+  "daysForSaleStrategy": "5,10",
+  "startDate": "2024-01-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 8,
+  "dailyBuyCount": 2,
+  "takeProfit": 15,
+  "stopLoss": 8,
+  "trailingStopLoss": 5,
+  "wencai_url": "https://backtest.10jqka.com.cn/backtest/app.html#/strategybacktest?query=%E9%9D%9EST%EF%BC%8C%E8%BF%91%E4%B8%A4%E5%B9%B4%E8%82%A1%E6%81%AF%E7%8E%87%E5%A4%A7%E4%BA%8E3%25%EF%BC%8C%E7%BB%8F%E8%90%A5%E6%B4%BB%E5%8A%A8%E4%BA%A7%E7%94%9F%E7%9A%84%E7%8E%B0%E9%87%91%E6%B5%81%E9%87%8F%E5%87%80%E9%A2%9D%E5%A4%A7%E4%BA%8E%E5%87%80%E5%88%A9%E6%B6%A6%EF%BC%8C%E8%B5%84%E4%BA%A7%E8%B4%9F%E5%80%BA%E7%8E%87%E5%B0%8F%E4%BA%8E60%25&daysForSaleStrategy=5,10&startDate=2024-01-01&endDate=2026-04-10&stockHoldCount=8&dayBuyStockNum=2&upperIncome=15&lowerIncome=8&fallIncome=5&engine=online&capital=10000000",
+  "seed_metadata": {
+    "core_formula": [
+      "非ST",
+      "近两年股息率大于3%",
+      "经营活动产生的现金流量净额大于净利润"
+    ],
+    "locked_formula": [
+      "非ST"
+    ],
+    "forbidden_formula": [],
+    "parameter_priors": {
+      "maxPositions": {
+        "type": "discrete",
+        "values": [
+          3,
+          5,
+          8,
+          10
+        ],
+        "preferred": 8
+      },
+      "takeProfit": {
+        "type": "range",
+        "min": 15,
+        "max": 30,
+        "step": 5,
+        "preferred": 15
+      },
+      "stopLoss": {
+        "type": "range",
+        "min": 7,
+        "max": 12,
+        "step": 1,
+        "preferred": 8
+      },
+      "trailingStopLoss": {
+        "type": "range",
+        "min": 3,
+        "max": 8,
+        "step": 1,
+        "preferred": 5
+      }
+    },
+    "expected_holding_profile": "medium_term",
+    "expected_position_range": [
+      6,
+      11
+    ],
+    "recency_weight_profile": {
+      "recent6m": 0.4,
+      "recent12m": 0.4,
+      "prior12m": 0.15,
+      "full24m": 0.05
+    }
+  },
+  "tree_tags": [
+    "value"
+  ],
+  "search_hints": {
+    "coarse_step_sizes": {
+      "growth_rates": 5,
+      "profitability": 2,
+      "valuation": 10,
+      "turnover": 1
+    },
+    "fine_step_sizes": {
+      "growth_rates": 2,
+      "profitability": 1,
+      "valuation": 5,
+      "turnover": 0.5
+    },
+    "avoid_extreme_values": {
+      "maxPositions": {
+        "min": 4,
+        "max": 12
+      },
+      "takeProfit": {
+        "min": 10,
+        "max": 35
+      },
+      "stopLoss": {
+        "min": 5,
+        "max": 15
+      }
+    }
+  }
+}

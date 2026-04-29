@@ -1,0 +1,12 @@
+{
+  "status": "error",
+  "error": "errorcode_1",
+  "message": "回测失败",
+  "backtest_id": "",
+  "metrics": null,
+  "raw": {
+    "result": "",
+    "errorcode": 1,
+    "errormsg": "该问句回测失败"
+  }
+}

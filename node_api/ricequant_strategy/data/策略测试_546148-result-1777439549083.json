@@ -1,0 +1,48 @@
+{
+  "capturedAt": "2026-04-29T05:12:29.083Z",
+  "notebookUrl": "https://www.ricequant.com/research/user/user_497381/notebooks/%E7%AD%96%E7%95%A5%E6%B5%8B%E8%AF%95_546148_20260429_131226.ipynb",
+  "notebookPath": "策略测试_546148_20260429_131226.ipynb",
+  "kernelId": "533d229f-46a7-4ed7-a689-cd209fc95b07",
+  "sessionId": "b1dfe7cc-ae32-4261-bc10-5331e24c3712",
+  "appendedCellIndex": 0,
+  "managedCellIndex": 0,
+  "mode": "partial",
+  "targetCellIndices": [
+    0
+  ],
+  "notebookMetadata": {
+    "name": "策略测试_546148_20260429_131226.ipynb",
+    "path": "策略测试_546148_20260429_131226.ipynb",
+    "last_modified": "2026-04-29T05:12:31.239021Z",
+    "created": "2026-04-29T05:12:31.240021Z",
+    "content": null,
+    "format": null,
+    "mimetype": null,
+    "size": 1489,
+    "writable": true,
+    "type": "notebook"
+  },
+  "executions": [
+    {
+      "cellIndex": 0,
+      "source": "import json\nfrom datetime import datetime\nimport pandas as pd\nkwargs = {\"count\": 5}\ncount = kwargs.get('count')\nend_dt = datetime.today().strftime('%Y-%m-%d')\nprint(f'end_dt={end_dt}')\ndates = get_trading_dates(\n    (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d'),\n    end_dt\n)\nprint(f'dates={dates}')\n_result = {\"data\": [\"ok\"], \"count\": 1}\nprint(json.dumps(_result))",
+      "msgId": "6695115c168d4ba88ca3eb2221c708e8",
+      "websocketSessionId": "0e73af96fc66482b8e603d270d7a9cdd",
+      "executionCount": 1,
+      "status": "ok",
+      "textOutput": "end_dt=2026-04-29\ndates=[datetime.date(2026, 4, 20), datetime.date(2026, 4, 21), datetime.date(2026, 4, 22), datetime.date(2026, 4, 23), datetime.date(2026, 4, 24), datetime.date(2026, 4, 27), datetime.date(2026, 4, 28), datetime.date(2026, 4, 29)]\n{\"data\": [\"ok\"], \"count\": 1}\n",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "end_dt=2026-04-29\ndates=[datetime.date(2026, 4, 20), datetime.date(2026, 4, 21), datetime.date(2026, 4, 22), datetime.date(2026, 4, 23), datetime.date(2026, 4, 24), datetime.date(2026, 4, 27), datetime.date(2026, 4, 28), datetime.date(2026, 4, 29)]\n{\"data\": [\"ok\"], \"count\": 1}\n"
+        }
+      ]
+    }
+  ],
+  "newNotebookCreated": true,
+  "reuseNotebook": false,
+  "strategyBaseName": "策略测试_546148",
+  "shutdownResult": null,
+  "autoShutdown": false
+}

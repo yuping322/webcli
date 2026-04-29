@@ -1,0 +1,103 @@
+{
+  "name": "技术趋势树",
+  "description": "探索价格、成交量和趋势本身提供的交易时点与行为信息。核心命题：什么时候更适合买，趋势是否开始，资金是否开始共识。研究均线趋势、缩量突破、技术形态、价格强度四个方向。",
+  "formula": [
+    "非ST",
+    "非退市",
+    "股价站上20日均线",
+    "近20日涨跌幅大于0"
+  ],
+  "daysForSaleStrategy": "3,5",
+  "startDate": "2024-01-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 6,
+  "dailyBuyCount": 3,
+  "takeProfit": 18,
+  "stopLoss": 8,
+  "trailingStopLoss": 5,
+  "seed_metadata": {
+    "core_formula": [
+      "非ST",
+      "非退市",
+      "股价站上20日均线"
+    ],
+    "locked_formula": [
+      "非ST",
+      "非退市"
+    ],
+    "forbidden_formula": [],
+    "parameter_priors": {
+      "maxPositions": {
+        "type": "discrete",
+        "values": [
+          3,
+          5,
+          8,
+          10
+        ],
+        "preferred": 6
+      },
+      "takeProfit": {
+        "type": "range",
+        "min": 15,
+        "max": 30,
+        "step": 5,
+        "preferred": 18
+      },
+      "stopLoss": {
+        "type": "range",
+        "min": 7,
+        "max": 12,
+        "step": 1,
+        "preferred": 8
+      },
+      "trailingStopLoss": {
+        "type": "range",
+        "min": 3,
+        "max": 8,
+        "step": 1,
+        "preferred": 5
+      }
+    },
+    "expected_holding_profile": "medium_term",
+    "expected_position_range": [
+      4,
+      9
+    ],
+    "recency_weight_profile": {
+      "recent6m": 0.4,
+      "recent12m": 0.4,
+      "prior12m": 0.15,
+      "full24m": 0.05
+    }
+  },
+  "tree_tags": ["technical_trend"],
+  "search_hints": {
+    "coarse_step_sizes": {
+      "growth_rates": 5,
+      "profitability": 2,
+      "valuation": 10,
+      "turnover": 1
+    },
+    "fine_step_sizes": {
+      "growth_rates": 2,
+      "profitability": 1,
+      "valuation": 5,
+      "turnover": 0.5
+    },
+    "avoid_extreme_values": {
+      "maxPositions": {
+        "min": 4,
+        "max": 12
+      },
+      "takeProfit": {
+        "min": 10,
+        "max": 35
+      },
+      "stopLoss": {
+        "min": 5,
+        "max": 15
+      }
+    }
+  }
+}

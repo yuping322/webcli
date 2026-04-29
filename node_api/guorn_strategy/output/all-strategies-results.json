@@ -1,0 +1,18 @@
+[
+  {
+    "strategy": "pure_treasury_defense",
+    "error": "page.waitForTimeout: Target page, context or browser has been closed"
+  },
+  {
+    "strategy": "pure_cash_defense",
+    "error": "page.waitForTimeout: Target page, context or browser has been closed"
+  },
+  {
+    "strategy": "small_cap_growth",
+    "error": "locator.isVisible: Target page, context or browser has been closed"
+  },
+  {
+    "strategy": "dividend_value",
+    "error": "locator.isVisible: Target page, context or browser has been closed"
+  }
+]

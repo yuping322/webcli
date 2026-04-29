@@ -1,0 +1,74 @@
+{
+  "strategy": "RFScore Pure Offensive (近似)",
+  "backtestPeriod": "2025-03-27 到 2026-03-29",
+  "metrics": {
+    "totalReturn": "17.75%",
+    "annualReturn": "17.77%",
+    "sharpeRatio": "0.34",
+    "maxDrawdown": "27.55%",
+    "volatility": "40.72%",
+    "informationRatio": "0.10",
+    "beta": "1.86",
+    "alpha": "-5.77%"
+  },
+  "benchmark": {
+    "name": "沪深300",
+    "totalReturn": "14.50%",
+    "annualReturn": "14.51%",
+    "sharpeRatio": "0.69",
+    "maxDrawdown": "8.72%",
+    "volatility": "15.31%"
+  },
+  "relativePerformance": {
+    "totalReturn": "2.84%",
+    "annualReturn": "2.84%",
+    "maxDrawdown": "22.67%"
+  },
+  "tradingStats": {
+    "annualTurnoverRate": "2395.45%",
+    "avgHoldingDays": "8.94",
+    "avgPositionCount": "10.00",
+    "avgTradeReturn": "0.60%",
+    "positiveReturnAvg": "12.30%",
+    "negativeReturnAvg": "-6.81%",
+    "winRate": "38.79%",
+    "tradeCount": "232",
+    "suspendedPositionRatio": "1.43%",
+    "monthlyWinRate": "46.15%",
+    "weeklyWinRate": "42.31%",
+    "dailyWinRate": "46.09%",
+    "executableRatio": "96.41%",
+    "trackingError": "31.95%",
+    "avgPositionSize": "100.00%"
+  },
+  "yearlyPerformance": [
+    {
+      "year": 2025,
+      "strategyReturn": "17.03%",
+      "benchmarkReturn": "17.74%",
+      "strategyMaxDrawdown": "27.55%",
+      "benchmarkMaxDrawdown": "8.72%",
+      "trackingError": "31.94%",
+      "informationRatio": "-0.03",
+      "volatility": "41.06%",
+      "sharpeRatio": "0.45"
+    },
+    {
+      "year": 2026,
+      "strategyReturn": "0.62%",
+      "benchmarkReturn": "-2.75%",
+      "strategyMaxDrawdown": "14.45%",
+      "benchmarkMaxDrawdown": "7.78%",
+      "trackingError": "32.59%",
+      "informationRatio": "0.45",
+      "volatility": "39.86%",
+      "sharpeRatio": "-0.03"
+    }
+  ],
+  "notes": [
+    "策略基于果仁网内置指标近似实现，非原始Python代码",
+    "股票池：高流动800",
+    "排除：科创板、ST、停牌股票",
+    "回测日期未正确设置，使用了默认日期范围"
+  ]
+}

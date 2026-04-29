@@ -1,0 +1,14 @@
+{
+  "url": "https://guorn.com/stock",
+  "timestamp": "2026-03-29T07:36:23.324Z",
+  "metrics": {
+    "annualReturn": null,
+    "totalReturn": null,
+    "maxDrawdown": null,
+    "sharpeRatio": "2025",
+    "winRate": "38.79%",
+    "turnoverRate": "2395.45%",
+    "volatility": null,
+    "infoRatio": null
+  }
+}

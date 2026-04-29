@@ -1,0 +1,52 @@
+{
+  "capturedAt": "2026-04-29T05:07:51.396Z",
+  "notebookUrl": "https://www.ricequant.com/research/user/user_497381/notebooks/%E7%AD%96%E7%95%A5%E6%B5%8B%E8%AF%95_267628_20260429_130747.ipynb",
+  "notebookPath": "策略测试_267628_20260429_130747.ipynb",
+  "kernelId": "eb8fa849-14e1-4173-ba0b-c345cf322438",
+  "sessionId": "864e080a-2979-40f9-9e61-250dc800b89f",
+  "appendedCellIndex": 0,
+  "managedCellIndex": 0,
+  "mode": "partial",
+  "targetCellIndices": [
+    0
+  ],
+  "notebookMetadata": {
+    "name": "策略测试_267628_20260429_130747.ipynb",
+    "path": "策略测试_267628_20260429_130747.ipynb",
+    "last_modified": "2026-04-29T05:07:53.016413Z",
+    "created": "2026-04-29T05:07:53.017413Z",
+    "content": null,
+    "format": null,
+    "mimetype": null,
+    "size": 2054,
+    "writable": true,
+    "type": "notebook"
+  },
+  "executions": [
+    {
+      "cellIndex": 0,
+      "source": "\nimport json\nimport pandas as pd\nfrom datetime import datetime, timedelta\n\ndef _normalize_symbol(symbol):\n    if not symbol:\n        return symbol\n    symbol = str(symbol).strip()\n    if '.' not in symbol:\n        if symbol.startswith('6'):\n            symbol = symbol + '.XSHG'\n        elif symbol.startswith(('0', '3')):\n            symbol = symbol + '.XSHE'\n    return symbol\n\ndef _to_json_result(data, columns=None, shape=None):\n    result = {\"data\": data}\n    if columns:\n        result[\"columns\"] = columns\n    if shape:\n        result[\"shape\"] = shape\n    return result\n\nfunction_name = \"__test\"\nkwargs = {\"test\":\"hello\"}\n\n_result = None\n_error = None\n\ntry:\n    _result = {{\"error\": \"RiceQuant 不支持该接口: __test\", \"function\": \"__test\"}}\n\nexcept Exception as e:\n    _error = str(e)\n\nif _error:\n    print(json.dumps({\"error\": _error, \"function\": function_name}))\nelse:\n    print(json.dumps(_result, ensure_ascii=False, default=str))\n",
+      "msgId": "a0e03e6ccf1a43b5bd31c8e8110bbad4",
+      "websocketSessionId": "ecd63cef1c3244388ccdf51ce5a18274",
+      "executionCount": 1,
+      "status": "ok",
+      "textOutput": "{\"error\": \"unhashable type: 'dict'\", \"function\": \"__test\"}\n",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "{\"error\": \"unhashable type: 'dict'\", \"function\": \"__test\"}\n"
+        }
+      ]
+    }
+  ],
+  "newNotebookCreated": true,
+  "reuseNotebook": false,
+  "strategyBaseName": "策略测试_267628",
+  "shutdownResult": {
+    "success": false,
+    "sessionId": "864e080a-2979-40f9-9e61-250dc800b89f",
+    "error": "接口未返回 JSON https://www.ricequant.com/research/user/user_497381/api/sessions/864e080a-2979-40f9-9e61-250dc800b89f: "
+  },
+  "autoShutdown": true
+}

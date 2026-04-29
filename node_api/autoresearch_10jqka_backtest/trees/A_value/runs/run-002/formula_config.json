@@ -1,0 +1,20 @@
+{
+  "name": "价值树-run-002",
+  "description": "探索估值低估带来的修复机会 | Run run-002",
+  "formula": [
+    "非ST",
+    "非退市",
+    "市净率小于10",
+    "流通市值小于444亿",
+    "经营活动产生的现金流量净额连续三年为正",
+    "股息率大于3%"
+  ],
+  "startDate": "2024-01-01",
+  "endDate": "2026-04-22",
+  "maxPositions": 4,
+  "dailyBuyCount": 2,
+  "takeProfit": 15,
+  "stopLoss": 7,
+  "trailingStopLoss": 5,
+  "daysForSaleStrategy": "3,5"
+}

@@ -1,0 +1,105 @@
+{
+  "name": "小市值价值策略",
+  "description": "筛选5-30亿流通市值、低估值的小盘股，利用关注度低带来的定价偏差",
+  "formula": [
+    "非ST",
+    "流通市值大于5亿元小于30亿元",
+    "市盈率大于0小于20",
+    "市净率小于1.5"
+  ],
+  "daysForSaleStrategy": "2,3",
+  "startDate": "2024-01-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 6,
+  "dailyBuyCount": 3,
+  "takeProfit": 30,
+  "stopLoss": 15,
+  "trailingStopLoss": 10,
+  "wencai_url": "https://backtest.10jqka.com.cn/backtest/app.html#/strategybacktest?query=%E9%9D%9EST%EF%BC%8C%E6%B5%81%E9%80%9A%E5%B8%82%E5%80%BC%E5%A4%A7%E4%BA%8E5%E4%BA%BF%E5%85%83%E5%B0%8F%E4%BA%8E30%E4%BA%BF%E5%85%83%EF%BC%8C%E5%B8%82%E7%9B%88%E7%8E%87%E5%A4%A7%E4%BA%8E0%E5%B0%8F%E4%BA%8E20%EF%BC%8C%E5%B8%82%E5%87%80%E7%8E%87%E5%B0%8F%E4%BA%8E1.5&daysForSaleStrategy=2,3&startDate=2024-01-01&endDate=2026-04-10&stockHoldCount=6&dayBuyStockNum=3&upperIncome=30&lowerIncome=15&fallIncome=10&engine=online&capital=10000000",
+  "seed_metadata": {
+    "core_formula": [
+      "非ST",
+      "流通市值大于5亿元小于30亿元",
+      "市盈率大于0小于20"
+    ],
+    "locked_formula": [
+      "非ST"
+    ],
+    "forbidden_formula": [],
+    "parameter_priors": {
+      "maxPositions": {
+        "type": "discrete",
+        "values": [
+          3,
+          5,
+          8,
+          10
+        ],
+        "preferred": 6
+      },
+      "takeProfit": {
+        "type": "range",
+        "min": 15,
+        "max": 30,
+        "step": 5,
+        "preferred": 30
+      },
+      "stopLoss": {
+        "type": "range",
+        "min": 7,
+        "max": 12,
+        "step": 1,
+        "preferred": 15
+      },
+      "trailingStopLoss": {
+        "type": "range",
+        "min": 3,
+        "max": 8,
+        "step": 1,
+        "preferred": 10
+      }
+    },
+    "expected_holding_profile": "medium_term",
+    "expected_position_range": [
+      4,
+      9
+    ],
+    "recency_weight_profile": {
+      "recent6m": 0.4,
+      "recent12m": 0.4,
+      "prior12m": 0.15,
+      "full24m": 0.05
+    }
+  },
+  "tree_tags": [
+    "small_cap"
+  ],
+  "search_hints": {
+    "coarse_step_sizes": {
+      "growth_rates": 5,
+      "profitability": 2,
+      "valuation": 10,
+      "turnover": 1
+    },
+    "fine_step_sizes": {
+      "growth_rates": 2,
+      "profitability": 1,
+      "valuation": 5,
+      "turnover": 0.5
+    },
+    "avoid_extreme_values": {
+      "maxPositions": {
+        "min": 4,
+        "max": 12
+      },
+      "takeProfit": {
+        "min": 10,
+        "max": 35
+      },
+      "stopLoss": {
+        "min": 5,
+        "max": 15
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "success": true,
+  "performance": {
+    "win_rate": 0.3332,
+    "sortino": 1.7863,
+    "trade_winrate": null,
+    "progress": 1,
+    "benchmark_win_rate": 0.3333,
+    "drawdown_more": "20230531",
+    "drawdown_most": "20230531",
+    "beta": 0.1624,
+    "benchmark_annual_yield": 1.7094,
+    "annual_yield": 0.2148,
+    "max_drawdown": 0.0002,
+    "sharpe_ratio": 7.3383,
+    "yield": 0.0023,
+    "downside_risk": 0.1092,
+    "alpha": -0.0793,
+    "tracking_error": 0.1044,
+    "information_ratio": -7.7722,
+    "volatility": 0.0266,
+    "benchmark_yield": 0.012
+  },
+  "raw": {
+    "errorcode": 0,
+    "errormsg": "",
+    "result": {
+      "win_rate": 0.3332,
+      "sortino": 1.7863,
+      "trade_winrate": null,
+      "progress": 1,
+      "benchmark_win_rate": 0.3333,
+      "drawdown_more": "20230531",
+      "drawdown_most": "20230531",
+      "beta": 0.1624,
+      "benchmark_annual_yield": 1.7094,
+      "annual_yield": 0.2148,
+      "max_drawdown": 0.0002,
+      "sharpe_ratio": 7.3383,
+      "yield": 0.0023,
+      "downside_risk": 0.1092,
+      "alpha": -0.0793,
+      "tracking_error": 0.1044,
+      "information_ratio": -7.7722,
+      "volatility": 0.0266,
+      "benchmark_yield": 0.012
+    }
+  }
+}

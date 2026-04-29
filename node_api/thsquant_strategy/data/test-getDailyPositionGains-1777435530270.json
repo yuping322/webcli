@@ -1,0 +1,142 @@
+{
+  "success": true,
+  "count": 4,
+  "sample": [
+    {
+      "position_date": "2023-06-05T15:15:00",
+      "total_asset_value": 100233.72,
+      "ending_cash": 90705.72,
+      "profit_and_loss": 233.7199999999928,
+      "daily_position": [
+        {
+          "asset_code": "000001.SZ",
+          "stock_name": "平安银行",
+          "pos_amount": 800,
+          "pos_value": 9528,
+          "pos_create_date": 0,
+          "profit_and_loss": 233.720000000001,
+          "profit_and_loss_rate": 0,
+          "close_price": 11.91,
+          "cost_price": null,
+          "markup": -0.0016764459346185728,
+          "avg_price": 11.617849999999999,
+          "pos_type": "STOCK",
+          "pos_direction": null,
+          "margin": null
+        }
+      ]
+    },
+    {
+      "position_date": "2023-06-02T15:15:00",
+      "total_asset_value": 100249.72,
+      "ending_cash": 90705.72,
+      "profit_and_loss": 249.72000000000884,
+      "daily_position": [
+        {
+          "asset_code": "000001.SZ",
+          "stock_name": "平安银行",
+          "pos_amount": 800,
+          "pos_value": 9544,
+          "pos_create_date": 0,
+          "profit_and_loss": 249.72000000000065,
+          "profit_and_loss_rate": 0,
+          "close_price": 11.93,
+          "cost_price": null,
+          "markup": 0.029335634167385664,
+          "avg_price": 11.617849999999999,
+          "pos_type": "STOCK",
+          "pos_direction": null,
+          "margin": null
+        }
+      ]
+    }
+  ],
+  "raw": {
+    "errorcode": 0,
+    "errormsg": "",
+    "result": {
+      "data": [
+        {
+          "position_date": "2023-06-05T15:15:00",
+          "total_asset_value": 100233.72,
+          "ending_cash": 90705.72,
+          "profit_and_loss": 233.7199999999928,
+          "daily_position": [
+            {
+              "asset_code": "000001.SZ",
+              "stock_name": "平安银行",
+              "pos_amount": 800,
+              "pos_value": 9528,
+              "pos_create_date": 0,
+              "profit_and_loss": 233.720000000001,
+              "profit_and_loss_rate": 0,
+              "close_price": 11.91,
+              "cost_price": null,
+              "markup": -0.0016764459346185728,
+              "avg_price": 11.617849999999999,
+              "pos_type": "STOCK",
+              "pos_direction": null,
+              "margin": null
+            }
+          ]
+        },
+        {
+          "position_date": "2023-06-02T15:15:00",
+          "total_asset_value": 100249.72,
+          "ending_cash": 90705.72,
+          "profit_and_loss": 249.72000000000884,
+          "daily_position": [
+            {
+              "asset_code": "000001.SZ",
+              "stock_name": "平安银行",
+              "pos_amount": 800,
+              "pos_value": 9544,
+              "pos_create_date": 0,
+              "profit_and_loss": 249.72000000000065,
+              "profit_and_loss_rate": 0,
+              "close_price": 11.93,
+              "cost_price": null,
+              "markup": 0.029335634167385664,
+              "avg_price": 11.617849999999999,
+              "pos_type": "STOCK",
+              "pos_direction": null,
+              "margin": null
+            }
+          ]
+        },
+        {
+          "position_date": "2023-06-01T15:15:00",
+          "total_asset_value": 99977.72,
+          "ending_cash": 90705.72,
+          "profit_and_loss": -22.279999999996747,
+          "daily_position": [
+            {
+              "asset_code": "000001.SZ",
+              "stock_name": "平安银行",
+              "pos_amount": 800,
+              "pos_value": 9272,
+              "pos_create_date": 0,
+              "profit_and_loss": -22.279999999999234,
+              "profit_and_loss_rate": 0,
+              "close_price": 11.59,
+              "cost_price": null,
+              "markup": -0.000862068965517223,
+              "avg_price": 11.617849999999999,
+              "pos_type": "STOCK",
+              "pos_direction": null,
+              "margin": null
+            }
+          ]
+        },
+        {
+          "position_date": "2023-05-31T15:30:00",
+          "total_asset_value": 100000,
+          "ending_cash": 100000,
+          "profit_and_loss": 0,
+          "daily_position": []
+        }
+      ],
+      "total": 4
+    }
+  }
+}

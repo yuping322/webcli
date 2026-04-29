@@ -1,0 +1,48 @@
+{
+  "capturedAt": "2026-04-29T05:12:21.060Z",
+  "notebookUrl": "https://www.ricequant.com/research/user/user_497381/notebooks/%E7%AD%96%E7%95%A5%E6%B5%8B%E8%AF%95_538169_20260429_131218.ipynb",
+  "notebookPath": "策略测试_538169_20260429_131218.ipynb",
+  "kernelId": "5dde723e-53ba-4419-8c0f-6b0169e7c57f",
+  "sessionId": "66119499-18da-4c77-87d1-5fcc460dcdb0",
+  "appendedCellIndex": 0,
+  "managedCellIndex": 0,
+  "mode": "partial",
+  "targetCellIndices": [
+    0
+  ],
+  "notebookMetadata": {
+    "name": "策略测试_538169_20260429_131218.ipynb",
+    "path": "策略测试_538169_20260429_131218.ipynb",
+    "last_modified": "2026-04-29T05:12:23.217974Z",
+    "created": "2026-04-29T05:12:23.217974Z",
+    "content": null,
+    "format": null,
+    "mimetype": null,
+    "size": 864,
+    "writable": true,
+    "type": "notebook"
+  },
+  "executions": [
+    {
+      "cellIndex": 0,
+      "source": "import json\nkwargs = {\"count\": 5}\ncount = kwargs.get('count')\n_result = {\"data\": [count], \"count\": 1}\nprint(json.dumps(_result))",
+      "msgId": "80fc4ae251064919b6ab42d57dc870d6",
+      "websocketSessionId": "a6f36e7112784b699999f21444f50236",
+      "executionCount": 1,
+      "status": "ok",
+      "textOutput": "{\"data\": [5], \"count\": 1}\n",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "{\"data\": [5], \"count\": 1}\n"
+        }
+      ]
+    }
+  ],
+  "newNotebookCreated": true,
+  "reuseNotebook": false,
+  "strategyBaseName": "策略测试_538169",
+  "shutdownResult": null,
+  "autoShutdown": false
+}

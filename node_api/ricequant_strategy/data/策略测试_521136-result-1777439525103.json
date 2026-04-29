@@ -1,0 +1,52 @@
+{
+  "capturedAt": "2026-04-29T05:12:05.103Z",
+  "notebookUrl": "https://www.ricequant.com/research/user/user_497381/notebooks/%E7%AD%96%E7%95%A5%E6%B5%8B%E8%AF%95_521136_20260429_131201.ipynb",
+  "notebookPath": "策略测试_521136_20260429_131201.ipynb",
+  "kernelId": "50fd122c-039d-45d0-9113-ee37d1827434",
+  "sessionId": "5fd9147c-9dd2-40c0-baf9-1e3d58748793",
+  "appendedCellIndex": 0,
+  "managedCellIndex": 0,
+  "mode": "partial",
+  "targetCellIndices": [
+    0
+  ],
+  "notebookMetadata": {
+    "name": "策略测试_521136_20260429_131201.ipynb",
+    "path": "策略测试_521136_20260429_131201.ipynb",
+    "last_modified": "2026-04-29T05:12:06.728879Z",
+    "created": "2026-04-29T05:12:06.728879Z",
+    "content": null,
+    "format": null,
+    "mimetype": null,
+    "size": 2810,
+    "writable": true,
+    "type": "notebook"
+  },
+  "executions": [
+    {
+      "cellIndex": 0,
+      "source": "\nimport json\nimport pandas as pd\nfrom datetime import datetime, timedelta\n\ndef _normalize_symbol(symbol):\n    if not symbol:\n        return symbol\n    symbol = str(symbol).strip()\n    if '.' not in symbol:\n        if symbol.startswith('6'):\n            symbol = symbol + '.XSHG'\n        elif symbol.startswith(('0', '3')):\n            symbol = symbol + '.XSHE'\n    return symbol\n\ndef _to_json_result(data, columns=None, shape=None):\n    result = {\"data\": data}\n    if columns:\n        result[\"columns\"] = columns\n    if shape:\n        result[\"shape\"] = shape\n    return result\n\nfunction_name = \"get_trading_calendar\"\nkwargs = {\"count\":5}\n\n_result = None\n_error = None\n\ntry:\n\n    start_date = kwargs.get('start_date')\n    end_date = kwargs.get('end_date')\n    count = kwargs.get('count')\n\n    if count and not start_date:\n        end_dt = end_date or datetime.today().strftime('%Y-%m-%d')\n        dates = get_trading_dates(\n            (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d'),\n            end_dt\n        )\n        dates = sorted(list(dates))[-count:]\n    else:\n        dates = get_trading_dates(start_date, end_date)\n        dates = sorted(list(dates))\n\n    date_strs = [d.strftime('%Y-%m-%d') if hasattr(d, 'strftime') else str(d)[:10] for d in dates]\n    _result = {{\"data\": date_strs, \"count\": len(date_strs)}}\n\nexcept Exception as e:\n    _error = str(e)\n\nif _error:\n    print(json.dumps({\"error\": _error, \"function\": function_name}))\nelse:\n    print(json.dumps(_result, ensure_ascii=False, default=str))\n",
+      "msgId": "a7d5537b8fb34d268908bea4d8caa260",
+      "websocketSessionId": "899c0bbfc1e74600a222429cd9ab227d",
+      "executionCount": 1,
+      "status": "ok",
+      "textOutput": "{\"error\": \"unhashable type: 'dict'\", \"function\": \"get_trading_calendar\"}\n",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "{\"error\": \"unhashable type: 'dict'\", \"function\": \"get_trading_calendar\"}\n"
+        }
+      ]
+    }
+  ],
+  "newNotebookCreated": true,
+  "reuseNotebook": false,
+  "strategyBaseName": "策略测试_521136",
+  "shutdownResult": {
+    "success": false,
+    "sessionId": "5fd9147c-9dd2-40c0-baf9-1e3d58748793",
+    "error": "接口未返回 JSON https://www.ricequant.com/research/user/user_497381/api/sessions/5fd9147c-9dd2-40c0-baf9-1e3d58748793: "
+  },
+  "autoShutdown": true
+}

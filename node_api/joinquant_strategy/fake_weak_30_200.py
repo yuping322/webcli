@@ -1,0 +1,1 @@
+../../strategies/joinquant_strategy/fake_weak_30_200.py

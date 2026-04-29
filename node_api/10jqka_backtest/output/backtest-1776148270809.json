@@ -1,0 +1,12 @@
+{
+  "status": "error",
+  "error": "errorcode_-1",
+  "message": "回测失败",
+  "backtest_id": "",
+  "metrics": null,
+  "raw": {
+    "result": "",
+    "errorcode": -1,
+    "errormsg": "请求太频繁，请稍再试"
+  }
+}

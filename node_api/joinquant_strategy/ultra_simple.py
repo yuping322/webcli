@@ -1,0 +1,1 @@
+../../strategies/joinquant_strategy/ultra_simple.py

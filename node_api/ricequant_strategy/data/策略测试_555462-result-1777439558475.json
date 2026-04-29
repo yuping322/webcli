@@ -1,0 +1,48 @@
+{
+  "capturedAt": "2026-04-29T05:12:38.475Z",
+  "notebookUrl": "https://www.ricequant.com/research/user/user_497381/notebooks/%E7%AD%96%E7%95%A5%E6%B5%8B%E8%AF%95_555462_20260429_131235.ipynb",
+  "notebookPath": "策略测试_555462_20260429_131235.ipynb",
+  "kernelId": "a7b96cb6-c0d4-4446-812e-b8c0cb0657c4",
+  "sessionId": "fd4781d1-f106-47f1-95f1-b41d0adf453c",
+  "appendedCellIndex": 0,
+  "managedCellIndex": 0,
+  "mode": "partial",
+  "targetCellIndices": [
+    0
+  ],
+  "notebookMetadata": {
+    "name": "策略测试_555462_20260429_131235.ipynb",
+    "path": "策略测试_555462_20260429_131235.ipynb",
+    "last_modified": "2026-04-29T05:12:40.640075Z",
+    "created": "2026-04-29T05:12:40.641075Z",
+    "content": null,
+    "format": null,
+    "mimetype": null,
+    "size": 1439,
+    "writable": true,
+    "type": "notebook"
+  },
+  "executions": [
+    {
+      "cellIndex": 0,
+      "source": "import json\nfrom datetime import datetime\nimport pandas as pd\n\nkwargs = {\"count\": 5}\ncount = kwargs.get('count')\n\nend_dt = datetime.today().strftime('%Y-%m-%d')\ndates = get_trading_dates(\n    (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d'),\n    end_dt\n)\ndates = sorted(list(dates))[-count:]\ndate_strs = [d.strftime('%Y-%m-%d') if hasattr(d, 'strftime') else str(d)[:10] for d in dates]\n_result = {\"data\": date_strs, \"count\": len(date_strs)}\nprint(json.dumps(_result, ensure_ascii=False, default=str))",
+      "msgId": "9e6f992f41ed495e8cd0746d056fcb42",
+      "websocketSessionId": "16379cc66e914cff9de652fc3c1af0b0",
+      "executionCount": 1,
+      "status": "ok",
+      "textOutput": "{\"data\": [\"2026-04-23\", \"2026-04-24\", \"2026-04-27\", \"2026-04-28\", \"2026-04-29\"], \"count\": 5}\n",
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": "{\"data\": [\"2026-04-23\", \"2026-04-24\", \"2026-04-27\", \"2026-04-28\", \"2026-04-29\"], \"count\": 5}\n"
+        }
+      ]
+    }
+  ],
+  "newNotebookCreated": true,
+  "reuseNotebook": false,
+  "strategyBaseName": "策略测试_555462",
+  "shutdownResult": null,
+  "autoShutdown": false
+}
