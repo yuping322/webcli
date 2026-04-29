@@ -28,7 +28,7 @@ vi.mock('node:path', () => ({
 let AntiDetection, SessionManager, RateLimiter;
 
 beforeAll(async () => {
-  const module = await import('../lib/anti-detection.js');
+  const module = await import('../../common/anti-detection.js');
   AntiDetection = module.AntiDetection;
   SessionManager = module.SessionManager;
   RateLimiter = module.RateLimiter;

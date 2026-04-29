@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 
-jest.unstable_mockModule('../lib/anti-detection.js', () => ({
+jest.unstable_mockModule('../../common/anti-detection.js', () => ({
   AntiDetection: {
     createRealisticHeaders: jest.fn((headers) => ({
       'User-Agent': 'test-user-agent',
@@ -15,7 +15,7 @@ jest.unstable_mockModule('../lib/anti-detection.js', () => ({
   RateLimiter: jest.fn()
 }));
 
-const { AntiDetection, SessionManager, RateLimiter } = await import('../lib/anti-detection.js');
+const { AntiDetection, SessionManager, RateLimiter } = await import('../../common/anti-detection.js');
 const { EnhancedBigQuantClient } = await import('../request/enhanced-client.js');
 
 const mockSession = {

@@ -30,7 +30,7 @@ jest.unstable_mockModule('../paths.js', () => ({
   OUTPUT_ROOT: '/test/data'
 }));
 
-const { SessionManager } = await import('../lib/anti-detection.js');
+const { SessionManager } = await import('../../common/anti-detection.js');
 const BrowserSessionManager = await import('../browser/session-manager.js').then(m => m.default || m.SessionManager || m);
 
 describe('SessionManager', () => {

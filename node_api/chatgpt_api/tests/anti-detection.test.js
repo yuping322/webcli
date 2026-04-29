@@ -4,7 +4,7 @@ import assert from 'node:assert';
 describe('AntiDetection - static methods', () => {
   describe('getRandomUserAgent', () => {
     it('should return valid user agent string', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js');
+      const { AntiDetection } = await import('../../common/anti-detection.js');
       
       const ua = AntiDetection.getRandomUserAgent();
       
@@ -13,7 +13,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should return different user agents on multiple calls', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const uas = new Set();
       for (let i = 0; i < 50; i++) {
@@ -24,7 +24,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should return Chrome user agents', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       for (let i = 0; i < 10; i++) {
         const ua = AntiDetection.getRandomUserAgent();
@@ -33,7 +33,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should contain valid version numbers', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const ua = AntiDetection.getRandomUserAgent();
       assert.ok(/\d+\.\d+\.\d+\.\d+/.test(ua));
@@ -42,7 +42,7 @@ describe('AntiDetection - static methods', () => {
 
   describe('createRealisticHeaders', () => {
     it('should return headers object', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const headers = AntiDetection.createRealisticHeaders();
       
@@ -52,7 +52,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should merge custom headers', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const headers = AntiDetection.createRealisticHeaders({ 'X-Custom': 'value' });
       
@@ -60,7 +60,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should override default headers with custom', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const headers = AntiDetection.createRealisticHeaders({ 'User-Agent': 'CustomUA' });
       
@@ -68,7 +68,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should include sec-ch-ua headers', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const headers = AntiDetection.createRealisticHeaders();
       
@@ -78,7 +78,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should include connection headers', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const headers = AntiDetection.createRealisticHeaders();
       
@@ -89,7 +89,7 @@ describe('AntiDetection - static methods', () => {
 
   describe('randomDelay', () => {
     it('should delay for random time in range', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const startTime = Date.now();
       await AntiDetection.randomDelay(50, 100);
@@ -100,7 +100,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should use default range 1000-3000', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const startTime = Date.now();
       await AntiDetection.randomDelay();
@@ -111,7 +111,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should handle same min and max', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const startTime = Date.now();
       await AntiDetection.randomDelay(50, 50);
@@ -122,7 +122,7 @@ describe('AntiDetection - static methods', () => {
     });
 
     it('should handle zero delay', async () => {
-      const { AntiDetection } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const startTime = Date.now();
       await AntiDetection.randomDelay(0, 0);
@@ -136,7 +136,7 @@ describe('AntiDetection - static methods', () => {
 describe('RateLimiter (anti-detection)', () => {
   describe('constructor', () => {
     it('should initialize with default values', async () => {
-      const { RateLimiter } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { RateLimiter } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const limiter = new RateLimiter();
       
@@ -146,7 +146,7 @@ describe('RateLimiter (anti-detection)', () => {
     });
 
     it('should accept custom delays', async () => {
-      const { RateLimiter } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { RateLimiter } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const limiter = new RateLimiter({ minDelay: 500, maxDelay: 1000 });
       
@@ -155,7 +155,7 @@ describe('RateLimiter (anti-detection)', () => {
     });
 
     it('should handle zero delays', async () => {
-      const { RateLimiter } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { RateLimiter } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const limiter = new RateLimiter({ minDelay: 0, maxDelay: 0 });
       
@@ -166,7 +166,7 @@ describe('RateLimiter (anti-detection)', () => {
 
   describe('wait', () => {
     it('should wait for delay time', async () => {
-      const { RateLimiter } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { RateLimiter } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const limiter = new RateLimiter({ minDelay: 50, maxDelay: 50 });
       
@@ -178,7 +178,7 @@ describe('RateLimiter (anti-detection)', () => {
     });
 
     it('should update lastRequestTime', async () => {
-      const { RateLimiter } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { RateLimiter } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const limiter = new RateLimiter({ minDelay: 10, maxDelay: 10 });
       
@@ -188,7 +188,7 @@ describe('RateLimiter (anti-detection)', () => {
     });
 
     it('should not wait if enough time passed', async () => {
-      const { RateLimiter } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { RateLimiter } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const limiter = new RateLimiter({ minDelay: 100, maxDelay: 100 });
       limiter.lastRequestTime = Date.now() - 1000;
@@ -201,7 +201,7 @@ describe('RateLimiter (anti-detection)', () => {
     });
 
     it('should handle multiple sequential calls', async () => {
-      const { RateLimiter } = await import('../lib/anti-detection.js?cachebuster=' + Date.now());
+      const { RateLimiter } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const limiter = new RateLimiter({ minDelay: 10, maxDelay: 10 });
       

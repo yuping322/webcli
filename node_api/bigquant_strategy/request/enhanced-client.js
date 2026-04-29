@@ -3,7 +3,7 @@
  * 集成防封措施
  */
 
-import { AntiDetection, RateLimiter, SessionManager } from '../lib/anti-detection.js';
+import { AntiDetection, RateLimiter, SessionManager } from '../../common/anti-detection.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 

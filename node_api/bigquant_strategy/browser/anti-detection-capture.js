@@ -3,7 +3,7 @@
  * 使用反检测措施避免被封禁
  */
 
-import { AntiDetection, SessionManager } from '../lib/anti-detection.js';
+import { AntiDetection, SessionManager } from '../../common/anti-detection.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 

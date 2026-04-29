@@ -1,7 +1,7 @@
 import { jest, describe, test, expect, beforeEach, afterEach } from '@jest/globals';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AntiDetection, SessionManager, RateLimiter } from '../lib/anti-detection.js';
+import { AntiDetection, SessionManager, RateLimiter } from '../../common/anti-detection.js';
 
 describe('AntiDetection', () => {
   describe('setupBrowser', () => {

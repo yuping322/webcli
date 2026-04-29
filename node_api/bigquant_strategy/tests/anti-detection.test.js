@@ -62,7 +62,7 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-const { AntiDetection, SessionManager, RateLimiter } = await import('../lib/anti-detection.js');
+const { AntiDetection, SessionManager, RateLimiter } = await import('../../common/anti-detection.js');
 
 describe('AntiDetection', () => {
   describe('setupBrowser', () => {

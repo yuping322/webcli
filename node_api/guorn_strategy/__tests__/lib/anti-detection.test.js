@@ -35,7 +35,7 @@ describe('lib/anti-detection.js', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.resetModules();
-    const module = await import('../../lib/anti-detection.js');
+      const module = await import('../../../common/anti-detection.js');
     antiDetection = module.AntiDetection;
     SessionManager = module.SessionManager;
     RateLimiter = module.RateLimiter;
@@ -476,7 +476,7 @@ describe('lib/anti-detection.js', () => {
 
   describe('default export', () => {
     it('should export all classes', async () => {
-      const module = await import('../../lib/anti-detection.js');
+    const module = await import('../../../common/anti-detection.js');
       expect(module.default.AntiDetection).toBe(antiDetection);
       expect(module.default.SessionManager).toBe(SessionManager);
       expect(module.default.RateLimiter).toBe(RateLimiter);

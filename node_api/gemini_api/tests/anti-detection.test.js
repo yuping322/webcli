@@ -2,7 +2,7 @@ import { strict as assert } from 'assert';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { AntiDetection } from '../lib/anti-detection.js';
+import { AntiDetection } from '../../common/anti-detection.js';
 
 const testDir = join(tmpdir(), 'anti-detection-test-' + Date.now());
 const sessionFile = join(testDir, 'session.json');

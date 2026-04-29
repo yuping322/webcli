@@ -1,6 +1,6 @@
 import { test, describe, before, after, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
-import { AntiDetection, SessionManager, RateLimiter } from '../lib/anti-detection.js';
+import { AntiDetection, SessionManager, RateLimiter } from '../../common/anti-detection.js';
 import { mkdir, writeFile, readFile, unlink, rm, stat } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
