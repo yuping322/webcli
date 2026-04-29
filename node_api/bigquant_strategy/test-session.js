@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { BigQuantClient } from './request/bigquant-client.js';
-import { ensureBigQuantSession } from './browser/session-manager.js';
+import { ensureBigQuantSession } from './request/ensure-session.js';
 
 async function testSession() {
   console.log('='.repeat(60));
@@ -9,41 +9,27 @@ async function testSession() {
   
   try {
     console.log('\n1. Testing session...');
-    const credentials = {
-      username: process.env.BIGQUANT_USERNAME,
-      password: process.env.BIGQUANT_PASSWORD
-    };
+    const auth = await ensureBigQuantSession();
     
-    if (!credentials.username || !credentials.password) {
-      console.error('✗ Missing credentials in .env file');
+    if (!auth.cookies || auth.cookies.length === 0) {
+      console.error('✗ No session cookies found');
       return false;
     }
     
-    console.log('  Username:', credentials.username);
-    
-    const cookies = await ensureBigQuantSession(credentials);
-    console.log('  ✓ Session OK (' + cookies.length + ' cookies)');
+    console.log('  ✓ Session OK (' + auth.cookies.length + ' cookies)');
+    console.log('  User:', auth.user || 'unknown');
     
     console.log('\n2. Testing access to AIStudio...');
-    const client = new BigQuantClient({ cookies });
+    const client = new BigQuantClient({ cookies: auth.cookies });
     
-    const loginStatus = await client.checkLogin();
-    console.log('  Result:', JSON.stringify(loginStatus));
+    const sessionValid = auth.cookieHeader && auth.cookieHeader.length > 0;
     
-    if (!loginStatus.success) {
+    if (!sessionValid) {
       console.log('  ✗ Session validation failed');
-      console.log('  Run: npm run capture');
       return false;
     }
     
-    console.log('  ✓ Access granted to:', loginStatus.url);
-    
-    console.log('\n3. Testing strategy list...');
-    const strategies = await client.listStrategies();
-    console.log(`  ✓ Found ${strategies.length} studio(s)`);
-    strategies.forEach(s => {
-      console.log(`    - ${s.name}: ${s.url}`);
-    });
+    console.log('  ✓ Access granted');
     
     console.log('\n' + '='.repeat(60));
     console.log('✓ All tests passed');

@@ -5,13 +5,16 @@
  */
 
 import { ChatGPTClient } from './request/chatgpt-client.js';
-import { SessionManager } from './browser/session-manager.js';
+import { ensureChatGPTSession, loadChatGPTSession } from './request/ensure-session.js';
 
 console.log('🧪 测试新增功能\n');
 
-// 使用模拟 session
-const sessionManager = new SessionManager();
-sessionManager.loadSession();
+const auth = loadChatGPTSession();
+if (!auth) {
+  console.log('❌ 未找到 Session，请先登录');
+  process.exit(1);
+}
+console.log(`✅ 已加载 Session: ${auth.user}`);
 
 const client = new ChatGPTClient({ model: 'gpt-4' });
 

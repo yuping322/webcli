@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { THSQuantClient } from './thsquant-client.js';
-import { withAutoRelogin } from '../browser/session-manager.js';
+import { withAutoRelogin } from './ensure-session.js';
 
 /**
  * 完整的 THSQuant 策略回测工作流

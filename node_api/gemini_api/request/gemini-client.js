@@ -1,4 +1,4 @@
-import { SessionManager } from '../browser/session-manager.js';
+import { ensureAuth } from '../../common_auth/auto-login.js';
 import { SecureHttpClient } from '../../common/http-security.js';
 
 /**
@@ -7,27 +7,65 @@ import { SecureHttpClient } from '../../common/http-security.js';
  */
 export class GeminiClient {
   constructor(options = {}) {
-    this.sessionManager = new SessionManager();
+    this.sessionManager = null;
+    this.cookies = options.cookies || null;
     this.baseUrl = 'https://gemini.google.com';
     this.apiUrl = 'https://gemini.google.com/api';
-    this.model = options.model || process.env.DEFAULT_MODEL || 'gpt-4' || 'gemini-pro';
+    this.model = options.model || process.env.DEFAULT_MODEL || 'gemini-pro';
+    
+    if (!this.cookies) {
+      this.sessionManager = new SessionManager();
+    }
     
     // Initialize secure HTTP client
     this.secureClient = new SecureHttpClient({
       baseUrl: this.baseUrl,
       maxRequestsPerMinute: 10,
       sessionValidator: async () => {
-        const cookies = this.sessionManager.getCookies();
-        return cookies && cookies.length > 0;
+        const c = this.getCookies();
+        return c && c.length > 0;
       }
     });
+  }
+
+  /**
+   * 获取 Cookies
+   */
+  getCookies() {
+    if (this.cookies) {
+      if (typeof this.cookies === 'string') return this.cookies;
+      return this.cookies.map(c => `${c.name}=${c.value}`).join('; ');
+    }
+    return this.sessionManager?.getCookies() || '';
+  }
+
+  /**
+   * 设置 Cookies（用于外部注入）
+   */
+  setCookies(cookies) {
+    this.cookies = cookies;
+    this.sessionManager = null;
   }
 
   /**
    * 确保已登录
    */
   async ensureAuthenticated() {
-    await this.sessionManager.ensureValidSession();
+    if (!this.cookies && this.sessionManager) {
+      await this.sessionManager.ensureValidSession();
+    }
+  }
+    });
+  }
+
+  async ensureAuthenticated() {
+    const auth = await ensureAuth('gemini');
+    this.cookies = auth.cookies;
+    this.cookieHeader = auth.cookieHeader;
+  }
+
+  getCookies() {
+    return this.cookieHeader || '';
   }
 
   /**
@@ -49,7 +87,7 @@ export class GeminiClient {
     console.log(`💬 发送消息到 Gemini (${model})...`);
     console.log(`📝 消息: ${message.substring(0, 100)}${message.length > 100 ? '...' : ''}`);
 
-    const cookies = this.sessionManager.getCookies();
+    const cookies = this.getCookies();
 
     // Gemini API 请求格式
     const payload = {

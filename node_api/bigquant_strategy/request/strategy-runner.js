@@ -15,7 +15,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
-import { ensureSession } from './bigquant-auth.js';
+import { ensureBigQuantSession } from './ensure-session.js';
 import { BigQuantClient } from './bigquant-client.js';
 
 function normalizeCellSource(cellSource, strategyPath) {
@@ -131,7 +131,7 @@ export async function runStrategyTest(options = {}) {
   const taskName = explicitTaskName || extractTaskName(strategyPath, cellSource);
 
   // 1. 确保 session
-  const session = await ensureSession({ sessionFile });
+  const session = await ensureBigQuantSession({ sessionFile });
   const client = new BigQuantClient(session, { studioId, resourceSpecId });
 
   console.log('[BigQuant] 策略: ' + taskName);

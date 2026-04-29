@@ -6,7 +6,7 @@ import { WizardClient } from './request/wizard-client.js';
 import { validateWizardConfig, normalizeConfig } from './lib/config-validator.js';
 import { EXAMPLES_DIR, DATA_DIR } from './paths.js';
 import { getAllFactorsFlat, OPERATORS, TEMPLATES, ST_OPTIONS, DEFAULT_UNIVERSES } from './lib/factor-definitions.js';
-import { withAutoRelogin } from '../ricequant_strategy/browser/session-manager.js';
+import { withAutoRelogin } from '../ricequant_strategy/request/ensure-session.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 

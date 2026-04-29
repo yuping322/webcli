@@ -1,5 +1,5 @@
 import { RiceQuantClient } from './request/ricequant-client.js';
-import { RiceQuantAuth } from './auto-login.js';
+import { ensureRiceQuantSession } from './request/ensure-session.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -25,22 +25,10 @@ function parseArgs(argv) {
 }
 
 async function ensureAuth() {
-  const client = new RiceQuantClient();
-  
-  // 检查当前状态
   console.log('Checking authentication status...');
-  const status = await client.checkLogin();
-  
-  if (status.code === 0) {
-    console.log('✓ Already authenticated\n');
-    return true;
-  }
-  
-  console.log('✗ Not authenticated, running auto-login...\n');
-  
-  // 运行自动登录
-  const auth = new RiceQuantAuth();
-  return await auth.run();
+  const status = await ensureRiceQuantSession();
+  console.log('✓ Already authenticated\n');
+  return true;
 }
 
 async function runBacktest(options) {
@@ -204,9 +192,8 @@ Examples:
   
   // 如果只运行登录
   if (args.login) {
-    const auth = new RiceQuantAuth();
-    const success = await auth.run();
-    process.exit(success ? 0 : 1);
+    await ensureRiceQuantSession();
+    process.exit(0);
   }
   
   // 运行回测

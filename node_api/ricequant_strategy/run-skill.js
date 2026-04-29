@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { RiceQuantClient } from './request/ricequant-client.js';
-import { ensureRiceQuantSession } from './browser/session-manager.js';
+import { ensureRiceQuantSession } from './request/ensure-session.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

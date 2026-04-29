@@ -14,7 +14,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { OUTPUT_ROOT } from '../paths.js';
-import { extractUserId } from './bigquant-auth.js';
 import { SecureHttpClient, USER_AGENT, SEC_CH_UA } from '../../common/http-security.js';
 
 const ORIGIN = 'https://bigquant.com';
@@ -49,7 +48,16 @@ export class BigQuantClient {
       .filter(c => c.domain.includes('bigquant.com'))
       .map(c => `${c.name}=${c.value}`)
       .join('; ');
-    this.userId = extractUserId(session);
+    this.userId = session.userId || session.user || (() => {
+      const jwt = session.cookies?.find(c => c.name === 'bigjwt')?.value;
+      if (jwt) {
+        try {
+          const payload = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString());
+          return payload.user?.id || payload.sub;
+        } catch { return null; }
+      }
+      return session.cookies?.find(c => c.name === 'biguid')?.value || null;
+    })();
     this.studioId = options.studioId || process.env.BIGQUANT_STUDIO_ID || this.userId;
     this.outputRoot = options.outputRoot || OUTPUT_ROOT;
     this._resourceSpecId = options.resourceSpecId || process.env.BIGQUANT_RESOURCE_SPEC_ID || null;

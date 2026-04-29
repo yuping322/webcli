@@ -21,7 +21,7 @@ async function runBacktest(strategyId, codeFile, startDate, endDate) {
   
   if (!fs.existsSync(AUTH_STATE_FILE)) {
     console.error('Error: Auth state file not found:', AUTH_STATE_FILE);
-    console.error('Please run auto-login.js first to authenticate.');
+    console.error('Please run: node login.js ricequant first to authenticate.');
     process.exit(1);
   }
   const state = JSON.parse(fs.readFileSync(AUTH_STATE_FILE, 'utf8'));

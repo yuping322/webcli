@@ -1,4 +1,4 @@
-import { SessionManager } from '../browser/session-manager.js';
+import { ensureAuth } from '../../common_auth/auto-login.js';
 
 /**
  * ChatGPT API 客户端
@@ -6,7 +6,6 @@ import { SessionManager } from '../browser/session-manager.js';
  */
 export class ChatGPTClient {
   constructor(options = {}) {
-    this.sessionManager = new SessionManager();
     this.baseUrl = 'https://chatgpt.com';
     this.apiUrl = 'https://chatgpt.com/backend-api';
     this.model = options.model || process.env.DEFAULT_MODEL || 'gpt-4';
@@ -16,7 +15,17 @@ export class ChatGPTClient {
    * 确保已登录
    */
   async ensureAuthenticated() {
-    await this.sessionManager.ensureValidSession();
+    const auth = await ensureAuth('chatgpt');
+    this.cookies = auth.cookies;
+    this.cookieHeader = auth.cookieHeader;
+  }
+
+  getCookies() {
+    return this.cookieHeader || '';
+  }
+
+  getUserAgent() {
+    return 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
   }
 
   /**

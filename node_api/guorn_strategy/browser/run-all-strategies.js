@@ -299,7 +299,7 @@ export async function runAllStrategies(options = {}) {
     sessionPayload = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
     console.log('加载会话:', SESSION_FILE);
   } else {
-    throw new Error('未找到会话文件，请先运行 capture-session.js');
+    throw new Error('未找到会话文件，请先运行: node guorn_strategy/request/ensure-auth.js guorn');
   }
 
   const browser = await chromium.launch({ headless: !headed });

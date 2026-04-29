@@ -1,7 +1,6 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync, mkdirSync } from 'fs';
 import { PATHS } from '../paths.js';
-import { captureSession, validateSessionInBrowser } from './capture-session.js';
-import { SessionManager } from './session-manager.js';
+import { ensureChatGPTSession, loadChatGPTSession } from '../request/ensure-session.js';
 
 /**
  * 多账号管理器
@@ -86,19 +85,12 @@ export class MultiAccountManager {
    * 添加账号
    */
   async addAccount(options = {}) {
-    const { name, id, useStealth = false } = options;
+    const { name, id } = options;
     const accountId = id || `account-${Date.now()}`;
 
     console.log(`\n➕ 添加账号: ${name || accountId}`);
 
-    // 捕获 session - use stealth mode if requested
-    let sessionData;
-    if (useStealth) {
-      const { captureSessionStealth } = await import('./capture-session-stealth.js');
-      sessionData = await captureSessionStealth(options);
-    } else {
-      sessionData = await captureSession(options);
-    }
+    const sessionData = await ensureChatGPTSession({ forceRefresh: true });
 
     // 保存到账号目录
     if (!existsSync(this.accountsDir)) {
@@ -194,7 +186,8 @@ export class MultiAccountManager {
       }
 
       try {
-        const isValid = await validateSessionInBrowser(account.sessionData);
+        const session = loadChatGPTSession();
+        const isValid = session && session.cookies && session.cookies.length > 0;
         account.status = isValid ? 'active' : 'expired';
         
         if (isValid) {

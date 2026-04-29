@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 
 import { readFileSync } from 'fs';
-import { captureSession } from './browser/capture-session.js';
-import { SessionManager } from './browser/session-manager.js';
+import { ensureGeminiSession } from './request/ensure-session.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
 
 /**
@@ -132,10 +131,7 @@ async function main() {
       console.log('🔐 开始登录流程...');
       console.log('');
       
-      await captureSession({
-        headless: !args.headed,
-        useProfile: args['use-profile'] || process.env.CHROME_PROFILE_PATH || ''
-      });
+      await ensureGeminiSession({ forceRefresh: !!args.force });
       
       console.log('');
       console.log('✅ 登录完成！现在可以发送消息了');
@@ -144,20 +140,13 @@ async function main() {
 
     // Validate session
     if (args.validate) {
-      const sessionManager = new SessionManager();
-      const isValid = await sessionManager.validateSession();
+      const auth = await ensureGeminiSession();
       
-      if (isValid) {
+      if (auth.cookies && auth.cookies.length > 0) {
         console.log('✅ Session 有效');
-        
-        // Show auth cookies
-        const authCookies = sessionManager.getAuthCookies();
         console.log('');
-        console.log('关键 Cookies:');
-        console.log(`  - Session Token: ${authCookies.sessionToken ? '✓' : '✗'}`);
-        console.log(`  - Callback URL: ${authCookies.callbackUrl ? '✓' : '✗'}`);
-        console.log(`  - CF UVID: ${authCookies.cfuvid ? '✓' : '✗'}`);
-        console.log(`  - CF Clearance: ${authCookies.cfClearance ? '✓' : '✗'}`);
+        console.log(`  用户: ${auth.user || 'unknown'}`);
+        console.log(`  Cookie 数量: ${auth.cookies.length}`);
       } else {
         console.log('❌ Session 已失效');
         console.log('💡 请运行: node run-skill.js --login');

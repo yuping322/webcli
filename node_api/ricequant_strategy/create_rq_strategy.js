@@ -23,7 +23,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { RiceQuantClient } from './request/ricequant-client.js';
-import { withAutoRelogin } from './browser/session-manager.js';
+import { withAutoRelogin } from './request/ensure-session.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 

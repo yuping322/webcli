@@ -1,0 +1,21 @@
+{
+  "name": "openai-proxy",
+  "version": "1.0.0",
+  "description": "OpenAI-compatible API proxy server using ChatGPT/Gemini sessions",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "openai",
+    "proxy",
+    "chatgpt",
+    "gemini",
+    "api"
+  ],
+  "dependencies": {
+    "dotenv": "^16.0.0"
+  }
+}

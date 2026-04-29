@@ -4,7 +4,7 @@
  * 运行: node probe-apis.js
  */
 
-import { ensureSession } from './request/bigquant-auth.js';
+import { ensureBigQuantSession } from './request/ensure-session.js';
 import { BigQuantRunner } from './request/bigquant-runner.js';
 
 async function probe() {
@@ -14,7 +14,7 @@ async function probe() {
 
   // 1. 登录
   console.log('\n[1] 登录...');
-  const session = await ensureSession({
+  const session = await ensureBigQuantSession({
     username: process.env.BIGQUANT_USERNAME,
     password: process.env.BIGQUANT_PASSWORD
   });

@@ -16,7 +16,7 @@
  *   node fetch-backtest-results.js --algo-id <id> --latest --save
  */
 import { THSQuantClient } from './request/thsquant-client.js';
-import { ensureTHSQuantSession } from './browser/session-manager.js';
+import { ensureTHSQuantSession } from './request/ensure-session.js';
 
 function parseArgs(argv) {
   const args = {};

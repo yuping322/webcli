@@ -16,7 +16,7 @@ export async function captureSaveAPI(options = {}) {
     sessionPayload = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
     console.log('Loaded session from', SESSION_FILE);
   } else {
-    throw new Error('No session file found. Run capture-session.js first.');
+    throw new Error('No session file found. Run: node guorn_strategy/request/ensure-auth.js guorn');
   }
 
   const browser = await chromium.launch({ headless: !headed });

@@ -36,9 +36,7 @@ try {
 console.log('\nTest 2: File Structure');
 const requiredFiles = [
   'request/thsquant-client.js',
-  'browser/session-manager.js',
-  'browser/capture-session.js',
-  'browser/manual-login-capture.js',
+  'request/ensure-session.js',
   'run-skill.js',
   'list-strategies.js',
   'fetch-report.js',
@@ -99,7 +97,7 @@ try {
 // Test 5: Session Manager
 console.log('\nTest 5: Session Manager');
 try {
-  const { ensureTHSQuantSession } = await import('./browser/session-manager.js');
+  const { ensureTHSQuantSession } = await import('./request/ensure-session.js');
   console.log('  ✓ PASS: Session manager imported successfully');
 } catch (e) {
   console.log('  ✗ FAIL:', e.message);

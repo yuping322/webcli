@@ -16,7 +16,6 @@ export async function ensureJoinQuantSession(options = {}) {
     throw new Error('ensureJoinQuantSession 缺少 notebookUrl');
   }
 
-  // 尝试使用已有 session
   if (fs.existsSync(sessionFile) && !options.forceRefresh) {
     try {
       const client = new JoinQuantClient({
@@ -42,7 +41,6 @@ export async function ensureJoinQuantSession(options = {}) {
     }
   }
 
-  // 使用统一认证进行自动登录
   console.log('🔐 通过统一认证获取 JoinQuant 登录态...');
   const auth = await ensureAuth('joinquant', {
     forceRefresh: true,
@@ -52,6 +50,5 @@ export async function ensureJoinQuantSession(options = {}) {
   return {
     sessionFile: auth.sessionFile,
     refreshed: true,
-    reason: 'captured-new-session',
   };
 }

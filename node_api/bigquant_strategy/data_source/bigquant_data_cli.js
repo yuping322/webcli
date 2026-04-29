@@ -373,7 +373,7 @@ async function main() {
   // 加载 session
   if (!existsSync(SESSION_FILE)) {
     console.error(`Session 文件不存在: ${SESSION_FILE}`);
-    console.error('请先运行: node browser/capture-session.js --headed');
+    console.error('请先运行: node login.js bigquant');
     process.exit(1);
   }
 

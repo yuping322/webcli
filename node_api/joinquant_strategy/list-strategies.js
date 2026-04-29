@@ -1,5 +1,5 @@
 import { JoinQuantStrategyClient } from './request/joinquant-strategy-client.js';
-import { ensureJoinQuantSession } from './browser/session-manager.js';
+import { ensureJoinQuantSession } from './request/ensure-session.js';
 
 async function main() {
   try {

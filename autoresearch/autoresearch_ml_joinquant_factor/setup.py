@@ -19,6 +19,8 @@ import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from autoresearch.autoresearch_ml_joinquant_factor.factor_categories import FACTOR_TO_CATEGORY, calculate_diversity_score
 

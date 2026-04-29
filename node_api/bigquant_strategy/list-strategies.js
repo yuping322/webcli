@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { BigQuantClient } from './request/bigquant-client.js';
-import { ensureBigQuantSession } from './browser/session-manager.js';
+import { ensureBigQuantSession } from './request/ensure-session.js';
 
 async function listStrategies() {
   console.log('='.repeat(60));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { THSQuantClient } from './request/thsquant-client.js';
-import { ensureTHSQuantSession } from './browser/session-manager.js';
+import { ensureTHSQuantSession } from './request/ensure-session.js';
 
 function parseArgs(argv) {
   const args = {};

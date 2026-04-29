@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 
 import { readFileSync } from 'fs';
-import { captureSession } from './browser/capture-session.js';
-import { captureSessionStealth } from './browser/capture-session-stealth.js';
 import { importCookies } from './import-cookies.js';
-import { SessionManager } from './browser/session-manager.js';
+import { ensureChatGPTSession, loadChatGPTSession } from './request/ensure-session.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
 import { sendMessageWithBrowser, sendBatchMessagesWithBrowser } from './request/browser-message-sender.js';
 
@@ -141,14 +139,16 @@ async function main() {
 
   try {
     // Login
-    if (args.login || args.force) {
+        if (args.login || args.force) {
       console.log('🔐 开始登录流程...');
       console.log('');
-      
-      // Use stealth mode by default
-      await captureSessionStealth({
-        headless: !args.headed,
-        useProfile: args['use-profile'] || process.env.CHROME_PROFILE_PATH || ''
+
+      const auth = await ensureChatGPTSession({ forceRefresh: args.force });
+      console.log(`✅ 登录完成！用户: ${auth.user}`);
+      return;
+    }
+
+    // Validate session-profile'] || process.env.CHROME_PROFILE_PATH || ''
       });
       
       console.log('');
@@ -156,27 +156,18 @@ async function main() {
       return;
     }
 
-    // Validate session
+        // Validate session
     if (args.validate) {
-      const sessionManager = new SessionManager();
-      const isValid = await sessionManager.validateSession();
-      
-      if (isValid) {
-        console.log('✅ Session 有效');
-        
-        // Show auth cookies
-        const authCookies = sessionManager.getAuthCookies();
-        console.log('');
-        console.log('关键 Cookies:');
-        console.log(`  - Session Token: ${authCookies.sessionToken ? '✓' : '✗'}`);
-        console.log(`  - Callback URL: ${authCookies.callbackUrl ? '✓' : '✗'}`);
-        console.log(`  - CF UVID: ${authCookies.cfuvid ? '✓' : '✗'}`);
-        console.log(`  - CF Clearance: ${authCookies.cfClearance ? '✓' : '✗'}`);
-      } else {
-        console.log('❌ Session 已失效');
+      const auth = loadChatGPTSession();
+      if (!auth) {
+        console.log('❌ Session 不存在');
         console.log('💡 请运行: node run-skill.js --login');
         process.exit(1);
       }
+      console.log(`🍪 Session 文件: ${auth.sessionFile}`);
+      console.log(`👤 用户: ${auth.user}`);
+      console.log(`📊 Cookies: ${auth.cookies?.length || 0} 个`);
+      console.log('✅ Session 有效');
       return;
     }
 

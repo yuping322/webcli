@@ -22,6 +22,8 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from autoresearch.autoresearch_joinquant.joinquant_executor import run_backtest, fetch_results, wait_for_completion
 from autoresearch.autoresearch_joinquant.scorer import parse_backtest_result, calculate_score

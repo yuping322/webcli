@@ -20,8 +20,7 @@ import {
   mergeUnifiedInputs,
   normalizeUnifiedInput
 } from '../shared/unified-input.js';
-import { AuthManager } from '../../common_auth/auth-manager.js';
-import siteLixinger from '../../common_auth/sites/lixinger.js';
+import { ensureAuth } from '../../common_auth/auto-login.js';
 
 const CATALOG = loadBrowserMetricsCatalog();
 const CONDITION_CATALOG_HINT_PATTERN = /统计值|分位点|上市日期|上市时间|上市年数|上市以来|10年|20年/;
@@ -246,18 +245,14 @@ async function ensureScreenerPage(page, targetUrl) {
 }
 
 /**
- * Loads existing session or creates a new one via AuthManager.
+ * Loads existing session or creates a new one via ensureAuth.
  * @param {import('playwright').Browser} browser
  * @param {{ targetUrl?: string, profileDir?: string, headless?: boolean, forceRefresh?: boolean }} options
  * @returns {Promise<import('playwright').BrowserContext>}
  */
 export async function loadOrCreateSession(browser, options = {}) {
-  const authManager = new AuthManager(siteLixinger);
-
   const method = options.forceRefresh ? 'all' : 'local';
-  const cookies = await authManager.getValidSession({ forceRefresh: options.forceRefresh, method });
-
-  const sanitizedCookies = authManager.sanitizeCookies(cookies);
+  const auth = await ensureAuth('lixinger', { forceRefresh: options.forceRefresh, method });
 
   const context = await browser.newContext({
     locale: 'zh-CN',
@@ -265,10 +260,10 @@ export async function loadOrCreateSession(browser, options = {}) {
     userAgent: USER_AGENT
   });
 
-  await context.addCookies(sanitizedCookies);
+  await context.addCookies(auth.cookies);
 
   await context.storageState({ path: SESSION_FILE }).catch(() => {});
-  console.log('✓ 已通过 AuthManager 获取并注入有效会话');
+  console.log('✓ 已通过 ensureAuth 获取并注入有效会话');
 
   return context;
 }

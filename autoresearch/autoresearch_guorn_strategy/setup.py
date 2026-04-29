@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # 添加 skill 根目录到 sys.path，以便 import 本地模块
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 
 # ── 路径常量 ──────────────────────────────────────────────────────────────────

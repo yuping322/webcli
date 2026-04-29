@@ -26,6 +26,9 @@ import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+
 from autoresearch.autoresearch_joinquant_factor.config import PERIOD_CONFIG, DEFAULT_PERIOD
 
 AUTORESEARCH_DIR = Path(__file__).parent

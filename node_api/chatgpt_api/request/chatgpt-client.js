@@ -1,34 +1,46 @@
-import { SessionManager } from '../browser/session-manager.js';
+import { ensureChatGPTSession, loadChatGPTSession } from './ensure-session.js';
 import { proxyFetch } from './proxy-fetch.js';
-import { SecureHttpClient } from '../../common/http-security.js';
 
-/**
- * ChatGPT API 客户端
- * 使用 session cookies 与 ChatGPT 后端通信
- */
+const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
+
 export class ChatGPTClient {
   constructor(options = {}) {
-    this.sessionManager = new SessionManager();
     this.baseUrl = 'https://chatgpt.com';
     this.apiUrl = 'https://chatgpt.com/backend-api';
     this.model = options.model || process.env.DEFAULT_MODEL || 'gpt-4';
-    
-    // Initialize secure HTTP client
-    this.secureClient = new SecureHttpClient({
-      baseUrl: this.baseUrl,
-      maxRequestsPerMinute: 10,
-      sessionValidator: async () => {
-        const cookies = this.sessionManager.getCookies();
-        return cookies && cookies.length > 0;
-      }
-    });
+    this._auth = null;
   }
 
-  /**
-   * 确保已登录
-   */
+  async _ensureAuth() {
+    if (!this._auth) {
+      this._auth = await ensureChatGPTSession();
+    }
+    return this._auth;
+  }
+
+  getCookies() {
+    const auth = this._auth;
+    if (!auth) return '';
+    if (typeof auth.cookieHeader === 'string') return auth.cookieHeader;
+    if (Array.isArray(auth.cookies)) {
+      return auth.cookies.map(c => `${c.name}=${c.value}`).join('; ');
+    }
+    return '';
+  }
+
+  getUserAgent() {
+    return DEFAULT_USER_AGENT;
+  }
+
+  getCookie(name) {
+    const auth = this._auth;
+    if (!auth || !Array.isArray(auth.cookies)) return '';
+    const cookie = auth.cookies.find(c => c.name === name);
+    return cookie?.value || '';
+  }
+
   async ensureAuthenticated() {
-    await this.sessionManager.ensureValidSession();
+    await this._ensureAuth();
   }
 
   isHtmlProtectionResponse(response, responseText = '') {
@@ -69,9 +81,6 @@ export class ChatGPTClient {
     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
   }
 
-  /**
-   * 发送消息到 ChatGPT
-   */
   async sendMessage(options = {}) {
     const {
       message,
@@ -89,18 +98,13 @@ export class ChatGPTClient {
     console.log(`💬 发送消息到 ChatGPT (${model})...`);
     console.log(`📝 消息: ${message.substring(0, 100)}${message.length > 100 ? '...' : ''}`);
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
-    
-    // Get additional cookies for headers
-    const oaiDeviceId = this.sessionManager.getCookie('oai-did') || '';
-    const oaiSc = this.sessionManager.getCookie('oai-sc') || '';
-    
-    // Debug: log cookie count
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
+    const oaiDeviceId = this.getCookie('oai-did') || '';
+    const oaiSc = this.getCookie('oai-sc') || '';
     const cookieCount = cookies.split('; ').length;
     console.log(`🍪 使用 ${cookieCount} 个 cookies`);
 
-    // Prepare request payload
     const payload = {
       action: 'next',
       messages: [
@@ -159,12 +163,10 @@ export class ChatGPTClient {
         await this.throwForBadResponse(response, '发送消息');
       }
 
-      // Parse SSE response
       const text = await response.text();
       const result = this.parseSSEResponse(text);
 
       console.log('✅ 收到响应');
-      
       return result;
 
     } catch (error) {
@@ -173,12 +175,8 @@ export class ChatGPTClient {
     }
   }
 
-  /**
-   * 解析 Server-Sent Events 响应
-   */
   parseSSEResponse(text) {
     const lines = text.split('\n').filter(line => line.trim());
-    
     let conversationId = null;
     let messageId = null;
     let content = '';
@@ -187,51 +185,26 @@ export class ChatGPTClient {
     for (const line of lines) {
       if (line.startsWith('data: ')) {
         const data = line.substring(6);
-        
-        if (data === '[DONE]') {
-          break;
-        }
-
+        if (data === '[DONE]') break;
         try {
           const json = JSON.parse(data);
-          
-          if (json.conversation_id) {
-            conversationId = json.conversation_id;
-          }
-
+          if (json.conversation_id) conversationId = json.conversation_id;
           if (json.message) {
             messageId = json.message.id;
             model = json.message.metadata?.model_slug;
-            
-            if (json.message.content?.parts) {
-              content = json.message.content.parts.join('');
-            }
+            if (json.message.content?.parts) content = json.message.content.parts.join('');
           }
-        } catch (e) {
-          // Skip invalid JSON
-        }
+        } catch (e) {}
       }
     }
-
-    return {
-      conversationId,
-      messageId,
-      content,
-      model,
-      rawResponse: text
-    };
+    return { conversationId, messageId, content, model, rawResponse: text };
   }
 
-  /**
-   * 获取对话列表
-   */
   async getConversations(options = {}) {
     const { offset = 0, limit = 20, order = 'updated' } = options;
-
     await this.ensureAuthenticated();
-
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await proxyFetch(
@@ -246,34 +219,19 @@ export class ChatGPTClient {
           }
         }
       );
-
-      if (!response.ok) {
-        await this.throwForBadResponse(response, '获取对话列表');
-      }
-
+      if (!response.ok) await this.throwForBadResponse(response, '获取对话列表');
       const data = await response.json();
-      return {
-        items: data.items || [],
-        total: data.total || 0,
-        limit: data.limit || limit,
-        offset: data.offset || offset,
-        hasMore: data.has_missing_conversations || false
-      };
-
+      return { items: data.items || [], total: data.total || 0, limit: data.limit || limit, offset: data.offset || offset, hasMore: data.has_missing_conversations || false };
     } catch (error) {
       console.error('❌ 获取对话列表失败:', error.message);
       throw error;
     }
   }
 
-  /**
-   * 获取特定对话
-   */
   async getConversation(conversationId) {
     await this.ensureAuthenticated();
-
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await proxyFetch(
@@ -288,27 +246,18 @@ export class ChatGPTClient {
           }
         }
       );
-
-      if (!response.ok) {
-        await this.throwForBadResponse(response, '获取对话');
-      }
-
+      if (!response.ok) await this.throwForBadResponse(response, '获取对话');
       return await response.json();
-
     } catch (error) {
       console.error('❌ 获取对话失败:', error.message);
       throw error;
     }
   }
 
-  /**
-   * 删除对话
-   */
   async deleteConversation(conversationId) {
     await this.ensureAuthenticated();
-
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await proxyFetch(
@@ -326,27 +275,18 @@ export class ChatGPTClient {
           body: JSON.stringify({ is_visible: false })
         }
       );
-
-      if (!response.ok) {
-        await this.throwForBadResponse(response, '删除对话');
-      }
-
+      if (!response.ok) await this.throwForBadResponse(response, '删除对话');
       return { success: true, conversationId };
-
     } catch (error) {
       console.error('❌ 删除对话失败:', error.message);
       throw error;
     }
   }
 
-  /**
-   * 清空所有对话
-   */
   async clearConversations() {
     await this.ensureAuthenticated();
-
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await proxyFetch(
@@ -364,27 +304,18 @@ export class ChatGPTClient {
           body: JSON.stringify({ is_visible: false })
         }
       );
-
-      if (!response.ok) {
-        await this.throwForBadResponse(response, '清空对话');
-      }
-
+      if (!response.ok) await this.throwForBadResponse(response, '清空对话');
       return { success: true };
-
     } catch (error) {
       console.error('❌ 清空对话失败:', error.message);
       throw error;
     }
   }
 
-  /**
-   * 重命名对话
-   */
   async renameConversation(conversationId, title) {
     await this.ensureAuthenticated();
-
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await proxyFetch(
@@ -402,27 +333,18 @@ export class ChatGPTClient {
           body: JSON.stringify({ title })
         }
       );
-
-      if (!response.ok) {
-        await this.throwForBadResponse(response, '重命名对话');
-      }
-
+      if (!response.ok) await this.throwForBadResponse(response, '重命名对话');
       return { success: true, conversationId, title };
-
     } catch (error) {
       console.error('❌ 重命名对话失败:', error.message);
       throw error;
     }
   }
 
-  /**
-   * 获取可用模型列表
-   */
   async getModels() {
     await this.ensureAuthenticated();
-
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await proxyFetch(
@@ -437,28 +359,19 @@ export class ChatGPTClient {
           }
         }
       );
-
-      if (!response.ok) {
-        await this.throwForBadResponse(response, '获取模型列表');
-      }
-
+      if (!response.ok) await this.throwForBadResponse(response, '获取模型列表');
       const data = await response.json();
       return data.models || [];
-
     } catch (error) {
       console.error('❌ 获取模型列表失败:', error.message);
       throw error;
     }
   }
 
-  /**
-   * 获取账户信息
-   */
   async getAccountInfo() {
     await this.ensureAuthenticated();
-
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await proxyFetch(
@@ -473,32 +386,20 @@ export class ChatGPTClient {
           }
         }
       );
-
-      if (!response.ok) {
-        await this.throwForBadResponse(response, '获取账户信息');
-      }
-
+      if (!response.ok) await this.throwForBadResponse(response, '获取账户信息');
       return await response.json();
-
     } catch (error) {
       console.error('❌ 获取账户信息失败:', error.message);
-      if (error.cause) {
-        console.error('原因:', error.cause);
-      }
+      if (error.cause) console.error('原因:', error.cause);
       throw error;
     }
   }
 
-  /**
-   * 搜索对话
-   */
   async searchConversations(query, options = {}) {
     const { limit = 20 } = options;
-
     await this.ensureAuthenticated();
-
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await proxyFetch(
@@ -513,23 +414,15 @@ export class ChatGPTClient {
           }
         }
       );
-
-      if (!response.ok) {
-        await this.throwForBadResponse(response, '搜索对话');
-      }
-
+      if (!response.ok) await this.throwForBadResponse(response, '搜索对话');
       const data = await response.json();
       return data.items || [];
-
     } catch (error) {
       console.error('❌ 搜索对话失败:', error.message);
       throw error;
     }
   }
 
-  /**
-   * 生成随机 ID
-   */
   generateId() {
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
       const r = Math.random() * 16 | 0;

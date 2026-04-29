@@ -1,5 +1,5 @@
 import { RiceQuantClient } from './request/ricequant-client.js';
-import { withAutoRelogin } from './browser/session-manager.js';
+import { withAutoRelogin } from './request/ensure-session.js';
 
 async function main() {
   try {
