@@ -107,7 +107,7 @@ function summarizeExecution(outputs, logs) {
     logs.some(l => l.includes('[error') || l.includes('state=failed'));
   const status = hasError ? 'error' : 'ok';
 
-  return { status, textOutput, metrics, outputs, logs };
+  return { status, text_output: textOutput, metrics, outputs, logs };
 }
 
 export async function runStrategyTest(options = {}) {
@@ -161,6 +161,19 @@ export async function runStrategyTest(options = {}) {
   const logs = await client.getLogs(runId);
   const execution = summarizeExecution(outputs, logs);
 
+  // 如果文本解析没有命中指标且 task 已输出内容，尝试从输出文本中再解析一次
+  if (Object.keys(execution.metrics).length === 0 && completion.success) {
+    const allText = [
+      ...outputs.map(o => o.text).filter(Boolean),
+      ...logs
+    ].flat().join('\n');
+    const retry = parseMetrics(allText);
+    if (Object.keys(retry).length > 0) {
+      execution.metrics = retry;
+      console.warn('[BigQuant] 从日志中提取指标:', JSON.stringify(retry));
+    }
+  }
+
   // 7. 保存结果（丰富的结构化数据）
   const resultPayload = {
     capturedAt: new Date().toISOString(),
@@ -175,12 +188,12 @@ export async function runStrategyTest(options = {}) {
     metrics: execution.metrics,
     // 完整执行记录
     executions: [{
-      taskId,
-      runId,
+      task_id: taskId,
+      run_id: runId,
       strategyFile: strategyPath || null,
       source: cellSource.slice(0, 500),
       status: execution.status,
-      textOutput: execution.textOutput,
+      text_output: execution.text_output,
       metrics: execution.metrics,
       outputs: execution.outputs,
       logs: execution.logs
@@ -203,7 +216,7 @@ export async function runStrategyTest(options = {}) {
     state: completion.state,
     metrics: execution.metrics,
     executions: resultPayload.executions,
-    textOutput: execution.textOutput,
+    text_output: execution.text_output,
     outputs,
     logs
   };

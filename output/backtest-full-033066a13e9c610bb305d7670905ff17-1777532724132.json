@@ -1,0 +1,59 @@
+{
+  "backtestId": "033066a13e9c610bb305d7670905ff17",
+  "summary": {
+    "report_done_seconds": 0.58616232872009,
+    "report_done_cpu_seconds": 4.58,
+    "__version": 101
+  },
+  "backtest": {},
+  "benchmark": {
+    "time": [],
+    "value": []
+  },
+  "equityCurve": {
+    "time": [],
+    "value": []
+  },
+  "transactions": {
+    "status": "3",
+    "transaction": [],
+    "max": false
+  },
+  "positions": {
+    "status": "3",
+    "position": [],
+    "max": false
+  },
+  "log": {
+    "state": "3",
+    "logArr": [
+      "2024-06-01 00:00:00 - ERROR - Traceback (most recent call last):\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/entry.py&quot;, line 337, in _run\n    engine.start()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/engine.py&quot;, line 238, in start\n    self._load()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/engine.py&quot;, line 226, in _load\n    self._strategy.setup(self._context)\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/strategy.py&quot;, line 747, in setup\n    self._initialize()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/strategy.py&quot;, line 774, in _initialize\n    self.do_strategy_initialize(self._context)\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/strategy.py&quot;, line 679, in do_strategy_initialize\n    func(strategy_context)\n  File &quot;/tmp/strategy/user_code.py&quot;, line 5, in initialize\n    jqdata.set_option(&quot;use_real_price&quot;, True)\nAttributeError: module 'jqdata' has no attribute 'set_option'\n"
+    ],
+    "offset": 0,
+    "max": false
+  },
+  "attribution": {
+    "returnOverview": [],
+    "benefit": {
+      "benifitReturn": [],
+      "yearReturn": [],
+      "monthReturn": [],
+      "slippageSweep": []
+    },
+    "riskIndicator": {
+      "beta": [],
+      "sharpe": [],
+      "drawdown": []
+    },
+    "positionAnaly": {
+      "status": "2",
+      "code": "20000",
+      "msg": "系统繁忙，请稍后重试",
+      "reason": ""
+    },
+    "brinson": {
+      "Brinson": [],
+      "industry": []
+    }
+  }
+}

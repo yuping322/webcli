@@ -60,22 +60,42 @@ function loadStrategyConfig(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
+function convertPercentageString(value) {
+  if (typeof value === 'string' && value.includes('%')) {
+    const num = parseFloat(value.replace(/%/g, ''));
+    if (!isNaN(num)) {
+      return num / 100;
+    }
+  }
+  if (typeof value === 'number') {
+    return value;
+  }
+  if (typeof value === 'string') {
+    const num = parseFloat(value);
+    if (!isNaN(num)) {
+      return num;
+    }
+  }
+  return value;
+}
+
 function mapMetricsToCamelCase(summary) {
   return {
-    annualReturn: summary.winsorize_annual ?? summary.annual_return,
-    totalReturn: summary.total_return,
-    maxDrawdown: summary.max_drawdown ?? summary.maxdrop_day / 100,
-    sharpe: summary.sharpe,
-    sortino: summary.sortino,
-    informationRatio: summary.year_information_ratio ?? summary.information_ratio,
-    alpha: summary.alpha,
-    beta: summary.beta,
-    winRate: summary.win_ratio ?? summary.winRate,
-    volatility: summary.volatility,
+    annualReturn: convertPercentageString(summary.winsorize_annual ?? summary.annual_return),
+    totalReturn: convertPercentageString(summary.total_return),
+    maxDrawdown: summary.max_drawdown != null 
+      ? convertPercentageString(summary.max_drawdown) 
+      : (summary.maxdrop_day != null ? summary.maxdrop_day / 100 : null),
+    sharpe: convertPercentageString(summary.sharpe),
+    sortino: convertPercentageString(summary.sortino),
+    informationRatio: convertPercentageString(summary.year_information_ratio ?? summary.information_ratio),
+    alpha: convertPercentageString(summary.alpha),
+    beta: convertPercentageString(summary.beta),
+    winRate: convertPercentageString(summary.win_ratio ?? summary.winRate),
+    volatility: convertPercentageString(summary.volatility),
     tradeCount: summary.trade_count ?? summary.tradeCount ?? summary.sell_count,
     avgHoldingDays: summary.avg_holding_days ?? summary.avgHoldingDays,
-    elapsedSeconds: summary.elapsed_seconds,
-    ...summary
+    elapsedSeconds: summary.elapsed_seconds
   };
 }
 

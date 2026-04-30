@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ensureAuth } from '../../common_auth/auto-login.js';
 import { BrowserEngine } from '../../common_auth/core/browser-engine.js';
-import { SESSION_FILE } from '../paths.js';
+import { SESSION_FILE, DEFAULT_NOTEBOOK_URL } from '../paths.js';
 import { JoinQuantClient } from './joinquant-client.js';
 
 function resolveSessionFile(sessionFile) {
@@ -82,7 +82,7 @@ export async function ensureJoinQuantSession(options = {}) {
   }
 
   if (!notebookUrl) {
-    throw new Error('ensureJoinQuantSession 缺少 notebookUrl');
+    notebookUrl = DEFAULT_NOTEBOOK_URL;
   }
 
   if (fs.existsSync(sessionFile) && !options.forceRefresh) {

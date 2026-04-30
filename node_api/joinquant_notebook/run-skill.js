@@ -9,7 +9,7 @@ import { OUTPUT_ROOT, SESSION_FILE, DEFAULT_NOTEBOOK_URL } from './paths.js';
 async function readCodeFile(codePath) {
   if (!codePath) return null;
   if (!fs.existsSync(codePath)) {
-    exitError(`Code file not found: ${codePath}`);
+    throw new Error(`Code file not found: ${codePath}`);
   }
   return fs.readFileSync(codePath, 'utf8');
 }
@@ -18,7 +18,7 @@ function getNotebookUrlFromSession(sessionFile) {
   try {
     if (fs.existsSync(sessionFile)) {
       const sessionData = loadJson(sessionFile);
-      return sessionData.directNotebookUrl || sessionData.notebookUrl;
+      return sessionData.directNotebookUrl || sessionData.notebookUrl || DEFAULT_NOTEBOOK_URL;
     }
   } catch {
   }
@@ -48,6 +48,9 @@ async function ensureSession(options = {}) {
 }
 
 async function runNotebook(args) {
+  if (!args.code) {
+    return { status: 'error', message: 'run-notebook requires --code <file.py>' };
+  }
   let result = null;
   try {
     const code = await readCodeFile(args.code);
@@ -73,7 +76,7 @@ async function runNotebook(args) {
       autoShutdown: args.noShutdown !== true,
       autoDeleteNotebook: args.noDelete !== true,
       notebookId: args.notebookId,
-      'create-new': args['create-new']
+      'create-new': args.createNew
     });
   } catch (error) {
     return {
@@ -146,8 +149,11 @@ async function createNotebook(args) {
     kernelName: args.kernel || 'python3'
   });
 
+  client.notebookPath = notebookPath;
+  client.directNotebookUrl = createResult.notebookUrl;
+
   if (code) {
-    const notebookModel = await client.getNotebookModel({ notebookPath });
+    const notebookModel = await client.getNotebookModel();
     const notebookContent = notebookModel.content;
     notebookContent.cells.push({
       metadata: { trusted: true },
@@ -168,6 +174,9 @@ async function createNotebook(args) {
 
 async function executeCell(args) {
   try {
+    if (!args.notebookId && !args.code && !args['create-new']) {
+      return { status: 'error', message: 'execute-cell requires --notebook-id or --code' };
+    }
     const code = await readCodeFile(args.code);
     const notebookUrl = resolveNotebookUrl(args);
     let autoCreatedNotebookPath = null;
@@ -229,7 +238,7 @@ async function executeCell(args) {
       if (recentNotebook) {
         client.notebookPath = recentNotebook.notebookPath;
         client.directNotebookUrl = recentNotebook.notebookUrl;
-        console.log(`Auto: reusing notebook: ${recentNotebook.notebookPath}`);
+        console.warn(`Auto: reusing notebook: ${recentNotebook.notebookPath}`);
       } else {
         const notebookBaseName = args.name || 'strategy_run';
         autoCreatedNotebookPath = client.generateUniqueNotebookName(notebookBaseName);

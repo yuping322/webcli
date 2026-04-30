@@ -22,7 +22,7 @@ async function runBacktest(args) {
   const { id, code, start, end, capital, freq, benchmark, noWait } = args;
 
   if (!code) {
-    exitError('run-backtest requires --code <strategyFile>');
+    return { status: 'error', message: 'run-backtest requires --code <strategyFile>' };
   }
 
   const result = await runStrategyWorkflow({
@@ -67,7 +67,7 @@ async function wait(args) {
   const { id, backtestId, maxWait, pollInterval } = args;
 
   if (!backtestId) {
-    exitError('wait requires --backtest-id <id>');
+    return { status: 'error', message: 'wait requires --backtest-id <id>' };
   }
 
   const client = await getClient();
@@ -116,7 +116,7 @@ async function fetchResults(args) {
   const { backtestId } = args;
 
   if (!backtestId) {
-    exitError('fetch requires --backtest-id <id>');
+    return { status: 'error', message: 'fetch requires --backtest-id <id>' };
   }
 
   const client = await getClient();
@@ -163,7 +163,7 @@ async function listBacktests(args) {
   const { id } = args;
 
   if (!id) {
-    exitError('list-backtests requires --id <algoId>');
+    return { status: 'error', message: 'list-backtests requires --id <algoId>' };
   }
 
   const client = await getClient();
@@ -186,7 +186,7 @@ async function getBacktestDetail(args) {
   const { backtestId } = args;
 
   if (!backtestId) {
-    exitError('get-backtest-detail requires --backtest-id <id>');
+    return { status: 'error', message: 'get-backtest-detail requires --backtest-id <id>' };
   }
 
   const client = await getClient();

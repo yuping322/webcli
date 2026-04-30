@@ -1,0 +1,91 @@
+{
+  "backtestId": "586ea2c61544691094390c5c09cec7f3",
+  "summary": {
+    "report_done_seconds": 0.18447375297546,
+    "report_done_cpu_seconds": 3.59,
+    "__version": 101
+  },
+  "resultData": {
+    "benchmark": {
+      "time": [],
+      "value": []
+    },
+    "overallReturn": {
+      "time": [],
+      "value": []
+    },
+    "gains": {
+      "earn": {
+        "time": [],
+        "value": []
+      },
+      "lose": {
+        "time": [],
+        "value": []
+      }
+    },
+    "orders": {
+      "buy": {
+        "time": [],
+        "value": []
+      },
+      "sell": {
+        "time": [],
+        "value": []
+      }
+    },
+    "count": 0,
+    "offset": "0"
+  },
+  "backtest": {},
+  "benchmark": {
+    "time": [],
+    "value": []
+  },
+  "equityCurve": {
+    "time": [],
+    "value": []
+  },
+  "transactions": {
+    "status": "3",
+    "transaction": [],
+    "max": false
+  },
+  "positions": {
+    "status": "3",
+    "position": [],
+    "max": false
+  },
+  "log": {
+    "state": "3",
+    "logArr": [
+      "2021-01-04 09:30:00 - ERROR - Traceback (most recent call last):\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/entry.py&quot;, line 337, in _run\n    engine.start()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/engine.py&quot;, line 249, in start\n    self._dispatcher.start()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 280, in start\n    self._run_loop()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 240, in _run_loop\n    self._loop.run()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/loop/loop.py&quot;, line 118, in run\n    self._handle_queue()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/loop/loop.py&quot;, line 164, in _handle_queue\n    message.callback(**message.callback_data)\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 110, in callback\n    self._event_bus.emit(evt)\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/bus.py&quot;, line 47, in emit\n    ret.append(call(event))\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/strategy.py&quot;, line 433, in _wrapper\n    return cb(self._context.strategy_environment.strategy_context, **cb_kwargs)\n  File &quot;/tmp/strategy/user_code.py&quot;, line 45, in rebalance\n    order_target_percent(stock, target_pct)\nNameError: name 'order_target_percent' is not defined\n"
+    ],
+    "offset": 0,
+    "max": false
+  },
+  "attribution": {
+    "returnOverview": [],
+    "benefit": {
+      "benifitReturn": [],
+      "yearReturn": [],
+      "monthReturn": [],
+      "slippageSweep": []
+    },
+    "riskIndicator": {
+      "beta": [],
+      "sharpe": [],
+      "drawdown": []
+    },
+    "positionAnaly": {
+      "status": "2",
+      "code": "20000",
+      "msg": "系统繁忙，请稍后重试",
+      "reason": ""
+    },
+    "brinson": {
+      "Brinson": [],
+      "industry": []
+    }
+  }
+}

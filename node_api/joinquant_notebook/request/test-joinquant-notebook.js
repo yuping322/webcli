@@ -187,6 +187,8 @@ export function findRecentNotebook(outputRoot, notebookBaseName) {
     const data = JSON.parse(fs.readFileSync(recentFile.path, 'utf8'));
     
     if (!data.notebookPath || !data.notebookUrl) return null;
+
+    if (data.autoDeleteNotebook !== false) return null;
     
     return {
       notebookPath: data.notebookPath,
@@ -247,7 +249,7 @@ async function executeNotebookTest(options = {}) {
   const mode = options.mode === 'all' ? 'all' : 'partial';
   const appendCell = options.appendCell !== false;
   const cellSource = normalizeCellSource(options.cellSource);
-  const timeoutMs = Number(options.timeoutMs || 30000);
+  const timeoutMs = Number(options.timeoutMs || 600000);
   
   const strategyBaseName = extractTaskNameFromStrategy(options.strategy, cellSource);
   const notebookBaseName = options.notebookBaseName || strategyBaseName || 'strategy_run';
@@ -263,10 +265,10 @@ async function executeNotebookTest(options = {}) {
     client.notebookPath = explicitNotebookId;
     const encoded = encodeNotebookPath(explicitNotebookId);
     client.directNotebookUrl = `${client.origin}${client.baseUrl}notebooks/${encoded}`;
-    console.log(`Using specified notebook: ${explicitNotebookId}`);
+    console.warn(`Using specified notebook: ${explicitNotebookId}`);
   } else if (explicitCreateNew) {
     newNotebookPath = client.generateUniqueNotebookName(notebookBaseName);
-    console.log(`Creating new notebook: ${newNotebookPath}`);
+    console.warn(`Creating new notebook: ${newNotebookPath}`);
     
     try {
       const createResult = await client.createNotebook({
@@ -274,25 +276,25 @@ async function executeNotebookTest(options = {}) {
         kernelName: options.kernelName || 'python3'
       });
       newNotebookCreated = true;
-      console.log(`New notebook created: ${createResult.notebookUrl}`);
+      console.warn(`New notebook created: ${createResult.notebookUrl}`);
       
       client.notebookPath = newNotebookPath;
       client.directNotebookUrl = createResult.notebookUrl;
     } catch (error) {
       console.error(`Failed to create new notebook: ${error.message}`);
-      console.log('Falling back to existing notebook...');
+      console.warn('Falling back to existing notebook...');
     }
   } else {
     const recentNotebook = findRecentNotebook(client.outputRoot, notebookBaseName);
     if (recentNotebook) {
-      console.log(`Auto: found recent notebook: ${recentNotebook.notebookPath}`);
-      console.log(`Reusing notebook: ${recentNotebook.notebookUrl}`);
+      console.warn(`Auto: found recent notebook: ${recentNotebook.notebookPath}`);
+      console.warn(`Reusing notebook: ${recentNotebook.notebookUrl}`);
       reuseNotebook = true;
       client.notebookPath = recentNotebook.notebookPath;
       client.directNotebookUrl = recentNotebook.notebookUrl;
     } else {
       newNotebookPath = client.generateUniqueNotebookName(notebookBaseName);
-      console.log(`Auto: no recent notebook found, creating new: ${newNotebookPath}`);
+      console.warn(`Auto: no recent notebook found, creating new: ${newNotebookPath}`);
       
       try {
         const createResult = await client.createNotebook({
@@ -300,13 +302,13 @@ async function executeNotebookTest(options = {}) {
           kernelName: options.kernelName || 'python3'
         });
         newNotebookCreated = true;
-        console.log(`New notebook created: ${createResult.notebookUrl}`);
+        console.warn(`New notebook created: ${createResult.notebookUrl}`);
         
         client.notebookPath = newNotebookPath;
         client.directNotebookUrl = createResult.notebookUrl;
       } catch (error) {
         console.error(`Failed to create new notebook: ${error.message}`);
-        console.log('Falling back to existing notebook...');
+        console.warn('Falling back to existing notebook...');
       }
     }
   }

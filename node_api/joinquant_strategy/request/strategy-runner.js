@@ -88,9 +88,32 @@ export async function runStrategyWorkflow(options = {}) {
   const resultPath = client.writeArtifact(`backtest-full-${backtestId}`, fullReport);
   console.log(`Detailed report saved to: ${resultPath}`);
 
+  const resultData = fullReport.resultData?.result || {};
+  const metrics = {};
+  if (resultData.count !== undefined) metrics.tradeCount = resultData.count;
+  if (resultData.gains && typeof resultData.gains === 'object' && resultData.gains.length) {
+    const values = resultData.gains.filter(g => g && g.value !== undefined).map(g => g.value);
+    if (values.length > 0) {
+      const first = values[0];
+      const last = values[values.length - 1];
+      const totalReturn = first ? (last - first) / first : 0;
+      metrics.totalReturn = totalReturn;
+      const years = fullReport.summary?.report_done_seconds ? 1 : 0;
+      metrics.annualReturn = totalReturn;
+      const maxDd = values.reduce((max, v, i) => {
+        const peak = Math.max(...values.slice(0, i + 1));
+        const dd = peak ? (peak - v) / peak : 0;
+        return Math.max(max, dd);
+      }, 0);
+      metrics.maxDrawdown = maxDd;
+    }
+  }
+  Object.assign(fullReport.summary, metrics);
+
   return {
     backtestId,
     resultPath,
-    summary: fullReport.summary
+    summary: fullReport.summary,
+    result: resultData
   };
 }

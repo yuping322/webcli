@@ -199,6 +199,12 @@ async function runBacktest(client, args) {
   }
 }
 
+function normalizeStatus(status) {
+  if (status === 'normal_exit') return 'finished';
+  if (status === 'error_exit') return 'error';
+  return status;
+}
+
 async function waitBacktest(client, args) {
   const backtestId = args.backtestId || args.id;
 
@@ -209,7 +215,7 @@ async function waitBacktest(client, args) {
   const waitResult = await client.waitForBacktest(backtestId);
 
   outputJSON({
-    status: waitResult.status,
+    status: normalizeStatus(waitResult.status),
     backtest_id: backtestId,
     result: waitResult.result
   });
@@ -225,11 +231,25 @@ async function fetchReport(client, args) {
   const report = await client.getFullReport(backtestId);
   const reportPath = client.saveReport(backtestId, report);
 
+  const statusVal = report.exception ? 'error' : (report.result?.status || 'finished');
   const response = {
-    status: 'finished',
+    status: normalizeStatus(statusVal),
     backtestId,
     reportPath
   };
+
+  if (report.summary && typeof report.summary === 'object' && Object.keys(report.summary).length > 0) {
+    const s = report.summary;
+    response.annualReturn = s.annualized_returns ?? s.annualReturn ?? null;
+    response.totalReturn = s.total_returns ?? s.totalReturn ?? null;
+    response.maxDrawdown = s.max_drawdown ?? s.maxDrawdown ?? null;
+    response.sharpe = s.sharpe ?? null;
+    response.sortino = s.sortina ?? s.sortino ?? null;
+    response.alpha = s.alpha ?? null;
+    response.beta = s.beta ?? null;
+    response.informationRatio = s.information_ratio ?? s.informationRatio ?? null;
+    response.volatility = s.annualized_volatility ?? s.volatility ?? null;
+  }
 
   if (report.risk) {
     response.risk = {

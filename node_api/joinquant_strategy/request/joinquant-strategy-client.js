@@ -112,9 +112,13 @@ export class JoinQuantStrategyClient {
     name = name.replace(' - 聚宽', '').trim();
 
     // Extract pyVersion
-    const pyVersionMatch = html.match(/name="backtest\[pyVersion\]"\s+value="([^"]+)"/) ||
+    const pyVersionMatch = html.match(/name="backtest\[pyVersion\]"[\s]*value="([^"]+)"/) ||
                            html.match(/pyVersion\s*:\s*(\d+)/);
     const pyVersion = pyVersionMatch ? pyVersionMatch[1] : '3';
+    
+    // Extract backtest type
+    const backtestTypeMatch = html.match(/name="backtest\[type\]"[\s]*value="([^"]+)"/);
+    const backtestType = backtestTypeMatch ? backtestTypeMatch[1] : '1';
 
     if (!token) {
       const debugFile = this.writeArtifact(`failed-page-${algorithmId}`, html, 'html');
@@ -122,7 +126,7 @@ export class JoinQuantStrategyClient {
       throw new Error(`Failed to extract CSRF token. Page content might have changed. See ${debugFile}`);
     }
 
-    return { algorithmId: internalId, urlId: algorithmId, token, name, userId, pyVersion };
+    return { algorithmId: internalId, urlId: algorithmId, token, name, userId, pyVersion, backtestType };
   }
 
   /**
@@ -152,7 +156,7 @@ export class JoinQuantStrategyClient {
     const url = '/algorithm/index/build?ajax=1';
     const body = new URLSearchParams();
     
-    body.append('algorithm[algorithmId]', algorithmId);
+    body.append('algorithm[algorithmId]', context.algorithmId);
     body.append('algorithm[userId]', context.userId || '');
     body.append('algorithm[name]', context.name || '');
     body.append('algorithm[code]', code);
@@ -163,7 +167,7 @@ export class JoinQuantStrategyClient {
     body.append('backtest[baseCapital]', config.baseCapital || '100000');
     body.append('backtest[frequency]', config.frequency || 'day');
     body.append('backtest[pyVersion]', context.pyVersion || '3');
-    body.append('backtest[type]', '0');
+    body.append('backtest[type]', context.backtestType || '1');
     
     body.append('ajax', '1');
     body.append('token', context.token);
@@ -406,6 +410,7 @@ export class JoinQuantStrategyClient {
     return {
       backtestId,
       summary: statsData,
+      resultData,
       backtest: resultData.backtest || {},
       benchmark: resultData.benchmark || {},
       equityCurve: resultData.overallReturn || {},

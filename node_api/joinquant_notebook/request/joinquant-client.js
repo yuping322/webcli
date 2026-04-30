@@ -388,7 +388,7 @@ export class JoinQuantClient {
   }
 
   async executeCode(options) {
-    const { kernelId, code, timeoutMs = 30000 } = options;
+    const { kernelId, code, timeoutMs = 600000 } = options;
     if (!kernelId) {
       throw new Error('executeCode 缺少 kernelId');
     }

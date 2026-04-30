@@ -7,6 +7,7 @@ import { ensureJoinQuantSession } from './request/ensure-session.js';
 
 async function runBacktest(args) {
   const { id, code, start, end, capital, freq, noWait, maxWait, pollInterval } = args;
+  const lowerFreq = freq?.toLowerCase();
 
   if (!id) exitError('Missing --id');
   if (!code) exitError('Missing --code');
@@ -31,7 +32,7 @@ async function runBacktest(args) {
       startTime: start || '2021-01-01',
       endTime: end || '2025-03-28',
       baseCapital: capital || '100000',
-      frequency: freq || 'day'
+      frequency: lowerFreq || 'day'
     }, context);
 
     const backtestId = buildResult.backtestId;
@@ -45,14 +46,16 @@ async function runBacktest(args) {
       startTime: start || '2021-01-01',
       endTime: end || '2025-03-28',
       baseCapital: capital || '100000',
-      frequency: freq || 'day',
+      frequency: lowerFreq || 'day',
       maxWait: maxWait || 600,
       pollInterval: pollInterval || 5
     });
 
+    const r = result.result || {};
     outputJSON({
       status: 'finished',
       backtest_id: result.backtestId,
+      tradeCount: r.count || r.tradeCount || result.summary.tradeCount || 0,
       ...result.summary
     });
   }
@@ -106,23 +109,84 @@ async function waitBacktest(args) {
   exitError('Timeout waiting for backtest', 2);
 }
 
+function toCamelCase(str) {
+  return str.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+}
+
+function convertKeysToCamelCase(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(convertKeysToCamelCase);
+  
+  const result = {};
+  for (const [k, v] of Object.entries(obj)) {
+    result[toCamelCase(k)] = convertKeysToCamelCase(v);
+  }
+  return result;
+}
+
+async function findStrategyIdForBacktest(client, backtestId) {
+  const strategies = await client.listStrategies();
+  const results = await Promise.all(strategies.map(async (strat) => {
+    try {
+      const backtests = await client.getBacktests(strat.id);
+      if (backtests.some(b => b.id === backtestId)) {
+        return { id: strat.id };
+      }
+    } catch {}
+    return null;
+  }));
+  const found = results.find(r => r !== null);
+  return found ? found.id : null;
+}
+
 async function fetchResults(args) {
-  const { id, backtestId } = args;
+  let { id, backtestId } = args;
 
   if (!backtestId) exitError('Missing --backtest-id');
-  if (!id) exitError('Missing --id');
 
   await ensureJoinQuantSession({});
   const client = new JoinQuantStrategyClient();
+
+  if (!id) {
+    exitError('JoinQuant fetch requires --id <strategyId> (JoinQuant backtest IDs are internal run IDs, not found via list-backtests)');
+  }
+
   const context = await client.getStrategyContext(id);
 
   console.log(`Fetching full report for backtest ${backtestId}...`);
   const fullReport = await client.getFullReport(backtestId, context);
 
+  const summaryCamel = convertKeysToCamelCase(fullReport.summary || {});
+  const resultData = fullReport.resultData?.result || {};
+
+  const metrics = {
+    tradeCount: summaryCamel.tradeCount ?? resultData.count ?? 0,
+  };
+
+  // Try to get equity curve data from result
+  const curve = resultData.overallReturn || {};
+  const curveValues = curve.value || [];
+  if (Array.isArray(curveValues) && curveValues.length > 1) {
+    const first = curveValues[0];
+    const last = curveValues[curveValues.length - 1];
+    if (typeof first === 'number' && typeof last === 'number' && first !== 0) {
+      const totalRet = (last - first) / first;
+      metrics.totalReturn = totalRet;
+      metrics.annualReturn = totalRet;
+      const maxDd = curveValues.reduce((max, v, i) => {
+        const peak = Math.max(...curveValues.slice(0, i + 1));
+        const dd = peak ? (peak - v) / peak : 0;
+        return Math.max(max, dd);
+      }, 0);
+      metrics.maxDrawdown = maxDd;
+    }
+  }
+
   outputJSON({
     status: 'finished',
     backtest_id: backtestId,
-    ...fullReport.summary
+    ...metrics,
+    ...summaryCamel
   });
 }
 
@@ -157,13 +221,17 @@ async function listBacktests(args) {
 }
 
 async function getBacktestDetail(args) {
-  const { id, backtestId } = args;
+  let { id, backtestId } = args;
 
   if (!backtestId) exitError('Missing --backtest-id');
-  if (!id) exitError('Missing --id');
 
   await ensureJoinQuantSession({});
   const client = new JoinQuantStrategyClient();
+
+  if (!id) {
+    exitError('Missing --id (required for JoinQuant get-backtest-detail)');
+  }
+
   const context = await client.getStrategyContext(id);
 
   console.log(`Fetching backtest detail for ${backtestId}...`);
@@ -176,13 +244,25 @@ async function getBacktestDetail(args) {
   const resultData = result.data?.result || {};
   const statsData = stats.data || {};
 
+  const curve = resultData.overallReturn || {};
+  const curveValues = curve.value || [];
+  const metrics = { tradeCount: resultData.count ?? 0 };
+  if (Array.isArray(curveValues) && curveValues.length > 1) {
+    const first = curveValues[0];
+    const last = curveValues[curveValues.length - 1];
+    if (typeof first === 'number' && typeof last === 'number' && first !== 0) {
+      metrics.totalReturn = (last - first) / first;
+    }
+  }
+
   outputJSON({
     status: 'finished',
     backtest_id: backtestId,
+    ...metrics,
     backtest: resultData.backtest || {},
     summary: statsData,
     benchmark: resultData.benchmark || {},
-    equityCurve: resultData.overallReturn || {}
+    equityCurve: curve
   });
 }
 

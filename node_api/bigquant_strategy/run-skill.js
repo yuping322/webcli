@@ -65,7 +65,7 @@ function transformResult(result) {
       config: result.config,
       metrics: result.metrics,
       executions: result.executions,
-      textOutput: result.textOutput,
+      text_output: result.text_output,
       outputs: result.outputs,
       logs: result.logs,
       resultFile: result.resultFile
@@ -82,7 +82,7 @@ async function runBacktest(args) {
 
   if (codeType === 'code' || codeType === 'config') {
     if (!existsSync(code)) {
-      exitError(`策略文件不存在: ${code}`);
+      return { status: 'error', message: `策略文件不存在: ${code}` };
     }
     strategyPath = code;
   } else {
@@ -109,7 +109,7 @@ async function runBacktest(args) {
 async function waitBacktest(args) {
   const backtestId = args.backtestId || args.id;
   if (!backtestId) {
-    exitError('缺少 --backtest-id 参数');
+    return { status: 'error', message: '缺少 --backtest-id 参数' };
   }
 
   const session = await ensureBigQuantSession({});
@@ -159,7 +159,7 @@ async function waitBacktest(args) {
 async function fetchResults(args) {
   const backtestId = args.backtestId || args.id;
   if (!backtestId) {
-    exitError('缺少 --backtest-id 参数');
+    return { status: 'error', message: '缺少 --backtest-id 参数' };
   }
 
   const session = await ensureBigQuantSession({});
@@ -253,7 +253,7 @@ async function listBacktests(args) {
 async function getBacktestDetail(args) {
   const backtestId = args.backtestId || args.id;
   if (!backtestId) {
-    exitError('Missing --backtest-id');
+    return { status: 'error', message: 'Missing --backtest-id' };
   }
 
   const session = await ensureBigQuantSession({});

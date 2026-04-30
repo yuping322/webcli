@@ -20,28 +20,14 @@ async function runBacktest(args) {
   const { id, code, start, end, capital, freq, benchmark, noWait } = args;
 
   if (!id || !code) {
-    exitError('Error: --id and --code are required');
-    return;
+    return { status: 'error', message: '--id and --code are required' };
   }
 
   if (!fs.existsSync(code)) {
-    exitError('Error: File not found: ' + code);
-    return;
+    return { status: 'error', message: 'File not found: ' + code };
   }
 
   const strategyCode = fs.readFileSync(code, 'utf8');
-
-  console.warn('='.repeat(60));
-  console.warn('RiceQuant Backtest Runner');
-  console.warn('='.repeat(60));
-  console.warn('Strategy ID:', id);
-  console.warn('Strategy File:', code);
-  console.warn('Start Date:', start || '2021-01-01');
-  console.warn('End Date:', end || '2025-03-28');
-  console.warn('Initial Capital:', capital || '100000');
-  console.warn('Frequency:', freq || 'day');
-  console.warn('Benchmark:', benchmark || '000300.XSHG');
-  console.warn('='.repeat(60) + '\n');
 
   try {
     console.warn('1. Verifying session...');
@@ -54,8 +40,7 @@ async function runBacktest(args) {
     const loginStatus = await client.checkLogin();
 
     if (loginStatus.code !== 0) {
-      exitError('Error: Session invalid after verification');
-      return;
+      return { status: 'error', message: 'Session invalid after verification' };
     }
     console.warn('   Logged in as:', loginStatus.fullname || loginStatus.phone);
 
@@ -97,88 +82,80 @@ async function runBacktest(args) {
       backtestId = backtestId.replace(/"/g, '');
     }
 
-    if (backtestId) {
-      console.warn(`\n   ✓ Backtest started! ID: ${backtestId}`);
-
-      if (noWait) {
-        console.warn('   --no-wait specified, skipping result polling.');
-        outputJSON({ status: 'submitted', backtest_id: backtestId });
-        return;
-      }
-
-      console.warn('\n7. Waiting for backtest to complete...');
-      let attempts = 0;
-      let result = null;
-
-      while (attempts < 60) {
-        await new Promise(r => setTimeout(r, 3000));
-        attempts++;
-
-        try {
-          result = await client.getBacktestResult(backtestId);
-
-          if (!result) {
-            process.stderr.write(`   [${attempts}/60] Waiting for result...\r`);
-            continue;
-          }
-
-          if (result.status === 'finished' || result.status === 'normal_exit' || result.status === 'completed' || result.progress === 100) {
-            console.log('\n   ✓ Backtest completed!');
-            break;
-          }
-
-          if (result.status === 'error_exit' || result.status === 'failed') {
-            console.warn('\n   ✗ Backtest failed:', result.exception || result.message || 'Unknown error');
-            break;
-          }
-
-          const progress = result.progress || 0;
-          process.stderr.write(`   [${attempts}/60] Progress: ${progress}%\r`);
-        } catch (e) {
-          if (e.message && (e.message.includes('network') || e.message.includes('ECONN') || e.message.includes('timeout'))) {
-            process.stderr.write(`   [${attempts}/60] Network error, retrying...\r`);
-          } else {
-            console.warn('\n   ✗ Error:', e.message);
-          }
-        }
-      }
-
-      if (result) {
-        console.warn('\n8. Generating full report...');
-        const report = await client.getFullReport(backtestId);
-        const reportPath = client.writeArtifact(`ricequant-backtest-${backtestId}`, report);
-        console.warn('   Report saved:', reportPath);
-
-        console.warn('\n' + '='.repeat(60));
-        console.warn('Backtest Summary');
-        console.warn('='.repeat(60));
-
-        const summary = result.summary || {};
-        const risk = result.risk || {};
-
-        const output = {
-          status: 'finished',
-          backtest_id: backtestId,
-          annualReturn: risk.annual_returns || summary.annualReturn || 0,
-          totalReturn: risk.total_returns || summary.totalReturn || 0,
-          maxDrawdown: risk.max_drawdown || summary.maxDrawdown || 0,
-          sharpe: risk.sharpe || summary.sharpe || 'N/A',
-          winRate: risk.win_rate || summary.winRate || 0,
-          raw: result
-        };
-
-        outputJSON(output);
-        return;
-      }
-    } else {
+    if (!backtestId) {
       console.warn('\n   ✗ Failed to start backtest');
       console.warn('   Response:', JSON.stringify(backtestResult));
-      exitError('Failed to start backtest');
-      return;
+      return { status: 'error', message: 'Failed to start backtest' };
     }
 
+    console.warn(`\n   ✓ Backtest started! ID: ${backtestId}`);
+
+    if (noWait) {
+      console.warn('   --no-wait specified, skipping result polling.');
+      return { status: 'submitted', backtest_id: backtestId };
+    }
+
+    console.warn('\n7. Waiting for backtest to complete...');
+    let attempts = 0;
+    let result = null;
+
+    while (attempts < 60) {
+      await new Promise(r => setTimeout(r, 3000));
+      attempts++;
+
+      try {
+        result = await client.getBacktestResult(backtestId);
+
+        if (!result) {
+          process.stderr.write(`   [${attempts}/60] Waiting for result...\r`);
+          continue;
+        }
+
+        if (result.status === 'finished' || result.status === 'normal_exit' || result.status === 'completed' || result.progress === 100) {
+          console.warn('\n   ✓ Backtest completed!');
+          break;
+        }
+
+        if (result.status === 'error_exit' || result.status === 'failed') {
+          console.warn('\n   ✗ Backtest failed:', result.exception || result.message || 'Unknown error');
+          break;
+        }
+
+        const progress = result.progress || 0;
+        process.stderr.write(`   [${attempts}/60] Progress: ${progress}%\r`);
+      } catch (e) {
+        if (e.message && (e.message.includes('network') || e.message.includes('ECONN') || e.message.includes('timeout'))) {
+          process.stderr.write(`   [${attempts}/60] Network error, retrying...\r`);
+        } else {
+          console.warn('\n   ✗ Error:', e.message);
+        }
+      }
+    }
+
+    if (result) {
+      console.warn('\n8. Generating full report...');
+      const report = await client.getFullReport(backtestId);
+      const reportPath = client.writeArtifact(`ricequant-backtest-${backtestId}`, report);
+      console.warn('   Report saved:', reportPath);
+
+      const summary = result.summary || {};
+      const risk = result.risk || {};
+
+      return {
+        status: 'finished',
+        backtest_id: backtestId,
+        annualReturn: risk.annual_returns || summary.annualReturn || 0,
+        totalReturn: risk.total_returns || summary.totalReturn || 0,
+        maxDrawdown: risk.max_drawdown || summary.maxDrawdown || 0,
+        sharpe: risk.sharpe || summary.sharpe || 'N/A',
+        winRate: risk.win_rate || summary.winRate || 0,
+        raw: result
+      };
+    }
+
+    return { status: 'error', message: 'No result obtained', backtest_id: backtestId };
   } catch (e) {
-    exitError(e.message);
+    return { status: 'error', message: e.message };
   }
 }
 
@@ -186,8 +163,7 @@ async function wait(args) {
   const { id, backtestId, maxWait, pollInterval } = args;
 
   if (!backtestId) {
-    exitError('Error: --backtest-id is required for wait');
-    return;
+    return { status: 'error', message: '--backtest-id is required for wait' };
   }
 
   const maxAttempts = Math.floor((maxWait || 600) / (pollInterval || 15));
@@ -212,17 +188,19 @@ async function wait(args) {
         }
 
         if (result.status === 'finished' || result.status === 'normal_exit' || result.status === 'completed' || result.progress === 100) {
-          outputJSON({
+          return {
             status: 'finished',
             backtest_id: backtestId,
             elapsed_seconds: attempts * (pollInterval || 15)
-          });
-          return;
+          };
         }
 
         if (result.status === 'error_exit' || result.status === 'failed') {
-          exitError('Backtest failed: ' + (result.exception || result.message || 'Unknown error'));
-          return;
+          return {
+            status: 'error',
+            message: 'Backtest failed: ' + (result.exception || result.message || 'Unknown error'),
+            backtest_id: backtestId
+          };
         }
 
         const progress = result.progress || 0;
@@ -231,16 +209,18 @@ async function wait(args) {
         if (e.message && (e.message.includes('network') || e.message.includes('ECONN') || e.message.includes('timeout'))) {
           process.stderr.write(`   [${attempts}/${maxAttempts}] Network error, retrying...\r`);
         } else {
-          exitError(e.message);
-          return;
+          return { status: 'error', message: e.message, backtest_id: backtestId };
         }
       }
     }
 
-    exitError('Timeout waiting for backtest', 2);
-
+    return {
+      status: 'timeout',
+      backtest_id: backtestId,
+      elapsed_seconds: attempts * (pollInterval || 15)
+    };
   } catch (e) {
-    exitError(e.message);
+    return { status: 'error', message: e.message, backtest_id: backtestId };
   }
 }
 
@@ -248,8 +228,7 @@ async function fetch(args) {
   const { id, backtestId } = args;
 
   if (!backtestId) {
-    exitError('Error: --backtest-id is required for fetch');
-    return;
+    return { status: 'error', message: '--backtest-id is required for fetch' };
   }
 
   try {
@@ -262,7 +241,7 @@ async function fetch(args) {
     const summary = result?.summary || {};
     const risk = result?.risk || {};
 
-    outputJSON({
+    return {
       status: 'finished',
       backtest_id: backtestId,
       annualReturn: risk.annual_returns || summary.annualReturn || 0,
@@ -271,10 +250,9 @@ async function fetch(args) {
       sharpe: risk.sharpe || summary.sharpe || 'N/A',
       winRate: risk.win_rate || summary.winRate || 0,
       raw: result
-    });
-
+    };
   } catch (e) {
-    exitError(e.message);
+    return { status: 'error', message: e.message, backtest_id: backtestId };
   }
 }
 
@@ -287,17 +265,16 @@ async function listStrategies(args) {
 
     const strategies = await client.listStrategies();
 
-    outputJSON({
+    return {
       status: 'finished',
       strategies: strategies.map(s => ({
         id: s.id,
         name: s.name,
         workspaceId: s.workspaceId
       }))
-    });
-
+    };
   } catch (e) {
-    exitError(e.message);
+    return { status: 'error', message: e.message };
   }
 }
 
@@ -305,8 +282,7 @@ async function listBacktests(args) {
   const { id } = args;
 
   if (!id) {
-    exitError('Error: --id is required for list-backtests');
-    return;
+    return { status: 'error', message: '--id is required for list-backtests' };
   }
 
   try {
@@ -317,17 +293,16 @@ async function listBacktests(args) {
 
     const backtests = await client.listStrategyBacktests(id);
 
-    outputJSON({
+    return {
       status: 'finished',
       backtests: backtests.map(b => ({
         backtest_id: b.backtestId || b._id || b.id,
         status: b.status,
         created_at: b.createdAt || b.created_at
       }))
-    });
-
+    };
   } catch (e) {
-    exitError(e.message);
+    return { status: 'error', message: e.message };
   }
 }
 
@@ -335,8 +310,7 @@ async function getBacktestDetail(args) {
   const { backtestId } = args;
 
   if (!backtestId) {
-    exitError('Error: --backtest-id is required for get-backtest-detail');
-    return;
+    return { status: 'error', message: '--backtest-id is required for get-backtest-detail' };
   }
 
   try {
@@ -347,14 +321,13 @@ async function getBacktestDetail(args) {
 
     const result = await client.getBacktestResult(backtestId);
 
-    outputJSON({
+    return {
       status: 'finished',
       backtest_id: backtestId,
       raw: result
-    });
-
+    };
   } catch (e) {
-    exitError(e.message);
+    return { status: 'error', message: e.message, backtest_id: backtestId };
   }
 }
 
@@ -389,32 +362,35 @@ Options:
     process.exit(0);
   }
 
+  let result;
   switch (args.subcommand) {
     case 'run-backtest':
-      await runBacktest(args);
+      result = await runBacktest(args);
       break;
     case 'wait':
-      await wait(args);
+      result = await wait(args);
       break;
     case 'fetch':
-      await fetch(args);
+      result = await fetch(args);
       break;
     case 'list-strategies':
-      await listStrategies(args);
+      result = await listStrategies(args);
       break;
     case 'list-backtests':
-      await listBacktests(args);
+      result = await listBacktests(args);
       break;
     case 'get-backtest-detail':
-      await getBacktestDetail(args);
+      result = await getBacktestDetail(args);
       break;
     default:
       if (!args.subcommand && args.id && args.code) {
-        await runBacktest(args);
+        result = await runBacktest(args);
       } else {
         exitError(`Unknown subcommand: ${args.subcommand}`);
       }
   }
+
+  outputJSON(result);
 }
 
 main().catch(e => exitError(e.message));

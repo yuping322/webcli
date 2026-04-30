@@ -11,7 +11,7 @@ export function parseArgs(argv = process.argv.slice(2)) {
     start: '2021-01-01',
     end: '2025-03-28',
     capital: '100000',
-    freq: 'DAILY',
+    freq: 'day',
     benchmark: '000300.XSHG',
     backtestId: '',
     noWait: false,
