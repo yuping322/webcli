@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runNotebookTest } from './request/test-ricequant-notebook.js';
+import { runNotebookTest } from '../request/test-ricequant-notebook.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXAMPLES_ROOT = path.resolve(__dirname, 'examples');

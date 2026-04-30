@@ -2,6 +2,7 @@ import { strict as assert } from 'assert';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, readdirSync, unlinkSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
 
 const testDir = join(tmpdir(), 'multi-account-test-' + Date.now());
 const dataDir = join(testDir, 'data');
@@ -220,7 +221,7 @@ class TestableMultiAccountManager {
       throw new Error('没有可用的账号');
     }
 
-    const totalWeight = enabledAccounts.reduce((sum, acc) => sum + acc.weight, 0);
+    const totalWeight = enabledAccounts.reduce((sum, acc) => sum + acc.weight,0);
     
     let random = Math.random() * totalWeight;
     for (const account of enabledAccounts) {
@@ -284,7 +285,7 @@ class TestableMultiAccountManager {
     const enabled = this.accounts.filter(a => a.enabled).length;
     const active = this.accounts.filter(a => a.status === 'active').length;
     const expired = this.accounts.filter(a => a.status === 'expired').length;
-    const totalRequests = this.accounts.reduce((sum, a) => sum + a.requestCount, 0);
+    const totalRequests = this.accounts.reduce((sum, a) => sum + a.requestCount,0);
 
     return {
       total,
@@ -316,698 +317,585 @@ class TestableMultiAccountManager {
   }
 }
 
-let testsPassed = 0;
-let testsFailed = 0;
-
-function test(name, fn) {
-  try {
-    fn();
-    console.log(`✅ ${name}`);
-    testsPassed++;
-  } catch (error) {
-    console.log(`❌ ${name}`);
-    console.log(`   Error: ${error.message}`);
-    testsFailed++;
-  }
-}
-
-async function testAsync(name, fn) {
-  try {
-    await fn();
-    console.log(`✅ ${name}`);
-    testsPassed++;
-  } catch (error) {
-    console.log(`❌ ${name}`);
-    console.log(`   Error: ${error.message}`);
-    testsFailed++;
-  }
-}
-
-console.log('\n=== MultiAccountManager Unit Tests ===\n');
-console.log(`Test directory: ${testDir}\n`);
-
-setupTestDir();
-
-test('constructor initializes with empty accounts when no accounts dir', () => {
-  cleanupTestDir();
-  mkdirSync(testDir, { recursive: true });
-  mkdirSync(dataDir, { recursive: true });
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.strictEqual(manager.accounts.length, 0);
-  assert.strictEqual(manager.currentIndex, 0);
-  assert.strictEqual(manager.strategy, 'round-robin');
-});
-
-test('loadAccounts loads all session files correctly', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([
-    { id: 'account1', name: 'Account One', weight: 2 },
-    { id: 'account2', name: 'Account Two' },
-    { id: 'account3', name: 'Account Three', enabled: false }
-  ]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.strictEqual(manager.accounts.length, 3);
-  assert.strictEqual(manager.accounts[0].id, 'account1');
-  assert.strictEqual(manager.accounts[0].name, 'Account One');
-  assert.strictEqual(manager.accounts[0].weight, 2);
-  assert.strictEqual(manager.accounts[0].enabled, true);
-  assert.strictEqual(manager.accounts[2].enabled, false);
-});
-
-test('loadAccounts loads strategy from config', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test' }], 'weighted');
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.strictEqual(manager.strategy, 'weighted');
-});
-
-test('loadAccounts handles missing config file', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.strictEqual(manager.accounts.length, 1);
-  assert.strictEqual(manager.strategy, 'round-robin');
-});
-
-test('loadAccounts handles corrupt JSON in config - catches error', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  writeFileSync(configFile, 'invalid json', 'utf-8');
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.strictEqual(manager.accounts.length, 0);
-});
-
-test('loadAccounts ignores non-session JSON files', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  writeFileSync(join(accountsDir, 'other-config.json'), JSON.stringify({ data: 'other' }), 'utf-8');
-  writeFileSync(join(accountsDir, 'random.txt'), 'text', 'utf-8');
-  createConfig([]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.strictEqual(manager.accounts.length, 2);
-  assert.ok(manager.accounts.every(a => a.id.startsWith('account')));
-});
-
-test('saveConfig writes correct structure', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createConfig([{ id: 'account1', weight: 2 }, { id: 'account2' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.saveConfig();
-  
-  const savedConfig = JSON.parse(readFileSync(configFile, 'utf-8'));
-  
-  assert.strictEqual(savedConfig.strategy, 'round-robin');
-  assert.strictEqual(savedConfig.accounts.length, 2);
-  assert.strictEqual(savedConfig.accounts[0].id, 'account1');
-  assert.strictEqual(savedConfig.accounts[0].weight, 2);
-});
-
-test('removeAccount throws error for non-existent account', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.throws(
-    () => manager.removeAccount('non-existent'),
-    { message: '账号不存在: non-existent' }
-  );
-});
-
-test('removeAccount removes account from list', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createConfig([{ id: 'account1' }, { id: 'account2' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  const initialCount = manager.accounts.length;
-  
-  manager.removeAccount('account2');
-  
-  assert.strictEqual(manager.accounts.length, initialCount - 1);
-  assert.strictEqual(manager.accounts.find(a => a.id === 'account2'), undefined);
-});
-
-test('removeAccount deletes session file', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createConfig([{ id: 'account1' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.removeAccount('account1');
-  
-  assert.strictEqual(existsSync(join(accountsDir, 'session-account1.json')), false);
-});
-
-test('setAccountEnabled throws error for non-existent account', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.throws(
-    () => manager.setAccountEnabled('non-existent', true),
-    { message: '账号不存在: non-existent' }
-  );
-});
-
-test('setAccountEnabled updates enabled status', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.setAccountEnabled('test', false);
-  
-  assert.strictEqual(manager.accounts[0].enabled, false);
-});
-
-test('setAccountWeight throws error for non-existent account', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.throws(
-    () => manager.setAccountWeight('non-existent', 5),
-    { message: '账号不存在: non-existent' }
-  );
-});
-
-test('setAccountWeight updates weight', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.setAccountWeight('test', 10);
-  
-  assert.strictEqual(manager.accounts[0].weight, 10);
-});
-
-await testAsync('addAccount creates new account with default id', async () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  const account = await manager.addAccount({ name: 'New Account' });
-  
-  assert.ok(account.id.startsWith('account-'));
-  assert.strictEqual(account.name, 'New Account');
-  assert.strictEqual(account.enabled, true);
-  assert.strictEqual(account.status, 'active');
-});
-
-await testAsync('addAccount creates account with custom id', async () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  const account = await manager.addAccount({ id: 'custom-id', name: 'Custom' });
-  
-  assert.strictEqual(account.id, 'custom-id');
-  assert.strictEqual(account.name, 'Custom');
-});
-
-await testAsync('addAccount creates accounts directory if not exists', async () => {
-  cleanupTestDir();
-  mkdirSync(testDir, { recursive: true });
-  mkdirSync(dataDir, { recursive: true });
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  await manager.addAccount({ id: 'test-id' });
-  
-  assert.strictEqual(existsSync(accountsDir), true);
-});
-
-await testAsync('addAccount uses captureResult', async () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const customSession = createSessionData('custom');
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager._captureResult = customSession;
-  
-  const account = await manager.addAccount({ id: 'custom' });
-  
-  assert.deepStrictEqual(account.sessionData, customSession);
-});
-
-await testAsync('validateAllAccounts marks valid accounts as active', async () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createConfig([{ id: 'account1' }, { id: 'account2' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager._validateResult = true;
-  await manager.validateAllAccounts();
-  
-  assert.strictEqual(manager.accounts[0].status, 'active');
-  assert.strictEqual(manager.accounts[1].status, 'active');
-});
-
-await testAsync('validateAllAccounts marks invalid accounts as expired', async () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createConfig([{ id: 'account1' }, { id: 'account2' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager._validateResult = false;
-  await manager.validateAllAccounts();
-  
-  assert.strictEqual(manager.accounts[0].status, 'expired');
-  assert.strictEqual(manager.accounts[1].status, 'expired');
-});
-
-await testAsync('validateAllAccounts skips disabled accounts', async () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createConfig([{ id: 'account1' }, { id: 'account2', enabled: false }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager._validateResult = true;
-  await manager.validateAllAccounts();
-  
-  assert.strictEqual(manager.accounts[0].status, 'active');
-  assert.strictEqual(manager.accounts[1].status, 'unknown');
-});
-
-console.log('\n=== Load Balancing Strategy Tests ===\n');
-
-test('getNextAccountRoundRobin throws when no enabled accounts', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test', enabled: false }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts[0].status = 'active';
-  
-  assert.throws(
-    () => manager.getNextAccountRoundRobin(),
-    { message: '没有可用的账号' }
-  );
-});
-
-test('getNextAccountRoundRobin cycles through accounts', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts.forEach(a => a.status = 'active');
-  
-  const first = manager.getNextAccountRoundRobin();
-  const second = manager.getNextAccountRoundRobin();
-  const third = manager.getNextAccountRoundRobin();
-  const fourth = manager.getNextAccountRoundRobin();
-  
-  assert.strictEqual(first.id, 'account1');
-  assert.strictEqual(second.id, 'account2');
-  assert.strictEqual(third.id, 'account3');
-  assert.strictEqual(fourth.id, 'account1');
-});
-
-test('getNextAccountRoundRobin skips expired accounts', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts[0].status = 'expired';
-  manager.accounts[1].status = 'active';
-  manager.accounts[2].status = 'active';
-  
-  const account = manager.getNextAccountRoundRobin();
-  
-  assert.ok(account.id !== 'account1');
-});
-
-test('getNextAccountRoundRobin skips disabled accounts', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts[0].enabled = false;
-  manager.accounts[0].status = 'active';
-  manager.accounts[1].enabled = true;
-  manager.accounts[1].status = 'active';
-  manager.accounts[2].enabled = true;
-  manager.accounts[2].status = 'active';
-  
-  const account = manager.getNextAccountRoundRobin();
-  
-  assert.strictEqual(account.id, 'account2');
-});
-
-test('getNextAccountWeighted throws when no enabled accounts', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test', enabled: false }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.throws(
-    () => manager.getNextAccountWeighted(),
-    { message: '没有可用的账号' }
-  );
-});
-
-test('getNextAccountWeighted returns valid account', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createConfig([{ id: 'account1' }, { id: 'account2' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts.forEach(a => a.status = 'active');
-  
-  for (let i = 0; i < 10; i++) {
-    const account = manager.getNextAccountWeighted();
-    assert.ok(account.enabled);
-    assert.notStrictEqual(account.status, 'expired');
-  }
-});
-
-test('getNextAccountLeastUsed throws when no enabled accounts', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test', enabled: false }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.throws(
-    () => manager.getNextAccountLeastUsed(),
-    { message: '没有可用的账号' }
-  );
-});
-
-test('getNextAccountLeastUsed returns account with lowest request count', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts.forEach(a => a.status = 'active');
-  manager.accounts[0].requestCount = 10;
-  manager.accounts[1].requestCount = 2;
-  manager.accounts[2].requestCount = 5;
-  
-  const account = manager.getNextAccountLeastUsed();
-  
-  assert.strictEqual(account.id, 'account2');
-});
-
-test('getNextAccountLeastUsed handles equal request counts', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createConfig([{ id: 'account1' }, { id: 'account2' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts.forEach(a => {
-    a.status = 'active';
-    a.requestCount = 5;
+describe('MultiAccountManager', () => {
+  beforeEach(() => {
+    cleanupTestDir();
+    setupTestDir();
   });
-  
-  const account = manager.getNextAccountLeastUsed();
-  
-  assert.ok(account.enabled);
+
+  afterEach(() => {
+    cleanupTestDir();
+  });
+
+  describe('constructor', () => {
+    it('initializes with empty accounts when no accounts dir', () => {
+      cleanupTestDir();
+      mkdirSync(testDir, { recursive: true });
+      mkdirSync(dataDir, { recursive: true });
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.strictEqual(manager.accounts.length, 0);
+      assert.strictEqual(manager.currentIndex, 0);
+      assert.strictEqual(manager.strategy, 'round-robin');
+    });
+  });
+
+  describe('loadAccounts', () => {
+    it('loads all session files correctly', () => {
+      createAccountSession('account1');
+      createAccountSession('account2');
+      createAccountSession('account3');
+      createConfig([
+        { id: 'account1', name: 'Account One', weight: 2 },
+        { id: 'account2', name: 'Account Two' },
+        { id: 'account3', name: 'Account Three', enabled: false }
+      ]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.strictEqual(manager.accounts.length, 3);
+      assert.strictEqual(manager.accounts[0].id, 'account1');
+      assert.strictEqual(manager.accounts[0].name, 'Account One');
+      assert.strictEqual(manager.accounts[0].weight, 2);
+      assert.strictEqual(manager.accounts[0].enabled, true);
+      assert.strictEqual(manager.accounts[2].enabled, false);
+    });
+
+    it('loads strategy from config', () => {
+      createAccountSession('test');
+      createConfig([{ id: 'test' }], 'weighted');
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.strictEqual(manager.strategy, 'weighted');
+    });
+
+    it('handles missing config file', () => {
+      createAccountSession('test');
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.strictEqual(manager.accounts.length, 1);
+      assert.strictEqual(manager.strategy, 'round-robin');
+    });
+
+    it('handles corrupt JSON in config', () => {
+      createAccountSession('test');
+      writeFileSync(configFile, 'invalid json', 'utf-8');
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.strictEqual(manager.accounts.length, 0);
+    });
+
+    it('ignores non-session JSON files', () => {
+      createAccountSession('account1');
+      createAccountSession('account2');
+      writeFileSync(join(accountsDir, 'other-config.json'), JSON.stringify({ data: 'other' }), 'utf-8');
+      writeFileSync(join(accountsDir, 'random.txt'), 'text', 'utf-8');
+      createConfig([]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.strictEqual(manager.accounts.length, 2);
+      assert.ok(manager.accounts.every(a => a.id.startsWith('account')));
+    });
+  });
+
+  describe('saveConfig', () => {
+    it('writes correct structure', () => {
+      createAccountSession('account1');
+      createAccountSession('account2');
+      createConfig([{ id: 'account1', weight: 2 }, { id: 'account2' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager.saveConfig();
+      
+      const savedConfig = JSON.parse(readFileSync(configFile, 'utf-8'));
+      
+      assert.strictEqual(savedConfig.strategy, 'round-robin');
+      assert.strictEqual(savedConfig.accounts.length, 2);
+      assert.strictEqual(savedConfig.accounts[0].id, 'account1');
+      assert.strictEqual(savedConfig.accounts[0].weight, 2);
+    });
+  });
+
+  describe('removeAccount', () => {
+    it('throws error for non-existent account', () => {
+      createAccountSession('test');
+      createConfig([{ id: 'test' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.throws(
+        () => manager.removeAccount('non-existent'),
+        { message: '账号不存在: non-existent' }
+      );
+    });
+
+    it('removes account from list', () => {
+      createAccountSession('account1');
+      createAccountSession('account2');
+      createConfig([{ id: 'account1' }, { id: 'account2' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      const initialCount = manager.accounts.length;
+      
+      manager.removeAccount('account2');
+      
+      assert.strictEqual(manager.accounts.length, initialCount - 1);
+      assert.strictEqual(manager.accounts.find(a => a.id === 'account2'), undefined);
+    });
+
+    it('deletes session file', () => {
+      createAccountSession('account1');
+      createConfig([{ id: 'account1' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager.removeAccount('account1');
+      
+      assert.strictEqual(existsSync(join(accountsDir, 'session-account1.json')), false);
+    });
+  });
+
+  describe('setAccountEnabled', () => {
+    it('throws error for non-existent account', () => {
+      createAccountSession('test');
+      createConfig([{ id: 'test' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.throws(
+        () => manager.setAccountEnabled('non-existent', true),
+        { message: '账号不存在: non-existent' }
+      );
+    });
+
+    it('updates enabled status', () => {
+      createAccountSession('test');
+      createConfig([{ id: 'test' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager.setAccountEnabled('test', false);
+      
+      assert.strictEqual(manager.accounts[0].enabled, false);
+    });
+  });
+
+  describe('setAccountWeight', () => {
+    it('throws error for non-existent account', () => {
+      createAccountSession('test');
+      createConfig([{ id: 'test' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.throws(
+        () => manager.setAccountWeight('non-existent', 5),
+        { message: '账号不存在: non-existent' }
+      );
+    });
+
+    it('updates weight', () => {
+      createAccountSession('test');
+      createConfig([{ id: 'test' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager.setAccountWeight('test', 10);
+      
+      assert.strictEqual(manager.accounts[0].weight, 10);
+    });
+  });
+
+  describe('addAccount', () => {
+    it('creates new account with default id', async () => {
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      const account = await manager.addAccount({ name: 'New Account' });
+      
+      assert.ok(account.id.startsWith('account-'));
+      assert.strictEqual(account.name, 'New Account');
+      assert.strictEqual(account.enabled, true);
+      assert.strictEqual(account.status, 'active');
+    });
+
+    it('creates account with custom id', async () => {
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      const account = await manager.addAccount({ id: 'custom-id', name: 'Custom' });
+      
+      assert.strictEqual(account.id, 'custom-id');
+      assert.strictEqual(account.name, 'Custom');
+    });
+
+    it('creates accounts directory if not exists', async () => {
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      await manager.addAccount({ id: 'test-id' });
+      
+      assert.strictEqual(existsSync(accountsDir), true);
+    });
+
+    it('uses captureResult', async () => {
+      const customSession = createSessionData('custom');
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager._captureResult = customSession;
+      
+      const account = await manager.addAccount({ id: 'custom' });
+      
+      assert.deepStrictEqual(account.sessionData, customSession);
+    });
+  });
+
+  describe('validateAllAccounts', () => {
+    it('marks valid accounts as active', async () => {
+      createAccountSession('account1');
+      createAccountSession('account2');
+      createConfig([{ id: 'account1' }, { id: 'account2' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager._validateResult = true;
+      await manager.validateAllAccounts();
+      
+      assert.strictEqual(manager.accounts[0].status, 'active');
+      assert.strictEqual(manager.accounts[1].status, 'active');
+    });
+
+    it('marks invalid accounts as expired', async () => {
+      createAccountSession('account1');
+      createAccountSession('account2');
+      createConfig([{ id: 'account1' }, { id: 'account2' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager._validateResult = false;
+      await manager.validateAllAccounts();
+      
+      assert.strictEqual(manager.accounts[0].status, 'expired');
+      assert.strictEqual(manager.accounts[1].status, 'expired');
+    });
+
+    it('skips disabled accounts', async () => {
+      createAccountSession('account1');
+      createAccountSession('account2');
+      createConfig([{ id: 'account1' }, { id: 'account2', enabled: false }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager._validateResult = true;
+      await manager.validateAllAccounts();
+      
+      assert.strictEqual(manager.accounts[0].status, 'active');
+      assert.strictEqual(manager.accounts[1].status, 'unknown');
+    });
+  });
+
+  describe('Load Balancing Strategies', () => {
+    describe('getNextAccountRoundRobin', () => {
+      it('throws when no enabled accounts', () => {
+        createAccountSession('test');
+        createConfig([{ id: 'test', enabled: false }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts[0].status = 'active';
+        
+        assert.throws(
+          () => manager.getNextAccountRoundRobin(),
+          { message: '没有可用的账号' }
+        );
+      });
+
+      it('cycles through accounts', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createAccountSession('account3');
+        createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts.forEach(a => a.status = 'active');
+        
+        const first = manager.getNextAccountRoundRobin();
+        const second = manager.getNextAccountRoundRobin();
+        const third = manager.getNextAccountRoundRobin();
+        const fourth = manager.getNextAccountRoundRobin();
+        
+        assert.strictEqual(first.id, 'account1');
+        assert.strictEqual(second.id, 'account2');
+        assert.strictEqual(third.id, 'account3');
+        assert.strictEqual(fourth.id, 'account1');
+      });
+
+      it('skips expired accounts', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createAccountSession('account3');
+        createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts[0].status = 'expired';
+        manager.accounts[1].status = 'active';
+        manager.accounts[2].status = 'active';
+        
+        const account = manager.getNextAccountRoundRobin();
+        
+        assert.ok(account.id !== 'account1');
+      });
+
+      it('skips disabled accounts', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createAccountSession('account3');
+        createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts[0].enabled = false;
+        manager.accounts[0].status = 'active';
+        manager.accounts[1].enabled = true;
+        manager.accounts[1].status = 'active';
+        manager.accounts[2].enabled = true;
+        manager.accounts[2].status = 'active';
+        
+        const account = manager.getNextAccountRoundRobin();
+        
+        assert.strictEqual(account.id, 'account2');
+      });
+    });
+
+    describe('getNextAccountWeighted', () => {
+      it('throws when no enabled accounts', () => {
+        createAccountSession('test');
+        createConfig([{ id: 'test', enabled: false }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        
+        assert.throws(
+          () => manager.getNextAccountWeighted(),
+          { message: '没有可用的账号' }
+        );
+      });
+
+      it('returns valid account', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createConfig([{ id: 'account1' }, { id: 'account2' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts.forEach(a => a.status = 'active');
+        
+        for (let i =0; i < 10; i++) {
+          const account = manager.getNextAccountWeighted();
+          assert.ok(account.enabled);
+          assert.notStrictEqual(account.status, 'expired');
+        }
+      });
+    });
+
+    describe('getNextAccountLeastUsed', () => {
+      it('throws when no enabled accounts', () => {
+        createAccountSession('test');
+        createConfig([{ id: 'test', enabled: false }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        
+        assert.throws(
+          () => manager.getNextAccountLeastUsed(),
+          { message: '没有可用的账号' }
+        );
+      });
+
+      it('returns account with lowest request count', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createAccountSession('account3');
+        createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts.forEach(a => a.status = 'active');
+        manager.accounts[0].requestCount = 10;
+        manager.accounts[1].requestCount = 2;
+        manager.accounts[2].requestCount = 5;
+        
+        const account = manager.getNextAccountLeastUsed();
+        
+        assert.strictEqual(account.id, 'account2');
+      });
+
+      it('handles equal request counts', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createConfig([{ id: 'account1' }, { id: 'account2' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts.forEach(a => {
+          a.status = 'active';
+          a.requestCount = 5;
+        });
+        
+        const account = manager.getNextAccountLeastUsed();
+        
+        assert.ok(account.enabled);
+      });
+    });
+
+    describe('getNextAccountLeastRecent', () => {
+      it('throws when no enabled accounts', () => {
+        createAccountSession('test');
+        createConfig([{ id: 'test', enabled: false }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        
+        assert.throws(
+          () => manager.getNextAccountLeastRecent(),
+          { message: '没有可用的账号' }
+        );
+      });
+
+      it('returns account with oldest lastUsed', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createAccountSession('account3');
+        createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts.forEach(a => a.status = 'active');
+        manager.accounts[0].lastUsed = Date.now() - 3600000;
+        manager.accounts[1].lastUsed = Date.now() - 7200000;
+        manager.accounts[2].lastUsed = Date.now() - 1800000;
+        
+        const account = manager.getNextAccountLeastRecent();
+        
+        assert.strictEqual(account.id, 'account2');
+      });
+
+      it('handles null lastUsed', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createAccountSession('account3');
+        createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts.forEach(a => a.status = 'active');
+        manager.accounts[0].lastUsed = Date.now();
+        manager.accounts[1].lastUsed = null;
+        manager.accounts[2].lastUsed = Date.now();
+        
+        const account = manager.getNextAccountLeastRecent();
+        
+        assert.strictEqual(account.id, 'account2');
+      });
+    });
+
+    describe('getNextAccount', () => {
+      it('uses correct strategy', () => {
+        createAccountSession('account1');
+        createAccountSession('account2');
+        createAccountSession('account3');
+        createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
+        
+        const manager = new TestableMultiAccountManager(accountsDir, configFile);
+        manager.accounts.forEach(a => a.status = 'active');
+        
+        manager.strategy = 'round-robin';
+        const rr = manager.getNextAccount();
+        assert.strictEqual(rr.id, 'account1');
+        
+        manager.strategy = 'least-used';
+        manager.accounts[1].requestCount = 0;
+        manager.accounts[0].requestCount = 5;
+        manager.accounts[2].requestCount = 10;
+        const lu = manager.getNextAccount();
+        assert.strictEqual(lu.id, 'account2');
+        
+        manager.strategy = 'unknown-strategy';
+        const def = manager.getNextAccount();
+        assert.ok(def.enabled);
+      });
+    });
+  });
+
+  describe('useAccount and Stats', () => {
+    it('useAccount updates requestCount and lastUsed', () => {
+      const account = {
+        id: 'test',
+        requestCount: 0,
+        lastUsed: null
+      };
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      const beforeTime = Date.now();
+      manager.useAccount(account);
+      const afterTime = Date.now();
+      
+      assert.strictEqual(account.requestCount, 1);
+      assert.ok(account.lastUsed >= beforeTime && account.lastUsed <= afterTime);
+    });
+
+    it('useAccount increments requestCount multiple times', () => {
+      const account = {
+        id: 'test',
+        requestCount: 0,
+        lastUsed: null
+      };
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager.useAccount(account);
+      manager.useAccount(account);
+      manager.useAccount(account);
+      
+      assert.strictEqual(account.requestCount, 3);
+    });
+
+    it('getStats returns correct statistics', () => {
+      createAccountSession('account1');
+      createAccountSession('account2');
+      createAccountSession('account3');
+      createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      manager.accounts[0].status = 'active';
+      manager.accounts[0].requestCount = 10;
+      manager.accounts[1].status = 'expired';
+      manager.accounts[1].requestCount = 5;
+      manager.accounts[2].status = 'active';
+      manager.accounts[2].requestCount = 3;
+      
+      const stats = manager.getStats();
+      
+      assert.strictEqual(stats.total, 3);
+      assert.strictEqual(stats.enabled, 3);
+      assert.strictEqual(stats.active, 2);
+      assert.strictEqual(stats.expired, 1);
+      assert.strictEqual(stats.totalRequests, 18);
+      assert.strictEqual(stats.strategy, 'round-robin');
+      assert.strictEqual(stats.accounts.length, 3);
+    });
+  });
+
+  describe('setStrategy', () => {
+    it('throws for invalid strategy', () => {
+      createAccountSession('test');
+      createConfig([{ id: 'test' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      assert.throws(
+        () => manager.setStrategy('invalid'),
+        /无效的策略/
+      );
+    });
+
+    it('accepts valid strategies', () => {
+      createAccountSession('test');
+      createConfig([{ id: 'test' }]);
+      
+      const manager = new TestableMultiAccountManager(accountsDir, configFile);
+      
+      manager.setStrategy('round-robin');
+      assert.strictEqual(manager.strategy, 'round-robin');
+      
+      manager.setStrategy('weighted');
+      assert.strictEqual(manager.strategy, 'weighted');
+      
+      manager.setStrategy('least-used');
+      assert.strictEqual(manager.strategy, 'least-used');
+      
+      manager.setStrategy('least-recent');
+      assert.strictEqual(manager.strategy, 'least-recent');
+    });
+  });
 });
-
-test('getNextAccountLeastRecent throws when no enabled accounts', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test', enabled: false }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.throws(
-    () => manager.getNextAccountLeastRecent(),
-    { message: '没有可用的账号' }
-  );
-});
-
-test('getNextAccountLeastRecent returns account with oldest lastUsed', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts.forEach(a => a.status = 'active');
-  manager.accounts[0].lastUsed = Date.now() - 3600000;
-  manager.accounts[1].lastUsed = Date.now() - 7200000;
-  manager.accounts[2].lastUsed = Date.now() - 1800000;
-  
-  const account = manager.getNextAccountLeastRecent();
-  
-  assert.strictEqual(account.id, 'account2');
-});
-
-test('getNextAccountLeastRecent handles null lastUsed', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts.forEach(a => a.status = 'active');
-  manager.accounts[0].lastUsed = Date.now();
-  manager.accounts[1].lastUsed = null;
-  manager.accounts[2].lastUsed = Date.now();
-  
-  const account = manager.getNextAccountLeastRecent();
-  
-  assert.strictEqual(account.id, 'account2');
-});
-
-test('getNextAccount uses correct strategy', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts.forEach(a => a.status = 'active');
-  
-  manager.strategy = 'round-robin';
-  const rr = manager.getNextAccount();
-  assert.strictEqual(rr.id, 'account1');
-  
-  manager.strategy = 'least-used';
-  manager.accounts[1].requestCount = 0;
-  manager.accounts[0].requestCount = 5;
-  manager.accounts[2].requestCount = 10;
-  const lu = manager.getNextAccount();
-  assert.strictEqual(lu.id, 'account2');
-  
-  manager.strategy = 'unknown-strategy';
-  const def = manager.getNextAccount();
-  assert.ok(def.enabled);
-});
-
-console.log('\n=== useAccount and Stats Tests ===\n');
-
-test('useAccount updates requestCount and lastUsed', () => {
-  const account = {
-    id: 'test',
-    requestCount: 0,
-    lastUsed: null
-  };
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  const beforeTime = Date.now();
-  manager.useAccount(account);
-  const afterTime = Date.now();
-  
-  assert.strictEqual(account.requestCount, 1);
-  assert.ok(account.lastUsed >= beforeTime && account.lastUsed <= afterTime);
-});
-
-test('useAccount increments requestCount multiple times', () => {
-  const account = {
-    id: 'test',
-    requestCount: 0,
-    lastUsed: null
-  };
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.useAccount(account);
-  manager.useAccount(account);
-  manager.useAccount(account);
-  
-  assert.strictEqual(account.requestCount, 3);
-});
-
-test('getStats returns correct statistics', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('account1');
-  createAccountSession('account2');
-  createAccountSession('account3');
-  createConfig([{ id: 'account1' }, { id: 'account2' }, { id: 'account3' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  manager.accounts[0].status = 'active';
-  manager.accounts[0].requestCount = 10;
-  manager.accounts[1].status = 'expired';
-  manager.accounts[1].requestCount = 5;
-  manager.accounts[2].status = 'active';
-  manager.accounts[2].requestCount = 3;
-  
-  const stats = manager.getStats();
-  
-  assert.strictEqual(stats.total, 3);
-  assert.strictEqual(stats.enabled, 3);
-  assert.strictEqual(stats.active, 2);
-  assert.strictEqual(stats.expired, 1);
-  assert.strictEqual(stats.totalRequests, 18);
-  assert.strictEqual(stats.strategy, 'round-robin');
-  assert.strictEqual(stats.accounts.length, 3);
-});
-
-test('setStrategy throws for invalid strategy', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  assert.throws(
-    () => manager.setStrategy('invalid'),
-    /无效的策略/
-  );
-});
-
-test('setStrategy accepts valid strategies', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  createAccountSession('test');
-  createConfig([{ id: 'test' }]);
-  
-  const manager = new TestableMultiAccountManager(accountsDir, configFile);
-  
-  manager.setStrategy('round-robin');
-  assert.strictEqual(manager.strategy, 'round-robin');
-  
-  manager.setStrategy('weighted');
-  assert.strictEqual(manager.strategy, 'weighted');
-  
-  manager.setStrategy('least-used');
-  assert.strictEqual(manager.strategy, 'least-used');
-  
-  manager.setStrategy('least-recent');
-  assert.strictEqual(manager.strategy, 'least-recent');
-});
-
-cleanupTestDir();
-
-console.log('\n=== Test Summary ===');
-console.log(`Passed: ${testsPassed}`);
-console.log(`Failed: ${testsFailed}`);
-console.log(`Total: ${testsPassed + testsFailed}`);
-
-if (testsFailed > 0) {
-  process.exit(1);
-}

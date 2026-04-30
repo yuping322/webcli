@@ -11,8 +11,10 @@ import numpy as np
 
 project_root = Path(__file__).parent.parent
 src_root = project_root / "ricequant_strategy_src"
+examples_root = project_root.parent / "examples" / "ricequant_strategy"
 sys.path.insert(0, str(project_root))
 sys.path.insert(0, str(src_root))
+sys.path.insert(0, str(examples_root))
 
 
 class MockBar:

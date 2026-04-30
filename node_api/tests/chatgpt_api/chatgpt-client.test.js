@@ -1,5 +1,4 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, vi, expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,8 +12,8 @@ describe('ChatGPTClient - utility methods', () => {
       const client = new ChatGPTClient();
       const id = client.generateId();
       
-      assert.strictEqual(id.length, 36);
-      assert.ok(id.includes('-'));
+      expect(id.length).toBe(36);
+      expect(id.includes('-')).toBe(true);
     });
 
     it('should generate unique IDs', async () => {
@@ -27,7 +26,7 @@ describe('ChatGPTClient - utility methods', () => {
         ids.add(client.generateId());
       }
       
-      assert.strictEqual(ids.size, 100);
+      expect(ids.size).toBe(100);
     });
 
     it('should have version 4 in UUID', async () => {
@@ -36,7 +35,7 @@ describe('ChatGPTClient - utility methods', () => {
       const client = new ChatGPTClient();
       const id = client.generateId();
       
-      assert.strictEqual(id.charAt(14), '4');
+      expect(id.charAt(14)).toBe('4');
     });
 
     it('should have valid variant in UUID', async () => {
@@ -46,7 +45,7 @@ describe('ChatGPTClient - utility methods', () => {
       const id = client.generateId();
       
       const variantChar = id.charAt(19);
-      assert.ok(['8', '9', 'a', 'b'].includes(variantChar));
+      expect(['8', '9', 'a', 'b'].includes(variantChar)).toBe(true);
     });
   });
 
@@ -59,10 +58,10 @@ describe('ChatGPTClient - utility methods', () => {
       
       const result = client.parseSSEResponse(text);
       
-      assert.strictEqual(result.conversationId, 'conv-1');
-      assert.strictEqual(result.messageId, 'msg-1');
-      assert.strictEqual(result.content, 'Hello');
-      assert.strictEqual(result.model, 'gpt-4');
+      expect(result.conversationId).toBe('conv-1');
+      expect(result.messageId).toBe('msg-1');
+      expect(result.content).toBe('Hello');
+      expect(result.model).toBe('gpt-4');
     });
 
     it('should handle empty response', async () => {
@@ -71,9 +70,9 @@ describe('ChatGPTClient - utility methods', () => {
       const client = new ChatGPTClient();
       const result = client.parseSSEResponse('');
       
-      assert.strictEqual(result.conversationId, null);
-      assert.strictEqual(result.messageId, null);
-      assert.strictEqual(result.content, '');
+      expect(result.conversationId).toBe(null);
+      expect(result.messageId).toBe(null);
+      expect(result.content).toBe('');
     });
 
     it('should handle response with only [DONE]', async () => {
@@ -82,9 +81,9 @@ describe('ChatGPTClient - utility methods', () => {
       const client = new ChatGPTClient();
       const result = client.parseSSEResponse('data: [DONE]');
       
-      assert.strictEqual(result.conversationId, null);
-      assert.strictEqual(result.messageId, null);
-      assert.strictEqual(result.content, '');
+      expect(result.conversationId).toBe(null);
+      expect(result.messageId).toBe(null);
+      expect(result.content).toBe('');
     });
 
     it('should skip invalid JSON lines', async () => {
@@ -95,7 +94,7 @@ describe('ChatGPTClient - utility methods', () => {
       
       const result = client.parseSSEResponse(text);
       
-      assert.strictEqual(result.conversationId, 'conv-2');
+      expect(result.conversationId).toBe('conv-2');
     });
 
     it('should handle multiple content parts', async () => {
@@ -106,7 +105,7 @@ describe('ChatGPTClient - utility methods', () => {
       
       const result = client.parseSSEResponse(text);
       
-      assert.strictEqual(result.content, 'Hello World');
+      expect(result.content).toBe('Hello World');
     });
 
     it('should handle response without message', async () => {
@@ -117,9 +116,9 @@ describe('ChatGPTClient - utility methods', () => {
       
       const result = client.parseSSEResponse(text);
       
-      assert.strictEqual(result.conversationId, 'conv-3');
-      assert.strictEqual(result.messageId, null);
-      assert.strictEqual(result.content, '');
+      expect(result.conversationId).toBe('conv-3');
+      expect(result.messageId).toBe(null);
+      expect(result.content).toBe('');
     });
 
     it('should preserve raw response', async () => {
@@ -130,7 +129,7 @@ describe('ChatGPTClient - utility methods', () => {
       
       const result = client.parseSSEResponse(text);
       
-      assert.strictEqual(result.rawResponse, text);
+      expect(result.rawResponse).toBe(text);
     });
 
     it('should handle lines without data prefix', async () => {
@@ -141,7 +140,7 @@ describe('ChatGPTClient - utility methods', () => {
       
       const result = client.parseSSEResponse(text);
       
-      assert.strictEqual(result.conversationId, 'conv-4');
+      expect(result.conversationId).toBe('conv-4');
     });
 
     it('should handle multiple messages', async () => {
@@ -152,7 +151,7 @@ describe('ChatGPTClient - utility methods', () => {
       
       const result = client.parseSSEResponse(text);
       
-      assert.strictEqual(result.content, 'Part2');
+      expect(result.content).toBe('Part2');
     });
   });
 
@@ -163,7 +162,7 @@ describe('ChatGPTClient - utility methods', () => {
       const client = new ChatGPTClient();
       const response = { headers: new Map([['content-type', 'text/html']]) };
       
-      assert.strictEqual(client.isHtmlProtectionResponse(response), true);
+      expect(client.isHtmlProtectionResponse(response)).toBe(true);
     });
 
     it('should return true for HTML content starting with <!doctype', async () => {
@@ -173,7 +172,7 @@ describe('ChatGPTClient - utility methods', () => {
       const response = { headers: new Map([['content-type', 'text/plain']]) };
       const text = '<!doctype html><html>';
       
-      assert.strictEqual(client.isHtmlProtectionResponse(response, text), true);
+      expect(client.isHtmlProtectionResponse(response, text)).toBe(true);
     });
 
     it('should return true for HTML content starting with <html', async () => {
@@ -183,7 +182,7 @@ describe('ChatGPTClient - utility methods', () => {
       const response = { headers: new Map() };
       const text = '<html><body>';
       
-      assert.strictEqual(client.isHtmlProtectionResponse(response, text), true);
+      expect(client.isHtmlProtectionResponse(response, text)).toBe(true);
     });
 
     it('should return false for JSON content type', async () => {
@@ -193,7 +192,7 @@ describe('ChatGPTClient - utility methods', () => {
       const response = { headers: new Map([['content-type', 'application/json']]) };
       const text = '{"data": "value"}';
       
-      assert.strictEqual(client.isHtmlProtectionResponse(response, text), false);
+      expect(client.isHtmlProtectionResponse(response, text)).toBe(false);
     });
 
     it('should return false for empty response text', async () => {
@@ -203,7 +202,7 @@ describe('ChatGPTClient - utility methods', () => {
       const response = { headers: new Map() };
       const text = '';
       
-      assert.strictEqual(client.isHtmlProtectionResponse(response, text), false);
+      expect(client.isHtmlProtectionResponse(response, text)).toBe(false);
     });
 
     it('should only check first 200 characters', async () => {
@@ -213,7 +212,7 @@ describe('ChatGPTClient - utility methods', () => {
       const response = { headers: new Map() };
       const text = 'normal text'.repeat(50) + '<!doctype html>';
       
-      assert.strictEqual(client.isHtmlProtectionResponse(response, text), false);
+      expect(client.isHtmlProtectionResponse(response, text)).toBe(false);
     });
 
     it('should handle case insensitive HTML detection', async () => {
@@ -223,7 +222,7 @@ describe('ChatGPTClient - utility methods', () => {
       const response = { headers: new Map() };
       const text = '<!DOCTYPE HTML>';
       
-      assert.strictEqual(client.isHtmlProtectionResponse(response, text), true);
+      expect(client.isHtmlProtectionResponse(response, text)).toBe(true);
     });
   });
 
@@ -233,10 +232,10 @@ describe('ChatGPTClient - utility methods', () => {
       
       const client = new ChatGPTClient();
       
-      assert.strictEqual(client.baseUrl, 'https://chatgpt.com');
-      assert.strictEqual(client.apiUrl, 'https://chatgpt.com/backend-api');
-      assert.ok(client.sessionManager);
-      assert.ok(client.secureClient);
+      expect(client.baseUrl).toBe('https://chatgpt.com');
+      expect(client.apiUrl).toBe('https://chatgpt.com/backend-api');
+      expect(client.sessionManager).toBeDefined();
+      expect(client.secureClient).toBeDefined();
     });
 
     it('should use default model from ENV', async () => {
@@ -244,7 +243,7 @@ describe('ChatGPTClient - utility methods', () => {
       
       const client = new ChatGPTClient();
       
-      assert.ok(client.model);
+      expect(client.model).toBeDefined();
     });
   });
 });

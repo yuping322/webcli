@@ -1,15 +1,14 @@
-import { describe, it, beforeEach, afterEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, beforeEach, afterEach, vi, expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const mockProxyAgent = mock.fn(function(url) {
+const mockProxyAgent = vi.fn(function(url) {
   this.url = url;
 });
 
-const mockUndiciFetch = mock.fn(async (url, options) => {
+const mockUndiciFetch = vi.fn(async (url, options) => {
   return {
     ok: true,
     status: 200,
@@ -17,7 +16,7 @@ const mockUndiciFetch = mock.fn(async (url, options) => {
   };
 });
 
-const mockNativeFetch = mock.fn(async (url, options) => {
+const mockNativeFetch = vi.fn(async (url, options) => {
   return {
     ok: true,
     status: 200,
@@ -30,19 +29,17 @@ let mockEnv = {
   HTTPS_PROXY: ''
 };
 
-mock.module('undici', {
-  namedExports: {
-    ProxyAgent: mockProxyAgent,
-    fetch: mockUndiciFetch
-  }
-});
+vi.mock('undici', () => ({
+  ProxyAgent: mockProxyAgent,
+  fetch: mockUndiciFetch
+}));
 
 global.fetch = mockNativeFetch;
 
 function resetMocks() {
-  mockProxyAgent.mock.resetCalls();
-  mockUndiciFetch.mock.resetCalls();
-  mockNativeFetch.mock.resetCalls();
+  mockProxyAgent.mockReset();
+  mockUndiciFetch.mockReset();
+  mockNativeFetch.mockReset();
 }
 
 describe('proxy-fetch', () => {
@@ -60,8 +57,8 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js');
       const fetchFn = createProxyFetch();
       
-      assert.strictEqual(fetchFn, mockNativeFetch);
-      assert.strictEqual(mockProxyAgent.mock.callCount(), 0);
+      expect(fetchFn).toBe(mockNativeFetch);
+      expect(mockProxyAgent).toHaveBeenCalledTimes(0);
     });
 
     it('should return proxy fetch when HTTP_PROXY configured', async () => {
@@ -71,9 +68,9 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       const fetchFn = createProxyFetch();
       
-      assert.strictEqual(typeof fetchFn, 'function');
-      assert.strictEqual(mockProxyAgent.mock.callCount(), 1);
-      assert.strictEqual(mockProxyAgent.mock.calls[0].arguments[0], 'http://proxy.example.com:8080');
+      expect(typeof fetchFn).toBe('function');
+      expect(mockProxyAgent).toHaveBeenCalledTimes(1);
+      expect(mockProxyAgent.mock.calls[0][0]).toBe('http://proxy.example.com:8080');
     });
 
     it('should return proxy fetch when HTTPS_PROXY configured', async () => {
@@ -83,9 +80,9 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       const fetchFn = createProxyFetch();
       
-      assert.strictEqual(typeof fetchFn, 'function');
-      assert.strictEqual(mockProxyAgent.mock.callCount(), 1);
-      assert.strictEqual(mockProxyAgent.mock.calls[0].arguments[0], 'https://secure-proxy.example.com:443');
+      expect(typeof fetchFn).toBe('function');
+      expect(mockProxyAgent).toHaveBeenCalledTimes(1);
+      expect(mockProxyAgent.mock.calls[0][0]).toBe('https://secure-proxy.example.com:443');
     });
 
     it('should prefer HTTPS_PROXY over HTTP_PROXY', async () => {
@@ -95,9 +92,9 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       const fetchFn = createProxyFetch();
       
-      assert.strictEqual(typeof fetchFn, 'function');
-      assert.strictEqual(mockProxyAgent.mock.callCount(), 1);
-      assert.strictEqual(mockProxyAgent.mock.calls[0].arguments[0], 'https://secure-proxy.example.com:443');
+      expect(typeof fetchFn).toBe('function');
+      expect(mockProxyAgent).toHaveBeenCalledTimes(1);
+      expect(mockProxyAgent.mock.calls[0][0]).toBe('https://secure-proxy.example.com:443');
     });
 
     it('should create ProxyAgent with correct proxy URL', async () => {
@@ -107,7 +104,7 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       createProxyFetch();
       
-      assert.strictEqual(mockProxyAgent.mock.calls[0].arguments[0], proxyUrl);
+      expect(mockProxyAgent.mock.calls[0][0]).toBe(proxyUrl);
     });
 
     it('should return a function that passes dispatcher to undiciFetch', async () => {
@@ -116,17 +113,17 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       const fetchFn = createProxyFetch();
       
-      mockUndiciFetch.mock.mockImplementation(async (url, options) => ({
+      mockUndiciFetch.mockImplementation(async (url, options) => ({
         ok: true,
         status: 200
       }));
       
       await fetchFn('https://api.example.com/data', { method: 'GET' });
       
-      assert.strictEqual(mockUndiciFetch.mock.callCount(), 1);
-      const callArgs = mockUndiciFetch.mock.calls[0].arguments;
-      assert.strictEqual(callArgs[0], 'https://api.example.com/data');
-      assert.ok(callArgs[1].dispatcher);
+      expect(mockUndiciFetch).toHaveBeenCalledTimes(1);
+      const callArgs = mockUndiciFetch.mock.calls[0];
+      expect(callArgs[0]).toBe('https://api.example.com/data');
+      expect(callArgs[1].dispatcher).toBeDefined();
     });
 
     it('should merge options with dispatcher', async () => {
@@ -143,11 +140,11 @@ describe('proxy-fetch', () => {
       
       await fetchFn('https://api.example.com/post', customOptions);
       
-      const optionsArg = mockUndiciFetch.mock.calls[0].arguments[1];
-      assert.strictEqual(optionsArg.method, 'POST');
-      assert.deepStrictEqual(optionsArg.headers, { 'Content-Type': 'application/json' });
-      assert.strictEqual(optionsArg.body, '{"test": true}');
-      assert.ok(optionsArg.dispatcher);
+      const optionsArg = mockUndiciFetch.mock.calls[0][1];
+      expect(optionsArg.method).toBe('POST');
+      expect(optionsArg.headers).toEqual({ 'Content-Type': 'application/json' });
+      expect(optionsArg.body).toBe('{"test": true}');
+      expect(optionsArg.dispatcher).toBeDefined();
     });
 
     it('should handle empty proxy strings', async () => {
@@ -157,7 +154,7 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       const fetchFn = createProxyFetch();
       
-      assert.strictEqual(fetchFn, mockNativeFetch);
+      expect(fetchFn).toBe(mockNativeFetch);
     });
 
     it('should handle proxy URL with authentication', async () => {
@@ -166,7 +163,7 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       createProxyFetch();
       
-      assert.strictEqual(mockProxyAgent.mock.calls[0].arguments[0], 'http://user:password@proxy.example.com:8080');
+      expect(mockProxyAgent.mock.calls[0][0]).toBe('http://user:password@proxy.example.com:8080');
     });
 
     it('should handle SOCKS proxy URLs', async () => {
@@ -175,7 +172,7 @@ describe('proxy-fetch', () => {
       const { createProxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       createProxyFetch();
       
-      assert.strictEqual(mockProxyAgent.mock.calls[0].arguments[0], 'socks5://proxy.example.com:1080');
+      expect(mockProxyAgent.mock.calls[0][0]).toBe('socks5://proxy.example.com:1080');
     });
   });
 
@@ -186,7 +183,7 @@ describe('proxy-fetch', () => {
       
       const { proxyFetch } = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       
-      assert.strictEqual(typeof proxyFetch, 'function');
+      expect(typeof proxyFetch).toBe('function');
     });
 
     it('should be the result of createProxyFetch', async () => {
@@ -195,7 +192,7 @@ describe('proxy-fetch', () => {
       
       const module = await import('../../chatgpt_api/request/proxy-fetch.js?cachebuster=' + Date.now());
       
-      assert.strictEqual(typeof module.proxyFetch, 'function');
+      expect(typeof module.proxyFetch).toBe('function');
     });
 
     it('should work as a fetch function', async () => {
@@ -206,8 +203,8 @@ describe('proxy-fetch', () => {
       
       const result = await proxyFetch('https://example.com');
       
-      assert.strictEqual(mockNativeFetch.mock.callCount(), 1);
-      assert.strictEqual(mockNativeFetch.mock.calls[0].arguments[0], 'https://example.com');
+      expect(mockNativeFetch).toHaveBeenCalledTimes(1);
+      expect(mockNativeFetch.mock.calls[0][0]).toBe('https://example.com');
     });
   });
 });

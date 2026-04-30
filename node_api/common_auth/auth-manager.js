@@ -116,6 +116,19 @@ export class AuthManager {
 
   async tryLocalExtraction() {
     console.log(`🔍 [${this.site.id}] 尝试从本地浏览器提取...`);
+
+    if (this.site.localExtractWithBrowser) {
+      try {
+        const cookies = await this.site.localExtractWithBrowser();
+        if (cookies && cookies.length > 0) {
+          const success = await this.saveSessionWithVerify(cookies, this.site.loginUrl);
+          if (success) return cookies;
+        }
+      } catch (e) {
+        console.warn(`⚠️ [${this.site.id}] 浏览器提取失败: ${e.message}`);
+      }
+    }
+
     const extractorPath = path.join(import.meta.dirname, 'core/extractor.py');
     try {
       const output = execSync(`python3 "${extractorPath}" "${this.site.domain}"`, { encoding: 'utf8' });
@@ -190,6 +203,15 @@ export class AuthManager {
         clearInterval(checkInterval);
         clearTimeout(timeoutId);
 
+        let extraData = {};
+        if (this.site.extractExtraAuthData) {
+          try {
+            extraData = await this.site.extractExtraAuthData(page, context) || {};
+          } catch (e) {
+            console.warn(`⚠️ [${this.site.id}] 提取额外认证数据失败: ${e.message}`);
+          }
+        }
+
         const data = {
           cookies,
           timestamp: Date.now(),
@@ -199,7 +221,8 @@ export class AuthManager {
           login: {
             loggedIn: true,
             mode: 'manual'
-          }
+          },
+          ...extraData
         };
         const fs = (await import('node:fs')).default;
         const SESSION_ROOT = this.sessionPath.replace(/\/[^/]+$/, '');
@@ -220,6 +243,15 @@ export class AuthManager {
         try {
           const cookies = await context.cookies();
           if (cookies && cookies.length > 0) {
+            let extraData = {};
+            if (this.site.extractExtraAuthData) {
+              try {
+                extraData = await this.site.extractExtraAuthData(page, context) || {};
+              } catch (e) {
+                console.warn(`⚠️ [${this.site.id}] 提取额外认证数据失败: ${e.message}`);
+              }
+            }
+
             const data = {
               cookies,
               timestamp: Date.now(),
@@ -229,7 +261,8 @@ export class AuthManager {
               login: {
                 loggedIn: true,
                 mode: 'manual'
-              }
+              },
+              ...extraData
             };
             const fs = (await import('node:fs')).default;
             const SESSION_ROOT = this.sessionPath.replace(/\/[^/]+$/, '');

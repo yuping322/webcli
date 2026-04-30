@@ -2,6 +2,7 @@ import { strict as assert } from 'assert';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
 
 const testDir = join(tmpdir(), 'session-manager-test-' + Date.now());
 const sessionFile = join(testDir, 'session.json');
@@ -161,343 +162,258 @@ class TestableSessionManager {
   }
 }
 
-let testsPassed = 0;
-let testsFailed = 0;
-
-function test(name, fn) {
-  try {
-    fn();
-    console.log(`✅ ${name}`);
-    testsPassed++;
-  } catch (error) {
-    console.log(`❌ ${name}`);
-    console.log(`   Error: ${error.message}`);
-    testsFailed++;
-  }
-}
-
-async function testAsync(name, fn) {
-  try {
-    await fn();
-    console.log(`✅ ${name}`);
-    testsPassed++;
-  } catch (error) {
-    console.log(`❌ ${name}`);
-    console.log(`   Error: ${error.message}`);
-    testsFailed++;
-  }
-}
-
-console.log('\n=== SessionManager Unit Tests ===\n');
-console.log(`Test directory: ${testDir}\n`);
-
-setupTestDir();
-
-test('constructor initializes sessionData as null', () => {
-  const manager = new TestableSessionManager(sessionFile);
-  assert.strictEqual(manager.sessionData, null);
-});
-
-test('loadSession returns null when session file does not exist', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const manager = new TestableSessionManager(join(testDir, 'nonexistent.json'));
-  const result = manager.loadSession();
-  
-  assert.strictEqual(result, null);
-  assert.strictEqual(manager.sessionData, null);
-});
-
-test('loadSession loads and parses session file correctly', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const sessionData = createSessionData(5);
-  writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-  
-  const manager = new TestableSessionManager(sessionFile);
-  const result = manager.loadSession();
-  
-  assert.strictEqual(result.capturedAt, sessionData.capturedAt);
-  assert.strictEqual(result.cookies.length, 5);
-  assert.strictEqual(result.userAgent, 'TestAgent/1.0');
-});
-
-test('loadSession handles JSON parse error', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  writeFileSync(sessionFile, 'invalid json {{{', 'utf-8');
-  
-  const manager = new TestableSessionManager(sessionFile);
-  const result = manager.loadSession();
-  
-  assert.strictEqual(result, null);
-  assert.strictEqual(manager.sessionData, null);
-});
-
-test('loadSession calculates days ago correctly', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const sessionData = createSessionData(10);
-  writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-  
-  const manager = new TestableSessionManager(sessionFile);
-  manager.loadSession();
-  
-  assert.ok(manager.sessionData.capturedAt);
-});
-
-test('getCookies throws error when no session data', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const manager = new TestableSessionManager(sessionFile);
-  
-  assert.throws(
-    () => manager.getCookies(),
-    { message: 'No session data available. Please login first.' }
-  );
-});
-
-test('getCookies returns cookie string correctly', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const sessionData = createSessionData();
-  writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-  
-  const manager = new TestableSessionManager(sessionFile);
-  manager.loadSession();
-  const cookies = manager.getCookies();
-  
-  assert.strictEqual(cookies, '__Secure-next-auth.session-token=test-token; __Secure-next-auth.callback-url=https://example.com; _cfuvid=cfuvid-value; cf_clearance=cf-clearance-value; other-cookie=other-value');
-});
-
-test('getCookie returns value for existing cookie', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const sessionData = createSessionData();
-  writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-  
-  const manager = new TestableSessionManager(sessionFile);
-  manager.loadSession();
-  const value = manager.getCookie('__Secure-next-auth.session-token');
-  
-  assert.strictEqual(value, 'test-token');
-});
-
-test('getCookie returns null for non-existing cookie', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const sessionData = createSessionData();
-  writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-  
-  const manager = new TestableSessionManager(sessionFile);
-  manager.loadSession();
-  const value = manager.getCookie('non-existent');
-  
-  assert.strictEqual(value, null);
-});
-
-test('getCookie returns null when no session data', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const manager = new TestableSessionManager(sessionFile);
-  const value = manager.getCookie('any-cookie');
-  
-  assert.strictEqual(value, null);
-});
-
-test('getAuthCookies returns all auth cookies', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const sessionData = createSessionData();
-  writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-  
-  const manager = new TestableSessionManager(sessionFile);
-  manager.loadSession();
-  const authCookies = manager.getAuthCookies();
-  
-  assert.deepStrictEqual(authCookies, {
-    sessionToken: 'test-token',
-    callbackUrl: 'https://example.com',
-    cfuvid: 'cfuvid-value',
-    cfClearance: 'cf-clearance-value'
-  });
-});
-
-test('getUserAgent returns user agent from session data', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const sessionData = createSessionData();
-  writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-  
-  const manager = new TestableSessionManager(sessionFile);
-  manager.loadSession();
-  const ua = manager.getUserAgent();
-  
-  assert.strictEqual(ua, 'TestAgent/1.0');
-});
-
-test('getUserAgent returns default user agent when no session', () => {
-  cleanupTestDir();
-  setupTestDir();
-  
-  const manager = new TestableSessionManager(sessionFile);
-  const ua = manager.getUserAgent();
-  
-  assert.ok(ua.includes('Chrome'));
-});
-
-async function runAsyncTests() {
-  await testAsync('validateSession returns false when no session data', async () => {
-    cleanupTestDir();
+describe('SessionManager', () => {
+  beforeEach(() => {
     setupTestDir();
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager._validateResult = true;
-    const result = await manager.validateSession();
-    
-    assert.strictEqual(result, false);
   });
 
-  await testAsync('validateSession returns false when session too old (> 30 days)', async () => {
+  afterEach(() => {
     cleanupTestDir();
-    setupTestDir();
-    
-    const sessionData = createSessionData(35);
-    writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager.loadSession();
-    manager._validateResult = true;
-    const result = await manager.validateSession();
-    
-    assert.strictEqual(result, false);
   });
 
-  await testAsync('validateSession returns true for valid age', async () => {
-    cleanupTestDir();
-    setupTestDir();
-    
-    const sessionData = createSessionData(5);
-    writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager.loadSession();
-    manager._validateResult = true;
-    const result = await manager.validateSession();
-    
-    assert.strictEqual(result, true);
+  describe('constructor', () => {
+    it('initializes sessionData as null', () => {
+      const manager = new TestableSessionManager(sessionFile);
+      assert.strictEqual(manager.sessionData, null);
+    });
   });
 
-  await testAsync('validateSession returns false when browser validation fails', async () => {
-    cleanupTestDir();
-    setupTestDir();
-    
-    const sessionData = createSessionData(5);
-    writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager.loadSession();
-    manager._validateResult = false;
-    const result = await manager.validateSession();
-    
-    assert.strictEqual(result, false);
+  describe('loadSession', () => {
+    it('returns null when session file does not exist', () => {
+      const manager = new TestableSessionManager(join(testDir, 'nonexistent.json'));
+      const result = manager.loadSession();
+      assert.strictEqual(result, null);
+      assert.strictEqual(manager.sessionData, null);
+    });
+
+    it('loads and parses session file correctly', () => {
+      const sessionData = createSessionData(5);
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      const result = manager.loadSession();
+      
+      assert.strictEqual(result.capturedAt, sessionData.capturedAt);
+      assert.strictEqual(result.cookies.length, 5);
+      assert.strictEqual(result.userAgent, 'TestAgent/1.0');
+    });
+
+    it('handles JSON parse error', () => {
+      writeFileSync(sessionFile, 'invalid json {{{', 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      const result = manager.loadSession();
+      
+      assert.strictEqual(result, null);
+      assert.strictEqual(manager.sessionData, null);
+    });
+
+    it('calculates days ago correctly', () => {
+      const sessionData = createSessionData(10);
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      
+      assert.ok(manager.sessionData.capturedAt);
+    });
   });
 
-  await testAsync('refreshSession updates sessionData', async () => {
-    cleanupTestDir();
-    setupTestDir();
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager._captureResult = createSessionData(0);
-    manager._captureResult.userAgent = 'NewAgent/2.0';
-    
-    const result = await manager.refreshSession();
-    
-    assert.strictEqual(result.userAgent, 'NewAgent/2.0');
-    assert.deepStrictEqual(manager.sessionData, result);
+  describe('getCookies', () => {
+    it('throws error when no session data', () => {
+      const manager = new TestableSessionManager(sessionFile);
+      assert.throws(
+        () => manager.getCookies(),
+        { message: 'No session data available. Please login first.' }
+      );
+    });
+
+    it('returns cookie string correctly', () => {
+      const sessionData = createSessionData();
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      const cookies = manager.getCookies();
+      
+      assert.strictEqual(cookies, '__Secure-next-auth.session-token=test-token; __Secure-next-auth.callback-url=https://example.com; _cfuvid=cfuvid-value; cf_clearance=cf-clearance-value; other-cookie=other-value');
+    });
   });
 
-  await testAsync('ensureValidSession loads existing valid session', async () => {
-    cleanupTestDir();
-    setupTestDir();
-    
-    const sessionData = createSessionData(1);
-    writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager._validateResult = true;
-    const result = await manager.ensureValidSession();
-    
-    assert.strictEqual(result.capturedAt, sessionData.capturedAt);
+  describe('getCookie', () => {
+    it('returns value for existing cookie', () => {
+      const sessionData = createSessionData();
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      const value = manager.getCookie('__Secure-next-auth.session-token');
+      
+      assert.strictEqual(value, 'test-token');
+    });
+
+    it('returns null for non-existing cookie', () => {
+      const sessionData = createSessionData();
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      const value = manager.getCookie('non-existent');
+      
+      assert.strictEqual(value, null);
+    });
+
+    it('returns null when no session data', () => {
+      const manager = new TestableSessionManager(sessionFile);
+      const value = manager.getCookie('any-cookie');
+      
+      assert.strictEqual(value, null);
+    });
   });
 
-  await testAsync('ensureValidSession creates new session when none exists', async () => {
-    cleanupTestDir();
-    setupTestDir();
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager._captureResult = createSessionData(0);
-    manager._captureResult.userAgent = 'FreshAgent/3.0';
-    
-    const result = await manager.ensureValidSession();
-    
-    assert.strictEqual(result.userAgent, 'FreshAgent/3.0');
+  describe('getAuthCookies', () => {
+    it('returns all auth cookies', () => {
+      const sessionData = createSessionData();
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      const authCookies = manager.getAuthCookies();
+      
+      assert.deepStrictEqual(authCookies, {
+        sessionToken: 'test-token',
+        callbackUrl: 'https://example.com',
+        cfuvid: 'cfuvid-value',
+        cfClearance: 'cf-clearance-value'
+      });
+    });
   });
 
-  await testAsync('ensureValidSession refreshes when session invalid', async () => {
-    cleanupTestDir();
-    setupTestDir();
-    
-    const sessionData = createSessionData(1);
-    writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager._validateResult = false;
-    manager._captureResult = createSessionData(0);
-    manager._captureResult.userAgent = 'RefreshedAgent/4.0';
-    
-    const result = await manager.ensureValidSession();
-    
-    assert.strictEqual(result.userAgent, 'RefreshedAgent/4.0');
+  describe('getUserAgent', () => {
+    it('returns user agent from session data', () => {
+      const sessionData = createSessionData();
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      const ua = manager.getUserAgent();
+      
+      assert.strictEqual(ua, 'TestAgent/1.0');
+    });
+
+    it('returns default user agent when no session', () => {
+      const manager = new TestableSessionManager(sessionFile);
+      const ua = manager.getUserAgent();
+      
+      assert.ok(ua.includes('Chrome'));
+    });
   });
 
-  await testAsync('ensureValidSession refreshes when session expired (> 30 days)', async () => {
-    cleanupTestDir();
-    setupTestDir();
-    
-    const oldSession = createSessionData(35);
-    writeFileSync(sessionFile, JSON.stringify(oldSession), 'utf-8');
-    
-    const manager = new TestableSessionManager(sessionFile);
-    manager._captureResult = createSessionData(0);
-    manager._captureResult.userAgent = 'NewAgent/5.0';
-    
-    const result = await manager.ensureValidSession();
-    
-    assert.strictEqual(result.userAgent, 'NewAgent/5.0');
+  describe('validateSession', () => {
+    it('returns false when no session data', async () => {
+      const manager = new TestableSessionManager(sessionFile);
+      manager._validateResult = true;
+      const result = await manager.validateSession();
+      assert.strictEqual(result, false);
+    });
+
+    it('returns false when session too old (> 30 days)', async () => {
+      const sessionData = createSessionData(35);
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      manager._validateResult = true;
+      const result = await manager.validateSession();
+      
+      assert.strictEqual(result, false);
+    });
+
+    it('returns true for valid age', async () => {
+      const sessionData = createSessionData(5);
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      manager._validateResult = true;
+      const result = await manager.validateSession();
+      
+      assert.strictEqual(result, true);
+    });
+
+    it('returns false when browser validation fails', async () => {
+      const sessionData = createSessionData(5);
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager.loadSession();
+      manager._validateResult = false;
+      const result = await manager.validateSession();
+      
+      assert.strictEqual(result, false);
+    });
   });
-}
 
-await runAsyncTests();
+  describe('refreshSession', () => {
+    it('updates sessionData', async () => {
+      const manager = new TestableSessionManager(sessionFile);
+      manager._captureResult = createSessionData(0);
+      manager._captureResult.userAgent = 'NewAgent/2.0';
+      
+      const result = await manager.refreshSession();
+      
+      assert.strictEqual(result.userAgent, 'NewAgent/2.0');
+      assert.deepStrictEqual(manager.sessionData, result);
+    });
+  });
 
-cleanupTestDir();
+  describe('ensureValidSession', () => {
+    it('loads existing valid session', async () => {
+      const sessionData = createSessionData(1);
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager._validateResult = true;
+      const result = await manager.ensureValidSession();
+      
+      assert.strictEqual(result.capturedAt, sessionData.capturedAt);
+    });
 
-console.log('\n=== Test Summary ===');
-console.log(`Passed: ${testsPassed}`);
-console.log(`Failed: ${testsFailed}`);
-console.log(`Total: ${testsPassed + testsFailed}`);
+    it('creates new session when none exists', async () => {
+      const manager = new TestableSessionManager(sessionFile);
+      manager._captureResult = createSessionData(0);
+      manager._captureResult.userAgent = 'FreshAgent/3.0';
+      
+      const result = await manager.ensureValidSession();
+      
+      assert.strictEqual(result.userAgent, 'FreshAgent/3.0');
+    });
 
-if (testsFailed > 0) {
-  process.exit(1);
-}
+    it('refreshes when session invalid', async () => {
+      const sessionData = createSessionData(1);
+      writeFileSync(sessionFile, JSON.stringify(sessionData), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager._validateResult = false;
+      manager._captureResult = createSessionData(0);
+      manager._captureResult.userAgent = 'RefreshedAgent/4.0';
+      
+      const result = await manager.ensureValidSession();
+      
+      assert.strictEqual(result.userAgent, 'RefreshedAgent/4.0');
+    });
+
+    it('refreshes when session expired (> 30 days)', async () => {
+      const oldSession = createSessionData(35);
+      writeFileSync(sessionFile, JSON.stringify(oldSession), 'utf-8');
+      
+      const manager = new TestableSessionManager(sessionFile);
+      manager._captureResult = createSessionData(0);
+      manager._captureResult.userAgent = 'NewAgent/5.0';
+      
+      const result = await manager.ensureValidSession();
+      
+      assert.strictEqual(result.userAgent, 'NewAgent/5.0');
+    });
+  });
+});

@@ -1,5 +1,4 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, vi, expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,8 +21,8 @@ describe('MessageSender - basic tests', () => {
       
       const line = JSON.stringify(record) + '\n';
       
-      assert.ok(line.includes('"message":"Test message"'));
-      assert.ok(line.includes('"response":"Test response"'));
+      expect(line.includes('"message":"Test message"')).toBe(true);
+      expect(line.includes('"response":"Test response"')).toBe(true);
     });
 
     it('should handle special characters in message', async () => {
@@ -34,8 +33,8 @@ describe('MessageSender - basic tests', () => {
       
       const line = JSON.stringify(record);
       
-      assert.ok(line.includes('你好世界'));
-      assert.ok(line.includes('🌍'));
+      expect(line.includes('你好世界')).toBe(true);
+      expect(line.includes('🌍')).toBe(true);
     });
 
     it('should handle long messages', async () => {
@@ -48,7 +47,7 @@ describe('MessageSender - basic tests', () => {
       
       const line = JSON.stringify(record);
       
-      assert.ok(line.includes(longMessage));
+      expect(line.includes(longMessage)).toBe(true);
     });
   });
 
@@ -64,8 +63,8 @@ describe('MessageSender - basic tests', () => {
     it('should generate UUID format', () => {
       const id = generateId();
       
-      assert.strictEqual(id.length, 36);
-      assert.strictEqual(id.charAt(14), '4');
+      expect(id.length).toBe(36);
+      expect(id.charAt(14)).toBe('4');
     });
 
     it('should generate unique IDs', () => {
@@ -75,7 +74,7 @@ describe('MessageSender - basic tests', () => {
         ids.add(generateId());
       }
       
-      assert.strictEqual(ids.size, 100);
+      expect(ids.size).toBe(100);
     });
   });
 
@@ -89,7 +88,7 @@ describe('MessageSender - basic tests', () => {
       
       const successCount = results.filter(r => r.success).length;
       
-      assert.strictEqual(successCount, 2);
+      expect(successCount).toBe(2);
     });
 
     it('should handle all failures', () => {
@@ -100,7 +99,7 @@ describe('MessageSender - basic tests', () => {
       
       const successCount = results.filter(r => r.success).length;
       
-      assert.strictEqual(successCount, 0);
+      expect(successCount).toBe(0);
     });
 
     it('should handle all successes', () => {
@@ -111,7 +110,7 @@ describe('MessageSender - basic tests', () => {
       
       const successCount = results.filter(r => r.success).length;
       
-      assert.strictEqual(successCount, 2);
+      expect(successCount).toBe(2);
     });
   });
 
@@ -126,21 +125,21 @@ describe('MessageSender - basic tests', () => {
         }
       }
       
-      assert.strictEqual(delays.length, 2);
+      expect(delays.length).toBe(2);
     });
 
     it('should delay between messages', () => {
       const messages = ['M1', 'M2'];
       const shouldDelay = messages.length > 1;
       
-      assert.strictEqual(shouldDelay, true);
+      expect(shouldDelay).toBe(true);
     });
 
     it('should not delay for single message', () => {
       const messages = ['M1'];
       const shouldDelay = messages.length > 1;
       
-      assert.strictEqual(shouldDelay, false);
+      expect(shouldDelay).toBe(false);
     });
   });
 });

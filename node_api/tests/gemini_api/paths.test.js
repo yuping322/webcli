@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
 import { join, dirname, basename, isAbsolute } from 'node:path';
 
 describe('paths.js', () => {

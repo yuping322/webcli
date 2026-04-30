@@ -1,29 +1,70 @@
-const axios = require('axios');
-const { solvePoW } = require('./pow-solver');
-require('dotenv').config();
+import axios from 'axios';
+import { ensureAuth } from '../../common_auth/auto-login.js';
+import { createProxyFetch } from './proxy-fetch.js';
+import { solvePoW } from './pow-solver.js';
 
 const BASE = 'https://chat.deepseek.com';
+const proxyFetch = createProxyFetch();
 
 const HEADERS = {
     'content-type': 'application/json',
-    'origin': 'https://chat.deepseek.com',
-    'referer': 'https://chat.deepseek.com/',
-    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36',
+    'origin': BASE,
+    'referer': BASE + '/',
+    'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
     'x-client-version': '2.0.2',
     'x-client-platform': 'web'
 };
 
-class DeepSeekClient {
-    constructor(token, sessionId) {
-        this.token = token || process.env.DEEPSEEK_TOKEN;
-        this.sessionId = sessionId || process.env.DEEPSEEK_SESSION_ID;
-        this.headers = Object.assign({}, HEADERS, { 'authorization': 'Bearer ' + this.token });
+export class DeepSeekClient {
+    constructor(options = {}) {
+        this._auth = null;
+        this.token = options.token || process.env.DEEPSEEK_TOKEN;
+        this.sessionId = options.sessionId || process.env.DEEPSEEK_SESSION_ID;
     }
-    
+
+    async _ensureAuth() {
+        if (!this._auth) {
+            this._auth = await ensureAuth('deepseek');
+        }
+        return this._auth;
+    }
+
+    getToken() {
+        if (this._auth?.token) return this._auth.token;
+        return this.token;
+    }
+
+    getCookieHeader() {
+        if (this._auth?.cookieHeader) return this._auth.cookieHeader;
+        return '';
+    }
+
+    getHeaders(extraHeaders = {}) {
+        const cookieHeader = this.getCookieHeader();
+        const token = this.getToken();
+
+        const headers = {
+            ...HEADERS,
+            ...extraHeaders
+        };
+
+        if (cookieHeader) {
+            headers['cookie'] = cookieHeader;
+        } else if (token) {
+            headers['authorization'] = 'Bearer ' + token;
+        }
+
+        return headers;
+    }
+
+    async ensureAuthenticated() {
+        await this._ensureAuth();
+    }
+
     async createSession() {
         try {
             const res = await axios.post(BASE + '/api/v0/chat_session/create', {}, {
-                headers: this.headers,
+                headers: this.getHeaders(),
                 timeout: 15000
             });
             if (res.data && res.data.data && res.data.data.biz_data && res.data.data.biz_data.chat_session) {
@@ -36,13 +77,13 @@ class DeepSeekClient {
         }
         return this.sessionId;
     }
-    
+
     async getPoW() {
         try {
             const res = await axios.post(BASE + '/api/v0/chat/create_pow_challenge', {
                 target_path: '/api/v0/chat/completion'
             }, {
-                headers: this.headers,
+                headers: this.getHeaders(),
                 timeout: 15000
             });
             if (res.data && res.data.code === 0) {
@@ -56,32 +97,41 @@ class DeepSeekClient {
             throw e;
         }
     }
-    
-    async chat(prompt, options) {
-        options = options || {};
-        const thinking = options.thinking || false;
-        const search = options.search || false;
-        const stream = options.stream || false;
-        
+
+    async sendMessage(options = {}) {
+        const {
+            message,
+            model = 'deepseek-default',
+            thinking = false,
+            search = false,
+            stream = false
+        } = options;
+
+        if (!message) {
+            throw new Error('Message is required');
+        }
+
+        await this.ensureAuthenticated();
+
+        console.log(`[DeepSeek] Sending message (thinking=${thinking}, search=${search}, stream=${stream})...`);
+
         if (!this.sessionId) {
             await this.createSession();
         }
-        
+
         const powRes = await this.getPoW();
-        const hdrs = Object.assign({}, this.headers, { 'x-ds-pow-response': powRes });
-        
+        const hdrs = this.getHeaders({ 'x-ds-pow-response': powRes });
+
         const body = {
             chat_session_id: this.sessionId,
             parent_message_id: null,
-            prompt: prompt,
+            prompt: message,
             ref_file_ids: [],
             thinking_enabled: thinking,
             search_enabled: search,
-            model_type: 'default'
+            model_type: model.includes('reasoner') ? 'reasoner' : (model.includes('search') ? 'search' : 'default')
         };
-        
-        console.log('[Chat] thinking=' + thinking + ', search=' + search + ', stream=' + stream);
-        
+
         if (stream) {
             return axios.post(BASE + '/api/v0/chat/completion', body, {
                 headers: hdrs,
@@ -89,27 +139,26 @@ class DeepSeekClient {
                 responseType: 'stream'
             });
         }
-        
-        // Non-stream: collect SSE
+
         const res = await axios.post(BASE + '/api/v0/chat/completion', body, {
             headers: hdrs,
             timeout: 120000,
             responseType: 'stream'
         });
-        
-        return new Promise(function(resolve, reject) {
-            var content = '';
-            var thinkingContent = '';
-            res.data.on('data', function(chunk) {
-                var lines = chunk.toString().split('\n');
-                lines.forEach(function(line) {
+
+        return new Promise((resolve, reject) => {
+            let content = '';
+            let thinkingContent = '';
+            res.data.on('data', (chunk) => {
+                const lines = chunk.toString().split('\n');
+                lines.forEach((line) => {
                     if (!line.startsWith('data: ')) return;
-                    var data = line.slice(6).trim();
+                    const data = line.slice(6).trim();
                     if (data === '[DONE]') return;
                     try {
-                        var obj = JSON.parse(data);
-                        var v = obj.v;
-                        var p = obj.p || '';
+                        const obj = JSON.parse(data);
+                        const v = obj.v || '';
+                        const p = obj.p || '';
                         if (v) {
                             if (p.indexOf('thinking') !== -1 || p.indexOf('thought') !== -1) {
                                 thinkingContent += v;
@@ -120,12 +169,18 @@ class DeepSeekClient {
                     } catch (e) {}
                 });
             });
-            res.data.on('end', function() {
-                resolve({ content: content, thinkingContent: thinkingContent });
+            res.data.on('end', () => {
+                resolve({ content, thinkingContent, messageId: 'msg-' + Date.now() });
             });
             res.data.on('error', reject);
         });
     }
-}
 
-module.exports = DeepSeekClient;
+    async getModels() {
+        return [
+            { slug: 'deepseek-default', title: 'DeepSeek Default' },
+            { slug: 'deepseek-reasoner', title: 'DeepSeek Reasoner' },
+            { slug: 'deepseek-search', title: 'DeepSeek Search' }
+        ];
+    }
+}

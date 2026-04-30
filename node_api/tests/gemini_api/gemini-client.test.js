@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
 import { GeminiClient } from '../request/gemini-client.js';
 
 describe('GeminiClient', () => {

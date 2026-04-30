@@ -1,8 +1,8 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
 
 function findWasm() {
-    const parentDir = path.join(__dirname, '..');
+    const parentDir = path.join(import.meta.dirname, '..');
     const wasmPath = path.join(parentDir, 'sha3_wasm_bg.wasm');
     if (fs.existsSync(wasmPath)) return wasmPath;
     const files = fs.readdirSync(parentDir);
@@ -22,12 +22,12 @@ async function loadWasm() {
     return wasmInstance;
 }
 
-async function solvePoW(config) {
+export async function solvePoW(config) {
     const instance = await loadWasm();
     const mem = instance.exports.memory;
-    
+
     const prefix = config.salt + '_' + config.expire_at + '_';
-    
+
     function writeString(str) {
         const enc = Buffer.from(str, 'utf8');
         const ptr = instance.exports.__wbindgen_export_0(enc.length, 1);
@@ -37,13 +37,13 @@ async function solvePoW(config) {
         }
         return { ptr: ptr, len: enc.length };
     }
-    
+
     const retptr = instance.exports.__wbindgen_add_to_stack_pointer(-16);
-    
+
     try {
         const challengeInfo = writeString(config.challenge);
         const prefixInfo = writeString(prefix);
-        
+
         instance.exports.wasm_solve(
             retptr,
             challengeInfo.ptr,
@@ -52,17 +52,17 @@ async function solvePoW(config) {
             prefixInfo.len,
             config.difficulty
         );
-        
+
         const view = new Int32Array(mem.buffer);
         const status = view[retptr / 4];
-        
+
         if (status === 0) {
             throw new Error('PoW solve failed - no solution found');
         }
-        
+
         const floatView = new Float64Array(mem.buffer);
         const answer = Math.floor(floatView[(retptr + 8) / 8]);
-        
+
         const result = {
             algorithm: config.algorithm,
             challenge: config.challenge,
@@ -71,11 +71,9 @@ async function solvePoW(config) {
             signature: config.signature,
             target_path: config.target_path
         };
-        
+
         return Buffer.from(JSON.stringify(result)).toString('base64');
     } finally {
         instance.exports.__wbindgen_add_to_stack_pointer(16);
     }
 }
-
-module.exports = { solvePoW };

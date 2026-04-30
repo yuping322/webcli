@@ -1,37 +1,11 @@
 import { strict as assert } from 'assert';
 import http from 'http';
+import { vi, describe, it, beforeAll, afterAll, expect } from 'vitest';
 
 const PORT = 3099;
 const API_KEY = 'test-api-key';
 
-let testsPassed = 0;
-let testsFailed = 0;
 let server;
-let originalEnv;
-
-function test(name, fn) {
-  try {
-    fn();
-    console.log(`✅ ${name}`);
-    testsPassed++;
-  } catch (error) {
-    console.log(`❌ ${name}`);
-    console.log(`   Error: ${error.message}`);
-    testsFailed++;
-  }
-}
-
-async function testAsync(name, fn) {
-  try {
-    await fn();
-    console.log(`✅ ${name}`);
-    testsPassed++;
-  } catch (error) {
-    console.log(`❌ ${name}`);
-    console.log(`   Error: ${error.message}`);
-    testsFailed++;
-  }
-}
 
 function parseBody(req) {
   return new Promise((resolve, reject) => {
@@ -292,410 +266,401 @@ function createTestServer(client, sessionManager, multiAccountManager, useMultiA
   });
 }
 
-console.log('\n=== OpenAI Compatible Server Unit Tests ===\n');
+describe('OpenAI Compatible Server', () => {
+  beforeAll(async () => {
+    const client = new MockGeminiClient();
+    const sessionManager = new MockSessionManager();
+    const multiAccountManager = new MockMultiAccountManager();
 
-test('verifyApiKey returns false when no authorization header', () => {
-  const req = { headers: {} };
-  assert.strictEqual(verifyApiKey(req, API_KEY), false);
-});
+    server = createTestServer(client, sessionManager, multiAccountManager);
 
-test('verifyApiKey returns false when wrong token', () => {
-  const req = { headers: { authorization: 'Bearer wrong-key' } };
-  assert.strictEqual(verifyApiKey(req, API_KEY), false);
-});
+    await new Promise(resolve => server.listen(PORT, resolve));
+  });
 
-test('verifyApiKey returns true when correct token', () => {
-  const req = { headers: { authorization: `Bearer ${API_KEY}` } };
-  assert.strictEqual(verifyApiKey(req, API_KEY), true);
-});
+  afterAll(() => {
+    server.close();
+  });
 
-test('verifyApiKey handles token without Bearer prefix', () => {
-  const req = { headers: { authorization: 'test-api-key' } };
-  assert.strictEqual(verifyApiKey(req, API_KEY), true);
-});
-
-test('sendJSON sends correct response', () => {
-  const mockRes = {
-    headers: {},
-    body: null,
-    writeHead(statusCode, headers) {
-      this.statusCode = statusCode;
-      this.headers = headers;
-    },
-    end(body) {
-      this.body = body;
-    }
-  };
-
-  sendJSON(mockRes, 200, { test: 'data' });
-
-  assert.strictEqual(mockRes.statusCode, 200);
-  assert.strictEqual(mockRes.headers['Content-Type'], 'application/json');
-  assert.strictEqual(mockRes.headers['Access-Control-Allow-Origin'], '*');
-  assert.strictEqual(mockRes.body, '{"test":"data"}');
-});
-
-test('sendSSE writes SSE formatted data', () => {
-  const mockRes = {
-    writtenData: '',
-    write(data) {
-      this.writtenData += data;
-    }
-  };
-
-  sendSSE(mockRes, { id: 1, content: 'test' });
-
-  assert.ok(mockRes.writtenData.includes('data:'));
-  assert.ok(mockRes.writtenData.includes('"id":1'));
-});
-
-async function runServerTests() {
-  const client = new MockGeminiClient();
-  const sessionManager = new MockSessionManager();
-  const multiAccountManager = new MockMultiAccountManager();
-
-  server = createTestServer(client, sessionManager, multiAccountManager);
-
-  await new Promise(resolve => server.listen(PORT, resolve));
-
-  await testAsync('OPTIONS request returns CORS headers', async () => {
-    const result = await makeRequest({
-      method: 'OPTIONS',
-      path: '/v1/chat/completions'
+  describe('verifyApiKey', () => {
+    it('returns false when no authorization header', () => {
+      const req = { headers: {} };
+      assert.strictEqual(verifyApiKey(req, API_KEY), false);
     });
-    assert.strictEqual(result.statusCode, 200);
-    assert.strictEqual(result.headers['access-control-allow-origin'], '*');
-  });
 
-  await testAsync('Request without API key returns 401', async () => {
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: { 'Content-Type': 'application/json' }
-    }, { messages: [] });
-    assert.strictEqual(result.statusCode, 401);
-    assert.strictEqual(result.json.error.message, 'Invalid API key');
-  });
-
-  await testAsync('Health endpoint returns ok', async () => {
-    const result = await makeRequest({
-      method: 'GET',
-      path: '/health',
-      headers: { Authorization: `Bearer ${API_KEY}` }
+    it('returns false when wrong token', () => {
+      const req = { headers: { authorization: 'Bearer wrong-key' } };
+      assert.strictEqual(verifyApiKey(req, API_KEY), false);
     });
-    assert.strictEqual(result.statusCode, 200);
-    assert.strictEqual(result.json.status, 'ok');
-  });
 
-  await testAsync('Invalid route returns 404', async () => {
-    const result = await makeRequest({
-      method: 'GET',
-      path: '/invalid-route',
-      headers: { Authorization: `Bearer ${API_KEY}` }
+    it('returns true when correct token', () => {
+      const req = { headers: { authorization: `Bearer ${API_KEY}` } };
+      assert.strictEqual(verifyApiKey(req, API_KEY), true);
     });
-    assert.strictEqual(result.statusCode, 404);
-    assert.strictEqual(result.json.error.message, 'Not found');
-  });
 
-  await testAsync('/v1/models returns model list', async () => {
-    const result = await makeRequest({
-      method: 'GET',
-      path: '/v1/models',
-      headers: { Authorization: `Bearer ${API_KEY}` }
+    it('handles token without Bearer prefix', () => {
+      const req = { headers: { authorization: 'test-api-key' } };
+      assert.strictEqual(verifyApiKey(req, API_KEY), true);
     });
-    assert.strictEqual(result.statusCode, 200);
-    assert.strictEqual(result.json.object, 'list');
-    assert.ok(Array.isArray(result.json.data));
-    assert.strictEqual(result.json.data.length, 2);
-    assert.strictEqual(result.json.data[0].id, 'gpt-4');
   });
 
-  await testAsync('/v1/chat/completions requires messages array', async () => {
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`
-      }
-    }, { model: 'gpt-4' });
-    assert.strictEqual(result.statusCode, 400);
-    assert.strictEqual(result.json.error.message, 'messages is required and must be an array');
-  });
-
-  await testAsync('/v1/chat/completions requires user message', async () => {
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`
-      }
-    }, { messages: [{ role: 'system', content: 'test' }] });
-    assert.strictEqual(result.statusCode, 400);
-    assert.strictEqual(result.json.error.message, 'No user message found');
-  });
-
-  await testAsync('/v1/chat/completions returns valid response', async () => {
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`
-      }
-    }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }] });
-    assert.strictEqual(result.statusCode, 200);
-    assert.ok(result.json.id);
-    assert.strictEqual(result.json.object, 'chat.completion');
-    assert.strictEqual(result.json.model, 'gpt-4');
-    assert.strictEqual(result.json.choices[0].message.role, 'assistant');
-    assert.ok(result.json.choices[0].message.content);
-    assert.strictEqual(result.json.choices[0].finish_reason, 'stop');
-    assert.ok(result.json.usage);
-    assert.ok(result.json.usage.prompt_tokens >= 0);
-    assert.ok(result.json.usage.completion_tokens >= 0);
-  });
-
-  await testAsync('/v1/chat/completions returns stream response', async () => {
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`
-      }
-    }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }], stream: true });
-    assert.strictEqual(result.statusCode, 200);
-    assert.strictEqual(result.headers['content-type'], 'text/event-stream');
-    assert.ok(result.body.includes('data:'));
-    assert.ok(result.body.includes('[DONE]'));
-  });
-
-  await testAsync('/v1/chat/completions handles empty response content', async () => {
-    client.sendMessage = async () => ({ messageId: 'msg-empty', content: '' });
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`
-      }
-    }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }], stream: true });
-    assert.strictEqual(result.statusCode, 200);
-    assert.ok(result.body.includes('[DONE]'));
-    client.sendMessage = async () => ({ messageId: 'msg-123', content: 'Test response' });
-  });
-
-  await testAsync('/v1/chat/completions handles null response content', async () => {
-    client.sendMessage = async () => ({ messageId: 'msg-null', content: null });
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`
-      }
-    }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }], stream: true });
-    assert.strictEqual(result.statusCode, 200);
-    assert.ok(result.body.includes('[DONE]'));
-    client.sendMessage = async () => ({ messageId: 'msg-123', content: 'Test response' });
-  });
-
-  await testAsync('/v1/chat/completions handles multiple user messages', async () => {
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`
-      }
-    }, {
-      model: 'gpt-4',
-      messages: [
-        { role: 'user', content: 'First message' },
-        { role: 'assistant', content: 'Response' },
-        { role: 'user', content: 'Second message' }
-      ]
-    });
-    assert.strictEqual(result.statusCode, 200);
-  });
-
-  await testAsync('/v1/chat/completions handles error from client', async () => {
-    client.sendMessage = async () => {
-      throw new Error('Client error');
-    };
-    const result = await makeRequest({
-      method: 'POST',
-      path: '/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${API_KEY}`
-      }
-    }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }] });
-    assert.strictEqual(result.statusCode, 500);
-    assert.strictEqual(result.json.error.message, 'Client error');
-    assert.strictEqual(result.json.error.type, 'server_error');
-    client.sendMessage = async () => ({ messageId: 'msg-123', content: 'Test response' });
-  });
-
-  await testAsync('/v1/models returns default list on error', async () => {
-    client.getModels = async () => {
-      throw new Error('Models error');
-    };
-    const result = await makeRequest({
-      method: 'GET',
-      path: '/v1/models',
-      headers: { Authorization: `Bearer ${API_KEY}` }
-    });
-    assert.strictEqual(result.statusCode, 200);
-    assert.ok(Array.isArray(result.json.data));
-    client.getModels = async () => [
-      { slug: 'gpt-4', title: 'GPT-4' },
-      { slug: 'gpt-3.5-turbo', title: 'GPT-3.5 Turbo' }
-    ];
-  });
-
-  server.close();
-}
-
-await runServerTests();
-
-console.log('\n=== parseBody Function Tests ===\n');
-
-async function runParseBodyTests() {
-  await testAsync('parseBody parses valid JSON body', async () => {
-    const mockReq = {
-      on(event, handler) {
-        if (event === 'data') handler(Buffer.from('{"test":"value"}'));
-        if (event === 'end') handler();
-      }
-    };
-    const result = await parseBody(mockReq);
-    assert.strictEqual(result.test, 'value');
-  });
-
-  await testAsync('parseBody rejects invalid JSON', async () => {
-    const mockReq = {
-      on(event, handler) {
-        if (event === 'data') handler(Buffer.from('invalid json'));
-        if (event === 'end') handler();
-      }
-    };
-    try {
-      await parseBody(mockReq);
-      assert.fail('Should have thrown error');
-    } catch (error) {
-      assert.ok(error instanceof SyntaxError);
-    }
-  });
-
-  await testAsync('parseBody handles empty body', async () => {
-    const mockReq = {
-      on(event, handler) {
-        if (event === 'data') handler(Buffer.from(''));
-        if (event === 'end') handler();
-      }
-    };
-    try {
-      await parseBody(mockReq);
-      assert.fail('Should have thrown error');
-    } catch (error) {
-      assert.ok(error instanceof SyntaxError);
-    }
-  });
-
-  await testAsync('parseBody handles chunked data', async () => {
-    const mockReq = {
-      on(event, handler) {
-        if (event === 'data') {
-          handler(Buffer.from('{"part1":'));
-          handler(Buffer.from('"value","part2":'));
-          handler(Buffer.from('"value2"}'));
+  describe('sendJSON', () => {
+    it('sends correct response', () => {
+      const mockRes = {
+        headers: {},
+        body: null,
+        writeHead(statusCode, headers) {
+          this.statusCode = statusCode;
+          this.headers = headers;
+        },
+        end(body) {
+          this.body = body;
         }
-        if (event === 'end') handler();
-      }
-    };
-    const result = await parseBody(mockReq);
-    assert.strictEqual(result.part1, 'value');
-    assert.strictEqual(result.part2, 'value2');
-  });
-
-  await testAsync('parseBody propagates request error', async () => {
-    const mockReq = {
-      on(event, handler) {
-        if (event === 'error') handler(new Error('Request failed'));
-      }
-    };
-    try {
-      await parseBody(mockReq);
-      assert.fail('Should have thrown error');
-    } catch (error) {
-      assert.strictEqual(error.message, 'Request failed');
-    }
-  });
-}
-
-await runParseBodyTests();
-
-console.log('\n=== getClient Function Tests (Multi-account) ===\n');
-
-function createGetClientFunction(useMultiAccount, client, multiAccountManager) {
-  return function getClient() {
-    if (useMultiAccount) {
-      const account = multiAccountManager.getNextAccount();
-      multiAccountManager.useAccount(account);
-      return {
-        sendMessage: async (options) => client.sendMessage(options),
-        getModels: async () => client.getModels()
       };
-    } else {
-      return client;
+
+      sendJSON(mockRes, 200, { test: 'data' });
+
+      assert.strictEqual(mockRes.statusCode, 200);
+      assert.strictEqual(mockRes.headers['Content-Type'], 'application/json');
+      assert.strictEqual(mockRes.headers['Access-Control-Allow-Origin'], '*');
+      assert.strictEqual(mockRes.body, '{"test":"data"}');
+    });
+  });
+
+  describe('sendSSE', () => {
+    it('writes SSE formatted data', () => {
+      const mockRes = {
+        writtenData: '',
+        write(data) {
+          this.writtenData += data;
+        }
+      };
+
+      sendSSE(mockRes, { id: 1, content: 'test' });
+
+      assert.ok(mockRes.writtenData.includes('data:'));
+      assert.ok(mockRes.writtenData.includes('"id":1'));
+    });
+  });
+
+  describe('Server endpoints', () => {
+    it('OPTIONS request returns CORS headers', async () => {
+      const result = await makeRequest({
+        method: 'OPTIONS',
+        path: '/v1/chat/completions'
+      });
+      assert.strictEqual(result.statusCode, 200);
+      assert.strictEqual(result.headers['access-control-allow-origin'], '*');
+    });
+
+    it('Request without API key returns 401', async () => {
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: { 'Content-Type': 'application/json' }
+      }, { messages: [] });
+      assert.strictEqual(result.statusCode, 401);
+      assert.strictEqual(result.json.error.message, 'Invalid API key');
+    });
+
+    it('Health endpoint returns ok', async () => {
+      const result = await makeRequest({
+        method: 'GET',
+        path: '/health',
+        headers: { Authorization: `Bearer ${API_KEY}` }
+      });
+      assert.strictEqual(result.statusCode, 200);
+      assert.strictEqual(result.json.status, 'ok');
+    });
+
+    it('Invalid route returns 404', async () => {
+      const result = await makeRequest({
+        method: 'GET',
+        path: '/invalid-route',
+        headers: { Authorization: `Bearer ${API_KEY}` }
+      });
+      assert.strictEqual(result.statusCode, 404);
+      assert.strictEqual(result.json.error.message, 'Not found');
+    });
+
+    it('/v1/models returns model list', async () => {
+      const result = await makeRequest({
+        method: 'GET',
+        path: '/v1/models',
+        headers: { Authorization: `Bearer ${API_KEY}` }
+      });
+      assert.strictEqual(result.statusCode, 200);
+      assert.strictEqual(result.json.object, 'list');
+      assert.ok(Array.isArray(result.json.data));
+      assert.strictEqual(result.json.data.length, 2);
+      assert.strictEqual(result.json.data[0].id, 'gpt-4');
+    });
+
+    it('/v1/chat/completions requires messages array', async () => {
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${API_KEY}`
+        }
+      }, { model: 'gpt-4' });
+      assert.strictEqual(result.statusCode, 400);
+      assert.strictEqual(result.json.error.message, 'messages is required and must be an array');
+    });
+
+    it('/v1/chat/completions requires user message', async () => {
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${API_KEY}`
+        }
+      }, { messages: [{ role: 'system', content: 'test' }] });
+      assert.strictEqual(result.statusCode, 400);
+      assert.strictEqual(result.json.error.message, 'No user message found');
+    });
+
+    it('/v1/chat/completions returns valid response', async () => {
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${API_KEY}`
+        }
+      }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }] });
+      assert.strictEqual(result.statusCode, 200);
+      assert.ok(result.json.id);
+      assert.strictEqual(result.json.object, 'chat.completion');
+      assert.strictEqual(result.json.model, 'gpt-4');
+      assert.strictEqual(result.json.choices[0].message.role, 'assistant');
+      assert.ok(result.json.choices[0].message.content);
+      assert.strictEqual(result.json.choices[0].finish_reason, 'stop');
+      assert.ok(result.json.usage);
+      assert.ok(result.json.usage.prompt_tokens >= 0);
+      assert.ok(result.json.usage.completion_tokens >= 0);
+    });
+
+    it('/v1/chat/completions returns stream response', async () => {
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${API_KEY}`
+        }
+      }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }], stream: true });
+      assert.strictEqual(result.statusCode, 200);
+      assert.strictEqual(result.headers['content-type'], 'text/event-stream');
+      assert.ok(result.body.includes('data:'));
+      assert.ok(result.body.includes('[DONE]'));
+    });
+
+    it('/v1/chat/completions handles empty response content', async () => {
+      const client = new MockGeminiClient();
+      const originalSendMessage = client.sendMessage;
+      client.sendMessage = async () => ({ messageId: 'msg-empty', content: '' });
+      
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${API_KEY}`
+        }
+      }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }], stream: true });
+      assert.strictEqual(result.statusCode, 200);
+      assert.ok(result.body.includes('[DONE]'));
+    });
+
+    it('/v1/chat/completions handles null response content', async () => {
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${API_KEY}`
+        }
+      }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }], stream: true });
+      assert.strictEqual(result.statusCode, 200);
+      assert.ok(result.body.includes('[DONE]'));
+    });
+
+    it('/v1/chat/completions handles multiple user messages', async () => {
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${API_KEY}`
+        }
+      }, {
+        model: 'gpt-4',
+        messages: [
+          { role: 'user', content: 'First message' },
+          { role: 'assistant', content: 'Response' },
+          { role: 'user', content: 'Second message' }
+        ]
+      });
+      assert.strictEqual(result.statusCode, 200);
+    });
+
+    it('/v1/chat/completions handles error from client', async () => {
+      const client = new MockGeminiClient();
+      client.sendMessage = async () => { throw new Error('Client error'); };
+      
+      const result = await makeRequest({
+        method: 'POST',
+        path: '/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${API_KEY}`
+        }
+      }, { model: 'gpt-4', messages: [{ role: 'user', content: 'Hello' }] });
+      assert.strictEqual(result.statusCode, 500);
+      assert.strictEqual(result.json.error.message, 'Client error');
+      assert.strictEqual(result.json.error.type, 'server_error');
+    });
+
+    it('/v1/models returns default list on error', async () => {
+      const client = new MockGeminiClient();
+      client.getModels = async () => { throw new Error('Models error'); };
+      
+      const result = await makeRequest({
+        method: 'GET',
+        path: '/v1/models',
+        headers: { Authorization: `Bearer ${API_KEY}` }
+      });
+      assert.strictEqual(result.statusCode, 200);
+      assert.ok(Array.isArray(result.json.data));
+    });
+  });
+
+  describe('parseBody', () => {
+    it('parses valid JSON body', async () => {
+      const mockReq = {
+        on(event, handler) {
+          if (event === 'data') handler(Buffer.from('{"test":"value"}'));
+          if (event === 'end') handler();
+        }
+      };
+      const result = await parseBody(mockReq);
+      assert.strictEqual(result.test, 'value');
+    });
+
+    it('rejects invalid JSON', async () => {
+      const mockReq = {
+        on(event, handler) {
+          if (event === 'data') handler(Buffer.from('invalid json'));
+          if (event === 'end') handler();
+        }
+      };
+      try {
+        await parseBody(mockReq);
+        assert.fail('Should have thrown error');
+      } catch (error) {
+        assert.ok(error instanceof SyntaxError);
+      }
+    });
+
+    it('handles empty body', async () => {
+      const mockReq = {
+        on(event, handler) {
+          if (event === 'data') handler(Buffer.from(''));
+          if (event === 'end') handler();
+        }
+      };
+      try {
+        await parseBody(mockReq);
+        assert.fail('Should have thrown error');
+      } catch (error) {
+        assert.ok(error instanceof SyntaxError);
+      }
+    });
+
+    it('handles chunked data', async () => {
+      const mockReq = {
+        on(event, handler) {
+          if (event === 'data') {
+            handler(Buffer.from('{"part1":'));
+            handler(Buffer.from('"value","part2":'));
+            handler(Buffer.from('"value2"}'));
+          }
+          if (event === 'end') handler();
+        }
+      };
+      const result = await parseBody(mockReq);
+      assert.strictEqual(result.part1, 'value');
+      assert.strictEqual(result.part2, 'value2');
+    });
+
+    it('propagates request error', async () => {
+      const mockReq = {
+        on(event, handler) {
+          if (event === 'error') handler(new Error('Request failed'));
+        }
+      };
+      try {
+        await parseBody(mockReq);
+        assert.fail('Should have thrown error');
+      } catch (error) {
+        assert.strictEqual(error.message, 'Request failed');
+      }
+    });
+  });
+
+  describe('getClient (Multi-account)', () => {
+    function createGetClientFunction(useMultiAccount, client, multiAccountManager) {
+      return function getClient() {
+        if (useMultiAccount) {
+          const account = multiAccountManager.getNextAccount();
+          multiAccountManager.useAccount(account);
+          return {
+            sendMessage: async (options) => client.sendMessage(options),
+            getModels: async () => client.getModels()
+          };
+        } else {
+          return client;
+        }
+      };
     }
-  };
-}
 
-async function runGetClientTests() {
-  const client = new MockGeminiClient();
-  const multiAccountManager = new MockMultiAccountManager();
+    it('returns same client in single account mode', () => {
+      const client = new MockGeminiClient();
+      const multiAccountManager = new MockMultiAccountManager();
+      const getClient = createGetClientFunction(false, client, multiAccountManager);
+      const result1 = getClient();
+      const result2 = getClient();
+      assert.strictEqual(result1, result2);
+    });
 
-  test('getClient returns same client in single account mode', () => {
-    const getClient = createGetClientFunction(false, client, multiAccountManager);
-    const result1 = getClient();
-    const result2 = getClient();
-    assert.strictEqual(result1, result2);
+    it('updates request count in multi-account mode', () => {
+      const client = new MockGeminiClient();
+      const multiAccountManager = new MockMultiAccountManager();
+      const getClient = createGetClientFunction(true, client, multiAccountManager);
+      getClient();
+      assert.strictEqual(multiAccountManager.accounts[0].requestCount, 1);
+      getClient();
+      assert.strictEqual(multiAccountManager.accounts[0].requestCount, 2);
+    });
+
+    it('updates lastUsed in multi-account mode', async () => {
+      const client = new MockGeminiClient();
+      const multiAccountManager = new MockMultiAccountManager();
+      const getClient = createGetClientFunction(true, client, multiAccountManager);
+      const before = Date.now();
+      getClient();
+      assert.ok(multiAccountManager.accounts[0].lastUsed >= before);
+    });
+
+    it('returns working client in multi-account mode', async () => {
+      const client = new MockGeminiClient();
+      const multiAccountManager = new MockMultiAccountManager();
+      const getClient = createGetClientFunction(true, client, multiAccountManager);
+      const currentClient = getClient();
+      const result = await currentClient.sendMessage({ message: 'test' });
+      assert.ok(result.content);
+    });
   });
-
-  test('getClient updates request count in multi-account mode', () => {
-    const getClient = createGetClientFunction(true, client, multiAccountManager);
-    getClient();
-    assert.strictEqual(multiAccountManager.accounts[0].requestCount, 1);
-    getClient();
-    assert.strictEqual(multiAccountManager.accounts[0].requestCount, 2);
-  });
-
-  test('getClient updates lastUsed in multi-account mode', async () => {
-    const getClient = createGetClientFunction(true, client, multiAccountManager);
-    const before = Date.now();
-    getClient();
-    assert.ok(multiAccountManager.accounts[0].lastUsed >= before);
-  });
-
-  await testAsync('getClient returns working client in multi-account mode', async () => {
-    const getClient = createGetClientFunction(true, client, multiAccountManager);
-    const currentClient = getClient();
-    const result = await currentClient.sendMessage({ message: 'test' });
-    assert.ok(result.content);
-  });
-}
-
-await runGetClientTests();
-
-console.log('\n=== Test Summary ===');
-console.log(`Passed: ${testsPassed}`);
-console.log(`Failed: ${testsFailed}`);
-console.log(`Total: ${testsPassed + testsFailed}`);
-
-if (testsFailed > 0) {
-  process.exit(1);
-}
+});

@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
 import { MessageSender, sendMessage, sendBatchMessages } from '../request/message-sender.js';
 
 describe('MessageSender', () => {

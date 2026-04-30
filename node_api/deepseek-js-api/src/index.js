@@ -1,114 +1,100 @@
-const express = require('express');
-const DeepSeekClient = require('./deepseek-client');
-require('dotenv').config();
+#!/usr/bin/env node
 
-const app = express();
-app.use(express.json());
+import http from 'http';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+dotenv.config({ path: join(__dirname, '..', '.env') });
+
+import { DeepSeekClient } from './deepseek-client.js';
+
 const PORT = process.env.PORT || 8000;
-const client = new DeepSeekClient();
+const API_KEY = process.env.API_KEY || 'sk-deepseek';
 
-// Health check
-app.get('/health', (req, res) => {
-    res.json({ status: 'ok', configured: !!process.env.DEEPSEEK_TOKEN });
-});
+let client = null;
 
-// Admin page
-app.get('/admin', (req, res) => {
-    const token = process.env.DEEPSEEK_TOKEN || '';
-    const sid = process.env.DEEPSEEK_SESSION_ID || '';
-    res.send(`<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<title>DeepSeek Proxy</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;justify-content:center;padding-top:40px}
-.c{background:#1e293b;border-radius:16px;padding:32px;width:600px;border:1px solid #334155}
-h1{font-size:22px;margin-bottom:20px}
-.s{display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:10px;margin-bottom:20px}
-.ok{background:#064e3b;color:#6ee7b7}.no{background:#1e293b;color:#94a3b8}
-.d{width:10px;height:10px;border-radius:50%;display:inline-block}
-.dg{background:#22c55e}.dy{background:#64748b}
-input{padding:12px 14px;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#e2e8f0;font-size:14px;width:100%;margin-bottom:12px}
-button{padding:10px 20px;border-radius:8px;border:none;background:#2563eb;color:#fff;cursor:pointer;font-size:14px;width:100%}
-button:hover{background:#1d4ed8}
-</style>
-</head>
-<body>
-<div class="c">
-<h1>DeepSeek Proxy</h1>
-<div class="s no"><span class="d dy"></span> 请配置 Token 和 Session ID</div>
-<input id="token" placeholder="DeepSeek Token" value="${token}">
-<input id="sid" placeholder="Session ID (可选)" value="${sid}">
-<button onclick="save()">保存配置</button>
-</div>
-<script>
-function save(){
-    var t = document.getElementById('token').value;
-    var s = document.getElementById('sid').value;
-    fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({token:t,sid:s})})
-    .then(function(r){return r.json()})
-    .then(function(d){alert(d.ok?'保存成功':'失败: '+d.error)});
+async function initClient() {
+    client = new DeepSeekClient();
+    console.log('✅ DeepSeek 客户端已初始化');
 }
-</script>
-</body>
-</html>`);
-});
 
-// Config API
-app.post('/api/config', (req, res) => {
-    const token = req.body.token;
-    const sid = req.body.sid || '';
-    if (!token) return res.json({ ok: false, error: 'Token required' });
-    
-    const fs = require('fs');
-    const path = require('path');
-    const envPath = path.join(__dirname, '..', '.env');
-    const envContent = 'PORT=' + (process.env.PORT || 8000) + '\nDEEPSEEK_TOKEN=' + token + '\nDEEPSEEK_SESSION_ID=' + sid + '\n';
-    fs.writeFileSync(envPath, envContent);
-    
-    process.env.DEEPSEEK_TOKEN = token;
-    process.env.DEEPSEEK_SESSION_ID = sid;
-    client.token = token;
-    client.sessionId = sid;
-    client.headers.authorization = 'Bearer ' + token;
-    
-    res.json({ ok: true });
-});
-
-// Models endpoint (OpenAI compatible)
-app.get('/v1/models', (req, res) => {
-    res.json({
-        object: 'list',
-        data: [
-            { id: 'deepseek-default', object: 'model', created: 1704067200, owned_by: 'deepseek' },
-            { id: 'deepseek-reasoner', object: 'model', created: 1704067200, owned_by: 'deepseek' },
-            { id: 'deepseek-search', object: 'model', created: 1704067200, owned_by: 'deepseek' }
-        ]
+function parseBody(req) {
+    return new Promise((resolve, reject) => {
+        let body = '';
+        req.on('data', chunk => { body += chunk.toString(); });
+        req.on('end', () => {
+            try { resolve(JSON.parse(body)); }
+            catch (e) { reject(e); }
+        });
+        req.on('error', reject);
     });
-});
+}
 
-// Chat completions (OpenAI compatible)
-app.post('/v1/chat/completions', async (req, res) => {
+function verifyApiKey(req) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader) return false;
+    const token = authHeader.replace('Bearer ', '');
+    return token === API_KEY;
+}
+
+function sendJSON(res, statusCode, data) {
+    res.writeHead(statusCode, {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    });
+    res.end(JSON.stringify(data));
+}
+
+function sendSSE(res, data) {
+    res.write(`data: ${JSON.stringify(data)}\n\n`);
+}
+
+async function handleChatCompletions(req, res, body) {
+    const { messages, model, stream = false } = body;
+
+    if (!messages || !Array.isArray(messages)) {
+        return sendJSON(res, 400, {
+            error: { message: 'messages is required and must be an array', type: 'invalid_request_error' }
+        });
+    }
+
+    const userMessages = messages.filter(m => m.role === 'user');
+    const lastMessage = userMessages[userMessages.length - 1];
+
+    if (!lastMessage) {
+        return sendJSON(res, 400, {
+            error: { message: 'No user message found', type: 'invalid_request_error' }
+        });
+    }
+
+    const thinking = model?.includes('reasoner') || false;
+    const search = model?.includes('search') || false;
+    const targetModel = model || 'deepseek-default';
+
     try {
-        const messages = req.body.messages || [];
-        const model = req.body.model || 'deepseek-default';
-        const stream = req.body.stream || false;
-        const prompt = messages[messages.length - 1]?.content || '';
-        const thinking = model.indexOf('reasoner') !== -1;
-        const search = model.indexOf('search') !== -1;
-        
+        const response = await client.sendMessage({
+            message: lastMessage.content,
+            model: targetModel,
+            thinking,
+            search,
+            stream
+        });
+
         if (stream) {
-            res.setHeader('Content-Type', 'text/event-stream');
-            res.setHeader('Cache-Control', 'no-cache');
-            res.setHeader('Connection', 'keep-alive');
-            
-            const response = await client.chat(prompt, { thinking: thinking, search: search, stream: true });
-            
+            res.writeHead(200, {
+                'Content-Type': 'text/event-stream',
+                'Cache-Control': 'no-cache',
+                'Connection': 'keep-alive',
+                'Access-Control-Allow-Origin': '*'
+            });
+
             const chatId = 'chatcmpl-' + Date.now();
-            
+
             response.data.on('data', (chunk) => {
                 const lines = chunk.toString().split('\n');
                 lines.forEach((line) => {
@@ -122,50 +108,169 @@ app.post('/v1/chat/completions', async (req, res) => {
                         const obj = JSON.parse(data);
                         const content = obj.v || '';
                         if (content) {
-                            const event = {
+                            sendSSE(res, {
                                 id: chatId,
                                 object: 'chat.completion.chunk',
                                 created: Math.floor(Date.now() / 1000),
-                                model: model,
-                                choices: [{ index: 0, delta: { content: content } }]
-                            };
-                            res.write('data: ' + JSON.stringify(event) + '\n\n');
+                                model: targetModel,
+                                choices: [{ index: 0, delta: { content }, finish_reason: null }]
+                            });
                         }
                     } catch (e) {}
                 });
             });
-            
+
             response.data.on('end', () => { res.end(); });
-            response.data.on('error', (e) => { res.end(); });
-            
+            response.data.on('error', () => { res.end(); });
         } else {
-            const result = await client.chat(prompt, { thinking: thinking, search: search });
-            const content = result.content;
-            const thinkingContent = result.thinkingContent;
-            
-            res.json({
+            sendJSON(res, 200, {
                 id: 'chatcmpl-' + Date.now(),
                 object: 'chat.completion',
                 created: Math.floor(Date.now() / 1000),
-                model: model,
+                model: targetModel,
                 choices: [{
                     index: 0,
                     message: {
                         role: 'assistant',
-                        content: content,
-                        reasoning_content: thinkingContent || undefined
+                        content: response.content,
+                        reasoning_content: response.thinkingContent || undefined
                     },
                     finish_reason: 'stop'
-                }]
+                }],
+                usage: {
+                    prompt_tokens: Math.ceil(lastMessage.content.length / 4),
+                    completion_tokens: Math.ceil(response.content.length / 4),
+                    total_tokens: Math.ceil((lastMessage.content.length + response.content.length) / 4)
+                }
             });
         }
-    } catch (err) {
-        console.error('[Chat] Error:', err.message);
-        res.status(500).json({ error: { message: err.message } });
+    } catch (error) {
+        console.error('[Chat] Error:', error);
+        sendJSON(res, 500, { error: { message: error.message, type: 'server_error' } });
     }
-});
+}
 
-app.listen(PORT, () => {
-    console.log('\n DeepSeek Proxy running on http://localhost:' + PORT);
-    console.log(' Admin: http://localhost:' + PORT + '/admin\n');
+async function handleModels(req, res) {
+    try {
+        const models = await client.getModels();
+        sendJSON(res, 200, {
+            object: 'list',
+            data: models.map(m => ({
+                id: m.slug,
+                object: 'model',
+                created: Math.floor(Date.now() / 1000),
+                owned_by: 'deepseek'
+            }))
+        });
+    } catch (error) {
+        sendJSON(res, 200, {
+            object: 'list',
+            data: [
+                { id: 'deepseek-default', object: 'model', created: Math.floor(Date.now() / 1000), owned_by: 'deepseek' },
+                { id: 'deepseek-reasoner', object: 'model', created: Math.floor(Date.now() / 1000), owned_by: 'deepseek' },
+                { id: 'deepseek-search', object: 'model', created: Math.floor(Date.now() / 1000), owned_by: 'deepseek' }
+            ]
+        });
+    }
+}
+
+async function handleRequest(req, res) {
+    const { method, url } = req;
+
+    if (method === 'OPTIONS') {
+        res.writeHead(200, {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        });
+        res.end();
+        return;
+    }
+
+    if (url === '/health' && method === 'GET') {
+        sendJSON(res, 200, { status: 'ok', provider: 'deepseek' });
+        return;
+    }
+
+    if (!verifyApiKey(req)) {
+        return sendJSON(res, 401, { error: { message: 'Invalid API key', type: 'invalid_request_error' } });
+    }
+
+    if (url === '/v1/chat/completions' && method === 'POST') {
+        const body = await parseBody(req);
+        await handleChatCompletions(req, res, body);
+    } else if (url === '/v1/models' && method === 'GET') {
+        await handleModels(req, res);
+    } else if (url === '/v1' && method === 'GET') {
+        sendJSON(res, 200, {
+            object: 'list',
+            data: [
+                { id: 'deepseek-compatible', object: 'model', created: Math.floor(Date.now() / 1000), owned_by: 'deepseek' }
+            ]
+        });
+    } else {
+        sendJSON(res, 404, { error: { message: 'Not found', type: 'invalid_request_error' } });
+    }
+}
+
+export async function startServer() {
+    console.log('\n🚀 DeepSeek 兼容代理服务器...\n');
+
+    try {
+        await initClient();
+    } catch (error) {
+        console.error('❌ 初始化失败:', error.message);
+        process.exit(1);
+    }
+
+    const server = http.createServer(handleRequest);
+
+    server.listen(PORT, () => {
+        console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log('✅ DeepSeek Proxy 服务器已启动！');
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log(`📡 端口: ${PORT}`);
+        console.log(`🔑 API Key: ${API_KEY}`);
+        console.log('');
+        console.log('端点:');
+        console.log(`  POST http://localhost:${PORT}/v1/chat/completions`);
+        console.log(`  GET  http://localhost:${PORT}/v1/models`);
+        console.log(`  GET  http://localhost:${PORT}/health`);
+        console.log('');
+        console.log('使用示例:');
+        console.log('');
+        console.log(`  curl http://localhost:${PORT}/v1/chat/completions \\`);
+        console.log(`    -H "Content-Type: application/json" \\`);
+        console.log(`    -H "Authorization: Bearer ${API_KEY}" \\`);
+        console.log(`    -d '{"model":"deepseek-reasoner","messages":[{"role":"user","content":"你好"}]}'`);
+        console.log('');
+        console.log('OpenAI SDK 配置:');
+        console.log('');
+        console.log('  import OpenAI from "openai";');
+        console.log('  ');
+        console.log('  const openai = new OpenAI({');
+        console.log(`    apiKey: "${API_KEY}",`);
+        console.log(`    baseURL: "http://localhost:${PORT}/v1"`);
+        console.log('  });');
+        console.log('');
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    });
+
+    server.on('error', (error) => {
+        console.error('❌ 服务器错误:', error.message);
+        process.exit(1);
+    });
+
+    process.on('SIGINT', () => {
+        console.log('\n\n🛑 正在关闭服务器...');
+        server.close(() => {
+            console.log('✅ 服务器已关闭');
+            process.exit(0);
+        });
+    });
+}
+
+startServer().catch(error => {
+    console.error('❌ 启动失败:', error);
+    process.exit(1);
 });

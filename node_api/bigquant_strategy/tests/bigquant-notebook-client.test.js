@@ -11,7 +11,13 @@ vi.mock('node:path', () => ({
   dirname: () => '/mock/dir',
   join: (...args) => args.join('/'),
   resolve: (...args) => args.join('/'),
-  basename: (p, ext) => p.split('/').pop().replace(ext || '', '')
+  basename: (p, ext) => p.split('/').pop().replace(ext || '', ''),
+  default: {
+    dirname: () => '/mock/dir',
+    join: (...args) => args.join('/'),
+    resolve: (...args) => args.join('/'),
+    basename: (p, ext) => p.split('/').pop().replace(ext || '', '')
+  }
 }));
 
 vi.mock('node:url', () => ({

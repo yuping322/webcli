@@ -1,43 +1,42 @@
-import { describe, it } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, expect } from 'vitest';
 import { validateWizardConfig, normalizeConfig } from '../../ricequant-wizard/lib/config-validator.js';
 
 describe('validateWizardConfig', () => {
   describe('name validation', () => {
     it('should error when name is missing', () => {
       const result = validateWizardConfig({ universe: ['000300.XSHG'] });
-      assert.strictEqual(result.valid, false);
-      assert.deepStrictEqual(result.errors, ['缺少策略名称']);
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(['缺少策略名称']);
     });
 
     it('should error when name is empty string', () => {
       const result = validateWizardConfig({ name: '', universe: ['000300.XSHG'] });
-      assert.strictEqual(result.valid, false);
-      assert.deepStrictEqual(result.errors, ['缺少策略名称']);
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(['缺少策略名称']);
     });
 
     it('should pass when name is provided', () => {
       const result = validateWizardConfig({ name: 'test', universe: ['000300.XSHG'] });
-      assert.strictEqual(result.valid, true);
+      expect(result.valid).toBe(true);
     });
   });
 
   describe('universe validation', () => {
     it('should error when universe is missing', () => {
       const result = validateWizardConfig({ name: 'test' });
-      assert.strictEqual(result.valid, false);
-      assert.deepStrictEqual(result.errors, ['缺少股票池配置']);
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(['缺少股票池配置']);
     });
 
     it('should error when universe is empty array', () => {
       const result = validateWizardConfig({ name: 'test', universe: [] });
-      assert.strictEqual(result.valid, false);
-      assert.deepStrictEqual(result.errors, ['缺少股票池配置']);
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(['缺少股票池配置']);
     });
 
     it('should pass when universe has values', () => {
       const result = validateWizardConfig({ name: 'test', universe: ['000300.XSHG'] });
-      assert.strictEqual(result.valid, true);
+      expect(result.valid).toBe(true);
     });
   });
 
@@ -51,8 +50,48 @@ describe('validateWizardConfig', () => {
         ]
       };
       const result = validateWizardConfig(config);
-      assert.strictEqual(result.valid, true);
+      expect(result.valid).toBe(true);
     });
+
+    it('should error on invalid filter (missing operator)', () => {
+      const config = {
+        name: 'test',
+        universe: ['000300.XSHG'],
+        filters: [
+          { factor: { type: 'fundamental', name: 'pe_ratio' }, rhs: 10 }
+        ]
+      };
+      const result = validateWizardConfig(config);
+      expect(result.valid).toBe(false);
+      expect(result.errors[0]).toMatch(/缺少 operator/);
+    });
+
+    it('should error on invalid filter (missing factor)', () => {
+      const config = {
+        name: 'test',
+        universe: ['000300.XSHG'],
+        filters: [
+          { operator: 'greater_than', rhs: 10 }
+        ]
+      };
+      const result = validateWizardConfig(config);
+      expect(result.valid).toBe(false);
+      expect(result.errors[0]).toMatch(/缺少 factor/);
+    });
+
+    it('should error on invalid filter (unsupported operator)', () => {
+      const config = {
+        name: 'test',
+        universe: ['000300.XSHG'],
+        filters: [
+          { operator: 'invalid_op', factor: { type: 'fundamental', name: 'pe_ratio' }, rhs: 10 }
+        ]
+      };
+      const result = validateWizardConfig(config);
+      expect(result.valid).toBe(false);
+      expect(result.errors[0]).toMatch(/不支持的 operator/);
+    });
+  });
 
     it('should error on invalid filter (missing operator)', () => {
       const config = {

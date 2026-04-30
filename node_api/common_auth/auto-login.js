@@ -15,8 +15,13 @@ import siteGemini from './sites/gemini.js';
 import siteGuorn from './sites/guorn.js';
 import siteJoinQuant from './sites/joinquant.js';
 import siteLixinger from './sites/lixinger.js';
+import siteKimi from './sites/kimi.js';
+import siteDeepSeek from './sites/deepseek.js';
 import siteRiceQuant from './sites/ricequant.js';
 import siteThsQuant from './sites/thsquant.js';
+import siteBaidu from './sites/baidu.js';
+import siteZhipu from './sites/zhipu.js';
+import siteDoubao from './sites/doubao.js';
 import path from 'node:path';
 import fs from 'node:fs';
 
@@ -24,12 +29,17 @@ const siteMap = {
   '10jqka': site10jqka,
   bigquant: siteBigQuant,
   chatgpt: siteChatGPT,
+  deepseek: siteDeepSeek,
   gemini: siteGemini,
   guorn: siteGuorn,
   joinquant: siteJoinQuant,
+  kimi: siteKimi,
   lixinger: siteLixinger,
   ricequant: siteRiceQuant,
   thsquant: siteThsQuant,
+  baidu: siteBaidu,
+  zhipu: siteZhipu,
+  doubao: siteDoubao,
 };
 
 const SESSION_ROOT = path.resolve(import.meta.dirname, '../.sessions');
@@ -63,6 +73,7 @@ export async function ensureAuth(siteId, options = {}) {
     cookieHeader,
     sessionFile: manager.sessionPath,
     user: session?.user || '',
+    token: session?.token || null,
   };
 }
 
@@ -70,7 +81,7 @@ export async function ensureAuth(siteId, options = {}) {
  * 仅加载已有 Session（不触发登录流程）
  *
  * @param {string} siteId
- * @returns {{cookies: Array, cookieHeader: string, sessionFile: string, user: string}|null}
+ * @returns {{cookies: Array, cookieHeader: string, sessionFile: string, user: string, token: string|null}|null}
  */
 export function loadAuth(siteId) {
   const site = siteMap[siteId];
@@ -87,6 +98,7 @@ export function loadAuth(siteId) {
     cookieHeader,
     sessionFile: manager.sessionPath,
     user: session.user || '',
+    token: session.token || null,
   };
 }
 

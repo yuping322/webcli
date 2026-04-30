@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { vi, describe, it, beforeEach, afterEach, expect } from 'vitest';
 import { ChatGPTClient } from '../request/chatgpt-client.js';
 
 const createMockResponse = (responseData, options = {}) => {

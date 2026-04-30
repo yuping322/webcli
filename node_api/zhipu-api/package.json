@@ -1,0 +1,15 @@
+{
+  "name": "zhipu-api",
+  "version": "1.0.0",
+  "description": "ZhipuAI web API proxy - OpenAI compatible",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "undici": "^6.0.0"
+  }
+}

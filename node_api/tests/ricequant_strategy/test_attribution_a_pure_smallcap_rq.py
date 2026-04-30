@@ -10,7 +10,9 @@ import numpy as np
 from datetime import datetime
 from unittest.mock import MagicMock, patch, Mock
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Add examples/ricequant_strategy to path so we can import the strategy
+examples_path = Path(__file__).parent.parent.parent / "examples" / "ricequant_strategy"
+sys.path.insert(0, str(examples_path))
 
 
 class MockBar:
@@ -41,11 +43,27 @@ class MockInstrument:
 
 @pytest.fixture
 def mock_rq_api():
+    """Mock RiceQuant API functions"""
     mocks = {}
     mocks['order_target_percent'] = Mock()
     mocks['all_instruments'] = Mock()
     mocks['get_factor'] = Mock()
     return mocks
+
+
+def patch_rq_modules(mocks):
+    """Patch RiceQuant API functions in sys.modules"""
+    import sys
+    for name, mock_obj in mocks.items():
+        sys.modules[name] = mock_obj
+
+
+def unpatch_rq_modules(mocks):
+    """Remove patched RiceQuant API functions from sys.modules"""
+    import sys
+    for name in mocks.keys():
+        if name in sys.modules:
+            del sys.modules[name]
 
 
 class TestInit:
@@ -114,223 +132,166 @@ class TestHandleBar:
 
 
 class TestRebalance:
-    def test_rebalance_empty_stocks(self):
-        mock_all_instruments = Mock()
-        mock_all_instruments.return_value = []
-        mock_get_factor = Mock()
-        mock_get_factor.return_value = None
-        mock_order = Mock()
+    @pytest.fixture(autouse=True)
+    def setup_strategy(self):
+        """Import strategy module and set up RiceQuant API mocks"""
+        import attribution_a_pure_smallcap_rq as strategy_module
+        self.strategy = strategy_module
         
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            mock_order.assert_not_called()
+        # Create mock functions
+        self.mock_all_instruments = Mock()
+        self.mock_get_factor = Mock()
+        self.mock_order_target_percent = Mock()
+        
+        # Inject mocks into the strategy module's namespace
+        strategy_module.all_instruments = self.mock_all_instruments
+        strategy_module.get_factor = self.mock_get_factor
+        strategy_module.order_target_percent = self.mock_order_target_percent
+        
+        yield
+        
+        # Clean up
+        if hasattr(strategy_module, 'all_instruments'):
+            delattr(strategy_module, 'all_instruments')
+        if hasattr(strategy_module, 'get_factor'):
+            delattr(strategy_module, 'get_factor')
+        if hasattr(strategy_module, 'order_target_percent'):
+            delattr(strategy_module, 'order_target_percent')
+    
+    def test_rebalance_empty_stocks(self):
+        self.mock_all_instruments.return_value = []
+        self.mock_get_factor.return_value = None
+        
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        self.mock_order_target_percent.assert_not_called()
 
     def test_rebalance_with_valid_stocks(self):
-        mock_all_instruments = Mock()
-        mock_all_instruments.return_value = [
+        self.mock_all_instruments.return_value = [
             MockInstrument("000001.XSHE"),
             MockInstrument("000002.XSHE"),
             MockInstrument("600000.XSHG"),
         ]
         
-        mock_get_factor = Mock()
         factor_df = pd.DataFrame({
             'market_cap': [100000000, 50000000, 200000000]
         }, index=['000001.XSHE', '000002.XSHE', '600000.XSHG'])
-        mock_get_factor.return_value = factor_df
+        self.mock_get_factor.return_value = factor_df
         
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            assert mock_order.call_count > 0
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        assert self.mock_order_target_percent.call_count > 0
 
     def test_rebalance_clears_positions(self):
-        mock_all_instruments = Mock()
-        mock_all_instruments.return_value = [
+        self.mock_all_instruments.return_value = [
             MockInstrument("000001.XSHE"),
         ]
         
-        mock_get_factor = Mock()
         factor_df = pd.DataFrame({
             'market_cap': [100000000]
         }, index=['000001.XSHE'])
-        mock_get_factor.return_value = factor_df
+        self.mock_get_factor.return_value = factor_df
         
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            context.portfolio.positions = {'999999.XSHG': Mock()}
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            mock_order.assert_any_call('999999.XSHG', 0)
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        context.portfolio.positions = {'999999.XSHG': Mock()}
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        self.mock_order_target_percent.assert_any_call('999999.XSHG', 0)
 
     def test_rebalance_factor_data_empty(self):
-        mock_all_instruments = Mock()
-        mock_all_instruments.return_value = [MockInstrument("000001.XSHE")]
+        self.mock_all_instruments.return_value = [MockInstrument("000001.XSHE")]
+        self.mock_get_factor.return_value = pd.DataFrame()
         
-        mock_get_factor = Mock()
-        mock_get_factor.return_value = pd.DataFrame()
-        
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            mock_order.assert_not_called()
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        self.mock_order_target_percent.assert_not_called()
 
     def test_rebalance_factor_data_none(self):
-        mock_all_instruments = Mock()
-        mock_all_instruments.return_value = [MockInstrument("000001.XSHE")]
+        self.mock_all_instruments.return_value = [MockInstrument("000001.XSHE")]
+        self.mock_get_factor.return_value = None
         
-        mock_get_factor = Mock()
-        mock_get_factor.return_value = None
-        
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            mock_order.assert_not_called()
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        self.mock_order_target_percent.assert_not_called()
 
     def test_rebalance_selects_smallest_cap(self):
-        mock_all_instruments = Mock()
-        mock_all_instruments.return_value = [
+        self.mock_all_instruments.return_value = [
             MockInstrument("000001.XSHE"),
             MockInstrument("000002.XSHE"),
             MockInstrument("600000.XSHG"),
             MockInstrument("600519.XSHG"),
         ]
         
-        mock_get_factor = Mock()
         factor_df = pd.DataFrame({
             'market_cap': [100000000, 50000000, 200000000, 300000000]
         }, index=['000001.XSHE', '000002.XSHE', '600000.XSHG', '600519.XSHG'])
-        mock_get_factor.return_value = factor_df
+        self.mock_get_factor.return_value = factor_df
         
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            call_args = [call[0] for call in mock_order.call_args_list]
-            buy_calls = [arg for arg in call_args if arg[1] > 0]
-            assert len(buy_calls) > 0
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        buy_calls = [call for call in self.mock_order_target_percent.call_args_list if call[0][1] > 0]
+        assert len(buy_calls) > 0
 
     def test_rebalance_weight_calculation(self):
-        mock_all_instruments = Mock()
         stocks = [MockInstrument(f"00000{i}.XSHE") for i in range(1, 6)]
-        mock_all_instruments.return_value = stocks
+        self.mock_all_instruments.return_value = stocks
         
-        mock_get_factor = Mock()
         factor_df = pd.DataFrame({
             'market_cap': [i * 10000000 for i in range(1, 6)]
         }, index=[f"00000{i}.XSHE" for i in range(1, 6)])
-        mock_get_factor.return_value = factor_df
+        self.mock_get_factor.return_value = factor_df
         
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            buy_calls = [call for call in mock_order.call_args_list if call[0][1] > 0]
-            if buy_calls:
-                weights = [call[0][1] for call in buy_calls]
-                for w in weights:
-                    assert 0 < w <= 1.0
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        buy_calls = [call for call in self.mock_order_target_percent.call_args_list if call[0][1] > 0]
+        if buy_calls:
+            weights = [call[0][1] for call in buy_calls]
+            for w in weights:
+                assert 0 < w <= 1.0
 
     def test_rebalance_with_many_stocks(self):
-        mock_all_instruments = Mock()
         stocks = [MockInstrument(f"00000{i:03d}.XSHE") for i in range(250)]
-        mock_all_instruments.return_value = stocks
+        self.mock_all_instruments.return_value = stocks
         
         market_caps = [10000000 + i * 1000000 for i in range(250)]
         factor_df = pd.DataFrame({
             'market_cap': market_caps
         }, index=[f"00000{i:03d}.XSHE" for i in range(250)])
-        mock_get_factor = Mock()
-        mock_get_factor.return_value = factor_df
+        self.mock_get_factor.return_value = factor_df
         
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            buy_calls = [call for call in mock_order.call_args_list if call[0][1] > 0]
-            assert len(buy_calls) <= 20
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        buy_calls = [call for call in self.mock_order_target_percent.call_args_list if call[0][1] > 0]
+        assert len(buy_calls) <= 20
 
     def test_rebalance_single_stock(self):
-        mock_all_instruments = Mock()
-        mock_all_instruments.return_value = [MockInstrument("000001.XSHE")]
+        self.mock_all_instruments.return_value = [MockInstrument("000001.XSHE")]
         
-        mock_get_factor = Mock()
         factor_df = pd.DataFrame({
             'market_cap': [100000000]
         }, index=['000001.XSHE'])
-        mock_get_factor.return_value = factor_df
+        self.mock_get_factor.return_value = factor_df
         
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            mock_order.assert_any_call('000001.XSHE', 1.0)
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        self.mock_order_target_percent.assert_any_call('000001.XSHE', 1.0)
 
 
 class TestEdgeCases:
@@ -350,25 +311,19 @@ class TestEdgeCases:
                 mock_rebalance.assert_called_once()
 
     def test_rebalance_date_formatting(self):
-        mock_all_instruments = Mock()
-        mock_all_instruments.return_value = [MockInstrument("000001.XSHE")]
+        import attribution_a_pure_smallcap_rq as strategy_module
         
-        mock_get_factor = Mock()
+        # Use the setup_strategy fixture's mocks
+        strategy_module.all_instruments.return_value = [MockInstrument("000001.XSHE")]
+        
         factor_df = pd.DataFrame({
             'market_cap': [100000000]
         }, index=['000001.XSHE'])
-        mock_get_factor.return_value = factor_df
+        strategy_module.get_factor.return_value = factor_df
         
-        mock_order = Mock()
-        
-        with patch.dict(sys.modules, {
-            'all_instruments': mock_all_instruments,
-            'get_factor': mock_get_factor,
-            'order_target_percent': mock_order,
-        }):
-            from attribution_a_pure_smallcap_rq import rebalance
-            context = MockContext()
-            context.now = datetime(2024, 7, 15, 14, 30)
-            bar_dict = {}
-            rebalance(context, bar_dict)
-            mock_get_factor.assert_called_once()
+        from attribution_a_pure_smallcap_rq import rebalance
+        context = MockContext()
+        context.now = datetime(2024, 7, 15, 14, 30)
+        bar_dict = {}
+        rebalance(context, bar_dict)
+        strategy_module.get_factor.assert_called_once()

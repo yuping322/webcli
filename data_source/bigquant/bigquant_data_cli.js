@@ -22,7 +22,7 @@ import { fileURLToPath } from 'url';
 import { BigQuantClient } from '../../node_api/bigquant_strategy/request/bigquant-client.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SESSION_FILE = process.env.BIGQUANT_SESSION_FILE || path.join(__dirname, '../data/session.json');
+const SESSION_FILE = process.env.BIGQUANT_SESSION_FILE || path.join(__dirname, '../../node_api/bigquant_strategy/data/session.json');
 
 // ── 执行器代码生成 ───────────────────────────────────────────────────────────
 
@@ -31,18 +31,31 @@ function generateExecutorCode(functionName, kwargs) {
 
   const codeMap = {
     get_stock_daily: `
+import dai
+import pandas as pd
+from datetime import datetime, timedelta
+
 symbol = "${kwargs.symbol || '000001.XSHE'}"
 count = ${kwargs.count || 30}
 adjust = "${kwargs.adjust || 'qfq'}"
 
-bars = history_bars(symbol, count, "1d",
-    "open,close,high,low,volume,amount", include_now=True)
+end_date = datetime.today().strftime('%Y-%m-%d')
+start_date = (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d')
 
-if bars is not None and len(bars) > 0:
-    import pandas as pd
-    df = pd.DataFrame(bars)
-    if 'date' not in df.columns:
-        df['date'] = [b[0] for b in bars]
+q = """
+SELECT date, instrument, open, close, high, low, volume, amount
+FROM cn_stock_bar1d
+WHERE instrument = '{symbol}'
+    AND date >= '{start_date}'
+    AND date <= '{end_date}'
+ORDER BY date DESC
+LIMIT {count}
+""".format(symbol=symbol, start_date=start_date, end_date=end_date, count=count)
+
+df = dai.query(q).df()
+
+if df is not None and not df.empty:
+    df = df.sort_values('date').reset_index(drop=True)
     result = {
         "data": df.to_dict('records'),
         "columns": list(df.columns),
@@ -75,17 +88,30 @@ else:
 `,
 
     get_index_daily: `
+import dai
+import pandas as pd
+from datetime import datetime, timedelta
+
 symbol = "${kwargs.symbol || '000300.SH'}"
 count = ${kwargs.count || 30}
 
-bars = history_bars(symbol, count, "1d",
-    "open,close,high,low,volume,amount", include_now=True)
+end_date = datetime.today().strftime('%Y-%m-%d')
+start_date = (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d')
 
-if bars is not None and len(bars) > 0:
-    import pandas as pd
-    df = pd.DataFrame(bars)
-    if 'date' not in df.columns:
-        df['date'] = [b[0] for b in bars]
+q = """
+SELECT date, instrument, open, close, high, low, volume, amount
+FROM cn_index_bar1d
+WHERE instrument = '{symbol}'
+    AND date >= '{start_date}'
+    AND date <= '{end_date}'
+ORDER BY date DESC
+LIMIT {count}
+""".format(symbol=symbol, start_date=start_date, end_date=end_date, count=count)
+
+df = dai.query(q).df()
+
+if df is not None and not df.empty:
+    df = df.sort_values('date').reset_index(drop=True)
     result = {
         "data": df.to_dict('records'),
         "columns": list(df.columns),
@@ -225,8 +251,15 @@ else:
 
 // ── Notebook 执行 ─────────────────────────────────────────────────────────────
 
-async function executeInNotebook(client, code) {
-  // 构建 notebook JSON
+async function executeInNotebook(client, code, functionName) {
+  // 先激活 Studio
+  try {
+    await client.activateStudio();
+  } catch (e) {
+    console.error(`[Warning] Studio 激活失败: ${e.message}`);
+  }
+
+  // 构建 notebook JSON - source 使用字符串数组
   const notebook = {
     metadata: {
       kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' },
@@ -243,9 +276,9 @@ async function executeInNotebook(client, code) {
         'import json\n',
         'result = None\n',
         'try:\n',
-        ...code.split('\n').map(l => l + '\n'),
+        ...code.split('\n').map(l => l.trim() === '' ? '\n' : '    ' + l + '\n'),
         'except Exception as e:\n',
-        '    result = {"error": str(e), "function": "${functionName}"}\n',
+        `    result = {"error": str(e), "function": "${functionName}"}\n`,
         '\n',
         'print(json.dumps(result, ensure_ascii=False, default=str))\n'
       ]
@@ -275,17 +308,50 @@ async function executeInNotebook(client, code) {
   if (runId) {
     const waitResult = await client.waitForCompletion(taskId, 120000);
     if (waitResult.success) {
-      // 获取输出
+      // 获取输出 - 先尝试从 notebook outputs 获取
       const outputs = await client.getNotebookOutputs(taskId);
       for (const output of outputs) {
         if (output.output_type === 'stream' && output.text) {
-          return output.text.join('');
+          const text = Array.isArray(output.text) ? output.text.join('') : String(output.text);
+          if (text.trim()) return text;
         }
         if (output.output_type === 'execute_result' && output.data?.['text/plain']) {
-          return Array.isArray(output.data['text/plain'])
+          const text = Array.isArray(output.data['text/plain'])
             ? output.data['text/plain'].join('')
-            : output.data['text/plain'];
+            : String(output.data['text/plain']);
+          if (text.trim()) return text;
         }
+      }
+      
+      // 如果 notebook outputs 为空，尝试从日志获取
+      try {
+        const logs = await client.getLogs(runId, 200);
+        if (logs && logs.length > 0) {
+          // 过滤出可能包含 JSON 结果的日志行
+          for (const log of logs) {
+            const trimmed = log.trim();
+            if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+              return trimmed;
+            }
+          }
+          // 如果没有找到 JSON，返回所有日志
+          return logs.join('\n');
+        }
+      } catch (logErr) {
+        console.error(`获取日志失败: ${logErr.message}`);
+      }
+    } else {
+      // 任务失败，尝试获取日志
+      console.error(`\n任务执行失败，状态: ${waitResult.state}`);
+      try {
+        const logs = await client.getLogs(runId, 50);
+        if (logs && logs.length > 0) {
+          console.error('\n--- 错误日志 ---');
+          logs.forEach(log => console.error(log));
+          console.error('--- 日志结束 ---\n');
+        }
+      } catch (logErr) {
+        console.error(`获取日志失败: ${logErr.message}`);
       }
     }
   }
@@ -388,7 +454,7 @@ async function main() {
 
   // 执行
   try {
-    const output = await executeInNotebook(client, executorCode);
+    const output = await executeInNotebook(client, executorCode, functionName);
     console.log(output);
   } catch (e) {
     console.error('执行失败:', e.message);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { RiceQuantClient } from './request/ricequant-client.js';
-import { ensureRiceQuantSession } from './request/ensure-session.js';
-import { parseArgs, outputJSON, exitError } from '../common/skill-cli.js';
+import { RiceQuantClient } from '../request/ricequant-client.js';
+import { ensureRiceQuantSession } from '../request/ensure-session.js';
+import { parseArgs, outputJSON, exitError } from '../../common/skill-cli.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

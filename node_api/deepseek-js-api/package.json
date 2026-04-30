@@ -2,13 +2,15 @@
   "name": "deepseek-js-api",
   "version": "1.0.0",
   "description": "DeepSeek web API proxy - OpenAI compatible",
+  "type": "module",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
   },
   "dependencies": {
-    "express": "^4.18.2",
     "axios": "^1.6.0",
-    "dotenv": "^16.3.1"
+    "dotenv": "^16.3.1",
+    "undici": "^6.0.0"
   }
 }
