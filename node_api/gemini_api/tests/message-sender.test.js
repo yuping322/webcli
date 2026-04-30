@@ -1,4 +1,3 @@
-import { describe, it, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
 import { MessageSender, sendMessage, sendBatchMessages } from '../request/message-sender.js';
 
@@ -8,7 +7,7 @@ describe('MessageSender', () => {
 
   beforeEach(() => {
     mockClient = {
-      sendMessage: mock.fn(async ({ message }) => ({
+      sendMessage: vi.fn(async ({ message }) => ({
         conversationId: 'conv-123',
         messageId: 'msg-456',
         content: `Response to: ${message}`,
@@ -21,7 +20,7 @@ describe('MessageSender', () => {
   });
 
   afterEach(() => {
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   describe('constructor', () => {
@@ -55,7 +54,7 @@ describe('MessageSender', () => {
     });
 
     it('should propagate send errors', async () => {
-      mockClient.sendMessage = mock.fn(async () => {
+      mockClient.sendMessage = vi.fn(async () => {
         throw new Error('Send failed');
       });
       
@@ -86,7 +85,7 @@ describe('MessageSender', () => {
 
     it('should handle partial failures', async () => {
       let callCount = 0;
-      mockClient.sendMessage = mock.fn(async () => {
+      mockClient.sendMessage = vi.fn(async () => {
         callCount++;
         if (callCount === 2) {
           throw new Error('Failed on second message');
@@ -102,7 +101,7 @@ describe('MessageSender', () => {
     });
 
     it('should return all results even when some fail', async () => {
-      mockClient.sendMessage = mock.fn(async () => {
+      mockClient.sendMessage = vi.fn(async () => {
         throw new Error('Always fails');
       });
       

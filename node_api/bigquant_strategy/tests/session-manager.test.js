@@ -1,31 +1,31 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-jest.unstable_mockModule('node:fs', () => ({
+vi.mock('node:fs', () => ({
   existsSync: () => true,
   mkdirSync: () => {},
   readFileSync: () => '{}',
   writeFileSync: () => {}
 }));
 
-jest.unstable_mockModule('node:fs/promises', () => ({
+vi.mock('node:fs/promises', () => ({
   readFile: async () => '{}',
   writeFile: async () => {},
   mkdir: async () => {},
   unlink: async () => {}
 }));
 
-jest.unstable_mockModule('node:path', () => ({
+vi.mock('node:path', () => ({
   dirname: (p) => p.split('/').slice(0, -1).join('/'),
   join: (...args) => args.join('/')
 }));
 
-jest.unstable_mockModule('../browser/capture-session.js', () => ({
+vi.mock('../browser/capture-session.js', () => ({
   captureBigQuantSession: async () => ({
     cookies: [{ name: 'test', value: 'val' }]
   })
 }));
 
-jest.unstable_mockModule('../paths.js', () => ({
+vi.mock('../paths.js', () => ({
   SESSION_FILE: '/test/session.json',
   OUTPUT_ROOT: '/test/data'
 }));

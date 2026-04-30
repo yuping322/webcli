@@ -1,26 +1,26 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 
-jest.unstable_mockModule('node:fs', () => ({
+vi.mock('node:fs', () => ({
   existsSync: () => true,
   readFileSync: () => 'print("test code")',
   writeFileSync: () => {},
   mkdirSync: () => {}
 }));
 
-jest.unstable_mockModule('node:path', () => ({
+vi.mock('node:path', () => ({
   basename: (p, ext) => p.split('/').pop().replace(ext || '', ''),
   dirname: () => '/mock/dir',
   join: (...args) => args.join('/')
 }));
 
-jest.unstable_mockModule('../request/bigquant-auth.js', () => ({
+vi.mock('../request/bigquant-auth.js', () => ({
   ensureSession: async () => ({
     cookies: [{ name: 'bigjwt', value: 'test-jwt', domain: '.bigquant.com' }],
     userId: 'test-user-id'
   })
 }));
 
-jest.unstable_mockModule('../request/bigquant-client.js', () => ({
+vi.mock('../request/bigquant-client.js', () => ({
   BigQuantClient: class MockBigQuantClient {
     constructor() {}
     async activateStudio() { return 'active'; }
@@ -35,14 +35,14 @@ jest.unstable_mockModule('../request/bigquant-client.js', () => ({
   }
 }));
 
-jest.unstable_mockModule('../load-env.js', () => ({}));
-jest.unstable_mockModule('../../common/http-security.js', () => ({
+vi.mock('../load-env.js', () => ({}));
+vi.mock('../../common/http-security.js', () => ({
   USER_AGENT: 'test-user-agent',
   SEC_CH_UA: 'test-sec-ch-ua',
   SecureHttpClient: class {}
 }), { virtual: true });
 
-jest.unstable_mockModule('../paths.js', () => ({
+vi.mock('../paths.js', () => ({
   OUTPUT_ROOT: '/mock/output'
 }), { virtual: true });
 

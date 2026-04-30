@@ -1,4 +1,4 @@
-import { jest, describe, test, expect } from '@jest/globals';
+import { describe, test, expect } from 'vitest';
 import { normalizeConfig } from '../request/config-normalizer.js';
 
 describe('config-normalizer', () => {

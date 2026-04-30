@@ -1,4 +1,4 @@
-import { jest, describe, test, expect, beforeEach, afterEach } from '@jest/globals';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { JqkaBacktestClient, loadJson } from '../request/10jqka-client.js';
@@ -177,7 +177,7 @@ describe('JqkaBacktestClient', () => {
     test('should merge config with defaults', async () => {
       const client = new JqkaBacktestClient();
       
-      const mockFetch = jest.fn(() => Promise.resolve({
+      const mockFetch = vi.fn(() => Promise.resolve({
         ok: true,
         text: () => Promise.resolve(JSON.stringify({ errorcode: 0 }))
       }));
@@ -197,7 +197,7 @@ describe('JqkaBacktestClient', () => {
     test('should throw error for -401 errorcode', async () => {
       const client = new JqkaBacktestClient();
       
-      const mockFetch = jest.fn(() => Promise.resolve({
+      const mockFetch = vi.fn(() => Promise.resolve({
         ok: true,
         text: () => Promise.resolve(JSON.stringify({ errorcode: -401 }))
       }));
@@ -212,7 +212,7 @@ describe('JqkaBacktestClient', () => {
     test('should return success for valid response', async () => {
       const client = new JqkaBacktestClient();
       
-      const mockFetch = jest.fn(() => Promise.resolve({
+      const mockFetch = vi.fn(() => Promise.resolve({
         ok: true,
         text: () => Promise.resolve(JSON.stringify({ errorcode: 0, task_id: 'test123' }))
       }));
@@ -229,7 +229,7 @@ describe('JqkaBacktestClient', () => {
     test('should use all provided config values', async () => {
       const client = new JqkaBacktestClient();
       
-      const mockFetch = jest.fn(() => Promise.resolve({
+      const mockFetch = vi.fn(() => Promise.resolve({
         ok: true,
         text: () => Promise.resolve(JSON.stringify({ errorcode: 0 }))
       }));

@@ -2,12 +2,25 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
+vi.mock('dotenv', () => ({
+  default: { config: vi.fn() },
+  config: vi.fn(),
+}));
+
 vi.mock('node:fs');
 vi.mock('node:path', () => ({
   default: {
+    join: vi.fn((...args) => args.join('/')),
     resolve: vi.fn((...args) => args.join('/')),
+    dirname: vi.fn((p) => p.replace(/[^/]+$/, '')),
+    normalize: vi.fn((p) => p),
+    isAbsolute: vi.fn((p) => p.startsWith('/')),
   },
+  join: vi.fn((...args) => args.join('/')),
   resolve: vi.fn((...args) => args.join('/')),
+  dirname: vi.fn((p) => p.replace(/[^/]+$/, '')),
+  normalize: vi.fn((p) => p),
+  isAbsolute: vi.fn((p) => p.startsWith('/')),
 }));
 
 vi.mock('../../request/guorn-strategy-client.js', () => ({

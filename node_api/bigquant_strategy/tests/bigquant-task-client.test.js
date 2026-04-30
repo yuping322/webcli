@@ -1,24 +1,24 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 
-jest.unstable_mockModule('node:fs', () => ({
+vi.mock('node:fs', () => ({
   existsSync: () => true,
   readFileSync: () => '{}',
   writeFileSync: () => {},
   mkdirSync: () => {}
 }));
 
-jest.unstable_mockModule('node:path', () => ({
+vi.mock('node:path', () => ({
   dirname: () => '/mock/dir',
   join: (...args) => args.join('/'),
   resolve: (...args) => args.join('/'),
   basename: (p, ext) => p.split('/').pop().replace(ext || '', '')
 }));
 
-jest.unstable_mockModule('node:url', () => ({
+vi.mock('node:url', () => ({
   fileURLToPath: () => '/mock/path'
 }));
 
-jest.unstable_mockModule('../request/bigquant-api-client.js', () => ({
+vi.mock('../request/bigquant-api-client.js', () => ({
   BigQuantAPIClient: class MockBigQuantAPIClient {
     constructor(options) {
       this.sessionPayload = options.sessionPayload || { userId: 'test-user-id' };
@@ -34,7 +34,7 @@ jest.unstable_mockModule('../request/bigquant-api-client.js', () => ({
   }
 }));
 
-jest.unstable_mockModule('../load-env.js', () => ({}));
+vi.mock('../load-env.js', () => ({}));
 
 const { BigQuantTaskClient } = await import('../request/bigquant-task-client.js');
 
@@ -42,7 +42,7 @@ describe('BigQuantTaskClient', () => {
   let client;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     client = new BigQuantTaskClient({ studioId: 'test-studio-id' });
   });
 

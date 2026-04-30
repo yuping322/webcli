@@ -1,4 +1,3 @@
-import { describe, it, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
 import { GeminiClient } from '../request/gemini-client.js';
 
@@ -9,12 +8,12 @@ describe('GeminiClient', () => {
 
   beforeEach(() => {
     mockSessionManager = {
-      ensureValidSession: mock.fn(async () => ({ cookies: [] })),
-      getCookies: mock.fn(() => 'session=test'),
+      ensureValidSession: vi.fn(async () => ({ cookies: [] })),
+      getCookies: vi.fn(() => 'session=test'),
     };
 
     mockSecureClient = {
-      request: mock.fn(async () => JSON.stringify({
+      request: vi.fn(async () => JSON.stringify({
         conversation_id: 'conv-123',
         message_id: 'msg-123',
         text: 'Hello, this is a test response.'
@@ -29,7 +28,7 @@ describe('GeminiClient', () => {
   });
 
   afterEach(() => {
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   describe('constructor', () => {
@@ -58,7 +57,7 @@ describe('GeminiClient', () => {
 
     it('should propagate authentication errors', async () => {
       const authError = new Error('Authentication failed');
-      mockSessionManager.ensureValidSession = mock.fn(async () => { throw authError; });
+      mockSessionManager.ensureValidSession = vi.fn(async () => { throw authError; });
       
       await assert.rejects(
         async () => await client.ensureAuthenticated(),
@@ -111,7 +110,7 @@ describe('GeminiClient', () => {
     });
 
     it('should handle authentication errors (401)', async () => {
-      mockSecureClient.request = mock.fn(async () => {
+      mockSecureClient.request = vi.fn(async () => {
         throw new Error('HTTP 401: Unauthorized');
       });
       
@@ -122,7 +121,7 @@ describe('GeminiClient', () => {
     });
 
     it('should handle authentication errors (403)', async () => {
-      mockSecureClient.request = mock.fn(async () => {
+      mockSecureClient.request = vi.fn(async () => {
         throw new Error('HTTP 403: Forbidden');
       });
       
@@ -133,7 +132,7 @@ describe('GeminiClient', () => {
     });
 
     it('should propagate other errors', async () => {
-      mockSecureClient.request = mock.fn(async () => {
+      mockSecureClient.request = vi.fn(async () => {
         throw new Error('Network error');
       });
       
@@ -144,7 +143,7 @@ describe('GeminiClient', () => {
     });
 
     it('should handle response without conversation_id', async () => {
-      mockSecureClient.request = mock.fn(async () => JSON.stringify({
+      mockSecureClient.request = vi.fn(async () => JSON.stringify({
         text: 'Response without conversation id'
       }));
       
@@ -154,7 +153,7 @@ describe('GeminiClient', () => {
     });
 
     it('should handle response with nested structure', async () => {
-      mockSecureClient.request = mock.fn(async () => JSON.stringify({
+      mockSecureClient.request = vi.fn(async () => JSON.stringify({
         conversation_id: 'conv-789',
         response: 'Nested response content'
       }));
@@ -166,7 +165,7 @@ describe('GeminiClient', () => {
 
   describe('getConversations', () => {
     it('should fetch conversations with default pagination', async () => {
-      mockSecureClient.request = mock.fn(async () => JSON.stringify({
+      mockSecureClient.request = vi.fn(async () => JSON.stringify({
         conversations: [{ id: '1', title: 'Test' }],
         total: 1
       }));
@@ -181,7 +180,7 @@ describe('GeminiClient', () => {
     });
 
     it('should fetch conversations with custom pagination', async () => {
-      mockSecureClient.request = mock.fn(async () => JSON.stringify({
+      mockSecureClient.request = vi.fn(async () => JSON.stringify({
         conversations: [],
         total: 100
       }));
@@ -193,7 +192,7 @@ describe('GeminiClient', () => {
     });
 
     it('should handle empty conversations response', async () => {
-      mockSecureClient.request = mock.fn(async () => JSON.stringify({}));
+      mockSecureClient.request = vi.fn(async () => JSON.stringify({}));
       
       const result = await client.getConversations();
       
@@ -202,7 +201,7 @@ describe('GeminiClient', () => {
     });
 
     it('should propagate getConversations errors', async () => {
-      mockSecureClient.request = mock.fn(async () => {
+      mockSecureClient.request = vi.fn(async () => {
         throw new Error('Failed to fetch conversations');
       });
       
@@ -215,7 +214,7 @@ describe('GeminiClient', () => {
 
   describe('getConversation', () => {
     it('should fetch specific conversation', async () => {
-      mockSecureClient.request = mock.fn(async () => JSON.stringify({
+      mockSecureClient.request = vi.fn(async () => JSON.stringify({
         id: 'conv-123',
         title: 'Test Conversation',
         messages: []
@@ -228,7 +227,7 @@ describe('GeminiClient', () => {
     });
 
     it('should propagate getConversation errors', async () => {
-      mockSecureClient.request = mock.fn(async () => {
+      mockSecureClient.request = vi.fn(async () => {
         throw new Error('Conversation not found');
       });
       
@@ -241,7 +240,7 @@ describe('GeminiClient', () => {
 
   describe('deleteConversation', () => {
     it('should delete conversation successfully', async () => {
-      mockSecureClient.request = mock.fn(async () => '');
+      mockSecureClient.request = vi.fn(async () => '');
       
       const result = await client.deleteConversation('conv-123');
       
@@ -250,7 +249,7 @@ describe('GeminiClient', () => {
     });
 
     it('should propagate deleteConversation errors', async () => {
-      mockSecureClient.request = mock.fn(async () => {
+      mockSecureClient.request = vi.fn(async () => {
         throw new Error('Delete failed');
       });
       
@@ -282,7 +281,7 @@ describe('GeminiClient', () => {
 
   describe('getAccountInfo', () => {
     it('should fetch account info successfully', async () => {
-      mockSecureClient.request = mock.fn(async () => JSON.stringify({
+      mockSecureClient.request = vi.fn(async () => JSON.stringify({
         email: 'test@example.com',
         name: 'Test User'
       }));
@@ -294,7 +293,7 @@ describe('GeminiClient', () => {
     });
 
     it('should propagate getAccountInfo errors', async () => {
-      mockSecureClient.request = mock.fn(async () => {
+      mockSecureClient.request = vi.fn(async () => {
         throw new Error('Account info fetch failed');
       });
       

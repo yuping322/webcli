@@ -1,5 +1,4 @@
 import { strict as assert } from 'assert';
-import { describe, it } from 'node:test';
 
 describe('use-with-openai-sdk.js', () => {
   describe('OpenAI SDK configuration', () => {

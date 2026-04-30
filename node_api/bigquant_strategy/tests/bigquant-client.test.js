@@ -1,6 +1,6 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 
-jest.unstable_mockModule('node:fs', () => ({
+vi.mock('node:fs', () => ({
   existsSync: () => true,
   readFileSync: () => '{}',
   writeFileSync: () => {},
@@ -8,13 +8,13 @@ jest.unstable_mockModule('node:fs', () => ({
   default: { existsSync: () => true, readFileSync: () => '{}', writeFileSync: () => {}, mkdirSync: () => {} }
 }));
 
-jest.unstable_mockModule('node:path', () => ({
+vi.mock('node:path', () => ({
   dirname: () => '/mock/dir',
   join: (...args) => args.join('/'),
   default: { dirname: () => '/mock/dir', join: (...args) => args.join('/') }
 }));
 
-jest.unstable_mockModule('../../common/http-security.js', () => ({
+vi.mock('../../common/http-security.js', () => ({
   USER_AGENT: 'test-user-agent',
   SEC_CH_UA: 'test-sec-ch-ua',
   SecureHttpClient: class MockSecureHttpClient {
@@ -29,12 +29,12 @@ jest.unstable_mockModule('../../common/http-security.js', () => ({
   }
 }), { virtual: true });
 
-jest.unstable_mockModule('../request/bigquant-auth.js', () => ({
+vi.mock('../request/bigquant-auth.js', () => ({
   extractUserId: (session) => session.userId || null
 }));
 
-jest.unstable_mockModule('../load-env.js', () => ({}));
-jest.unstable_mockModule('../paths.js', () => ({
+vi.mock('../load-env.js', () => ({}));
+vi.mock('../paths.js', () => ({
   OUTPUT_ROOT: '/mocked/output/root'
 }), { virtual: true });
 
@@ -45,7 +45,7 @@ describe('BigQuantClient', () => {
   let mockSession;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockSession = {
       cookies: [
@@ -137,23 +137,23 @@ describe('BigQuantClient', () => {
 
   describe('sleep', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should resolve after specified time', async () => {
       const sleepPromise = client.sleep(1000);
-      jest.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1000);
       await expect(sleepPromise).resolves.toBeUndefined();
     });
   });
 
   describe('request', () => {
     it('should handle full URL without prepending origin', async () => {
-      client.secureClient.request = jest.fn().mockResolvedValue('{}');
+      client.secureClient.request = vi.fn().mockResolvedValue('{}');
 
       await client.request('GET', 'https://other.com/api/test');
 
@@ -166,7 +166,7 @@ describe('BigQuantClient', () => {
 
   describe('getLogs', () => {
     it('should return empty array when no logs', async () => {
-      client.secureClient.request = jest.fn().mockResolvedValue('{}');
+      client.secureClient.request = vi.fn().mockResolvedValue('{}');
 
       const result = await client.getLogs('run-123');
 
@@ -176,7 +176,7 @@ describe('BigQuantClient', () => {
 
   describe('getNotebookOutputs', () => {
     it('should return empty array when no code', async () => {
-      client.secureClient.request = jest.fn().mockResolvedValue(JSON.stringify({ data: {} }));
+      client.secureClient.request = vi.fn().mockResolvedValue(JSON.stringify({ data: {} }));
 
       const result = await client.getNotebookOutputs('task-123');
 
@@ -184,7 +184,7 @@ describe('BigQuantClient', () => {
     });
 
     it('should return empty array when code is invalid JSON', async () => {
-      client.secureClient.request = jest.fn().mockResolvedValue(JSON.stringify({
+      client.secureClient.request = vi.fn().mockResolvedValue(JSON.stringify({
         data: { data: { code: 'invalid json' } }
       }));
 
@@ -196,7 +196,7 @@ describe('BigQuantClient', () => {
 
   describe('activateStudio', () => {
     it('should handle undefined response data', async () => {
-      client.secureClient.request = jest.fn().mockResolvedValue('{}');
+      client.secureClient.request = vi.fn().mockResolvedValue('{}');
 
       const result = await client.activateStudio();
 
@@ -204,7 +204,7 @@ describe('BigQuantClient', () => {
     });
 
     it('should handle activation failure gracefully', async () => {
-      client.secureClient.request = jest.fn().mockRejectedValue(new Error('Studio already active'));
+      client.secureClient.request = vi.fn().mockRejectedValue(new Error('Studio already active'));
 
       const result = await client.activateStudio();
 

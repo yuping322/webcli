@@ -1,25 +1,20 @@
 export default {
   testEnvironment: 'node',
-  testMatch: ['**/tests/**/*.test.js'],
+  rootDir: '../..',
+  testMatch: ['**/bigquant_strategy/tests/**/*.test.js'],
+  transform: {
+    '^.+\\.js$': 'babel-jest'
+  },
   collectCoverageFrom: [
-    'request/**/*.js',
-    'lib/**/*.js',
-    'browser/**/*.js',
+    'bigquant_strategy/request/**/*.js',
+    'bigquant_strategy/lib/**/*.js',
+    'bigquant_strategy/browser/**/*.js',
     '!**/node_modules/**',
     '!**/tests/**',
     '!**/data/**'
   ],
-  coverageDirectory: 'coverage',
+  coverageDirectory: 'bigquant_strategy/coverage',
   verbose: true,
-  transform: {},
   moduleFileExtensions: ['js', 'mjs'],
-  testPathIgnorePatterns: ['/node_modules/', '/data/'],
-  moduleNameMapper: {
-    '^../../common/http-security.js$': '<rootDir>/tests/__mocks__/http-security.js'
-  },
-  globals: {
-    'jest': {
-      'isolatedModules': true
-    }
-  }
+  testPathIgnorePatterns: ['/node_modules/', '/data/']
 };

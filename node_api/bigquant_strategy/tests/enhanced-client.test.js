@@ -1,18 +1,18 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 
-jest.unstable_mockModule('../../common/anti-detection.js', () => ({
+vi.mock('../../common/anti-detection.js', () => ({
   AntiDetection: {
-    createRealisticHeaders: jest.fn((headers) => ({
+    createRealisticHeaders: vi.fn((headers) => ({
       'User-Agent': 'test-user-agent',
       'Accept': 'application/json, text/plain, */*',
       'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
       ...headers
     })),
-    fetchWithRetry: jest.fn(),
-    randomDelay: jest.fn()
+    fetchWithRetry: vi.fn(),
+    randomDelay: vi.fn()
   },
-  SessionManager: jest.fn(),
-  RateLimiter: jest.fn()
+  SessionManager: vi.fn(),
+  RateLimiter: vi.fn()
 }));
 
 const { AntiDetection, SessionManager, RateLimiter } = await import('../../common/anti-detection.js');
@@ -31,7 +31,7 @@ const createMockResponse = (data, options = {}) => {
     ok: options.ok !== undefined ? options.ok : true,
     status: options.status || 200,
     statusText: options.statusText || 'OK',
-    json: jest.fn().mockResolvedValue(data)
+    json: vi.fn().mockResolvedValue(data)
   };
   return response;
 };
@@ -42,29 +42,29 @@ describe('EnhancedBigQuantClient', () => {
   let mockLimiter;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockSessionManager = {
-      isValid: jest.fn().mockResolvedValue(true),
-      load: jest.fn().mockResolvedValue(mockSession),
-      clear: jest.fn().mockResolvedValue(undefined),
-      save: jest.fn().mockResolvedValue(undefined)
+      isValid: vi.fn().mockResolvedValue(true),
+      load: vi.fn().mockResolvedValue(mockSession),
+      clear: vi.fn().mockResolvedValue(undefined),
+      save: vi.fn().mockResolvedValue(undefined)
     };
 
     mockLimiter = {
-      wait: jest.fn().mockResolvedValue(undefined)
+      wait: vi.fn().mockResolvedValue(undefined)
     };
 
     SessionManager.mockImplementation(() => mockSessionManager);
     RateLimiter.mockImplementation(() => mockLimiter);
 
-    global.fetch = jest.fn();
+    global.fetch = vi.fn();
 
     client = new EnhancedBigQuantClient();
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('constructor', () => {

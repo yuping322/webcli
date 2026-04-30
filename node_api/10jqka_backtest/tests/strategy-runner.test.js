@@ -1,4 +1,4 @@
-import { jest, describe, test, expect, beforeEach, afterEach } from '@jest/globals';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { StrategyRunner } from '../request/strategy-runner.js';
@@ -10,7 +10,7 @@ describe('StrategyRunner', () => {
 
   beforeEach(() => {
     mockClient = {
-      runBacktest: jest.fn()
+      runBacktest: vi.fn()
     };
     
     runner = new StrategyRunner({
@@ -479,7 +479,7 @@ describe('StrategyRunner', () => {
 
   describe('log', () => {
     test('should log when verbose is true', () => {
-      const consoleSpy = jest.spyOn(console, 'log');
+      const consoleSpy = vi.spyOn(console, 'log');
       runner.verbose = true;
       runner.log('test message');
       expect(consoleSpy).toHaveBeenCalledWith('test message');
@@ -487,7 +487,7 @@ describe('StrategyRunner', () => {
     });
 
     test('should not log when verbose is false', () => {
-      const consoleSpy = jest.spyOn(console, 'log');
+      const consoleSpy = vi.spyOn(console, 'log');
       runner.verbose = false;
       runner.log('test message');
       expect(consoleSpy).not.toHaveBeenCalled();

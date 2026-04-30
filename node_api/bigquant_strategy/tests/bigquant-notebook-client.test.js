@@ -1,24 +1,24 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 
-jest.unstable_mockModule('node:fs', () => ({
+vi.mock('node:fs', () => ({
   existsSync: () => true,
   readFileSync: () => '{}',
   writeFileSync: () => {},
   mkdirSync: () => {}
 }));
 
-jest.unstable_mockModule('node:path', () => ({
+vi.mock('node:path', () => ({
   dirname: () => '/mock/dir',
   join: (...args) => args.join('/'),
   resolve: (...args) => args.join('/'),
   basename: (p, ext) => p.split('/').pop().replace(ext || '', '')
 }));
 
-jest.unstable_mockModule('node:url', () => ({
+vi.mock('node:url', () => ({
   fileURLToPath: () => '/mock/path'
 }));
 
-jest.unstable_mockModule('../request/bigquant-api-client.js', () => ({
+vi.mock('../request/bigquant-api-client.js', () => ({
   BigQuantAPIClient: class MockBigQuantAPIClient {
     constructor(options) {
       this.sessionPayload = options.sessionPayload || { userId: 'test-user-id' };
@@ -32,14 +32,14 @@ jest.unstable_mockModule('../request/bigquant-api-client.js', () => ({
   }
 }));
 
-jest.unstable_mockModule('../load-env.js', () => ({}));
-jest.unstable_mockModule('../paths.js', () => ({ OUTPUT_ROOT: '/mock/output' }), { virtual: true });
+vi.mock('../load-env.js', () => ({}));
+vi.mock('../paths.js', () => ({ OUTPUT_ROOT: '/mock/output' }), { virtual: true });
 
 describe('BigQuantNotebookClient', () => {
   let client;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const { BigQuantNotebookClient } = await import('../request/bigquant-notebook-client.js');
     client = new BigQuantNotebookClient({ studioId: 'test-studio-id' });
   });
@@ -118,16 +118,16 @@ describe('BigQuantNotebookClient', () => {
 
   describe('waitForResult', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should return success', async () => {
       const promise = client.waitForResult('task-123', 10000);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       const result = await promise;
       expect(result.success).toBe(true);
     });

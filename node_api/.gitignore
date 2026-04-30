@@ -1,0 +1,10 @@
+node_modules/
+.env
+.DS_Store
+.sessions/
+.pytest_cache/
+output/
+*.log
+*.tmp
+__pycache__/
+*.pyc

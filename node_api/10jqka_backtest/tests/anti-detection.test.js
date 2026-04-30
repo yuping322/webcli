@@ -1,4 +1,4 @@
-import { jest, describe, test, expect, beforeEach, afterEach } from '@jest/globals';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AntiDetection, SessionManager, RateLimiter } from '../../common/anti-detection.js';
@@ -240,7 +240,7 @@ describe('AntiDetection', () => {
 
   describe('fetchWithRetry', () => {
     test('should return response on success', async () => {
-      const mockFetch = jest.fn(() => Promise.resolve({
+      const mockFetch = vi.fn(() => Promise.resolve({
         ok: true,
         status: 200
       }));
@@ -251,7 +251,7 @@ describe('AntiDetection', () => {
     });
 
     test('should retry on 429 status', async () => {
-      const mockFetch = jest.fn()
+      const mockFetch = vi.fn()
         .mockResolvedValueOnce({ ok: false, status: 429 })
         .mockResolvedValueOnce({ ok: true, status: 200 });
       
@@ -264,7 +264,7 @@ describe('AntiDetection', () => {
     });
 
     test('should retry on error', async () => {
-      const mockFetch = jest.fn()
+      const mockFetch = vi.fn()
         .mockRejectedValueOnce(new Error('Network error'))
         .mockResolvedValueOnce({ ok: true, status: 200 });
       
@@ -278,7 +278,7 @@ describe('AntiDetection', () => {
     });
 
     test('should throw after max retries', async () => {
-      const mockFetch = jest.fn()
+      const mockFetch = vi.fn()
         .mockRejectedValue(new Error('Network error'));
       
       await expect(AntiDetection.fetchWithRetry(mockFetch, {
@@ -290,7 +290,7 @@ describe('AntiDetection', () => {
     });
 
     test('should throw on non-429 error status', async () => {
-      const mockFetch = jest.fn(() => Promise.resolve({
+      const mockFetch = vi.fn(() => Promise.resolve({
         ok: false,
         status: 500,
         statusText: 'Internal Server Error'
@@ -301,7 +301,7 @@ describe('AntiDetection', () => {
     });
 
     test('should use backoff strategy', async () => {
-      const mockFetch = jest.fn()
+      const mockFetch = vi.fn()
         .mockRejectedValueOnce(new Error('Error'))
         .mockRejectedValueOnce(new Error('Error'))
         .mockResolvedValueOnce({ ok: true });
@@ -522,7 +522,7 @@ describe('SessionManager', () => {
         validateUrl: 'https://example.com'
       });
       
-      const mockFetch = jest.fn(() => Promise.resolve({
+      const mockFetch = vi.fn(() => Promise.resolve({
         ok: true
       }));
       global.fetch = mockFetch;
@@ -538,7 +538,7 @@ describe('SessionManager', () => {
         validateUrl: 'https://example.com'
       });
       
-      const mockFetch = jest.fn(() => Promise.resolve({
+      const mockFetch = vi.fn(() => Promise.resolve({
         ok: false
       }));
       global.fetch = mockFetch;
@@ -554,7 +554,7 @@ describe('SessionManager', () => {
         validateUrl: 'https://example.com'
       });
       
-      const mockFetch = jest.fn(() => Promise.reject(new Error('Network error')));
+      const mockFetch = vi.fn(() => Promise.reject(new Error('Network error')));
       global.fetch = mockFetch;
       
       const valid = await manager.validateCookies([{ name: 'test', value: '123' }]);

@@ -1,4 +1,3 @@
-import { describe, it, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
 import { ChatGPTClient } from '../request/chatgpt-client.js';
 
@@ -21,9 +20,9 @@ describe('ChatGPTClient', () => {
 
   beforeEach(() => {
     mockSessionManager = {
-      ensureValidSession: mock.fn(async () => ({ cookies: [] })),
-      getCookies: mock.fn(() => 'session=test-cookie'),
-      getUserAgent: mock.fn(() => 'TestUserAgent/1.0')
+      ensureValidSession: vi.fn(async () => ({ cookies: [] })),
+      getCookies: vi.fn(() => 'session=test-cookie'),
+      getUserAgent: vi.fn(() => 'TestUserAgent/1.0')
     };
 
     client = new ChatGPTClient({ model: 'gpt-4' });
@@ -34,7 +33,7 @@ describe('ChatGPTClient', () => {
 
   afterEach(() => {
     global.fetch = originalFetch;
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   describe('constructor', () => {
@@ -57,7 +56,7 @@ describe('ChatGPTClient', () => {
     });
 
     it('should propagate authentication errors', async () => {
-      mockSessionManager.ensureValidSession = mock.fn(async () => {
+      mockSessionManager.ensureValidSession = vi.fn(async () => {
         throw new Error('Auth failed');
       });
       
@@ -87,7 +86,7 @@ describe('ChatGPTClient', () => {
       const sseResponse = `data: {"conversation_id":"conv-123","message":{"id":"msg-456","content":{"parts":["Hello response"]},"metadata":{"model_slug":"gpt-4"}}}
 data: [DONE]`;
       
-      global.fetch = mock.fn(async () => createMockResponse(sseResponse));
+      global.fetch = vi.fn(async () => createMockResponse(sseResponse));
       
       const result = await client.sendMessage({ message: 'Hello' });
       
@@ -98,7 +97,7 @@ data: [DONE]`;
     });
 
     it('should handle 401 authentication error', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 401, statusText: 'Unauthorized' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 401, statusText: 'Unauthorized' }));
       
       await assert.rejects(
         async () => await client.sendMessage({ message: 'Hello' }),
@@ -107,7 +106,7 @@ data: [DONE]`;
     });
 
     it('should handle 403 authentication error', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 403, statusText: 'Forbidden' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 403, statusText: 'Forbidden' }));
       
       await assert.rejects(
         async () => await client.sendMessage({ message: 'Hello' }),
@@ -116,7 +115,7 @@ data: [DONE]`;
     });
 
     it('should handle other HTTP errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
       
       await assert.rejects(
         async () => await client.sendMessage({ message: 'Hello' }),
@@ -125,7 +124,7 @@ data: [DONE]`;
     });
 
     it('should handle network errors', async () => {
-      global.fetch = mock.fn(async () => {
+      global.fetch = vi.fn(async () => {
         throw new Error('Network error');
       });
       
@@ -226,7 +225,7 @@ data: [DONE]`;
         offset: 0,
         has_missing_conversations: false
       });
-      global.fetch = mock.fn(async () => createMockResponse(response));
+      global.fetch = vi.fn(async () => createMockResponse(response));
       
       const result = await client.getConversations();
       
@@ -236,7 +235,7 @@ data: [DONE]`;
     });
 
     it('should handle HTTP errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 404, statusText: 'Not Found' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 404, statusText: 'Not Found' }));
       
       await assert.rejects(
         async () => await client.getConversations(),
@@ -245,7 +244,7 @@ data: [DONE]`;
     });
 
     it('should handle network errors', async () => {
-      global.fetch = mock.fn(async () => {
+      global.fetch = vi.fn(async () => {
         throw new Error('Connection refused');
       });
       
@@ -259,7 +258,7 @@ data: [DONE]`;
   describe('getConversation', () => {
     it('should fetch specific conversation', async () => {
       const response = JSON.stringify({ id: 'conv-123', title: 'Test Conversation' });
-      global.fetch = mock.fn(async () => createMockResponse(response));
+      global.fetch = vi.fn(async () => createMockResponse(response));
       
       const result = await client.getConversation('conv-123');
       
@@ -268,7 +267,7 @@ data: [DONE]`;
     });
 
     it('should handle HTTP errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 404, statusText: 'Not Found' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 404, statusText: 'Not Found' }));
       
       await assert.rejects(
         async () => await client.getConversation('invalid-id'),
@@ -279,7 +278,7 @@ data: [DONE]`;
 
   describe('deleteConversation', () => {
     it('should delete conversation successfully', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 200 }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 200 }));
       
       const result = await client.deleteConversation('conv-123');
       
@@ -288,7 +287,7 @@ data: [DONE]`;
     });
 
     it('should handle delete errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
       
       await assert.rejects(
         async () => await client.deleteConversation('conv-123'),
@@ -299,7 +298,7 @@ data: [DONE]`;
 
   describe('clearConversations', () => {
     it('should clear all conversations successfully', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 200 }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 200 }));
       
       const result = await client.clearConversations();
       
@@ -307,7 +306,7 @@ data: [DONE]`;
     });
 
     it('should handle clear errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
       
       await assert.rejects(
         async () => await client.clearConversations(),
@@ -318,7 +317,7 @@ data: [DONE]`;
 
   describe('renameConversation', () => {
     it('should rename conversation successfully', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 200 }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 200 }));
       
       const result = await client.renameConversation('conv-123', 'New Title');
       
@@ -328,7 +327,7 @@ data: [DONE]`;
     });
 
     it('should handle rename errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 404, statusText: 'Not Found' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 404, statusText: 'Not Found' }));
       
       await assert.rejects(
         async () => await client.renameConversation('conv-123', 'New Title'),
@@ -345,7 +344,7 @@ data: [DONE]`;
           { slug: 'gpt-3.5-turbo', title: 'GPT-3.5 Turbo' }
         ]
       });
-      global.fetch = mock.fn(async () => createMockResponse(response));
+      global.fetch = vi.fn(async () => createMockResponse(response));
       
       const result = await client.getModels();
       
@@ -355,7 +354,7 @@ data: [DONE]`;
     });
 
     it('should handle models fetch errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
       
       await assert.rejects(
         async () => await client.getModels(),
@@ -367,7 +366,7 @@ data: [DONE]`;
   describe('getAccountInfo', () => {
     it('should fetch account info successfully', async () => {
       const response = JSON.stringify({ email: 'test@example.com', name: 'Test User' });
-      global.fetch = mock.fn(async () => createMockResponse(response));
+      global.fetch = vi.fn(async () => createMockResponse(response));
       
       const result = await client.getAccountInfo();
       
@@ -376,7 +375,7 @@ data: [DONE]`;
     });
 
     it('should handle account info fetch errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 401, statusText: 'Unauthorized' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 401, statusText: 'Unauthorized' }));
       
       await assert.rejects(
         async () => await client.getAccountInfo(),
@@ -390,7 +389,7 @@ data: [DONE]`;
       const response = JSON.stringify({
         items: [{ id: '1', title: 'Test Result' }]
       });
-      global.fetch = mock.fn(async () => createMockResponse(response));
+      global.fetch = vi.fn(async () => createMockResponse(response));
       
       const result = await client.searchConversations('test query');
       
@@ -399,7 +398,7 @@ data: [DONE]`;
     });
 
     it('should handle search errors', async () => {
-      global.fetch = mock.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
+      global.fetch = vi.fn(async () => createMockResponse('', { status: 500, statusText: 'Server Error' }));
       
       await assert.rejects(
         async () => await client.searchConversations('test'),

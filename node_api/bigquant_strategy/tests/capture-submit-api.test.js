@@ -1,16 +1,16 @@
-import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 const mockCaptured = [];
 const mockInteresting = [];
 
 const mockPage = {
-  goto: jest.fn().mockResolvedValue(undefined)
+  goto: vi.fn().mockResolvedValue(undefined)
 };
 
 const mockContext = {
-  newPage: jest.fn().mockResolvedValue(mockPage),
-  addCookies: jest.fn().mockResolvedValue(undefined),
-  on: jest.fn((event, handler) => {
+  newPage: vi.fn().mockResolvedValue(mockPage),
+  addCookies: vi.fn().mockResolvedValue(undefined),
+  on: vi.fn((event, handler) => {
     if (event === 'request') {
     }
     if (event === 'response') {
@@ -19,47 +19,47 @@ const mockContext = {
 };
 
 const mockBrowser = {
-  newContext: jest.fn().mockResolvedValue(mockContext),
-  close: jest.fn().mockResolvedValue(undefined)
+  newContext: vi.fn().mockResolvedValue(mockContext),
+  close: vi.fn().mockResolvedValue(undefined)
 };
 
 const mockChromium = {
-  launch: jest.fn().mockResolvedValue(mockBrowser)
+  launch: vi.fn().mockResolvedValue(mockBrowser)
 };
 
-jest.unstable_mockModule('playwright', () => ({
+vi.mock('playwright', () => ({
   chromium: mockChromium
 }));
 
 const mockFs = {
-  readFileSync: jest.fn().mockReturnValue(JSON.stringify({
+  readFileSync: vi.fn().mockReturnValue(JSON.stringify({
     cookies: [{ name: 'sessionid', value: 'test' }]
   })),
-  writeFileSync: jest.fn(),
-  existsSync: jest.fn().mockReturnValue(true)
+  writeFileSync: vi.fn(),
+  existsSync: vi.fn().mockReturnValue(true)
 };
 
-jest.unstable_mockModule('fs', () => ({ default: mockFs, ...mockFs }));
-jest.unstable_mockModule('fs/promises', () => ({ default: mockFs, ...mockFs }));
+vi.mock('fs', () => ({ default: mockFs, ...mockFs }));
+vi.mock('fs/promises', () => ({ default: mockFs, ...mockFs }));
 
-jest.unstable_mockModule('path', () => ({
+vi.mock('path', () => ({
   default: {
-    join: jest.fn((...args) => args.join('/')),
-    dirname: jest.fn((p) => p.split('/').slice(0, -1).join('/'))
+    join: vi.fn((...args) => args.join('/')),
+    dirname: vi.fn((p) => p.split('/').slice(0, -1).join('/'))
   },
-  join: jest.fn((...args) => args.join('/')),
-  dirname: jest.fn((p) => p.split('/').slice(0, -1).join('/'))
+  join: vi.fn((...args) => args.join('/')),
+  dirname: vi.fn((p) => p.split('/').slice(0, -1).join('/'))
 }));
 
-jest.unstable_mockModule('url', () => ({
-  fileURLToPath: jest.fn(() => '/mock/path/capture-submit-api.js')
+vi.mock('url', () => ({
+  fileURLToPath: vi.fn(() => '/mock/path/capture-submit-api.js')
 }));
 
-jest.unstable_mockModule('../paths.js', () => ({
+vi.mock('../paths.js', () => ({
   SESSION_FILE: '/test/session.json'
 }));
 
-jest.unstable_mockModule('../load-env.js', () => ({}));
+vi.mock('../load-env.js', () => ({}));
 
 const originalSetInterval = global.setInterval;
 const originalProcessOn = process.on;
@@ -67,27 +67,27 @@ const originalProcessExit = process.exit;
 
 describe('capture-submit-api.js', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockCaptured.length = 0;
     mockInteresting.length = 0;
-    global.setInterval = jest.fn(() => 123);
-    process.on = jest.fn();
-    process.exit = jest.fn();
+    global.setInterval = vi.fn(() => 123);
+    process.on = vi.fn();
+    process.exit = vi.fn();
   });
 
   afterEach(() => {
     global.setInterval = originalSetInterval;
     process.on = originalProcessOn;
     process.exit = originalProcessExit;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('browser launch', () => {
     it('should launch browser with headless false', async () => {
       const mockRequest = {
-        url: jest.fn().mockReturnValue('https://bigquant.com/api/test'),
-        method: jest.fn().mockReturnValue('GET'),
-        postData: jest.fn().mockReturnValue(null)
+        url: vi.fn().mockReturnValue('https://bigquant.com/api/test'),
+        method: vi.fn().mockReturnValue('GET'),
+        postData: vi.fn().mockReturnValue(null)
       };
 
       expect(mockChromium.launch).toBeDefined();
@@ -104,9 +104,9 @@ describe('capture-submit-api.js', () => {
 
   describe('request filtering', () => {
     const createMockRequest = (url, method = 'GET', postData = null) => ({
-      url: jest.fn().mockReturnValue(url),
-      method: jest.fn().mockReturnValue(method),
-      postData: jest.fn().mockReturnValue(postData)
+      url: vi.fn().mockReturnValue(url),
+      method: vi.fn().mockReturnValue(method),
+      postData: vi.fn().mockReturnValue(postData)
     });
 
     it('should capture bigquant.com requests', () => {
@@ -174,9 +174,9 @@ describe('capture-submit-api.js', () => {
 
   describe('response handling', () => {
     const createMockResponse = (url, status = 200, body = '{}') => ({
-      url: jest.fn().mockReturnValue(url),
-      status: jest.fn().mockReturnValue(status),
-      text: jest.fn().mockResolvedValue(body)
+      url: vi.fn().mockReturnValue(url),
+      status: vi.fn().mockReturnValue(status),
+      text: vi.fn().mockResolvedValue(body)
     });
 
     it('should capture response status and body', async () => {
@@ -221,7 +221,7 @@ describe('capture-submit-api.js', () => {
 
   describe('process signal handling', () => {
     it('should register SIGINT handler', () => {
-      const handler = jest.fn();
+      const handler = vi.fn();
       process.on('SIGINT', handler);
       
       expect(process.on).toBeDefined();
@@ -292,9 +292,9 @@ describe('capture-submit-api.js', () => {
 
     it('should handle response text errors gracefully', async () => {
       const errorResp = {
-        url: jest.fn().mockReturnValue('https://bigquant.com/api/test'),
-        status: jest.fn().mockReturnValue(500),
-        text: jest.fn().mockRejectedValue(new Error('Failed to read body'))
+        url: vi.fn().mockReturnValue('https://bigquant.com/api/test'),
+        status: vi.fn().mockReturnValue(500),
+        text: vi.fn().mockRejectedValue(new Error('Failed to read body'))
       };
       
       try {

@@ -1,25 +1,25 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 
-jest.unstable_mockModule('node:fs', () => ({
+vi.mock('node:fs', () => ({
   existsSync: () => true,
   readFileSync: () => '{}',
   writeFileSync: () => {},
   mkdirSync: () => {}
 }));
 
-jest.unstable_mockModule('node:path', () => ({
+vi.mock('node:path', () => ({
   dirname: () => '/mock/dir',
   join: (...args) => args.join('/'),
   resolve: (...args) => args.join('/')
 }));
 
-jest.unstable_mockModule('../load-env.js', () => ({}));
-jest.unstable_mockModule('../paths.js', () => ({
+vi.mock('../load-env.js', () => ({}));
+vi.mock('../paths.js', () => ({
   OUTPUT_ROOT: '/tmp/bigquant-test-output',
   SESSION_FILE: '/tmp/bigquant-test-session.json'
 }));
 
-const mockFetch = jest.fn();
+const mockFetch = vi.fn();
 global.fetch = mockFetch;
 
 const { BigQuantAPIClient, loadJson, saveJson } = await import('../request/bigquant-api-client.js');
@@ -37,7 +37,7 @@ describe('BigQuantAPIClient', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockFetch.mockReset();
     client = new BigQuantAPIClient({ sessionPayload: mockSession });
   });

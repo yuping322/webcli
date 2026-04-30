@@ -1,14 +1,14 @@
-import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
 
 const mockDirname = '/mock/dir';
-jest.unstable_mockModule('node:url', () => ({
-  fileURLToPath: jest.fn(() => '/mock/dir/paths.js')
+vi.mock('node:url', () => ({
+  fileURLToPath: vi.fn(() => '/mock/dir/paths.js')
 }));
 
-jest.unstable_mockModule('node:path', () => ({
-  dirname: jest.fn(() => mockDirname),
-  join: jest.fn((...args) => args.join('/'))
+vi.mock('node:path', () => ({
+  dirname: vi.fn(() => mockDirname),
+  join: vi.fn((...args) => args.join('/'))
 }));
 
 const { OUTPUT_ROOT, SESSION_FILE, CONTRACT_FILE, RAW_CAPTURE_FILE } = await import('../paths.js');

@@ -1,71 +1,71 @@
-import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 const mockBrowser = {
-  newContext: jest.fn(),
-  close: jest.fn().mockResolvedValue(undefined)
+  newContext: vi.fn(),
+  close: vi.fn().mockResolvedValue(undefined)
 };
 
 const mockContext = {
-  newPage: jest.fn(),
-  cookies: jest.fn().mockResolvedValue([]),
-  addCookies: jest.fn().mockResolvedValue(undefined)
+  newPage: vi.fn(),
+  cookies: vi.fn().mockResolvedValue([]),
+  addCookies: vi.fn().mockResolvedValue(undefined)
 };
 
 const mockPage = {
-  goto: jest.fn().mockResolvedValue(undefined),
-  waitForFunction: jest.fn().mockResolvedValue(undefined),
-  evaluate: jest.fn().mockResolvedValue('Mozilla/5.0'),
-  addInitScript: jest.fn().mockResolvedValue(undefined),
-  setExtraHTTPHeaders: jest.fn().mockResolvedValue(undefined),
+  goto: vi.fn().mockResolvedValue(undefined),
+  waitForFunction: vi.fn().mockResolvedValue(undefined),
+  evaluate: vi.fn().mockResolvedValue('Mozilla/5.0'),
+  addInitScript: vi.fn().mockResolvedValue(undefined),
+  setExtraHTTPHeaders: vi.fn().mockResolvedValue(undefined),
   mouse: {
-    move: jest.fn().mockResolvedValue(undefined)
+    move: vi.fn().mockResolvedValue(undefined)
   }
 };
 
 const mockAntiDetection = {
-  setupBrowser: jest.fn().mockResolvedValue(mockBrowser),
-  injectAntiDetection: jest.fn().mockResolvedValue(undefined),
-  setRealisticHeaders: jest.fn().mockResolvedValue(undefined),
-  simulateHumanBehavior: jest.fn().mockResolvedValue(undefined),
-  randomDelay: jest.fn().mockResolvedValue(undefined),
-  getRandomUserAgent: jest.fn().mockReturnValue('Mozilla/5.0 Test')
+  setupBrowser: vi.fn().mockResolvedValue(mockBrowser),
+  injectAntiDetection: vi.fn().mockResolvedValue(undefined),
+  setRealisticHeaders: vi.fn().mockResolvedValue(undefined),
+  simulateHumanBehavior: vi.fn().mockResolvedValue(undefined),
+  randomDelay: vi.fn().mockResolvedValue(undefined),
+  getRandomUserAgent: vi.fn().mockReturnValue('Mozilla/5.0 Test')
 };
 
 const mockSessionManager = {
-  isValid: jest.fn().mockResolvedValue(false),
-  load: jest.fn().mockResolvedValue(null),
-  save: jest.fn().mockResolvedValue(undefined)
+  isValid: vi.fn().mockResolvedValue(false),
+  load: vi.fn().mockResolvedValue(null),
+  save: vi.fn().mockResolvedValue(undefined)
 };
 
-jest.unstable_mockModule('../lib/anti-detection.js', () => ({
+vi.mock('../lib/anti-detection.js', () => ({
   AntiDetection: mockAntiDetection,
-  SessionManager: jest.fn(() => mockSessionManager)
+  SessionManager: vi.fn(() => mockSessionManager)
 }));
 
-jest.unstable_mockModule('path', () => ({
+vi.mock('path', () => ({
   default: {
-    join: jest.fn((...args) => args.join('/')),
-    dirname: jest.fn((p) => p.split('/').slice(0, -1).join('/'))
+    join: vi.fn((...args) => args.join('/')),
+    dirname: vi.fn((p) => p.split('/').slice(0, -1).join('/'))
   },
-  join: jest.fn((...args) => args.join('/')),
-  dirname: jest.fn((p) => p.split('/').slice(0, -1).join('/'))
+  join: vi.fn((...args) => args.join('/')),
+  dirname: vi.fn((p) => p.split('/').slice(0, -1).join('/'))
 }));
 
-jest.unstable_mockModule('url', () => ({
-  fileURLToPath: jest.fn(() => '/mock/path/anti-detection-capture.js')
+vi.mock('url', () => ({
+  fileURLToPath: vi.fn(() => '/mock/path/anti-detection-capture.js')
 }));
 
 let antiDetectionCapture;
 
 describe('anti-detection-capture.js', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockContext.newPage.mockResolvedValue(mockPage);
     mockBrowser.newContext.mockResolvedValue(mockContext);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('captureSessionWithAntiDetection', () => {

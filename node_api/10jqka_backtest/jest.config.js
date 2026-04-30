@@ -1,6 +1,7 @@
 export default {
   testEnvironment: 'node',
-  testMatch: ['**/tests/**/*.test.js'],
+  rootDir: '../../',
+  testMatch: ['**/tests/10jqka_backtest/**/*.test.js'],
   collectCoverageFrom: [
     '**/*.js',
     '!**/node_modules/**',

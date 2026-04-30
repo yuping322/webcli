@@ -1,10 +1,10 @@
-import { jest } from '@jest/globals';
+import { vi, beforeAll, afterAll, beforeEach, describe, it, expect } from 'vitest';
 
-const mockLaunch = jest.fn();
-const mockAddInitScript = jest.fn();
-const mockSetExtraHTTPHeaders = jest.fn();
-const mockMouseMove = jest.fn();
-const mockEvaluate = jest.fn();
+const mockLaunch = vi.fn();
+const mockAddInitScript = vi.fn();
+const mockSetExtraHTTPHeaders = vi.fn();
+const mockMouseMove = vi.fn();
+const mockEvaluate = vi.fn();
 const mockPage = {
   addInitScript: mockAddInitScript,
   setExtraHTTPHeaders: mockSetExtraHTTPHeaders,
@@ -14,18 +14,18 @@ const mockPage = {
   evaluate: mockEvaluate
 };
 
-jest.unstable_mockModule('playwright', () => ({
+vi.mock('playwright', () => ({
   chromium: {
     launch: mockLaunch
   }
 }));
 
-const mockReadFile = jest.fn();
-const mockWriteFile = jest.fn();
-const mockMkdir = jest.fn();
-const mockUnlink = jest.fn();
+const mockReadFile = vi.fn();
+const mockWriteFile = vi.fn();
+const mockMkdir = vi.fn();
+const mockUnlink = vi.fn();
 
-jest.unstable_mockModule('fs/promises', () => ({
+vi.mock('fs/promises', () => ({
   default: {
     readFile: mockReadFile,
     writeFile: mockWriteFile,
@@ -38,19 +38,19 @@ jest.unstable_mockModule('fs/promises', () => ({
   unlink: mockUnlink
 }));
 
-jest.unstable_mockModule('path', () => ({
+vi.mock('path', () => ({
   default: {
-    dirname: jest.fn((p) => p.split('/').slice(0, -1).join('/'))
+    dirname: vi.fn((p) => p.split('/').slice(0, -1).join('/'))
   },
-  dirname: jest.fn((p) => p.split('/').slice(0, -1).join('/'))
+  dirname: vi.fn((p) => p.split('/').slice(0, -1).join('/'))
 }));
 
-const mockFetch = jest.fn();
+const mockFetch = vi.fn();
 global.fetch = mockFetch;
 
 beforeAll(() => {
-  jest.spyOn(console, 'log').mockImplementation(() => {});
-  jest.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
 afterAll(() => {
@@ -59,7 +59,7 @@ afterAll(() => {
 });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 const { AntiDetection, SessionManager, RateLimiter } = await import('../../common/anti-detection.js');
@@ -67,7 +67,7 @@ const { AntiDetection, SessionManager, RateLimiter } = await import('../../commo
 describe('AntiDetection', () => {
   describe('setupBrowser', () => {
     it('should launch browser with default args', async () => {
-      const mockBrowser = { close: jest.fn() };
+      const mockBrowser = { close: vi.fn() };
       mockLaunch.mockResolvedValue(mockBrowser);
 
       const browser = await AntiDetection.setupBrowser();
@@ -80,7 +80,7 @@ describe('AntiDetection', () => {
     });
 
     it('should respect headless: false option', async () => {
-      const mockBrowser = { close: jest.fn() };
+      const mockBrowser = { close: vi.fn() };
       mockLaunch.mockResolvedValue(mockBrowser);
 
       await AntiDetection.setupBrowser({ headless: false });
@@ -90,7 +90,7 @@ describe('AntiDetection', () => {
     });
 
     it('should merge custom args with default args', async () => {
-      const mockBrowser = { close: jest.fn() };
+      const mockBrowser = { close: vi.fn() };
       mockLaunch.mockResolvedValue(mockBrowser);
 
       await AntiDetection.setupBrowser({ args: ['--custom-arg'] });
@@ -102,7 +102,7 @@ describe('AntiDetection', () => {
     });
 
     it('should pass through additional options', async () => {
-      const mockBrowser = { close: jest.fn() };
+      const mockBrowser = { close: vi.fn() };
       mockLaunch.mockResolvedValue(mockBrowser);
 
       await AntiDetection.setupBrowser({ slowMo: 100 });
@@ -162,11 +162,11 @@ describe('AntiDetection', () => {
     });
 
     it('should resolve after delay', async () => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       const delayPromise = AntiDetection.randomDelay(100, 100);
-      jest.advanceTimersByTime(100);
+      vi.advanceTimersByTime(100);
       await expect(delayPromise).resolves.toBeUndefined();
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
   });
 
@@ -202,7 +202,7 @@ describe('AntiDetection', () => {
 
       const promise = AntiDetection.simulateHumanBehavior(mockPage);
       
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise;
 
       expect(mockMouseMove).toHaveBeenCalledTimes(1);
@@ -216,7 +216,7 @@ describe('AntiDetection', () => {
 
       const promise = AntiDetection.simulateHumanBehavior(mockPage);
       
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise;
 
       expect(mockEvaluate).toHaveBeenCalledTimes(1);
@@ -226,7 +226,7 @@ describe('AntiDetection', () => {
   describe('fetchWithRetry', () => {
     it('should return response on first success', async () => {
       const mockResponse = { ok: true, status: 200 };
-      const fetchFn = jest.fn().mockResolvedValue(mockResponse);
+      const fetchFn = vi.fn().mockResolvedValue(mockResponse);
 
       const result = await AntiDetection.fetchWithRetry(fetchFn);
 
@@ -236,7 +236,7 @@ describe('AntiDetection', () => {
 
     it('should throw on non-OK response that is not 429', async () => {
       const errorResponse = { ok: false, status: 500, statusText: 'Internal Server Error' };
-      const fetchFn = jest.fn().mockResolvedValue(errorResponse);
+      const fetchFn = vi.fn().mockResolvedValue(errorResponse);
 
       await expect(AntiDetection.fetchWithRetry(fetchFn, { maxRetries: 1 }))
         .rejects.toThrow('HTTP 500: Internal Server Error');
@@ -244,13 +244,13 @@ describe('AntiDetection', () => {
 
     it('should retry on failure with backoff', async () => {
       const mockResponse = { ok: true, status: 200 };
-      const fetchFn = jest.fn()
+      const fetchFn = vi.fn()
         .mockRejectedValueOnce(new Error('Network error'))
         .mockResolvedValue(mockResponse);
 
       const promise = AntiDetection.fetchWithRetry(fetchFn, { maxRetries: 3, retryDelay: 100, backoff: true });
       
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise;
 
       expect(fetchFn).toHaveBeenCalledTimes(2);
@@ -258,11 +258,11 @@ describe('AntiDetection', () => {
 
     it('should throw after max retries', async () => {
       const error = new Error('Network error');
-      const fetchFn = jest.fn().mockRejectedValue(error);
+      const fetchFn = vi.fn().mockRejectedValue(error);
 
       const promise = AntiDetection.fetchWithRetry(fetchFn, { maxRetries: 2, retryDelay: 10 });
       
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await expect(promise).rejects.toThrow('Network error');
       expect(fetchFn).toHaveBeenCalledTimes(2);
     });
@@ -270,13 +270,13 @@ describe('AntiDetection', () => {
     it('should handle 429 rate limiting', async () => {
       const mockResponse = { ok: true, status: 200 };
       const rateLimitedResponse = { ok: false, status: 429, statusText: 'Too Many Requests' };
-      const fetchFn = jest.fn()
+      const fetchFn = vi.fn()
         .mockResolvedValueOnce(rateLimitedResponse)
         .mockResolvedValue(mockResponse);
 
       const promise = AntiDetection.fetchWithRetry(fetchFn, { maxRetries: 3, retryDelay: 100 });
       
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise;
 
       expect(fetchFn).toHaveBeenCalledTimes(2);
@@ -284,13 +284,13 @@ describe('AntiDetection', () => {
 
     it('should not use exponential backoff when disabled', async () => {
       const mockResponse = { ok: true, status: 200 };
-      const fetchFn = jest.fn()
+      const fetchFn = vi.fn()
         .mockRejectedValueOnce(new Error('Error'))
         .mockResolvedValue(mockResponse);
 
       const promise = AntiDetection.fetchWithRetry(fetchFn, { maxRetries: 3, retryDelay: 100, backoff: false });
       
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise;
 
       expect(fetchFn).toHaveBeenCalledTimes(2);
@@ -576,59 +576,59 @@ describe('RateLimiter', () => {
 
   describe('wait', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should wait when no previous request', async () => {
-      jest.spyOn(Math, 'random').mockReturnValue(0);
-      jest.setSystemTime(0);
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      vi.setSystemTime(0);
       const limiter = new RateLimiter({ minDelay: 100, maxDelay: 100 });
 
       const promise = limiter.wait();
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise;
 
       expect(limiter.lastRequestTime).toBe(100);
     });
 
     it('should update lastRequestTime after wait', async () => {
-      jest.spyOn(Math, 'random').mockReturnValue(0);
+      vi.spyOn(Math, 'random').mockReturnValue(0);
       const limiter = new RateLimiter({ minDelay: 100, maxDelay: 100 });
 
       const promise = limiter.wait();
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise;
 
       expect(limiter.lastRequestTime).toBeGreaterThan(0);
     });
 
     it('should not wait if enough time has passed since last request', async () => {
-      jest.spyOn(Math, 'random').mockReturnValue(0);
+      vi.spyOn(Math, 'random').mockReturnValue(0);
       const limiter = new RateLimiter({ minDelay: 100, maxDelay: 100 });
       limiter.lastRequestTime = 0;
 
-      jest.setSystemTime(10000);
+      vi.setSystemTime(10000);
 
       const promise = limiter.wait();
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise;
 
       expect(limiter.lastRequestTime).toBe(10000);
     });
 
     it('should wait remaining time if not enough time has passed', async () => {
-      jest.spyOn(Math, 'random').mockReturnValue(0);
+      vi.spyOn(Math, 'random').mockReturnValue(0);
       const limiter = new RateLimiter({ minDelay: 1000, maxDelay: 1000 });
       limiter.lastRequestTime = 0;
 
-      jest.setSystemTime(500);
+      vi.setSystemTime(500);
 
       const promise = limiter.wait();
-      await jest.advanceTimersByTimeAsync(500);
+      await vi.advanceTimersByTimeAsync(500);
       await promise;
 
       expect(limiter.lastRequestTime).toBe(1000);
@@ -638,7 +638,7 @@ describe('RateLimiter', () => {
       const limiter = new RateLimiter({ minDelay: 1000, maxDelay: 3000 });
 
       for (let i = 0; i < 100; i++) {
-        jest.spyOn(Math, 'random').mockReturnValue(i / 100);
+        vi.spyOn(Math, 'random').mockReturnValue(i / 100);
         const delay = limiter.minDelay + (i / 100) * (limiter.maxDelay - limiter.minDelay);
         expect(delay).toBeGreaterThanOrEqual(1000);
         expect(delay).toBeLessThanOrEqual(3000);
@@ -648,28 +648,28 @@ describe('RateLimiter', () => {
 
   describe('multiple requests', () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it('should enforce rate limiting across multiple requests', async () => {
-      jest.spyOn(Math, 'random').mockReturnValue(0);
+      vi.spyOn(Math, 'random').mockReturnValue(0);
       const limiter = new RateLimiter({ minDelay: 100, maxDelay: 100 });
 
-      jest.setSystemTime(0);
+      vi.setSystemTime(0);
 
       const promise1 = limiter.wait();
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise1;
       const time1 = limiter.lastRequestTime;
 
-      jest.setSystemTime(time1 + 50);
+      vi.setSystemTime(time1 + 50);
 
       const promise2 = limiter.wait();
-      await jest.runAllTimersAsync();
+      await vi.runAllTimers();
       await promise2;
       const time2 = limiter.lastRequestTime;
 

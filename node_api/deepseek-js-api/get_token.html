@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>获取 DeepSeek Token</title>
+    <style>
+        body { font-family: system-ui; max-width: 600px; margin: 50px auto; padding: 20px; }
+        button { padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h2>DeepSeek Token 获取工具</h2>
+    <p>1. 确保已登录 <a href="https://chat.deepseek.com" target="_blank">chat.deepseek.com</a></p>
+    <p>2. 点击下方按钮获取 Token</p>
+    <button onclick="getToken()">获取 Token</button>
+    <p>3. 复制下方 Token 并运行命令：</p>
+    <textarea id="token" placeholder="Token 将显示在这里..."></textarea>
+    <p><strong>运行此命令配置：</strong></p>
+    <pre id="cmd"></pre>
+    
+    <script>
+    function getToken() {
+        // 从 Cookie 获取
+        const cookies = document.cookie;
+        const match = cookies.match(/userToken=([^;]+)/);
+        if (match) {
+            const token = match[1];
+            document.getElementById('token').value = token;
+            document.getElementById('cmd').textContent = 
+                `cd /Users/fengzhi/Downloads/git/webcli/deepseek-js-api && ` +
+                `echo 'DEEPSEEK_TOKEN='${token} | cat > .env && cat .env`;
+            alert('Token 已获取！请复制上面的命令运行。');
+            // 自动复制到剪贴板
+            navigator.clipboard.writeText(token).then(() => {
+                alert('Token 已复制到剪贴板！');
+            });
+        } else {
+            alert('未找到 Token，请确保已登录 chat.deepseek.com');
+        }
+    }
+    </script>
+</body>
+</html>

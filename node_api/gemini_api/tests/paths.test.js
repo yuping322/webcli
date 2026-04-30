@@ -1,4 +1,3 @@
-import { describe, it, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
 import { join, dirname, basename, isAbsolute } from 'node:path';
 
@@ -11,7 +10,7 @@ describe('paths.js', () => {
   });
 
   afterEach(() => {
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   describe('PATHS object structure', () => {

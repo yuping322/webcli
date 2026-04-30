@@ -1,18 +1,18 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect } from 'vitest';
 
-jest.unstable_mockModule('node:fs', () => ({
+vi.mock('node:fs', () => ({
   existsSync: () => true,
   readFileSync: () => '{}',
   writeFileSync: () => {},
   mkdirSync: () => {}
 }));
 
-jest.unstable_mockModule('node:path', () => ({
+vi.mock('node:path', () => ({
   dirname: () => '/mock/dir',
   join: (...args) => args.join('/')
 }));
 
-jest.unstable_mockModule('../paths.js', () => ({
+vi.mock('../paths.js', () => ({
   SESSION_FILE: '/tmp/bigquant-test-session.json'
 }));
 
