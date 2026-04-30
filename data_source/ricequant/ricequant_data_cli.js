@@ -385,7 +385,7 @@ _result = None
 _error = None
 
 try:
-${functionCode}
+${functionCode.split('\n').map(line => line ? '    ' + line : '').join('\n')}
 except Exception as e:
     _error = str(e)
 
@@ -403,11 +403,12 @@ else:
             notebookUrl: process.env.RICEQUANT_NOTEBOOK_URL,
             cellSource: fullCode,
             timeoutMs: Number(args['timeout-ms'] || 120000),
-            createNew: true,
+            createNew: false,
+            notebookId: 'Untitled.ipynb',
             autoShutdown: false,
         });
 
-        const textOutput = result.executions?.[0]?.textOutput;
+        const textOutput = result.executions?.[0]?.text_output;
         if (textOutput) {
             console.log(textOutput);
         } else {

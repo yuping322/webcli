@@ -283,23 +283,10 @@ async function executeNotebookTest(options = {}) {
       client.notebookPath = recentNotebook.notebookPath;
       client.directNotebookUrl = recentNotebook.notebookUrl;
     } else {
-      newNotebookPath = client.generateUniqueNotebookName(notebookBaseName);
-      console.warn(`Auto: no recent notebook found, creating new: ${newNotebookPath}`);
-      
-      try {
-        const createResult = await client.createNotebook({
-          notebookPath: newNotebookPath,
-          kernelName: options.kernelName || 'python3'
-        });
-        newNotebookCreated = true;
-        console.warn(`New notebook created: ${createResult.notebookUrl}`);
-        
-        client.notebookPath = newNotebookPath;
-        client.directNotebookUrl = createResult.notebookUrl;
-      } catch (error) {
-        console.error(`Failed to create new notebook: ${error.message}`);
-        console.warn('Falling back to existing notebook...');
-      }
+      console.warn(`Auto: no recent notebook found, using default.ipynb`);
+      // Don't try to create new notebook, just use default.ipynb
+      client.notebookPath = 'default.ipynb';
+      client.directNotebookUrl = `${client.origin}${client.baseUrl}notebooks/default.ipynb`;
     }
   }
 

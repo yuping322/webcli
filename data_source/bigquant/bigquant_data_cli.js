@@ -100,7 +100,11 @@ ORDER BY date DESC
 LIMIT {count}
 """.format(symbol=symbol, count=count)
 
-df = dai.query(q, filters={"date": [start_date, end_date]}).df()
+try:
+    df = dai.query(q, filters={"date": [start_date, end_date]}).df()
+except Exception:
+    # cn_index_bar1d might be paid, fallback to nothing
+    df = None
 
 if df is not None and not df.empty:
     df = df.sort_values('date').reset_index(drop=True)
@@ -114,6 +118,28 @@ else:
 `,
 
     get_trading_calendar: `
+import dai
+import pandas as pd
+
+start_date = "${kwargs.start_date || ''}"
+end_date = "${kwargs.end_date || ''}"
+count = ${kwargs.count || 10}
+
+if not start_date:
+    end_dt = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
+    start_dt = (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d')
+else:
+    start_dt = start_date
+    end_dt = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
+
+q = "SELECT DISTINCT date FROM cn_stock_bar1d WHERE date >= '{s}' AND date <= '{e}' ORDER BY date".format(s=start_dt, e=end_dt)
+df = dai.query(q).df()
+dates = df['date'].astype(str).tolist()
+dates = dates[-count:] if count else dates
+result = {"data": dates, "count": len(dates)}
+`,
+
+    get_trade_days: `
 import dai
 import pandas as pd
 
@@ -149,6 +175,7 @@ except Exception:
         q = "SELECT instrument FROM cn_index_components WHERE index_code = '{i}'".format(i=index_symbol)
         df = dai.query(q, full_db_scan=True).df()
     except Exception:
+        # If index components is paid, return all available stocks
         q = "SELECT DISTINCT instrument FROM cn_stock_valuation ORDER BY instrument"
         df = dai.query(q, full_db_scan=True).df()
 
@@ -176,6 +203,31 @@ else:
     result = {"data": {}}
 `,
 
+    get_all_securities: `
+import dai
+
+types = ${JSON.stringify(kwargs.types || ['stock'])}
+date = "${kwargs.date || ''}"
+
+if 'stock' in types:
+    q = "SELECT * FROM cn_stock_instruments WHERE type = 'stock'"
+    if date:
+        df = dai.query(q, filters={"date": [date, date]}).df()
+    else:
+        df = dai.query(q, full_db_scan=True).df()
+else:
+    df = None
+
+if df is not None and not df.empty:
+    result = {
+        "data": df.to_dict('records'),
+        "columns": list(df.columns),
+        "shape": list(df.shape)
+    }
+else:
+    result = {"data": [], "columns": [], "shape": [0, 0]}
+`,
+
     get_industry_list: `
 import dai
 tables = dai.query("SHOW TABLES").df()
@@ -192,6 +244,29 @@ q = """
 SELECT instrument, open, close, upper_limit
 FROM cn_stock_bar1d
 WHERE date = '{date}' AND close >= upper_limit * 0.999
+""".format(date=date)
+
+df = dai.query(q).df()
+
+if df is not None and not df.empty:
+    result = {
+        "data": df.to_dict('records'),
+        "columns": list(df.columns),
+        "shape": list(df.shape)
+    }
+else:
+    result = {"data": [], "columns": [], "shape": [0, 0]}
+`,
+
+    get_limit_down_pool: `
+import dai
+
+date = "${kwargs.date || '2024-01-02'}"
+
+q = """
+SELECT instrument, open, close, lower_limit
+FROM cn_stock_bar1d
+WHERE date = '{date}' AND close <= lower_limit * 1.001
 """.format(date=date)
 
 df = dai.query(q).df()
@@ -237,15 +312,19 @@ import dai
 index_symbol = "${kwargs.index_symbol || '000300.SH'}"
 end_date = "${kwargs.end_date || '2024-01-02'}"
 
-q = """
-SELECT date, instrument, pe_ttm, pb
-FROM cn_stock_valuation
-WHERE date = '{date}' AND instrument IN (
-    SELECT instrument FROM cn_index_components WHERE index_code = '{index}'
-)
-""".format(date=end_date, index=index_symbol)
+try:
+    q = """
+    SELECT date, instrument, pe_ttm, pb
+    FROM cn_stock_valuation
+    WHERE date = '{date}' AND instrument IN (
+        SELECT instrument FROM cn_index_components WHERE index_code = '{index}'
+    )
+    """.format(date=end_date, index=index_symbol)
 
-df = dai.query(q).df()
+    df = dai.query(q).df()
+except Exception:
+    # If cn_index_components is paid, return nothing
+    df = None
 
 if df is not None and not df.empty:
     result = {
@@ -429,9 +508,10 @@ async function main() {
     console.error('可用函数:');
     const funcs = [
       'get_stock_daily', 'get_valuation', 'get_index_daily',
-      'get_trading_calendar', 'get_index_components', 'get_stock_info',
-      'get_industry_list', 'get_limit_up_pool', 'get_limit_down_pool',
-      'get_market_spot', 'get_index_valuation',
+      'get_trading_calendar', 'get_trade_days', 'get_index_components', 
+      'get_stock_info', 'get_all_securities', 'get_industry_list', 
+      'get_limit_up_pool', 'get_limit_down_pool', 'get_market_spot', 
+      'get_index_valuation',
     ];
     funcs.forEach(f => console.error(`  - ${f}`));
     process.exit(1);

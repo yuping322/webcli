@@ -3,6 +3,7 @@ import path from 'node:path';
 import { SESSION_FILE } from '../paths.js';
 import { ensureAuth } from '../../common_auth/auto-login.js';
 import { RiceQuantNotebookClient } from './ricequant-notebook-client.js';
+import { BrowserEngine } from '../../common_auth/core/browser-engine.js';
 
 function resolveSessionFile(sessionFile) {
   return path.resolve(sessionFile || SESSION_FILE);
@@ -25,6 +26,77 @@ function hasValidCookies(sessionData) {
     return true;
   });
   return validCookies.length >= 2;
+}
+
+async function fetchNotebookCookiesAndState(notebookUrl, existingCookies, sessionFile) {
+  const engine = new BrowserEngine({ headless: true });
+  const { browser, context } = await engine.launchContext([]);
+  try {
+    const sanitizedCookies = existingCookies.map(c => {
+      let expires = -1;
+      if (typeof c.expires === 'number' && !Number.isNaN(c.expires)) {
+        expires = c.expires;
+      } else if (c.expires instanceof Date) {
+        expires = c.expires.getTime() / 1000;
+      }
+      return {
+        name: c.name,
+        value: c.value,
+        domain: c.domain,
+        path: c.path || '/',
+        expires,
+        httpOnly: !!c.httpOnly,
+        secure: !!c.secure,
+        sameSite: (c.sameSite || 'Lax').charAt(0).toUpperCase() + (c.sameSite || 'Lax').slice(1).toLowerCase()
+      };
+    });
+    await context.addCookies(sanitizedCookies);
+    const page = await context.newPage();
+    
+    // Use the tree view to get proper cookies and pageState, not /lab
+    const visitUrl = notebookUrl.includes('/lab') 
+      ? notebookUrl.replace('/lab', '/tree') 
+      : notebookUrl;
+    
+    console.warn('   访问 notebook URL:', visitUrl);
+    await page.goto(visitUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.waitForTimeout(3000);
+    console.warn('   页面 URL:', page.url());
+    console.warn('   页面 title:', await page.title());
+    
+    // 提取 pageState
+    const pageState = await page.evaluate(() => {
+      const state = { url: window.location.href };
+      
+      if (document.body) {
+        state.bodyDataset = { ...document.body.dataset };
+      }
+
+      try {
+        if (window.Jupyter) {
+          state.notebook = {
+            baseUrl: window.Jupyter.notebook?.base_url || window.Jupyter?.base_url
+          };
+        }
+      } catch (e) {}
+      
+      return state;
+    });
+
+    const cookies = await context.cookies();
+    
+    // 更新 session 文件
+    const session = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+    session.cookies = cookies;
+    session.pageState = pageState;
+    session.directNotebookUrl = page.url();
+    session.timestamp = Date.now();
+    fs.writeFileSync(sessionFile, JSON.stringify(session, null, 2));
+
+    return { cookies, pageState };
+  } finally {
+    await browser.close();
+  }
 }
 
 export async function ensureRiceQuantNotebookSession(options = {}) {
@@ -92,6 +164,10 @@ export async function ensureRiceQuantNotebookSession(options = {}) {
     forceRefresh: true,
     method: 'all'
   });
+
+  // 访问 notebook URL 获取 cookies 和 pageState
+  console.warn('🔍 访问 notebook 页面获取 jupyter cookies 和 pageState...');
+  await fetchNotebookCookiesAndState(notebookUrl, auth.cookies, auth.sessionFile);
 
   return {
     sessionFile: auth.sessionFile,

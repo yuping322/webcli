@@ -444,8 +444,18 @@ JoinQuant Data CLI
     console.log('\n========== 执行结果 ==========\n');
     if (result.executions) {
       for (const exec of result.executions) {
-        if (exec.textOutput) {
-          console.log(exec.textOutput);
+        const text = exec.text_output || exec.textOutput;
+        if (text) {
+          console.log(text);
+          continue;
+        }
+        if (exec.outputs) {
+          for (const o of exec.outputs) {
+            if (o.output_type === 'stream' && o.text) {
+              const t = Array.isArray(o.text) ? o.text.join('') : String(o.text);
+              console.log(t);
+            }
+          }
         }
       }
     }

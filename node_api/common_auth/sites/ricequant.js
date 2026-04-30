@@ -3,7 +3,7 @@ export default {
   name: '米筐',
   domain: '.ricequant.com',
   loginUrl: 'https://www.ricequant.com/login',
-  dashboardUrl: 'https://www.ricequant.com/algorithms',
+  dashboardUrl: 'https://www.ricequant.com/research/user/user_497381/tree',
   
   async verifySession(cookies) {
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
@@ -87,5 +87,42 @@ export default {
     console.log('   ✓ 点击提交按钮');
     
     await page.waitForTimeout(3000);
+  },
+
+  async extractExtraAuthData(page, context) {
+    console.log('🔍 [ricequant] 提取 notebook 页面状态...');
+    try {
+      // 访问 notebook 页面
+      const notebookUrl = 'https://www.ricequant.com/research/user/user_497381/lab';
+      await page.goto(notebookUrl, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.waitForTimeout(3000);
+
+      // 提取 pageState
+      const pageState = await page.evaluate(() => {
+        const state = { url: window.location.href };
+        
+        // 尝试提取 body dataset
+        if (document.body) {
+          state.bodyDataset = { ...document.body.dataset };
+        }
+
+        // 尝试提取 any notebook-related global variables
+        try {
+          if (window.Jupyter) {
+            state.notebook = {
+              baseUrl: window.Jupyter.notebook?.base_url || window.Jupyter?.base_url
+            };
+          }
+        } catch (e) {}
+        
+        return state;
+      });
+
+      console.log('   ✓ 提取到 pageState');
+      return { pageState, directNotebookUrl: page.url() };
+    } catch (e) {
+      console.warn('   ⚠️ 提取额外数据失败:', e.message);
+      return {};
+    }
   }
 };
