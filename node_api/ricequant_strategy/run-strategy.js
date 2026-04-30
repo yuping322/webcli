@@ -66,9 +66,11 @@ async function main() {
     console.error('  node run-strategy.js --strategy examples/double-ma-strategy.py');
     console.error('  node run-strategy.js --cell-source "print(\'hello\')"');
     console.error('  node run-strategy.js --strategy examples/simple_backtest.py');
-    console.error('\n新建独立notebook并运行:');
-    console.error('  node run-strategy.js --strategy your_strategy.py --create-new');
-    console.error('  node run-strategy.js --strategy your_strategy.py --create-new --cleanup');
+    console.error('\nNotebook 三态控制:');
+    console.error('  (默认)    自动复用 output/ 中的 notebook，无则新建');
+    console.error('  --notebook-id xxx  直接使用指定 notebook');
+    console.error('  --create-new       强制创建新 notebook');
+    console.error('  --create-new --cleanup  临时 notebook 模式');
     process.exit(1);
   }
 
@@ -98,7 +100,9 @@ async function main() {
     createNew,
     cleanup,
     notebookBaseName: args['notebook-base-name'],
-    autoShutdown
+    autoShutdown,
+    notebookId: args['notebook-id'],
+    'create-new': args['create-new']
   });
 
   console.log('\n执行结果:');

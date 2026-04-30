@@ -186,7 +186,7 @@ export class MultiAccountManager {
       }
 
       try {
-        const session = loadChatGPTSession();
+        const session = JSON.parse(readFileSync(account.sessionPath, 'utf-8'));
         const isValid = session && session.cookies && session.cookies.length > 0;
         account.status = isValid ? 'active' : 'expired';
         
@@ -274,8 +274,8 @@ export class MultiAccountManager {
 
     // 找到最久未使用的
     return enabledAccounts.reduce((oldest, acc) => {
-      if (!acc.lastUsed) return acc;
-      if (!oldest.lastUsed) return oldest;
+      if (!oldest.lastUsed) return acc;
+      if (!acc.lastUsed) return oldest;
       return acc.lastUsed < oldest.lastUsed ? acc : oldest;
     });
   }
@@ -284,18 +284,25 @@ export class MultiAccountManager {
    * 获取下一个可用账号
    */
   getNextAccount() {
+    let account;
     switch (this.strategy) {
       case 'round-robin':
-        return this.getNextAccountRoundRobin();
+        account = this.getNextAccountRoundRobin();
+        break;
       case 'weighted':
-        return this.getNextAccountWeighted();
+        account = this.getNextAccountWeighted();
+        break;
       case 'least-used':
-        return this.getNextAccountLeastUsed();
+        account = this.getNextAccountLeastUsed();
+        break;
       case 'least-recent':
-        return this.getNextAccountLeastRecent();
+        account = this.getNextAccountLeastRecent();
+        break;
       default:
-        return this.getNextAccountRoundRobin();
+        account = this.getNextAccountRoundRobin();
     }
+    this.useAccount(account);
+    return account;
   }
 
   /**

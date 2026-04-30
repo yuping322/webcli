@@ -148,15 +148,7 @@ async function main() {
       return;
     }
 
-    // Validate session-profile'] || process.env.CHROME_PROFILE_PATH || ''
-      });
-      
-      console.log('');
-      console.log('✅ 登录完成！现在可以发送消息了');
-      return;
-    }
-
-        // Validate session
+    // Validate session
     if (args.validate) {
       const auth = loadChatGPTSession();
       if (!auth) {
@@ -280,7 +272,8 @@ async function main() {
     // Rename conversation
     if (args.rename) {
       const conversationId = args.rename;
-      const title = process.argv[process.argv.indexOf('--rename') + 2];
+      const titleIdx = process.argv.indexOf('--rename') + 2;
+      const title = titleIdx < process.argv.length && !process.argv[titleIdx].startsWith('--') ? process.argv[titleIdx] : null;
       
       if (!title) {
         console.error('❌ 请提供新标题');
@@ -430,10 +423,12 @@ async function main() {
     // Set weight
     if (args['set-weight']) {
       const accountId = args['set-weight'];
-      const weight = parseInt(process.argv[process.argv.indexOf('--set-weight') + 2]);
+      const weightIdx = process.argv.indexOf('--set-weight') + 2;
+      const weight = weightIdx < process.argv.length ? parseInt(process.argv[weightIdx]) : NaN;
       
-      if (!weight || weight < 1) {
+      if (isNaN(weight) || weight < 1) {
         console.error('❌ 权重必须是大于 0 的整数');
+        console.log('💡 用法: node run-skill.js --set-weight <id> <weight>');
         process.exit(1);
       }
       

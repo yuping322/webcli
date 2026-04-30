@@ -287,7 +287,7 @@ export class RiceQuantClient {
       await this.request(url, { method: 'DELETE' });
       return true;
     } catch (e) {
-      console.log(`Warning: Failed to delete strategy ${strategyId}: ${e.message}`);
+      console.warn(`Warning: Failed to delete strategy ${strategyId}: ${e.message}`);
       return false;
     }
   }

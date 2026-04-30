@@ -6,7 +6,7 @@ import { JoinQuantStrategyClient } from './request/joinquant-strategy-client.js'
 import { ensureJoinQuantSession } from './request/ensure-session.js';
 
 async function runBacktest(args) {
-  const { id, code, start, end, capital, freq, noWait } = args;
+  const { id, code, start, end, capital, freq, noWait, maxWait, pollInterval } = args;
 
   if (!id) exitError('Missing --id');
   if (!code) exitError('Missing --code');
@@ -45,7 +45,9 @@ async function runBacktest(args) {
       startTime: start || '2021-01-01',
       endTime: end || '2025-03-28',
       baseCapital: capital || '100000',
-      frequency: freq || 'day'
+      frequency: freq || 'day',
+      maxWait: maxWait || 600,
+      pollInterval: pollInterval || 5
     });
 
     outputJSON({
@@ -73,22 +75,31 @@ async function waitBacktest(args) {
   console.log(`Polling backtest ${backtestId} every ${pollInterval || 15}s, max ${maxWait || 600}s...`);
 
   while (Date.now() - startTime < maxWaitMs) {
-    const result = await client.getBacktestResult(backtestId, context);
-
-    const bt = result.data?.result?.backtest || result.data?.backtest || {};
-    const status = bt.status;
-
-    if (status === 'finished') {
-      const elapsed = (Date.now() - startTime) / 1000;
-      outputJSON({ status: 'finished', backtest_id: backtestId, elapsed_seconds: elapsed });
-      return;
+    // Check stats API to detect completion (most reliable indicator)
+    try {
+      const stats = await client.getBacktestStats(backtestId, context);
+      const statsData = stats?.data;
+      if (statsData && typeof statsData === 'object') {
+        const keys = Object.keys(statsData);
+        if (keys.length > 0 && (keys.includes('report_done_seconds') || keys.includes('annual_return') || keys.includes('total_return'))) {
+          const elapsed = (Date.now() - startTime) / 1000;
+          outputJSON({ status: 'finished', backtest_id: backtestId, elapsed_seconds: elapsed });
+          return;
+        }
+      }
+    } catch (e) {
+      // Stats not ready yet
     }
 
-    if (status === 'error' || status === 'failed') {
-      exitError(`Backtest failed: ${result.message || result.data?.message || 'Unknown error'}`);
+    // Also check state from backtest result for logging
+    try {
+      const result = await client.getBacktestResult(backtestId, context);
+      const state = result.data?.state;
+      console.log(`[State: ${state}]`);
+    } catch (e) {
+      console.log(`[checking...]`);
     }
 
-    console.log(`[Status: ${status}, Progress: ${bt.progress || 0}%]`);
     await new Promise(resolve => setTimeout(resolve, intervalMs));
   }
 
@@ -196,7 +207,7 @@ Options:
   --start <date>      Start date (YYYY-MM-DD)
   --end <date>        End date (YYYY-MM-DD)
   --capital <num>     Initial capital
-  --freq <freq>       Frequency: day, minute
+   --freq <freq>       Frequency: day, minute
   --backtest-id <id>  Backtest ID
   --no-wait           Async submit, don't wait
   --max-wait <sec>    Max wait seconds (default: 600)

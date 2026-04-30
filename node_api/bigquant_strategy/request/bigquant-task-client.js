@@ -240,7 +240,7 @@ export class BigQuantTaskClient extends BigQuantAPIClient {
       const task = await this.getTask(taskId);
       const state = task.data?.last_run?.state;
 
-      console.log(`Task ${taskId}: state=${state || 'none'}`);
+      console.warn(`Task ${taskId}: state=${state || 'none'}`);
 
       if (state === 'success') {
         return { success: true, task };
@@ -314,9 +314,9 @@ export class BigQuantTaskClient extends BigQuantAPIClient {
     try {
       const runResult = await this.runTask(taskId);
       taskrunId = runResult.taskrunId;
-      console.log('Created taskrun:', taskrunId);
+      console.warn('Created taskrun:', taskrunId);
     } catch (e) {
-      console.log('Taskrun creation skipped:', e.message);
+      console.warn('Taskrun creation skipped:', e.message);
     }
 
     // 4. 保存信息

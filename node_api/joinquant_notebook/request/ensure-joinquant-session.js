@@ -34,34 +34,34 @@ async function fetchXsrfCookie(notebookUrl, existingCookies) {
     await context.addCookies(sanitizedCookies);
     const page = await context.newPage();
     
-    console.log('   访问 notebook URL:', notebookUrl);
+    console.warn('   访问 notebook URL:', notebookUrl);
     await page.goto(notebookUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForTimeout(3000);
-    console.log('   页面 URL:', page.url());
-    console.log('   页面 title:', await page.title());
+    console.warn('   页面 URL:', page.url());
+    console.warn('   页面 title:', await page.title());
     
     if (page.url().includes('/hub/login') || page.url().includes('/hub/api/oauth2/authorize')) {
-      console.log('🔐 检测到 OAuth 授权页面，正在自动授权...');
+      console.warn('🔐 检测到 OAuth 授权页面，正在自动授权...');
       await page.waitForTimeout(1000);
       const authorizeBtn = page.locator('button:has-text("Authorize"), button:has-text("授权"), input:has-text("Authorize")');
       if (await authorizeBtn.count() > 0) {
         await authorizeBtn.first().click({ force: true });
-        console.log('   ✓ 已点击授权按钮');
+        console.warn('   ✓ 已点击授权按钮');
         await page.waitForURL(url => !url.includes('/hub/login') && !url.includes('/hub/api/oauth2/authorize'), { timeout: 15000 }).catch(() => null);
         await page.waitForTimeout(3000);
       } else {
-        console.log('   ⚠️ 未找到授权按钮，页面内容:', await page.content().then(c => c.slice(0, 500)));
+        console.warn('   ⚠️ 未找到授权按钮，页面内容:', await page.content().then(c => c.slice(0, 500)));
       }
-      console.log('   授权后页面 URL:', page.url());
+      console.warn('   授权后页面 URL:', page.url());
     }
     
     await page.waitForTimeout(2000);
     const cookies = await context.cookies();
     if (Array.isArray(cookies)) {
       const jupyterCookies = cookies.filter(c => String(c.name).toLowerCase().includes('jupyter'));
-      console.log('   Jupyter cookies after visit:', jupyterCookies.map(c => c.name).join(', '));
+      console.warn('   Jupyter cookies after visit:', jupyterCookies.map(c => c.name).join(', '));
     } else {
-      console.log('   Cookies type:', typeof cookies);
+      console.warn('   Cookies type:', typeof cookies);
     }
     return cookies;
   } finally {
@@ -71,7 +71,15 @@ async function fetchXsrfCookie(notebookUrl, existingCookies) {
 
 export async function ensureJoinQuantSession(options = {}) {
   const sessionFile = resolveSessionFile(options.sessionFile);
-  const notebookUrl = options.notebookUrl;
+  let notebookUrl = options.notebookUrl;
+
+  if (!notebookUrl && fs.existsSync(sessionFile)) {
+    try {
+      const sessionData = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+      notebookUrl = sessionData.directNotebookUrl || sessionData.notebookUrl;
+    } catch {
+    }
+  }
 
   if (!notebookUrl) {
     throw new Error('ensureJoinQuantSession 缺少 notebookUrl');
@@ -102,7 +110,7 @@ export async function ensureJoinQuantSession(options = {}) {
     }
   }
 
-  console.log('🔐 通过统一认证获取 JoinQuant 登录态...');
+  console.warn('🔐 通过统一认证获取 JoinQuant 登录态...');
   const auth = await ensureAuth('joinquant', {
     forceRefresh: true,
     method: options.method || 'all',
@@ -115,7 +123,7 @@ export async function ensureJoinQuantSession(options = {}) {
     };
   }
 
-  console.log('🔍 访问 notebook 页面获取 _xsrf cookie...');
+  console.warn('🔍 访问 notebook 页面获取 _xsrf cookie...');
   const updatedCookies = await fetchXsrfCookie(notebookUrl, auth.cookies);
   const hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
   if (hasXsrf) {
@@ -123,7 +131,7 @@ export async function ensureJoinQuantSession(options = {}) {
     session.cookies = updatedCookies;
     session.timestamp = Date.now();
     fs.writeFileSync(sessionFile, JSON.stringify(session, null, 2));
-    console.log('✅ _xsrf cookie 已获取并更新');
+    console.warn('✅ _xsrf cookie 已获取并更新');
   }
 
   return {

@@ -143,7 +143,7 @@ export class ChatGPTBrowserClient {
       }
 
       // Check for user menu (indicates logged in)
-      const hasUserMenu = await this.page.locator('button[id*="headlessui"], div[class*="user"], button:has-text("zxcgas")').first().isVisible({ timeout: 3000 }).catch(() => false);
+      const hasUserMenu = await this.page.locator('button[id*="headlessui"], div[class*="user"]').first().isVisible({ timeout: 3000 }).catch(() => false);
       
       if (hasUserMenu) {
         return true;
@@ -321,20 +321,12 @@ export class ChatGPTBrowserClient {
 
     const messages = [];
 
-    // Get all user messages
-    const userMessages = await this.page.locator('[data-message-author-role="user"]').all();
-    for (const msg of userMessages) {
+    // Get all message containers in DOM order
+    const messageElements = await this.page.locator('[data-message-author-role]').all();
+    for (const msg of messageElements) {
+      const role = await msg.getAttribute('data-message-author-role');
       messages.push({
-        role: 'user',
-        content: await msg.innerText()
-      });
-    }
-
-    // Get all assistant messages
-    const assistantMessages = await this.page.locator('[data-message-author-role="assistant"]').all();
-    for (const msg of assistantMessages) {
-      messages.push({
-        role: 'assistant',
+        role: role || 'unknown',
         content: await msg.innerText()
       });
     }

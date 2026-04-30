@@ -101,11 +101,11 @@ function resolveRunCellIndices(mode, notebookContent, explicitCellIndex) {
 
 function summarizeExecution(result) {
   return {
-    msgId: result.msgId,
-    websocketSessionId: result.websocketSessionId,
-    executionCount: result.executionCount,
+    msg_id: result.msgId,
+    websocket_session_id: result.websocketSessionId,
+    execution_count: result.executionCount,
     status: result.reply?.status || 'unknown',
-    textOutput: result.textOutput,
+    text_output: result.textOutput,
     outputs: result.outputs
   };
 }
@@ -163,7 +163,7 @@ function extractTaskNameFromStrategy(strategyPath, cellSource) {
   return `策略测试_${finalTimestamp}`;
 }
 
-function findRecentNotebookWithError(outputRoot, notebookBaseName) {
+export function findRecentNotebook(outputRoot, notebookBaseName) {
   try {
     const files = fs.readdirSync(outputRoot)
       .filter(f => f.startsWith(`ricequant-notebook-result-${notebookBaseName}`) && f.endsWith('.json'))
@@ -179,11 +179,7 @@ function findRecentNotebookWithError(outputRoot, notebookBaseName) {
     const recentFile = files[0];
     const data = JSON.parse(fs.readFileSync(recentFile.path, 'utf8'));
     
-    const hasError = data.executions && data.executions.some(exec => 
-      exec.outputs && exec.outputs.some(output => output.output_type === 'error')
-    );
-    
-    if (!hasError) return null;
+    if (!data.notebookPath || !data.notebookUrl) return null;
     
     return {
       notebookPath: data.notebookPath,
@@ -222,7 +218,7 @@ export async function runNotebookTest(options = {}) {
       return result;
     } catch (error) {
       if (isSessionError(error) && attemptCount < maxAttempts) {
-        console.log(`Session error detected, retrying with fresh session (attempt ${attemptCount + 1}/${maxAttempts})`);
+        console.warn(`Session error detected, retrying with fresh session (attempt ${attemptCount + 1}/${maxAttempts})`);
         continue;
       }
       throw error;
@@ -230,37 +226,39 @@ export async function runNotebookTest(options = {}) {
   }
 }
 
+export function encodeNotebookPath(notebookPath) {
+  return String(notebookPath)
+    .split('/')
+    .filter(Boolean)
+    .map(segment => encodeURIComponent(segment))
+    .join('/');
+}
+
 async function executeNotebookTest(options = {}) {
   const client = new RiceQuantNotebookClient(options);
   const mode = options.mode === 'all' ? 'all' : 'partial';
   const appendCell = options.appendCell !== false;
   const cellSource = normalizeCellSource(options.cellSource);
-  const timeoutMs = Number(options.timeoutMs || 30000);
-  
-  let createNew = options.createNew !== false && options['create-new'] !== false;
-  let reuseNotebook = false;
+  const timeoutMs = Number(options.timeoutMs || 600000);
   
   const strategyBaseName = extractTaskNameFromStrategy(options.strategy, cellSource);
   const notebookBaseName = options.notebookBaseName || strategyBaseName || 'strategy_run';
   
-  if (createNew) {
-    const recentNotebook = findRecentNotebookWithError(client.outputRoot, notebookBaseName);
-    if (recentNotebook) {
-      console.log(`Found recent notebook with error: ${recentNotebook.notebookPath}`);
-      console.log(`Reusing notebook: ${recentNotebook.notebookUrl}`);
-      reuseNotebook = true;
-      createNew = false;
-      client.notebookPath = recentNotebook.notebookPath;
-      client.directNotebookUrl = recentNotebook.notebookUrl;
-    }
-  }
+  const explicitNotebookId = options.notebookId || options['notebook-id'];
+  const explicitCreateNew = options.createNew === true || options['create-new'] === true;
 
   let newNotebookPath = null;
   let newNotebookCreated = false;
+  let reuseNotebook = false;
 
-  if (createNew) {
+  if (explicitNotebookId) {
+    client.notebookPath = explicitNotebookId;
+    const encoded = encodeNotebookPath(explicitNotebookId);
+    client.directNotebookUrl = `${client.origin}${client.baseUrl}notebooks/${encoded}`;
+    console.warn(`Using specified notebook: ${explicitNotebookId}`);
+  } else if (explicitCreateNew) {
     newNotebookPath = client.generateUniqueNotebookName(notebookBaseName);
-    console.log(`Creating new notebook: ${newNotebookPath}`);
+    console.warn(`Creating new notebook: ${newNotebookPath}`);
     
     try {
       const createResult = await client.createNotebook({
@@ -268,13 +266,40 @@ async function executeNotebookTest(options = {}) {
         kernelName: options.kernelName || 'python3'
       });
       newNotebookCreated = true;
-      console.log(`New notebook created: ${createResult.notebookUrl}`);
+      console.warn(`New notebook created: ${createResult.notebookUrl}`);
       
       client.notebookPath = newNotebookPath;
       client.directNotebookUrl = createResult.notebookUrl;
     } catch (error) {
       console.error(`Failed to create new notebook: ${error.message}`);
-      console.log('Falling back to existing notebook...');
+      console.warn('Falling back to existing notebook...');
+    }
+  } else {
+    const recentNotebook = findRecentNotebook(client.outputRoot, notebookBaseName);
+    if (recentNotebook) {
+      console.warn(`Auto: found recent notebook: ${recentNotebook.notebookPath}`);
+      console.warn(`Reusing notebook: ${recentNotebook.notebookUrl}`);
+      reuseNotebook = true;
+      client.notebookPath = recentNotebook.notebookPath;
+      client.directNotebookUrl = recentNotebook.notebookUrl;
+    } else {
+      newNotebookPath = client.generateUniqueNotebookName(notebookBaseName);
+      console.warn(`Auto: no recent notebook found, creating new: ${newNotebookPath}`);
+      
+      try {
+        const createResult = await client.createNotebook({
+          notebookPath: newNotebookPath,
+          kernelName: options.kernelName || 'python3'
+        });
+        newNotebookCreated = true;
+        console.warn(`New notebook created: ${createResult.notebookUrl}`);
+        
+        client.notebookPath = newNotebookPath;
+        client.directNotebookUrl = createResult.notebookUrl;
+      } catch (error) {
+        console.error(`Failed to create new notebook: ${error.message}`);
+        console.warn('Falling back to existing notebook...');
+      }
     }
   }
 
@@ -330,7 +355,7 @@ async function executeNotebookTest(options = {}) {
     cell.execution_count = execution.executionCount;
     cell.outputs = execution.outputs;
     executions.push({
-      cellIndex,
+      cell_index: cellIndex,
       source: cell.source,
       ...summarizeExecution(execution)
     });
@@ -342,10 +367,10 @@ async function executeNotebookTest(options = {}) {
   let shutdownResult = null;
   if (options.autoShutdown !== false) {
     try {
-      console.log(`Shutting down session: ${session.id}`);
+      console.warn(`Shutting down session: ${session.id}`);
       shutdownResult = await client.deleteSession(session.id);
       if (shutdownResult.success) {
-        console.log(`Session ${session.id} shut down successfully`);
+        console.warn(`Session ${session.id} shut down successfully`);
       } else {
         console.warn(`Failed to shutdown session: ${shutdownResult.error}`);
       }

@@ -134,8 +134,8 @@ export async function runStrategyTest(options = {}) {
   const session = await ensureBigQuantSession({ sessionFile });
   const client = new BigQuantClient(session, { studioId, resourceSpecId });
 
-  console.log('[BigQuant] 策略: ' + taskName);
-  console.log('[BigQuant] 回测: ' + startDate + ' ~ ' + endDate + ', 资金: ' + capital);
+  console.warn('[BigQuant] 策略: ' + taskName);
+  console.warn('[BigQuant] 回测: ' + startDate + ' ~ ' + endDate + ', 资金: ' + capital);
 
   // 2. 激活 Studio
   await client.activateStudio();
@@ -146,14 +146,14 @@ export async function runStrategyTest(options = {}) {
   const taskId = await client.createTask(taskName, notebookJson, {
     startDate, endDate, capital, benchmark, frequency
   });
-  console.log('[BigQuant] Task ID: ' + taskId);
+  console.warn('[BigQuant] Task ID: ' + taskId);
 
   // 4. 触发执行
   const runId = await client.triggerTask(taskId);
-  console.log('[BigQuant] Run ID: ' + runId);
+  console.warn('[BigQuant] Run ID: ' + runId);
 
   // 5. 等待完成
-  console.log('[BigQuant] 等待执行...');
+  console.warn('[BigQuant] 等待执行...');
   const completion = await client.waitForCompletion(taskId, timeoutMs);
 
   // 6. 读取结果
@@ -188,10 +188,10 @@ export async function runStrategyTest(options = {}) {
   };
 
   const resultFile = client.writeArtifact('bigquant-result-' + taskName.replace(/[^a-zA-Z0-9\u4e00-\u9fa5_-]/g, '_'), resultPayload);
-  console.log('[BigQuant] 结果已保存: ' + resultFile);
+  console.warn('[BigQuant] 结果已保存: ' + resultFile);
 
   if (Object.keys(execution.metrics).length > 0) {
-    console.log('[BigQuant] 解析指标: ' + JSON.stringify(execution.metrics));
+    console.warn('[BigQuant] 解析指标: ' + JSON.stringify(execution.metrics));
   }
 
   return {

@@ -33,7 +33,7 @@ function stripWrappedQuotes(value) {
   return value.replace(/^"|"$/g, '');
 }
 
-function encodeNotebookPath(notebookPath) {
+export function encodeNotebookPath(notebookPath) {
   return String(notebookPath)
     .split('/')
     .filter(Boolean)

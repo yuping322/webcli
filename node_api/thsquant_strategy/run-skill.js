@@ -76,8 +76,10 @@ async function wait(args) {
   const maxWaitMs = (maxWait || 600) * 1000;
   const intervalMs = (pollInterval || 15) * 1000;
 
+  let lastProgress = -1;
   while (Date.now() - start < maxWaitMs) {
     const status = await client.pollBacktestStatus(backtestId);
+    const progress = status.progress || 0;
 
     if (status.status === 'SUCCESS') {
       return {
@@ -93,6 +95,11 @@ async function wait(args) {
         error: status.error || '回测失败',
         elapsed_seconds: (Date.now() - start) / 1000
       };
+    }
+
+    if (progress !== lastProgress) {
+      console.warn(`[${status.status || 'RUNNING'}] Progress: ${progress}%`);
+      lastProgress = progress;
     }
 
     await new Promise(r => setTimeout(r, intervalMs));

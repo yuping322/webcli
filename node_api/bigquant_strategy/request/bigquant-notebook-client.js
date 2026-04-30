@@ -141,13 +141,13 @@ export class BigQuantNotebookClient extends BigQuantAPIClient {
     }
 
     const taskId = createResult.data.id;
-    console.log('Created task:', taskId);
+    console.warn('Created task:', taskId);
 
     // Create a taskrun to trigger execution
     try {
       const taskrunResult = await this.createTaskRun(taskId);
       const taskrunId = taskrunResult.data?.id;
-      console.log('Created taskrun:', taskrunId);
+      console.warn('Created taskrun:', taskrunId);
 
       return {
         taskId,
@@ -156,7 +156,7 @@ export class BigQuantNotebookClient extends BigQuantAPIClient {
         taskrun: taskrunResult.data
       };
     } catch (e) {
-      console.log('Taskrun creation error:', e.message);
+      console.warn('Taskrun creation error:', e.message);
       return { taskId, task: createResult.data };
     }
   }
@@ -180,7 +180,7 @@ export class BigQuantNotebookClient extends BigQuantAPIClient {
   /**
    * Wait for task completion
    */
-  async waitForResult(taskId, timeoutMs = 300000) {
+  async waitForResult(taskId, timeoutMs = 600000) {
     const startTime = Date.now();
     const pollInterval = 10000;
 
@@ -188,7 +188,7 @@ export class BigQuantNotebookClient extends BigQuantAPIClient {
       const task = await this.getTask(taskId);
       const lastRun = task.data?.last_run;
 
-      console.log(`Task ${taskId}: last_run.state=${lastRun?.state || 'none'}`);
+      console.warn(`Task ${taskId}: last_run.state=${lastRun?.state || 'none'}`);
 
       if (lastRun?.state === 'success') {
         try {
@@ -213,7 +213,7 @@ export class BigQuantNotebookClient extends BigQuantAPIClient {
    * Run a complete backtest workflow
    */
   async runBacktest(strategyCode, config = {}) {
-    console.log('Creating backtest task...');
+    console.warn('Creating backtest task...');
     const { taskId, taskrunId } = await this.createAndRunBacktest({
       code: strategyCode,
       name: config.name || 'backtest',
@@ -230,7 +230,7 @@ export class BigQuantNotebookClient extends BigQuantAPIClient {
       config,
       timestamp: new Date().toISOString()
     });
-    console.log('Task info saved to:', outputPath);
+    console.warn('Task info saved to:', outputPath);
 
     return {
       taskId,

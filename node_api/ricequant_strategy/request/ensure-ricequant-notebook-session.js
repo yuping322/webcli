@@ -40,9 +40,9 @@ export async function ensureRiceQuantNotebookSession(options = {}) {
       const sessionData = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
 
       if (!isSessionExpired(sessionData) && sessionData.login?.loggedIn && hasValidCookies(sessionData)) {
-        console.log('✓ 使用现有 session（未过期）');
-        console.log(`  Session 文件: ${sessionFile}`);
-        console.log(`  Session 时间: ${sessionData.capturedAt}`);
+        console.warn('✓ 使用现有 session（未过期）');
+        console.warn(`  Session 文件: ${sessionFile}`);
+        console.warn(`  Session 时间: ${sessionData.capturedAt}`);
 
         const client = new RiceQuantNotebookClient({
           sessionFile,
@@ -60,7 +60,7 @@ export async function ensureRiceQuantNotebookSession(options = {}) {
           );
 
           if (hasValidXsrf && hasValidSession) {
-            console.log('✓ Session 验证成功（cookies有效）');
+            console.warn('✓ Session 验证成功（cookies有效）');
             return {
               sessionFile,
               refreshed: false,
@@ -70,24 +70,24 @@ export async function ensureRiceQuantNotebookSession(options = {}) {
             throw new Error('缺少必要的认证 cookies');
           }
         } catch (verifyError) {
-          console.log(`✗ Session 验证失败: ${verifyError.message}`);
-          console.log('  需要重新登录...');
+          console.warn(`✗ Session 验证失败: ${verifyError.message}`);
+          console.warn('  需要重新登录...');
         }
       } else {
         if (isSessionExpired(sessionData)) {
-          console.log('✗ Session 已过期（超过7天）');
+          console.warn('✗ Session 已过期（超过7天）');
         } else if (!sessionData.login?.loggedIn) {
-          console.log('✗ Session 未登录');
+          console.warn('✗ Session 未登录');
         } else if (!hasValidCookies(sessionData)) {
-          console.log('✗ Session cookies 无效');
+          console.warn('✗ Session cookies 无效');
         }
       }
     } catch (error) {
-      console.log(`✗ 读取 session 失败: ${error.message}`);
+      console.warn(`✗ 读取 session 失败: ${error.message}`);
     }
   }
 
-  console.log('开始获取新 session...');
+  console.warn('开始获取新 session...');
   const auth = await ensureAuth('ricequant', {
     forceRefresh: true,
     method: 'all'

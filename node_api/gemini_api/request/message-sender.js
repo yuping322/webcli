@@ -1,5 +1,5 @@
 import { GeminiClient } from './gemini-client.js';
-import { writeFileSync, existsSync, mkdirSync, appendFileSync } from 'fs';
+import { existsSync, mkdirSync, appendFileSync } from 'fs';
 import { PATHS } from '../paths.js';
 
 /**

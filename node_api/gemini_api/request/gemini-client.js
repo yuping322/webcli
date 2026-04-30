@@ -7,15 +7,11 @@ import { SecureHttpClient } from '../../common/http-security.js';
  */
 export class GeminiClient {
   constructor(options = {}) {
-    this.sessionManager = null;
     this.cookies = options.cookies || null;
+    this.cookieHeader = '';
     this.baseUrl = 'https://gemini.google.com';
     this.apiUrl = 'https://gemini.google.com/api';
     this.model = options.model || process.env.DEFAULT_MODEL || 'gemini-pro';
-    
-    if (!this.cookies) {
-      this.sessionManager = new SessionManager();
-    }
     
     // Initialize secure HTTP client
     this.secureClient = new SecureHttpClient({
@@ -29,41 +25,17 @@ export class GeminiClient {
   }
 
   /**
-   * 获取 Cookies
-   */
-  getCookies() {
-    if (this.cookies) {
-      if (typeof this.cookies === 'string') return this.cookies;
-      return this.cookies.map(c => `${c.name}=${c.value}`).join('; ');
-    }
-    return this.sessionManager?.getCookies() || '';
-  }
-
-  /**
-   * 设置 Cookies（用于外部注入）
-   */
-  setCookies(cookies) {
-    this.cookies = cookies;
-    this.sessionManager = null;
-  }
-
-  /**
    * 确保已登录
    */
-  async ensureAuthenticated() {
-    if (!this.cookies && this.sessionManager) {
-      await this.sessionManager.ensureValidSession();
-    }
-  }
-    });
-  }
-
   async ensureAuthenticated() {
     const auth = await ensureAuth('gemini');
     this.cookies = auth.cookies;
     this.cookieHeader = auth.cookieHeader;
   }
 
+  /**
+   * 获取 Cookies
+   */
   getCookies() {
     return this.cookieHeader || '';
   }
@@ -144,7 +116,7 @@ export class GeminiClient {
 
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
+    const cookies = this.getCookies();
 
     try {
       const response = await this.secureClient.request(
@@ -181,7 +153,7 @@ export class GeminiClient {
   async getConversation(conversationId) {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
+    const cookies = this.getCookies();
 
     try {
       const response = await this.secureClient.request(
@@ -212,7 +184,7 @@ export class GeminiClient {
   async deleteConversation(conversationId) {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
+    const cookies = this.getCookies();
 
     try {
       await this.secureClient.request(
@@ -264,7 +236,7 @@ export class GeminiClient {
   async getAccountInfo() {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
+    const cookies = this.getCookies();
 
     try {
       const response = await this.secureClient.request(

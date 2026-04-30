@@ -22,7 +22,7 @@ export async function runStrategyWorkflow(options = {}) {
   const code = fs.readFileSync(codeFilePath, 'utf8');
 
   // 1. 确保会话
-  console.log('Ensuring RiceQuant session...');
+  console.warn('Ensuring RiceQuant session...');
   const credentials = {
     username: process.env.RICEQUANT_USERNAME,
     password: process.env.RICEQUANT_PASSWORD
@@ -32,17 +32,17 @@ export async function runStrategyWorkflow(options = {}) {
   const client = new RiceQuantClient(options);
 
   // 2. 获取策略上下文
-  console.log(`Fetching context for strategy ${strategyId}...`);
+  console.warn(`Fetching context for strategy ${strategyId}...`);
   const context = await client.getStrategyContext(strategyId);
-  console.log(`Target strategy: ${context.name || strategyId}`);
+  console.warn(`Target strategy: ${context.name || strategyId}`);
 
   // 3. 同步代码
-  console.log('Syncing local code to RiceQuant...');
+  console.warn('Syncing local code to RiceQuant...');
   await client.saveStrategy(strategyId, context.name || 'Strategy', code, context);
-  console.log('Code synced successfully');
+  console.warn('Code synced successfully');
 
   // 4. 运行回测
-  console.log(`Starting backtest from ${startTime} to ${endTime}...`);
+  console.warn(`Starting backtest from ${startTime} to ${endTime}...`);
   const backtestResult = await client.runBacktest(strategyId, code, {
     startTime,
     endTime,
@@ -52,10 +52,10 @@ export async function runStrategyWorkflow(options = {}) {
   }, context);
 
   const backtestId = backtestResult.backtestId || backtestResult.id;
-  console.log(`Backtest started! ID: ${backtestId}`);
+  console.warn(`Backtest started! ID: ${backtestId}`);
 
   // 5. 轮询等待回测完成
-  console.log('Waiting for backtest to complete...');
+  console.warn('Waiting for backtest to complete...');
   let isComplete = false;
   let attempts = 0;
   const maxAttempts = 60; // 最多等待5分钟
@@ -77,7 +77,7 @@ export async function runStrategyWorkflow(options = {}) {
       
       if (status === 'finished' || status === 'completed' || status === 'success') {
         isComplete = true;
-        console.log('\nBacktest completed!');
+        console.warn('\nBacktest completed!');
       } else if (status === 'failed' || status === 'error') {
         throw new Error(`Backtest failed: ${result.message || JSON.stringify(result)}`);
       }
@@ -96,12 +96,12 @@ export async function runStrategyWorkflow(options = {}) {
   }
 
   // 6. 获取完整报告
-  console.log('Fetching detailed report...');
+  console.warn('Fetching detailed report...');
   const fullReport = await client.getFullReport(backtestId, context);
 
   // 7. 保存结果
   const resultPath = client.writeArtifact(`backtest-full-${backtestId}`, fullReport);
-  console.log(`Detailed report saved to: ${resultPath}`);
+  console.warn(`Detailed report saved to: ${resultPath}`);
 
   return {
     backtestId,

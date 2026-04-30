@@ -72,7 +72,7 @@ async function runStrategyTask(workerId, file, options) {
       cellSource: finalCode,
       notebookBaseName,
       notebookUrl: process.env.JOINQUANT_NOTEBOOK_URL,
-      createNew: true, // 初始时创建，后续 test-joinquant-notebook 会尝试复用错误或现有的
+      // 三态: 不传 createNew 且不传 notebookId → 自动模式，复用或新建
       autoShutdown: false, // 保持 kernel 活跃以复用
       timeoutMs: options.timeoutMs || 300000,
       headed: options.headed,

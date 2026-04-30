@@ -10,7 +10,9 @@ export async function runStrategyWorkflow(options = {}) {
     startTime,
     endTime,
     baseCapital,
-    frequency = 'day'
+    frequency = 'day',
+    maxWait = 600,
+    pollInterval = 5
   } = options;
 
   if (!algorithmId) throw new Error('Missing algorithmId');
@@ -46,30 +48,37 @@ export async function runStrategyWorkflow(options = {}) {
 
 // 5. Poll for results
   console.log('Waiting for backtest to complete...');
-  let status = 'running';
+  const startMs = Date.now();
+  const maxWaitMs = maxWait * 1000;
+  const pollMs = pollInterval * 1000;
   
-  while (status === 'running' || status === 'waiting') {
-    await new Promise(resolve => setTimeout(resolve, 5000));
+  while (Date.now() - startMs < maxWaitMs) {
+    await new Promise(resolve => setTimeout(resolve, pollMs));
+
     const result = await client.getBacktestResult(backtestId, context);
+    const state = result.data?.state;
+    process.stdout.write(`[State: ${state}]`);
 
-    const bt = result.data?.result?.backtest || result.data?.backtest || {};
-    const summary = result.data?.result?.summary || {};
-    const rawStatus = bt.status;
-    process.stdout.write(`[Status: ${rawStatus}, Progress: ${bt.progress || 0}%]`);
-
-    if (result.status === 'error' || result.data?.status === 'error' || bt.status === 'error') {
-        const errorMsg = result.message || result.data?.message || result.error || 'Unknown backtest error';
-        throw new Error(`Backtest failed: ${errorMsg}`);
+    // Check stats API to determine completion
+    try {
+      const stats = await client.getBacktestStats(backtestId, context);
+      const statsData = stats?.data;
+      if (statsData && typeof statsData === 'object') {
+        const keys = Object.keys(statsData);
+        if (keys.length > 0 && (keys.includes('report_done_seconds') || keys.includes('annual_return') || keys.includes('total_return'))) {
+          console.log('\nBacktest completed!');
+          const fullReport = await client.getFullReport(backtestId, context);
+          const resultPath = client.writeArtifact(`backtest-full-${backtestId}`, fullReport);
+          console.log(`Detailed report saved to: ${resultPath}`);
+          return { backtestId, resultPath, summary: fullReport.summary };
+        }
+      }
+    } catch (e) {
+      // Stats not ready yet
     }
-
-    const isFinished = bt.finished_time || bt.status === 'finished' || bt.status === 'succeeded' || bt.status === 'completed';
-    if (isFinished) {
-        status = 'finished';
-    }
-
-    process.stdout.write('.');
   }
-  console.log('\nBacktest completed!');
+
+  throw new Error('Timeout waiting for backtest');
 
   // 6. Fetch Full Report
   console.log('Fetching detailed report (trades, positions, logs)...');

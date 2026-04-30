@@ -89,10 +89,7 @@ console.log('');
 // ============================================
 console.log('📝 步骤 2: 测试 SessionManager.loadSession()');
 
-const { SessionManager } = await import('./browser/session-manager.js');
-const sessionManager = new SessionManager();
-
-const loadedSession = sessionManager.loadSession();
+const loadedSession = JSON.parse(readFileSync(PATHS.sessionFile, 'utf-8'));
 console.log('✅ Session 加载成功');
 console.log(`   捕获时间: ${loadedSession.capturedAt}`);
 console.log(`   Cookies 数量: ${loadedSession.cookies.length}`);
@@ -101,9 +98,9 @@ console.log('');
 // ============================================
 // 3. 测试：获取 cookies 字符串
 // ============================================
-console.log('📝 步骤 3: 测试 SessionManager.getCookies()');
+console.log('📝 步骤 3: 测试 Cookie 字符串构建');
 
-const cookieString = sessionManager.getCookies();
+const cookieString = loadedSession.cookies.map(c => `${c.name}=${c.value}`).join('; ');
 console.log('✅ Cookie 字符串生成成功');
 console.log(`   长度: ${cookieString.length} 字符`);
 console.log(`   预览: ${cookieString.substring(0, 100)}...`);
@@ -112,9 +109,9 @@ console.log('');
 // ============================================
 // 4. 测试：获取特定 cookie
 // ============================================
-console.log('📝 步骤 4: 测试 SessionManager.getCookie()');
+console.log('📝 步骤 4: 测试获取特定 cookie');
 
-const sessionToken = sessionManager.getCookie('__Secure-next-auth.session-token');
+const sessionToken = loadedSession.cookies.find(c => c.name === '__Secure-next-auth.session-token')?.value;
 console.log('✅ 获取特定 cookie 成功');
 console.log(`   Session Token: ${sessionToken}`);
 console.log('');
@@ -122,14 +119,20 @@ console.log('');
 // ============================================
 // 5. 测试：获取认证 cookies
 // ============================================
-console.log('📝 步骤 5: 测试 SessionManager.getAuthCookies()');
+console.log('📝 步骤 5: 测试认证 cookies 提取');
 
-const authCookies = sessionManager.getAuthCookies();
+const authCookieNames = ['__Secure-next-auth.session-token', '__Secure-next-auth.callback-url', '_cfuvid', 'cf_clearance'];
+const authCookies = {};
+for (const name of authCookieNames) {
+  const cookie = loadedSession.cookies.find(c => c.name === name);
+  const key = name.replace(/[-.]/g, '').replace('__Secure', '').replace('__Host', '').replace('nextauth', '').replace('callbackurl', 'callbackUrl');
+  authCookies[key] = cookie ? cookie.value : null;
+}
 console.log('✅ 认证 cookies 获取成功');
 console.log(`   Session Token: ${authCookies.sessionToken ? '✓' : '✗'}`);
 console.log(`   Callback URL: ${authCookies.callbackUrl ? '✓' : '✗'}`);
 console.log(`   CF UVID: ${authCookies.cfuvid ? '✓' : '✗'}`);
-console.log(`   CF Clearance: ${authCookies.cfClearance ? '✓' : '✗'}`);
+console.log(`   CF Clearance: ${authCookies.cfclearance ? '✓' : '✗'}`);
 console.log('');
 
 // ============================================
@@ -187,7 +190,7 @@ console.log('📝 步骤 8: 测试构建 HTTP headers');
 const headers = {
   'Content-Type': 'application/json',
   'Cookie': cookieString,
-  'User-Agent': sessionManager.getUserAgent(),
+  'User-Agent': loadedSession.userAgent,
   'Accept': 'text/event-stream',
   'Origin': client.baseUrl,
   'Referer': `${client.baseUrl}/`

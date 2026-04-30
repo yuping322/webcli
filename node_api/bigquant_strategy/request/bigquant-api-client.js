@@ -244,11 +244,11 @@ export class BigQuantAPIClient {
     }
 
     const taskId = createResult.data.id;
-    console.log('Created task:', taskId);
+    console.warn('Created task:', taskId);
 
     // Run the task
     const runResult = await this.runTask(taskId);
-    console.log('Task started');
+    console.warn('Task started');
 
     return {
       taskId,
@@ -269,7 +269,7 @@ export class BigQuantAPIClient {
       const task = await this.getTask(taskId);
       const status = task.data?.status;
 
-      console.log(`Task ${taskId}: ${status}`);
+      console.warn(`Task ${taskId}: ${status}`);
 
       if (status === 'completed' || status === 'success') {
         return await this.getTaskResult(taskId);

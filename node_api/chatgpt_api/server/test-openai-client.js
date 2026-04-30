@@ -80,7 +80,7 @@ async function testWithFetch() {
     });
 
     console.log('   ✅ 流式响应:');
-    console.log('      ', end='');
+    process.stdout.write('      ');
     
     const reader = streamRes.body.getReader();
     const decoder = new TextDecoder();
@@ -157,7 +157,7 @@ async function testWithOpenAISDK() {
       stream: true
     });
 
-    console.log('   ✅ 流式响应: ', end='');
+    process.stdout.write('   ✅ 流式响应: ');
     for await (const chunk of stream) {
       const content = chunk.choices[0]?.delta?.content || '';
       process.stdout.write(content);

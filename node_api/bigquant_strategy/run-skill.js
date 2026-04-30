@@ -118,6 +118,9 @@ async function waitBacktest(args) {
   const maxWait = Number(args.maxWait) || 600;
   const pollInterval = Number(args.pollInterval) || 15;
   const start = Date.now();
+  let lastState = '';
+
+  console.warn(`Waiting for backtest ${backtestId}...`);
 
   while (Date.now() - start < maxWait * 1000) {
     const task = await client.getTask(backtestId);
@@ -136,6 +139,11 @@ async function waitBacktest(args) {
         backtest_id: backtestId,
         elapsed_seconds: (Date.now() - start) / 1000
       };
+    }
+
+    if (state !== lastState) {
+      console.warn(`[${state || 'running'}] Waiting... (${Math.round((Date.now() - start) / 1000)}s)`);
+      lastState = state;
     }
 
     await client.sleep(pollInterval * 1000);
@@ -268,7 +276,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
 
   if (args.help) {
-    console.log(`
+    console.warn(`
 用法: node run-skill.js <子命令> [选项]
 
 子命令:

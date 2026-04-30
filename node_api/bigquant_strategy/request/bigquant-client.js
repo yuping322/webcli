@@ -122,7 +122,7 @@ export class BigQuantClient {
     const usable = specs.filter(s => s.usable);
     if (usable.length > 0) {
       const spec = usable[0];
-      console.log(`[Resource] 使用资源: ${spec.name} (${spec.id})`);
+      console.warn(`[Resource] 使用资源: ${spec.name} (${spec.id})`);
       this._resourceSpecId = spec.id;
       return spec.id;
     }
@@ -131,7 +131,7 @@ export class BigQuantClient {
     const userSpec = await this.request('GET', '/bigapis/aistudio/v1/userresourcespecs');
     const specId = userSpec.data?.id;
     if (specId) {
-      console.log(`[Resource] 使用用户默认资源: ${userSpec.data?.name} (${specId})`);
+      console.warn(`[Resource] 使用用户默认资源: ${userSpec.data?.name} (${specId})`);
       this._resourceSpecId = specId;
       return specId;
     }
@@ -147,10 +147,10 @@ export class BigQuantClient {
         aistudio_version: 300
       });
       const status = result?.data?.status;
-      console.log(`[Studio] 状态: ${status}`);
+      console.warn(`[Studio] 状态: ${status}`);
       return status;
     } catch (e) {
-      console.log('[Studio] 激活失败（可能已激活）:', e.message.slice(0, 80));
+      console.warn('[Studio] 激活失败（可能已激活）:', e.message.slice(0, 80));
     }
   }
 
@@ -260,16 +260,16 @@ export class BigQuantClient {
       process.stdout.write(`\r    [${attempts}] 状态: ${state || 'unknown'}...`);
 
       if (state === 'completed' || state === 'success') {
-        console.log('\n    ✓ 执行成功!');
+        console.warn('\n    ✓ 执行成功!');
         return { success: true, state };
       }
       if (state === 'failed' || state === 'error') {
-        console.log(`\n    ✗ 执行失败: ${state}`);
+        console.warn(`\n    ✗ 执行失败: ${state}`);
         return { success: false, state };
       }
     }
 
-    console.log('\n    ⚠ 超时');
+    console.warn('\n    ⚠ 超时');
     return { success: false, state: 'timeout' };
   }
 

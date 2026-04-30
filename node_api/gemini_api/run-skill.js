@@ -51,22 +51,10 @@ Google Gemini API Skill - 程序化提交问题到 Gemini
   --validate           验证 session 是否有效
   --list               列出最近的对话
   --list-all           列出所有对话（分页）
-  --search <query>     搜索对话
   --show <id>          显示特定对话的详细内容
   --delete <id>        删除特定对话
   --models             列出可用模型 (Gemini Pro, Gemini Pro Vision)
   --account            显示账户信息
-  
-  # 多账号管理
-  --add-account [name]    添加新账号
-  --list-accounts         列出所有账号
-  --remove-account <id>   删除账号
-  --enable-account <id>   启用账号
-  --disable-account <id>  禁用账号
-  --set-weight <id> <weight>  设置账号权重
-  --set-strategy <strategy>   设置负载均衡策略
-  --validate-accounts     验证所有账号
-  --account-stats         显示账号统计
   
   --help               显示此帮助信息
 
@@ -92,9 +80,6 @@ Google Gemini API Skill - 程序化提交问题到 Gemini
   # 列出对话
   node run-skill.js --list
   node run-skill.js --list-all
-
-  # 搜索对话
-  node run-skill.js --search "JavaScript"
 
   # 查看对话详情
   node run-skill.js --show conv-abc123
@@ -186,26 +171,10 @@ async function main() {
       return;
     }
 
-    // Search conversations
+    // Search conversations (Gemini API doesn't support search, show list instead)
     if (args.search) {
-      const { GeminiClient } = await import('./request/gemini-client.js');
-      const client = new GeminiClient();
-      
-      console.log(`🔍 搜索对话: "${args.search}"...`);
-      const results = await client.searchConversations(args.search);
-      
-      console.log('');
-      console.log(`找到 ${results.length} 个匹配的对话:`);
-      console.log('');
-      
-      results.forEach((conv, i) => {
-        const date = new Date(conv.create_time * 1000).toLocaleString('zh-CN');
-        console.log(`${i + 1}. ${conv.title || 'Untitled'}`);
-        console.log(`   ID: ${conv.id}`);
-        console.log(`   创建: ${date}`);
-        console.log('');
-      });
-      
+      console.log('⚠️  Gemini API 暂不支持搜索对话');
+      console.log('💡 使用 --list 查看所有对话');
       return;
     }
 
@@ -308,132 +277,9 @@ async function main() {
       return;
     }
 
-    // ============================================
-    // 多账号管理
-    // ============================================
-
-    // Add account
-    if (args['add-account'] !== undefined) {
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      const name = typeof args['add-account'] === 'string' ? args['add-account'] : undefined;
-      
-      await manager.addAccount({
-        name,
-        headless: !args.headed
-      });
-      
-      return;
-    }
-
-    // List accounts
-    if (args['list-accounts']) {
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      manager.listAccounts();
-      return;
-    }
-
-    // Remove account
-    if (args['remove-account']) {
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      manager.removeAccount(args['remove-account']);
-      return;
-    }
-
-    // Enable account
-    if (args['enable-account']) {
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      manager.setAccountEnabled(args['enable-account'], true);
-      return;
-    }
-
-    // Disable account
-    if (args['disable-account']) {
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      manager.setAccountEnabled(args['disable-account'], false);
-      return;
-    }
-
-    // Set weight
-    if (args['set-weight']) {
-      const accountId = args['set-weight'];
-      const weight = parseInt(process.argv[process.argv.indexOf('--set-weight') + 2]);
-      
-      if (!weight || weight < 1) {
-        console.error('❌ 权重必须是大于 0 的整数');
-        process.exit(1);
-      }
-      
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      manager.setAccountWeight(accountId, weight);
-      return;
-    }
-
-    // Set strategy
-    if (args['set-strategy']) {
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      manager.setStrategy(args['set-strategy']);
-      return;
-    }
-
-    // Validate accounts
-    if (args['validate-accounts']) {
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      await manager.validateAllAccounts();
-      return;
-    }
-
-    // Account stats
-    if (args['account-stats']) {
-      const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-      
-      const stats = manager.getStats();
-      
-      console.log('');
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log('账号统计');
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log(`总账号数: ${stats.total}`);
-      console.log(`启用账号: ${stats.enabled}`);
-      console.log(`有效账号: ${stats.active}`);
-      console.log(`失效账号: ${stats.expired}`);
-      console.log(`总请求数: ${stats.totalRequests}`);
-      console.log(`负载均衡策略: ${stats.strategy}`);
-      console.log('');
-      
-      console.log('账号详情:');
-      stats.accounts.forEach((acc, i) => {
-        const status = acc.enabled ? 
-          (acc.status === 'active' ? '✅' : '❌') : '⏸️';
-        console.log(`  ${i + 1}. ${status} ${acc.name}`);
-        console.log(`     请求数: ${acc.requestCount}`);
-        console.log(`     权重: ${acc.weight}`);
-        console.log(`     最后使用: ${acc.lastUsed}`);
-      });
-      console.log('');
-      
-      return;
-    }
-
     // Send message
     const options = {
-      model: args.model || process.env.DEFAULT_MODEL || 'gpt-4',
+      model: args.model || process.env.DEFAULT_MODEL || 'gemini-pro',
       conversationId: args.conversation || null
     };
 

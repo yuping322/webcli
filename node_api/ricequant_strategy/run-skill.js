@@ -31,57 +31,57 @@ async function runBacktest(args) {
 
   const strategyCode = fs.readFileSync(code, 'utf8');
 
-  console.log('='.repeat(60));
-  console.log('RiceQuant Backtest Runner');
-  console.log('='.repeat(60));
-  console.log('Strategy ID:', id);
-  console.log('Strategy File:', code);
-  console.log('Start Date:', start || '2021-01-01');
-  console.log('End Date:', end || '2025-03-28');
-  console.log('Initial Capital:', capital || '100000');
-  console.log('Frequency:', freq || 'day');
-  console.log('Benchmark:', benchmark || '000300.XSHG');
-  console.log('='.repeat(60) + '\n');
+  console.warn('='.repeat(60));
+  console.warn('RiceQuant Backtest Runner');
+  console.warn('='.repeat(60));
+  console.warn('Strategy ID:', id);
+  console.warn('Strategy File:', code);
+  console.warn('Start Date:', start || '2021-01-01');
+  console.warn('End Date:', end || '2025-03-28');
+  console.warn('Initial Capital:', capital || '100000');
+  console.warn('Frequency:', freq || 'day');
+  console.warn('Benchmark:', benchmark || '000300.XSHG');
+  console.warn('='.repeat(60) + '\n');
 
   try {
-    console.log('1. Verifying session...');
+    console.warn('1. Verifying session...');
     const { cookies } = await ensureSession();
-    console.log('   Session OK (' + cookies.length + ' cookies)');
+    console.warn('   Session OK (' + cookies.length + ' cookies)');
 
     const client = new RiceQuantClient({ cookies });
 
-    console.log('\n2. Checking login status...');
+    console.warn('\n2. Checking login status...');
     const loginStatus = await client.checkLogin();
 
     if (loginStatus.code !== 0) {
       exitError('Error: Session invalid after verification');
       return;
     }
-    console.log('   Logged in as:', loginStatus.fullname || loginStatus.phone);
+    console.warn('   Logged in as:', loginStatus.fullname || loginStatus.phone);
 
-    console.log('\n3. Getting strategy context...');
+    console.warn('\n3. Getting strategy context...');
     const context = await client.getStrategyContext(id);
-    console.log('   Strategy name:', context.name || 'N/A');
-    console.log('   Workspace ID:', context.workspaceId);
+    console.warn('   Strategy name:', context.name || 'N/A');
+    console.warn('   Workspace ID:', context.workspaceId);
 
-    console.log('\n4. Saving strategy code...');
+    console.warn('\n4. Saving strategy code...');
     const saveResult = await client.saveStrategy(id, context.name || 'Strategy', strategyCode, context);
-    console.log('   Save result:', saveResult?.message || JSON.stringify(saveResult).substring(0, 100) || 'OK');
+    console.warn('   Save result:', saveResult?.message || JSON.stringify(saveResult).substring(0, 100) || 'OK');
 
     if (args.waitIfFull) {
       const maxRunning = parseInt(args.maxRunning || '3', 10);
-      console.log(`\n5. Checking capacity (Max: ${maxRunning})...`);
+      console.warn(`\n5. Checking capacity (Max: ${maxRunning})...`);
       let runningCount = await client.getRunningBacktestCount();
 
       while (runningCount >= maxRunning) {
-        process.stdout.write(`   Capacity full (${runningCount}/${maxRunning}). Waiting 10s...\r`);
+        process.stderr.write(`   Capacity full (${runningCount}/${maxRunning}). Waiting 10s...\r`);
         await new Promise(resolve => setTimeout(resolve, 10000));
         runningCount = await client.getRunningBacktestCount();
       }
-      console.log(`   Capacity available (${runningCount}/${maxRunning}). Proceeding.`);
+      console.warn(`   Capacity available (${runningCount}/${maxRunning}). Proceeding.`);
     }
 
-    console.log('\n6. Starting backtest...');
+    console.warn('\n6. Starting backtest...');
     const backtestResult = await client.runBacktest(id, strategyCode, {
       startTime: start || '2021-01-01',
       endTime: end || '2025-03-28',
@@ -90,7 +90,7 @@ async function runBacktest(args) {
       benchmark: benchmark || '000300.XSHG'
     }, context);
 
-    console.log('   Backtest result:', JSON.stringify(backtestResult).substring(0, 200));
+    console.warn('   Backtest result:', JSON.stringify(backtestResult).substring(0, 200));
 
     let backtestId = backtestResult.backtestId || backtestResult._id || backtestResult.id;
     if (typeof backtestId === 'string') {
@@ -98,15 +98,15 @@ async function runBacktest(args) {
     }
 
     if (backtestId) {
-      console.log(`\n   ✓ Backtest started! ID: ${backtestId}`);
+      console.warn(`\n   ✓ Backtest started! ID: ${backtestId}`);
 
       if (noWait) {
-        console.log('   --no-wait specified, skipping result polling.');
+        console.warn('   --no-wait specified, skipping result polling.');
         outputJSON({ status: 'submitted', backtest_id: backtestId });
         return;
       }
 
-      console.log('\n7. Waiting for backtest to complete...');
+      console.warn('\n7. Waiting for backtest to complete...');
       let attempts = 0;
       let result = null;
 
@@ -118,40 +118,40 @@ async function runBacktest(args) {
           result = await client.getBacktestResult(backtestId);
 
           if (!result) {
-            process.stdout.write(`   [${attempts}/60] Waiting for result...\r`);
+            process.stderr.write(`   [${attempts}/60] Waiting for result...\r`);
             continue;
           }
 
-          if (result.status === 'finished' || result.progress === 100) {
+          if (result.status === 'finished' || result.status === 'normal_exit' || result.status === 'completed' || result.progress === 100) {
             console.log('\n   ✓ Backtest completed!');
             break;
           }
 
           if (result.status === 'error_exit' || result.status === 'failed') {
-            console.log('\n   ✗ Backtest failed:', result.exception || result.message || 'Unknown error');
+            console.warn('\n   ✗ Backtest failed:', result.exception || result.message || 'Unknown error');
             break;
           }
 
           const progress = result.progress || 0;
-          process.stdout.write(`   [${attempts}/60] Progress: ${progress}%\r`);
+          process.stderr.write(`   [${attempts}/60] Progress: ${progress}%\r`);
         } catch (e) {
           if (e.message && (e.message.includes('network') || e.message.includes('ECONN') || e.message.includes('timeout'))) {
-            process.stdout.write(`   [${attempts}/60] Network error, retrying...\r`);
+            process.stderr.write(`   [${attempts}/60] Network error, retrying...\r`);
           } else {
-            console.log('\n   ✗ Error:', e.message);
+            console.warn('\n   ✗ Error:', e.message);
           }
         }
       }
 
       if (result) {
-        console.log('\n8. Generating full report...');
+        console.warn('\n8. Generating full report...');
         const report = await client.getFullReport(backtestId);
         const reportPath = client.writeArtifact(`ricequant-backtest-${backtestId}`, report);
-        console.log('   Report saved:', reportPath);
+        console.warn('   Report saved:', reportPath);
 
-        console.log('\n' + '='.repeat(60));
-        console.log('Backtest Summary');
-        console.log('='.repeat(60));
+        console.warn('\n' + '='.repeat(60));
+        console.warn('Backtest Summary');
+        console.warn('='.repeat(60));
 
         const summary = result.summary || {};
         const risk = result.risk || {};
@@ -171,8 +171,8 @@ async function runBacktest(args) {
         return;
       }
     } else {
-      console.log('\n   ✗ Failed to start backtest');
-      console.log('   Response:', JSON.stringify(backtestResult));
+      console.warn('\n   ✗ Failed to start backtest');
+      console.warn('   Response:', JSON.stringify(backtestResult));
       exitError('Failed to start backtest');
       return;
     }
@@ -197,7 +197,7 @@ async function wait(args) {
     const { cookies } = await ensureSession();
     const client = new RiceQuantClient({ cookies });
 
-    console.log(`Waiting for backtest ${backtestId}...`);
+    console.warn(`Waiting for backtest ${backtestId}...`);
 
     while (attempts < maxAttempts) {
       await new Promise(r => setTimeout(r, (pollInterval || 15) * 1000));
@@ -207,11 +207,11 @@ async function wait(args) {
         const result = await client.getBacktestResult(backtestId);
 
         if (!result) {
-          process.stdout.write(`   [${attempts}/${maxAttempts}] Waiting...\r`);
+          process.stderr.write(`   [${attempts}/${maxAttempts}] Waiting...\r`);
           continue;
         }
 
-        if (result.status === 'finished' || result.progress === 100) {
+        if (result.status === 'finished' || result.status === 'normal_exit' || result.status === 'completed' || result.progress === 100) {
           outputJSON({
             status: 'finished',
             backtest_id: backtestId,
@@ -226,10 +226,10 @@ async function wait(args) {
         }
 
         const progress = result.progress || 0;
-        process.stdout.write(`   [${attempts}/${maxAttempts}] Progress: ${progress}%\r`);
+        process.stderr.write(`   [${attempts}/${maxAttempts}] Progress: ${progress}%\r`);
       } catch (e) {
         if (e.message && (e.message.includes('network') || e.message.includes('ECONN') || e.message.includes('timeout'))) {
-          process.stdout.write(`   [${attempts}/${maxAttempts}] Network error, retrying...\r`);
+          process.stderr.write(`   [${attempts}/${maxAttempts}] Network error, retrying...\r`);
         } else {
           exitError(e.message);
           return;
@@ -256,7 +256,7 @@ async function fetch(args) {
     const { cookies } = await ensureSession();
     const client = new RiceQuantClient({ cookies });
 
-    console.log(`Fetching backtest result ${backtestId}...`);
+    console.warn(`Fetching backtest result ${backtestId}...`);
 
     const result = await client.getBacktestResult(backtestId);
     const summary = result?.summary || {};
@@ -283,7 +283,7 @@ async function listStrategies(args) {
     const { cookies } = await ensureSession();
     const client = new RiceQuantClient({ cookies });
 
-    console.log('Fetching strategies...');
+    console.warn('Fetching strategies...');
 
     const strategies = await client.listStrategies();
 
@@ -313,7 +313,7 @@ async function listBacktests(args) {
     const { cookies } = await ensureSession();
     const client = new RiceQuantClient({ cookies });
 
-    console.log('Fetching backtests for strategy:', id);
+    console.warn('Fetching backtests for strategy:', id);
 
     const backtests = await client.listStrategyBacktests(id);
 
@@ -343,7 +343,7 @@ async function getBacktestDetail(args) {
     const { cookies } = await ensureSession();
     const client = new RiceQuantClient({ cookies });
 
-    console.log('Fetching backtest detail:', backtestId);
+    console.warn('Fetching backtest detail:', backtestId);
 
     const result = await client.getBacktestResult(backtestId);
 
@@ -362,7 +362,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
 
   if (args.help || !args.subcommand) {
-    console.log(`
+    console.warn(`
 Usage: node run-skill.js <subcommand> [options]
 
 Subcommands:

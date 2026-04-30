@@ -47,54 +47,54 @@ export async function runStrategyWorkflow(options = {}) {
     const client = new THSQuantClient({ cookies });
 
   // 1. 验证登录
-  console.log('1. Checking login...');
+  console.warn('1. Checking login...');
   const login = await client.checkLogin();
   if (!login.logged) throw new Error('Not logged in. Session may have expired.');
-  console.log(`   Logged in as user_id=${login.userId}`);
+  console.warn(`   Logged in as user_id=${login.userId}`);
 
   let targetAlgoId = algoId;
 
   if (createNew || !algoId) {
     // 2. 创建新策略（保留历史）
-    console.log(`2. Creating new strategy: "${fullName}"...`);
+    console.warn(`2. Creating new strategy: "${fullName}"...`);
     const created = await client.createStrategy(fullName, code);
     if (!created.success) throw new Error(`Failed to create strategy: ${created.message}`);
     targetAlgoId = created.algoId;
-    console.log(`   Created strategy ID: ${targetAlgoId}`);
+    console.warn(`   Created strategy ID: ${targetAlgoId}`);
   } else {
     // 2. 更新已有策略代码
-    console.log(`2. Updating strategy ${algoId}...`);
+    console.warn(`2. Updating strategy ${algoId}...`);
     const info = await client.getStrategyInfo(algoId);
-    console.log(`   Strategy: ${info.algo_name}`);
+    console.warn(`   Strategy: ${info.algo_name}`);
     const saved = await client.saveStrategy(algoId, info.algo_name, code);
     if (!saved.success) console.warn(`   Warning: save returned ${saved.message}`);
-    else console.log('   Code saved.');
+    else console.warn('   Code saved.');
     targetAlgoId = algoId;
   }
 
   // 3. 运行回测
-  console.log(`3. Starting backtest (${beginDate} ~ ${endDate}, capital=${capitalBase}, freq=${frequency})...`);
+  console.warn(`3. Starting backtest (${beginDate} ~ ${endDate}, capital=${capitalBase}, freq=${frequency})...`);
   const runResult = await client.runBacktest(targetAlgoId, { beginDate, endDate, capitalBase, frequency, benchmark });
   const backtestId = runResult.backtestId;
-  console.log(`   Backtest started! ID: ${backtestId}`);
+  console.warn(`   Backtest started! ID: ${backtestId}`);
 
   // 4. 等待完成
-  console.log('4. Waiting for backtest to complete...');
+  console.warn('4. Waiting for backtest to complete...');
   const waitResult = await client.waitForBacktest(backtestId, {
     maxWait: 300000,
     interval: 3000,
     onProgress: ({ status, progress }) => {
       process.stdout.write(`\r   Status: ${status || 'running'} (${Math.round((progress || 0) * 100)}%)`);
     }
-  });  console.log('');
+  });  console.warn('');
 
   if (!waitResult.success) {
     throw new Error(`Backtest failed: ${waitResult.error}`);
   }
-  console.log('   Backtest completed!');
+  console.warn('   Backtest completed!');
 
   // 5. 获取完整报告（丰富数据）
-  console.log('5. Fetching full report...');
+  console.warn('5. Fetching full report...');
   const report = await client.getFullReport(backtestId);
 
   // 6. 构建结构化摘要
@@ -152,7 +152,7 @@ export async function runStrategyWorkflow(options = {}) {
     dailyGains: report.dailyGains,
     specificInfo: report.specificInfo
   });
-  console.log(`   Report saved: ${resultPath}`);
+  console.warn(`   Report saved: ${resultPath}`);
 
   return { backtestId, algoId: targetAlgoId, resultPath, summary };
   });

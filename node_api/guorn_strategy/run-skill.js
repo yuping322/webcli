@@ -103,12 +103,9 @@ async function main() {
         break;
       }
 
-      case 'list-strategies': {
-        const client = new GuornStrategyClient();
-        const strategies = await client.getStrategyList();
-        outputJSON(strategies.map(s => ({ id: s.id, name: s.name })));
+      case 'list-strategies':
+        outputJSON({ status: 'error', message: 'list-strategies not supported on guorn platform (strategies are computed dynamically, not saved)' });
         break;
-      }
 
       case 'run-backtest': {
         const cfg = strategyConfig || {};

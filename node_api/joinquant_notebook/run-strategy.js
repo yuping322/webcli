@@ -107,6 +107,10 @@ async function main() {
     console.error('  node run-strategy.js --strategy ../joinquant_strategy/weak_to_strong_simple.py');
     console.error('  node run-strategy.js --cell-source "print(\'hello\')"');
     console.error('  node run-strategy.js --strategy examples/test_mini.py');
+    console.error('\nNotebook 三态控制:');
+    console.error('  (默认)    自动复用 output/ 中的 notebook，无则新建');
+    console.error('  --notebook-id xxx  直接使用指定 notebook');
+    console.error('  --create-new       强制创建新 notebook');
     process.exit(1);
   }
 
@@ -129,7 +133,9 @@ async function main() {
     kernelName: args['kernel-name'] || 'python3',
     appendCell: args['append-cell'] !== 'false',
     headed: args.headed === true,
-    autoShutdown
+    autoShutdown,
+    notebookId: args['notebook-id'],
+    'create-new': args['create-new']
   });
 
   // 输出执行结果

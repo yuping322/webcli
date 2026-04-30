@@ -48,8 +48,8 @@ export class ChatGPTClient {
     console.log(`💬 发送消息到 ChatGPT (${model})...`);
     console.log(`📝 消息: ${message.substring(0, 100)}${message.length > 100 ? '...' : ''}`);
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     // Prepare request payload
     const payload = {
@@ -167,8 +167,8 @@ export class ChatGPTClient {
 
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await fetch(
@@ -209,8 +209,8 @@ export class ChatGPTClient {
   async getConversation(conversationId) {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await fetch(
@@ -244,8 +244,8 @@ export class ChatGPTClient {
   async deleteConversation(conversationId) {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await fetch(
@@ -282,8 +282,8 @@ export class ChatGPTClient {
   async clearConversations() {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await fetch(
@@ -320,8 +320,8 @@ export class ChatGPTClient {
   async renameConversation(conversationId, title) {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await fetch(
@@ -358,8 +358,8 @@ export class ChatGPTClient {
   async getModels() {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await fetch(
@@ -394,8 +394,8 @@ export class ChatGPTClient {
   async getAccountInfo() {
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await fetch(
@@ -431,8 +431,8 @@ export class ChatGPTClient {
 
     await this.ensureAuthenticated();
 
-    const cookies = this.sessionManager.getCookies();
-    const userAgent = this.sessionManager.getUserAgent();
+    const cookies = this.getCookies();
+    const userAgent = this.getUserAgent();
 
     try {
       const response = await fetch(
