@@ -1,0 +1,18 @@
+{
+  "formula": [
+    "沪深A股",
+    "非ST",
+    "非退市",
+    "近3个月涨幅小于5%",
+    "成交量大于5000万"
+  ],
+  "daysForSaleStrategy": "1,2",
+  "startDate": "2025-03-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 3,
+  "dailyBuyCount": 1,
+  "takeProfit": 10,
+  "stopLoss": 5,
+  "trailingStopLoss": 3,
+  "capital": "5000000"
+}

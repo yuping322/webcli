@@ -1,0 +1,14 @@
+{
+  "formula": [
+    "沪深A股",
+    "非ST",
+    "上市时间大于180天"
+  ],
+  "daysForSaleStrategy": "1,2",
+  "startDate": "2025-01-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 5,
+  "dailyBuyCount": 1,
+  "takeProfit": 15,
+  "stopLoss": 8
+}

@@ -51,27 +51,22 @@ export async function runStrategyWorkflow(options = {}) {
   while (status === 'running' || status === 'waiting') {
     await new Promise(resolve => setTimeout(resolve, 5000));
     const result = await client.getBacktestResult(backtestId, context);
-    
+
     const bt = result.data?.result?.backtest || result.data?.backtest || {};
     const summary = result.data?.result?.summary || {};
-    process.stdout.write(`[Status: ${bt.status}, Progress: ${bt.progress || 0}%]`);
-    
+    const rawStatus = bt.status;
+    process.stdout.write(`[Status: ${rawStatus}, Progress: ${bt.progress || 0}%]`);
+
     if (result.status === 'error' || result.data?.status === 'error' || bt.status === 'error') {
         const errorMsg = result.message || result.data?.message || result.error || 'Unknown backtest error';
         throw new Error(`Backtest failed: ${errorMsg}`);
     }
-    
-    // The exact response structure from /algorithm/backtest/result?ajax=1:
-    // It returns data about the backtest. If finished, it might have a 'finished' flag or a specific status.
-    // Let's assume for now we look for 'finished_time' or similar.
-    if (bt.finished_time || bt.status === 'finished') {
+
+    const isFinished = bt.finished_time || bt.status === 'finished' || bt.status === 'succeeded' || bt.status === 'completed';
+    if (isFinished) {
         status = 'finished';
     }
-  else if (result.data?.backtest?.status === 'failed') {
-        status = 'failed';
-        throw new Error('Backtest failed on server.');
-    }
-    
+
     process.stdout.write('.');
   }
   console.log('\nBacktest completed!');

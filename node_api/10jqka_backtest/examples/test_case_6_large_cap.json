@@ -1,0 +1,17 @@
+{
+  "formula": [
+    "沪深A股",
+    "非ST",
+    "市值大于100亿",
+    "股息率大于3%"
+  ],
+  "daysForSaleStrategy": "5,10",
+  "startDate": "2023-01-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 10,
+  "dailyBuyCount": 2,
+  "takeProfit": 50,
+  "stopLoss": 20,
+  "trailingStopLoss": 10,
+  "capital": "50000000"
+}

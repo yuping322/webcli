@@ -1,0 +1,16 @@
+{
+  "formula": [
+    "科创板",
+    "非ST",
+    "研发投入占比大于10%"
+  ],
+  "daysForSaleStrategy": "2",
+  "startDate": "2025-01-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 2,
+  "dailyBuyCount": 2,
+  "takeProfit": 30,
+  "stopLoss": 15,
+  "trailingStopLoss": 8,
+  "capital": "1000000"
+}

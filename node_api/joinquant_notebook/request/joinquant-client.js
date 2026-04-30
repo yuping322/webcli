@@ -294,10 +294,21 @@ export class JoinQuantClient {
     const url = this.buildApiUrl(`contents/${encodeNotebookPath(notebookPath)}`, { _: Date.now() });
     
     try {
-      const result = await this.requestJson(url, {
-        method: 'DELETE'
+      const response = await fetch(url, {
+        method: 'DELETE',
+        headers: this.buildHeaders(url, { accept: '*/*' })
       });
-      return { success: true, notebookPath };
+      
+      if (response.status === 204) {
+        return { success: true, notebookPath };
+      }
+      
+      const text = await response.text();
+      if (!response.ok) {
+        throw new Error(`请求失败 ${response.status} ${url}: ${text.slice(0, 500)}`);
+      }
+      
+      return { success: true, notebookPath, data: text ? JSON.parse(text) : null };
     } catch (error) {
       return { success: false, notebookPath, error: error.message };
     }

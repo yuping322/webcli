@@ -8,7 +8,7 @@ async function main() {
       password: process.env.RICEQUANT_PASSWORD
     };
 
-    const strategies = await withAutoRelogin(credentials, async (cookies) => {
+    const strategies = await withAutoRelogin(credentials, async ({ cookies }) => {
       const client = new RiceQuantClient({ cookies });
       console.log('Fetching strategies...');
       return client.listStrategies();

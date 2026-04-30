@@ -23,23 +23,36 @@ export class ConfigNormalizer {
 
     // 1. Normalize Filters
     if (config.filters && Array.isArray(config.filters)) {
-      normalized.filters = config.filters.map(filter => {
-        if (typeof filter === 'string') return filter;
-        
+      normalized.filters = [];
+      for (const filter of config.filters) {
+        if (typeof filter === 'string') {
+          normalized.filters.push(filter);
+          continue;
+        }
+
         // Support both "indicator" and "factor" field names
         const indicatorName = filter.indicator || filter.factor;
         const id = this.cache.resolveId(indicatorName);
 
-        // Operator mapping: < -> lt, > -> gt, <= -> lte, >= -> gte
+        // Handle between operator with array value [min, max]
         const rawOp = filter.operator || filter.op || '>';
+        if (rawOp === 'between' && Array.isArray(filter.value) && filter.value.length === 2) {
+          normalized.filters.push(
+            { id, op: 'gte', val: String(filter.value[0]), type: 'meas', industry: filter.industry || 0 },
+            { id, op: 'lte', val: String(filter.value[1]), type: 'meas', industry: filter.industry || 0 }
+          );
+          continue;
+        }
+
+        // Operator mapping: < -> lt, > -> gt, <= -> lte, >= -> gte
         const opMap = { '<': 'lt', '>': 'gt', '<=': 'lte', '>=': 'gte', 'lt': 'lt', 'gt': 'gt', 'lte': 'lte', 'gte': 'gte' };
         const op = opMap[rawOp] || 'gt';
 
         const val = String(filter.value !== undefined ? filter.value : filter.val);
 
         // Guorn filter object format: { id, op, val, type, industry }
-        return { id, op, val, type: 'meas', industry: filter.industry || 0 };
-      });
+        normalized.filters.push({ id, op, val, type: 'meas', industry: filter.industry || 0 });
+      }
     }
 
     // 2. Normalize Rankings (ranks)
@@ -99,7 +112,16 @@ export class ConfigNormalizer {
       normalized.reference = '000300';
     }
 
-    normalized.model = config.model !== undefined ? config.model : (config.tradingModel || 0);
+    // tradingModel can be an object { type: 1, ... } or a number
+    if (config.model !== undefined) {
+      normalized.model = Number(config.model);
+    } else if (typeof config.tradingModel === 'object' && config.tradingModel !== null) {
+      normalized.model = Number(config.tradingModel.type || 0);
+    } else if (config.tradingModel !== undefined) {
+      normalized.model = Number(config.tradingModel);
+    } else {
+      normalized.model = 0;
+    }
 
     return normalized;
   }

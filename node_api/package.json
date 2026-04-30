@@ -1,6 +1,7 @@
 {
   "name": "webcli-shared",
   "private": true,
+  "type": "module",
   "workspaces": [
     "*/package.json"
   ],
@@ -8,5 +9,9 @@
     "dotenv": "^17.4.2",
     "minimist": "^1.2.8",
     "playwright": "^1.59.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "vitest": "^3.2.4"
   }
 }

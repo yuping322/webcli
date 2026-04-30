@@ -7,29 +7,18 @@ export default {
   
   async verifySession(cookies) {
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
-    // 使用量化平台的检查登录接口
-    const res = await fetch('https://quant.10jqka.com.cn/unified/check-login', {
+    const res = await fetch('https://quant.10jqka.com.cn/platform/user/getauthdata', {
       headers: {
         'Cookie': cookieHeader,
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        'Referer': 'https://quant.10jqka.com.cn/view/study-index.html'
       }
     });
     const data = await res.json().catch(() => ({}));
-    if (data.code === 200 || data.code === 0) {
-      return { success: true, user: data.data?.username || '已登录' };
+    if (data.errorcode === 0) {
+      return { success: true, user: data.result?.user_id || '已登录' };
     }
-    // Fallback: fetch dashboard page and look for username pattern
-    try {
-      const dashRes = await fetch('https://quant.10jqka.com.cn/view/study-index.html', {
-        headers: { 'Cookie': cookieHeader }
-      });
-      const text = await dashRes.text();
-      const match = text.match(/username\s*[:=]\s*"([^"]+)"/i);
-      if (match) {
-        return { success: true, user: match[1] };
-      }
-    } catch (_) {}
-    return { success: false, message: data.message || 'Cookie 失效' };
+    return { success: false, message: data.errormsg || 'Cookie 失效' };
   },
 
   async checkLoggedIn(page) {
@@ -71,20 +60,42 @@ export default {
     console.log('🔑 正在执行 THSQuant 自动填表登录...');
     
     // 1. 等待登录按钮并点击（如果表单没直接显示）
-    const loginTrigger = await page.$('#header_signup, .login-btn-header, :has-text("登录")');
+    const loginTrigger = await page.$('#header_signup, .login-btn-header');
     if (loginTrigger) {
       await loginTrigger.click();
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(3000);
     }
 
     // 2. 处理跨域 iframe
-const iframeElement = await page.waitForSelector('iframe[src*="upass.10jqka"]', { timeout: 30000 });
+    await page.waitForTimeout(3000);
+    // 尝试查找包含登录表单的 iframe
+    let iframeElement = null;
+    for (let i = 0; i < 10; i++) {
+      const iframes = await page.$$('iframe');
+      for (const iframe of iframes) {
+        const src = await iframe.getAttribute('src');
+        if (src && src.includes('upass.10jqka')) {
+          iframeElement = iframe;
+          break;
+        }
+      }
+      if (iframeElement) break;
+      await page.waitForTimeout(1000);
+    }
+    if (!iframeElement) {
+      // 如果没找到特定 iframe，尝试最后一个 iframe（通常登录 iframe会后加载）
+      const iframes = await page.$$('iframe');
+      if (iframes.length > 0) {
+        iframeElement = iframes[iframes.length - 1];
+      }
+    }
+    if (!iframeElement) throw new Error('无法找到登录 iframe');
     const frame = await iframeElement.contentFrame();
     if (!frame) throw new Error('无法获取登录 iframe');
 
     // 3. 点击"密码登录"标签
-    await frame.click('a:has-text("密码登录"), :has-text("密码登录")').catch(() => {});
-    await page.waitForTimeout(500);
+    await frame.click('a:has-text("密码登录")').catch(() => {});
+    await page.waitForTimeout(1000);
 
     // 4. 填表
     await frame.fill('input#username, input[name="username"]', username);
@@ -99,6 +110,6 @@ const iframeElement = await page.waitForSelector('iframe[src*="upass.10jqka"]', 
     }
     
     // 等待登录成功后的调整
-    await page.waitForNavigation({ waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+    await page.waitForNavigation({ waitUntil: 'load', timeout: 60000 }).catch(() => {});
   }
 };

@@ -2,26 +2,7 @@
 import fs from 'node:fs';
 import { runStrategyWorkflow, runRealtimeSelection, runHistoricalSelection } from './request/strategy-runner.js';
 import { GuornStrategyClient, FACTOR_IDS } from './request/guorn-strategy-client.js';
-
-function parseArgs(argv) {
-  const args = { _: [] };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg.startsWith('--')) {
-      const key = arg.slice(2);
-      const value = argv[i + 1];
-      if (value && !value.startsWith('--')) {
-        args[key] = value;
-        i++;
-      } else {
-        args[key] = true;
-      }
-    } else {
-      args._.push(arg);
-    }
-  }
-  return args;
-}
+import { parseArgs, outputJSON, exitError } from '../common/skill-cli.js';
 
 const args = parseArgs(process.argv.slice(2));
 
@@ -30,69 +11,86 @@ if (args.help) {
 Usage: node run-skill.js [command] [options]
 
 Commands:
-  backtest              Run strategy backtest (default)
-  realtime              Run realtime stock selection
-  history               Run historical stock selection
-  factors               List available factor IDs from /stock/meta
+  run-backtest        Run strategy backtest (code or formula)
+  list-strategies     List available strategies
+  realtime            Run realtime stock selection
+  history             Run historical stock selection
+  factors             List available factor IDs from /stock/meta
 
 Options:
-  --config <path>       Path to strategy config JSON file
-  --start <date>        Backtest start date (YYYY-MM-DD)
-  --end <date>          Backtest end date (YYYY-MM-DD)
-  --benchmark <name>    Benchmark: hs300 (default), zz500, zz1000
-  --cost <rate>         Transaction cost (single side), default: 0.002
-  --count <n>           Max stock count, default: 10
-  --period <n>          Rebalance period (trading days), default: 20
-  --rank <factorId>     Rank factor ID (from 'factors' command)
-  --date <date>         Date for historical selection (YYYY-MM-DD)
-  --headed              Run browser in headed mode
-  --force-refresh       Force refresh session
-
-Notes:
-  - Level-1 accounts: backtest window limited to ~1 year
-  - Factor IDs format: "0.M.股票每日指标_<name>.0"
-  - Known factors: ROA="${FACTOR_IDS.ROA}"
+  --code <path>       Path to strategy code (.py) or config (.json) file
+  --start <date>      Backtest start date (YYYY-MM-DD)
+  --end <date>        Backtest end date (YYYY-MM-DD)
+  --benchmark <name>  Benchmark: hs300 (default), zz500, zz1000
+  --cost <rate>       Transaction cost (single side), default: 0.002
+  --count <n>         Max stock count, default: 10
+  --period <n>        Rebalance period (trading days), default: 20
+  --rank <factorId>   Rank factor ID (from 'factors' command)
+  --date <date>       Date for historical selection (YYYY-MM-DD)
+  --headed            Run browser in headed mode
+  --force-refresh     Force refresh session
 
 Examples:
   # List available factors
   node run-skill.js factors
 
+  # List strategies
+  node run-skill.js list-strategies
+
   # Run backtest (last year, ROA factor)
-  node run-skill.js --start 2025-04-01 --end 2026-04-01 --rank "${FACTOR_IDS.ROA}"
+  node run-skill.js run-backtest --start 2025-04-01 --end 2026-04-01 --rank "${FACTOR_IDS.ROA}"
 
   # Run backtest with config file
-  node run-skill.js --config strategy.json --start 2025-04-01 --end 2026-04-01
+  node run-skill.js run-backtest --code strategy.json --start 2025-04-01 --end 2026-04-01
 
   # Run realtime selection
-  node run-skill.js realtime --config strategy.json
+  node run-skill.js realtime --code strategy.json
 
   # Run historical selection
-  node run-skill.js history --config strategy.json --date 2025-01-01
+  node run-skill.js history --code strategy.json --date 2025-01-01
 `);
   process.exit(0);
 }
 
-async function main() {
-  const command = args._[0] || 'backtest';
-
-  // Load strategy config from file if provided
-  let strategyConfig = null;
-  if (args.config) {
-    if (!fs.existsSync(args.config)) {
-      console.error(`Config file not found: ${args.config}`);
-      process.exit(1);
-    }
-    strategyConfig = JSON.parse(fs.readFileSync(args.config, 'utf8'));
+function loadStrategyConfig(filePath) {
+  if (!filePath) return null;
+  if (!fs.existsSync(filePath)) {
+    exitError(`Strategy file not found: ${filePath}`);
   }
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+}
+
+function mapMetricsToCamelCase(summary) {
+  return {
+    annualReturn: summary.winsorize_annual ?? summary.annual_return,
+    totalReturn: summary.total_return,
+    maxDrawdown: summary.max_drawdown ?? summary.maxdrop_day / 100,
+    sharpe: summary.sharpe,
+    sortino: summary.sortino,
+    informationRatio: summary.year_information_ratio ?? summary.information_ratio,
+    alpha: summary.alpha,
+    beta: summary.beta,
+    winRate: summary.win_ratio ?? summary.winRate,
+    volatility: summary.volatility,
+    tradeCount: summary.trade_count ?? summary.tradeCount ?? summary.sell_count,
+    avgHoldingDays: summary.avg_holding_days ?? summary.avgHoldingDays,
+    elapsedSeconds: summary.elapsed_seconds,
+    ...summary
+  };
+}
+
+async function main() {
+  const subcommand = args.subcommand || 'run-backtest';
+
+  const strategyConfig = loadStrategyConfig(args.code);
 
   try {
     let result;
 
-    switch (command) {
+    switch (subcommand) {
       case 'factors': {
         const client = new GuornStrategyClient();
         const meta = await client.getStockMeta();
-        // Flatten all measures
         const measures = [];
         function collectMeasures(node) {
           if (!node) return;
@@ -105,11 +103,16 @@ async function main() {
         break;
       }
 
-      case 'backtest': {
-        // Build strategy config from CLI args or file
+      case 'list-strategies': {
+        const client = new GuornStrategyClient();
+        const strategies = await client.getStrategyList();
+        outputJSON(strategies.map(s => ({ id: s.id, name: s.name })));
+        break;
+      }
+
+      case 'run-backtest': {
         const cfg = strategyConfig || {};
 
-        // Add rank factor from --rank arg
         if (args.rank) {
           cfg.ranks = [{ id: args.rank, weight: 1.0, asc: false, industry: 0 }];
         }
@@ -123,65 +126,78 @@ async function main() {
           transactionCost: args.cost ? Number(args.cost) : 0.002
         };
 
-        result = await runStrategyWorkflow({
+        const backtestResult = await runStrategyWorkflow({
           strategyConfig: cfg,
           backtestConfig,
           headed: args.headed,
-          forceRefresh: args['force-refresh']
+          forceRefresh: args.forceRefresh
         });
 
-        console.log('\nBacktest Result:');
-        console.log(`  Annual Return:    ${result.summary.annualReturn}`);
-        console.log(`  Win Rate:         ${result.summary.winRate}`);
-        console.log(`  Info Ratio:       ${result.summary.informationRatio?.toFixed(3)}`);
-        console.log(`  Avg Holding Days: ${result.summary.avgHoldingDays}`);
-        console.log(`  Sell Count:       ${result.summary.sellCount}`);
-        console.log(`\nFull result: ${result.resultPath}`);
+        const mappedMetrics = mapMetricsToCamelCase(backtestResult.summary);
+        outputJSON({
+          status: 'finished',
+          backtest_id: backtestResult.backtestId || 'guorn-backtest',
+          resultPath: backtestResult.resultPath,
+          ...mappedMetrics,
+          raw: backtestResult
+        });
         break;
       }
 
       case 'realtime': {
         if (!strategyConfig) {
-          console.error('Strategy config required for realtime selection (--config)');
-          process.exit(1);
+          exitError('Strategy config required for realtime selection (--code)');
         }
         result = await runRealtimeSelection({
           strategyConfig,
           headed: args.headed,
-          forceRefresh: args['force-refresh']
+          forceRefresh: args.forceRefresh
         });
-        console.log(`\nRealtime Selection: ${result.stocks.length} stocks`);
-        console.log(`Result: ${result.resultPath}`);
+        outputJSON({
+          status: 'finished',
+          stocks: result.stocks,
+          resultPath: result.resultPath
+        });
         break;
       }
 
       case 'history': {
         if (!strategyConfig) {
-          console.error('Strategy config required for historical selection (--config)');
-          process.exit(1);
+          exitError('Strategy config required for historical selection (--code)');
         }
         if (!args.date) {
-          console.error('--date required for historical selection');
-          process.exit(1);
+          exitError('--date required for historical selection');
         }
         result = await runHistoricalSelection({
           strategyConfig,
           date: args.date,
           headed: args.headed,
-          forceRefresh: args['force-refresh']
+          forceRefresh: args.forceRefresh
         });
-        console.log(`\nHistorical Selection (${result.date}): ${result.stocks.length} stocks`);
-        console.log(`Result: ${result.resultPath}`);
+        outputJSON({
+          status: 'finished',
+          date: result.date,
+          stocks: result.stocks,
+          resultPath: result.resultPath
+        });
         break;
       }
 
+      case 'wait':
+      case 'fetch':
+        outputJSON({ status: 'error', message: `${subcommand} not supported on guorn (sync platform)` });
+        break;
+
+      case 'list-backtests':
+      case 'get-backtest-detail':
+        outputJSON({ status: 'error', message: `${subcommand} not implemented on guorn` });
+        break;
+
       default:
-        console.error(`Unknown command: ${command}`);
-        process.exit(1);
+        exitError(`Unknown subcommand: ${subcommand}`);
     }
   } catch (err) {
-    console.error('Error:', err.message);
-    process.exit(1);
+    exitError(err.message);
   }
 }
 

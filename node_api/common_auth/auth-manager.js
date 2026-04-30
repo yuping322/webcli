@@ -148,11 +148,14 @@ export class AuthManager {
     const { browser, context } = await this.engine.launchContext();
     const page = await context.newPage();
     try {
-      await page.goto(this.site.loginUrl, { waitUntil: 'networkidle', timeout: 30000 });
+      await page.goto(this.site.loginUrl, { waitUntil: 'load', timeout: 30000 });
       await this.site.automatedLogin(page, process.env);
       
       const loggedIn = await this.site.checkLoggedIn(page);
       if (loggedIn) {
+        if (this.site.dashboardUrl) {
+          await page.goto(this.site.dashboardUrl, { waitUntil: 'networkidle', timeout: 15000 });
+        }
         const cookies = await context.cookies();
         const success = await this.saveSessionWithVerify(cookies, page.url());
         if (success) return cookies;

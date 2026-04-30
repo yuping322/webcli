@@ -1,104 +1,78 @@
 #!/usr/bin/env node
 import { RiceQuantClient } from './request/ricequant-client.js';
 import { ensureRiceQuantSession } from './request/ensure-session.js';
+import { parseArgs, outputJSON, exitError } from '../common/skill-cli.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-function parseArgs(argv) {
-  const args = {};
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg.startsWith('--')) {
-      const key = arg.slice(2);
-      const value = argv[i + 1];
-      if (value && !value.startsWith('--')) {
-        args[key] = value;
-        i++;
-      } else {
-        args[key] = true;
-      }
-    }
-  }
-  return args;
+async function ensureSession() {
+  const credentials = {
+    username: process.env.RICEQUANT_USERNAME,
+    password: process.env.RICEQUANT_PASSWORD
+  };
+  return await ensureRiceQuantSession(credentials);
 }
 
-async function runBacktest(options) {
-  const { id, file, start, end, capital, freq, benchmark } = options;
-  
-  if (!id || !file) {
-    console.error('Error: --id and --file are required');
-    console.log('\nUsage: node run-skill.js --id <strategyId> --file <path> [options]');
-    console.log('\nOptions:');
-    console.log('  --start <date>    Start date (default: 2021-01-01)');
-    console.log('  --end <date>      End date (default: 2025-03-28)');
-    console.log('  --capital <num>   Initial capital (default: 100000)');
-    console.log('  --freq <string>   day or minute (default: day)');
-    console.log('  --benchmark <id>  Benchmark index (default: 000300.XSHG)');
-    return null;
+async function runBacktest(args) {
+  const { id, code, start, end, capital, freq, benchmark, noWait } = args;
+
+  if (!id || !code) {
+    exitError('Error: --id and --code are required');
+    return;
   }
-  
-  if (!fs.existsSync(file)) {
-    console.error('Error: File not found:', file);
-    return null;
+
+  if (!fs.existsSync(code)) {
+    exitError('Error: File not found: ' + code);
+    return;
   }
-  
-  const code = fs.readFileSync(file, 'utf8');
-  
+
+  const strategyCode = fs.readFileSync(code, 'utf8');
+
   console.log('='.repeat(60));
   console.log('RiceQuant Backtest Runner');
   console.log('='.repeat(60));
   console.log('Strategy ID:', id);
-  console.log('Strategy File:', file);
+  console.log('Strategy File:', code);
   console.log('Start Date:', start || '2021-01-01');
   console.log('End Date:', end || '2025-03-28');
   console.log('Initial Capital:', capital || '100000');
   console.log('Frequency:', freq || 'day');
   console.log('Benchmark:', benchmark || '000300.XSHG');
   console.log('='.repeat(60) + '\n');
-  
+
   try {
-    // 1. 确保会话有效（纯 HTTP 验证，只在过期时启动浏览器）
     console.log('1. Verifying session...');
-    const credentials = {
-      username: process.env.RICEQUANT_USERNAME,
-      password: process.env.RICEQUANT_PASSWORD
-    };
-    const cookies = await ensureRiceQuantSession(credentials);
+    const { cookies } = await ensureSession();
     console.log('   Session OK (' + cookies.length + ' cookies)');
-    
+
     const client = new RiceQuantClient({ cookies });
-    
-    // 2. HTTP 验证登录状态
+
     console.log('\n2. Checking login status...');
     const loginStatus = await client.checkLogin();
-    
+
     if (loginStatus.code !== 0) {
-      console.error('Error: Session invalid after verification');
-      return null;
+      exitError('Error: Session invalid after verification');
+      return;
     }
     console.log('   Logged in as:', loginStatus.fullname || loginStatus.phone);
-    
-    // 3. 获取策略上下文
+
     console.log('\n3. Getting strategy context...');
     const context = await client.getStrategyContext(id);
     console.log('   Strategy name:', context.name || 'N/A');
     console.log('   Workspace ID:', context.workspaceId);
-    
-    // 4. 保存策略代码
+
     console.log('\n4. Saving strategy code...');
-    const saveResult = await client.saveStrategy(id, context.name || 'Strategy', code, context);
+    const saveResult = await client.saveStrategy(id, context.name || 'Strategy', strategyCode, context);
     console.log('   Save result:', saveResult?.message || JSON.stringify(saveResult).substring(0, 100) || 'OK');
-    
-    // 5. 准备运行回测
-    // 如果指定了 wait-if-full，检查运行中的回测数量
-    if (options.waitIfFull) {
-      const maxRunning = parseInt(options.maxRunning || '3', 10);
+
+    if (args.waitIfFull) {
+      const maxRunning = parseInt(args.maxRunning || '3', 10);
       console.log(`\n5. Checking capacity (Max: ${maxRunning})...`);
       let runningCount = await client.getRunningBacktestCount();
-      
+
       while (runningCount >= maxRunning) {
         process.stdout.write(`   Capacity full (${runningCount}/${maxRunning}). Waiting 10s...\r`);
         await new Promise(resolve => setTimeout(resolve, 10000));
@@ -108,57 +82,56 @@ async function runBacktest(options) {
     }
 
     console.log('\n6. Starting backtest...');
-    const backtestResult = await client.runBacktest(id, code, {
+    const backtestResult = await client.runBacktest(id, strategyCode, {
       startTime: start || '2021-01-01',
       endTime: end || '2025-03-28',
       baseCapital: capital || '100000',
       frequency: freq || 'day',
       benchmark: benchmark || '000300.XSHG'
     }, context);
-    
+
     console.log('   Backtest result:', JSON.stringify(backtestResult).substring(0, 200));
-    
-    // 提取回测 ID（可能是字符串或对象）
+
     let backtestId = backtestResult.backtestId || backtestResult._id || backtestResult.id;
     if (typeof backtestId === 'string') {
-      backtestId = backtestId.replace(/"/g, '');  // 移除引号
+      backtestId = backtestId.replace(/"/g, '');
     }
-    
+
     if (backtestId) {
       console.log(`\n   ✓ Backtest started! ID: ${backtestId}`);
-      
-      if (options.noWait) {
+
+      if (noWait) {
         console.log('   --no-wait specified, skipping result polling.');
-        return backtestId;
+        outputJSON({ status: 'submitted', backtest_id: backtestId });
+        return;
       }
-      
-      // 6. 等待回测完成
-      console.log('\n6. Waiting for backtest to complete...');
+
+      console.log('\n7. Waiting for backtest to complete...');
       let attempts = 0;
       let result = null;
-      
+
       while (attempts < 60) {
         await new Promise(r => setTimeout(r, 3000));
         attempts++;
-        
+
         try {
           result = await client.getBacktestResult(backtestId);
-          
+
           if (!result) {
             process.stdout.write(`   [${attempts}/60] Waiting for result...\r`);
             continue;
           }
-          
+
           if (result.status === 'finished' || result.progress === 100) {
             console.log('\n   ✓ Backtest completed!');
             break;
           }
-          
+
           if (result.status === 'error_exit' || result.status === 'failed') {
             console.log('\n   ✗ Backtest failed:', result.exception || result.message || 'Unknown error');
             break;
           }
-          
+
           const progress = result.progress || 0;
           process.stdout.write(`   [${attempts}/60] Progress: ${progress}%\r`);
         } catch (e) {
@@ -169,58 +142,279 @@ async function runBacktest(options) {
           }
         }
       }
-      
-      // 7. 获取完整报告
+
       if (result) {
-        console.log('\n7. Generating full report...');
+        console.log('\n8. Generating full report...');
         const report = await client.getFullReport(backtestId);
         const reportPath = client.writeArtifact(`ricequant-backtest-${backtestId}`, report);
         console.log('   Report saved:', reportPath);
-        
-        // 7. 打印摘要
+
         console.log('\n' + '='.repeat(60));
         console.log('Backtest Summary');
         console.log('='.repeat(60));
-        
-        if (result.summary || result.risk) {
-          const summary = result.summary || {};
-          const risk = result.risk || {};
-          
-          console.log('Total Return:', ((risk.total_returns || summary.totalReturn || 0) * 100).toFixed(2), '%');
-          console.log('Annual Return:', ((risk.annual_returns || summary.annualReturn || 0) * 100).toFixed(2), '%');
-          console.log('Max Drawdown:', ((risk.max_drawdown || summary.maxDrawdown || 0) * 100).toFixed(2), '%');
-          console.log('Sharpe Ratio:', risk.sharpe || summary.sharpe || 'N/A');
-          console.log('Win Rate:', ((risk.win_rate || summary.winRate || 0) * 100).toFixed(1), '%');
-        }
-        
-        console.log('='.repeat(60));
+
+        const summary = result.summary || {};
+        const risk = result.risk || {};
+
+        const output = {
+          status: 'finished',
+          backtest_id: backtestId,
+          annualReturn: risk.annual_returns || summary.annualReturn || 0,
+          totalReturn: risk.total_returns || summary.totalReturn || 0,
+          maxDrawdown: risk.max_drawdown || summary.maxDrawdown || 0,
+          sharpe: risk.sharpe || summary.sharpe || 'N/A',
+          winRate: risk.win_rate || summary.winRate || 0,
+          raw: result
+        };
+
+        outputJSON(output);
+        return;
       }
-      
-      return backtestId;
     } else {
       console.log('\n   ✗ Failed to start backtest');
       console.log('   Response:', JSON.stringify(backtestResult));
-      return null;
+      exitError('Failed to start backtest');
+      return;
     }
-    
+
   } catch (e) {
-    console.error('\nError:', e.message);
-    console.error(e.stack);
-    return null;
+    exitError(e.message);
   }
 }
 
-// 主函数
-const args = parseArgs(process.argv.slice(2));
-runBacktest({
-  id: args.id,
-  file: args.file,
-  start: args.start,
-  end: args.end,
-  capital: args.capital,
-  freq: args.freq,
-  benchmark: args.benchmark,
-  noWait: args['no-wait'] === true,
-  waitIfFull: args['wait-if-full'] === true,
-  maxRunning: args['max-running']
-});
+async function wait(args) {
+  const { id, backtestId, maxWait, pollInterval } = args;
+
+  if (!backtestId) {
+    exitError('Error: --backtest-id is required for wait');
+    return;
+  }
+
+  const maxAttempts = Math.floor((maxWait || 600) / (pollInterval || 15));
+  let attempts = 0;
+
+  try {
+    const { cookies } = await ensureSession();
+    const client = new RiceQuantClient({ cookies });
+
+    console.log(`Waiting for backtest ${backtestId}...`);
+
+    while (attempts < maxAttempts) {
+      await new Promise(r => setTimeout(r, (pollInterval || 15) * 1000));
+      attempts++;
+
+      try {
+        const result = await client.getBacktestResult(backtestId);
+
+        if (!result) {
+          process.stdout.write(`   [${attempts}/${maxAttempts}] Waiting...\r`);
+          continue;
+        }
+
+        if (result.status === 'finished' || result.progress === 100) {
+          outputJSON({
+            status: 'finished',
+            backtest_id: backtestId,
+            elapsed_seconds: attempts * (pollInterval || 15)
+          });
+          return;
+        }
+
+        if (result.status === 'error_exit' || result.status === 'failed') {
+          exitError('Backtest failed: ' + (result.exception || result.message || 'Unknown error'));
+          return;
+        }
+
+        const progress = result.progress || 0;
+        process.stdout.write(`   [${attempts}/${maxAttempts}] Progress: ${progress}%\r`);
+      } catch (e) {
+        if (e.message && (e.message.includes('network') || e.message.includes('ECONN') || e.message.includes('timeout'))) {
+          process.stdout.write(`   [${attempts}/${maxAttempts}] Network error, retrying...\r`);
+        } else {
+          exitError(e.message);
+          return;
+        }
+      }
+    }
+
+    exitError('Timeout waiting for backtest', 2);
+
+  } catch (e) {
+    exitError(e.message);
+  }
+}
+
+async function fetch(args) {
+  const { id, backtestId } = args;
+
+  if (!backtestId) {
+    exitError('Error: --backtest-id is required for fetch');
+    return;
+  }
+
+  try {
+    const { cookies } = await ensureSession();
+    const client = new RiceQuantClient({ cookies });
+
+    console.log(`Fetching backtest result ${backtestId}...`);
+
+    const result = await client.getBacktestResult(backtestId);
+    const summary = result?.summary || {};
+    const risk = result?.risk || {};
+
+    outputJSON({
+      status: 'finished',
+      backtest_id: backtestId,
+      annualReturn: risk.annual_returns || summary.annualReturn || 0,
+      totalReturn: risk.total_returns || summary.totalReturn || 0,
+      maxDrawdown: risk.max_drawdown || summary.maxDrawdown || 0,
+      sharpe: risk.sharpe || summary.sharpe || 'N/A',
+      winRate: risk.win_rate || summary.winRate || 0,
+      raw: result
+    });
+
+  } catch (e) {
+    exitError(e.message);
+  }
+}
+
+async function listStrategies(args) {
+  try {
+    const { cookies } = await ensureSession();
+    const client = new RiceQuantClient({ cookies });
+
+    console.log('Fetching strategies...');
+
+    const strategies = await client.listStrategies();
+
+    outputJSON({
+      status: 'finished',
+      strategies: strategies.map(s => ({
+        id: s.id,
+        name: s.name,
+        workspaceId: s.workspaceId
+      }))
+    });
+
+  } catch (e) {
+    exitError(e.message);
+  }
+}
+
+async function listBacktests(args) {
+  const { id } = args;
+
+  if (!id) {
+    exitError('Error: --id is required for list-backtests');
+    return;
+  }
+
+  try {
+    const { cookies } = await ensureSession();
+    const client = new RiceQuantClient({ cookies });
+
+    console.log('Fetching backtests for strategy:', id);
+
+    const backtests = await client.listStrategyBacktests(id);
+
+    outputJSON({
+      status: 'finished',
+      backtests: backtests.map(b => ({
+        backtest_id: b.backtestId || b._id || b.id,
+        status: b.status,
+        created_at: b.createdAt || b.created_at
+      }))
+    });
+
+  } catch (e) {
+    exitError(e.message);
+  }
+}
+
+async function getBacktestDetail(args) {
+  const { backtestId } = args;
+
+  if (!backtestId) {
+    exitError('Error: --backtest-id is required for get-backtest-detail');
+    return;
+  }
+
+  try {
+    const { cookies } = await ensureSession();
+    const client = new RiceQuantClient({ cookies });
+
+    console.log('Fetching backtest detail:', backtestId);
+
+    const result = await client.getBacktestResult(backtestId);
+
+    outputJSON({
+      status: 'finished',
+      backtest_id: backtestId,
+      raw: result
+    });
+
+  } catch (e) {
+    exitError(e.message);
+  }
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+
+  if (args.help || !args.subcommand) {
+    console.log(`
+Usage: node run-skill.js <subcommand> [options]
+
+Subcommands:
+  run-backtest         Submit and run a backtest
+  wait                 Wait for backtest to complete
+  fetch                Fetch backtest results
+  list-strategies      List all strategies
+  list-backtests       List backtests for a strategy
+  get-backtest-detail  Get detailed backtest info
+
+Options:
+  --id <id>           Algorithm/Strategy ID
+  --code <path>        Path to strategy file (.py or .json)
+  --start <date>      Start date (YYYY-MM-DD)
+  --end <date>        End date (YYYY-MM-DD)
+  --capital <num>     Initial capital
+  --freq <freq>       Frequency: day, minute
+  --backtest-id <id>  Backtest ID
+  --no-wait           Async submit, don't wait
+  --max-wait <sec>    Max wait seconds (default: 600)
+  --poll-interval <sec> Poll interval (default: 15)
+  --help              Show this help
+`);
+    process.exit(0);
+  }
+
+  switch (args.subcommand) {
+    case 'run-backtest':
+      await runBacktest(args);
+      break;
+    case 'wait':
+      await wait(args);
+      break;
+    case 'fetch':
+      await fetch(args);
+      break;
+    case 'list-strategies':
+      await listStrategies(args);
+      break;
+    case 'list-backtests':
+      await listBacktests(args);
+      break;
+    case 'get-backtest-detail':
+      await getBacktestDetail(args);
+      break;
+    default:
+      if (!args.subcommand && args.id && args.code) {
+        await runBacktest(args);
+      } else {
+        exitError(`Unknown subcommand: ${args.subcommand}`);
+      }
+  }
+}
+
+main().catch(e => exitError(e.message));

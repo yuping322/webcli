@@ -1,0 +1,10 @@
+{
+  "name": "test_strategy",
+  "description": "BigQuant 测试策略",
+  "initial_cash": 1000000,
+  "benchmark": "000300.XSHG",
+  "frequency": "daily",
+  "settings": {
+    "max_position": 10
+  }
+}

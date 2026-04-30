@@ -7,6 +7,7 @@ import { validateWizardConfig, normalizeConfig } from './lib/config-validator.js
 import { EXAMPLES_DIR, DATA_DIR } from './paths.js';
 import { getAllFactorsFlat, OPERATORS, TEMPLATES, ST_OPTIONS, DEFAULT_UNIVERSES } from './lib/factor-definitions.js';
 import { withAutoRelogin } from '../ricequant_strategy/request/ensure-session.js';
+import { parseArgs, outputJSON, exitError } from '../common/skill-cli.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,313 +19,316 @@ RiceQuant 向导式策略工具
   node run-skill.js <command> [options]
 
 命令：
-  --create --config <file>     创建向导式策略
-  --update --id <id> --config <file>   更新策略配置
-  --run --id <id> [options]    运行回测
-  --report --id <backtestId>   获取回测报告
-  --list [--type wizard|code]  列出策略
-  --delete --id <id>           删除策略
-  --validate --config <file>   验证配置文件
-  --factors                    列出所有可用因子
-  --help                       显示帮助
+  run-backtest --id <id> [options]   运行回测
+  wait --id <backtestId>              等待回测完成
+  fetch --id <backtestId>             获取回测报告
+  list-strategies [--type <type>]    列出策略
+  create-strategy --code <file>       创建向导式策略
+  update-strategy --id <id> --code <file>   更新策略配置
+  delete-strategy --id <id>          删除策略
+  validate --code <file>             验证配置文件
+  factors                             列出所有可用因子
 
 回测选项：
-  --start <date>               开始日期 (默认: 2020-01-01)
+  --id <id>                    策略ID
+  --code <file>                配置文件 (.json)
+  --start <date>               开始日期 (默认: 2021-01-01)
   --end <date>                 结束日期 (默认: 2025-03-28)
   --capital <number>           初始资金 (默认: 100000)
   --benchmark <code>           基准 (默认: 000300.XSHG)
-  --wait                       等待回测完成
+  --no-wait                    异步提交，立即返回
   --full                       获取完整报告
 
 示例：
   # 创建策略
-  node run-skill.js --create --config examples/value-investing.json
+  node run-skill.js create-strategy --code examples/value-investing.json
 
-  # 运行回测并等待结果
-  node run-skill.js --run --id 123456 --wait --full
+  # 运行回测
+  node run-skill.js run-backtest --id 123456
 
-  # 列出所有向导式策略
-  node run-skill.js --list --type wizard
+  # 异步提交并等待
+  node run-skill.js run-backtest --id 123456 --no-wait
+  node run-skill.js wait --id <backtestId>
+
+  # 获取报告
+  node run-skill.js fetch --id <backtestId>
+
+  # 列出策略
+  node run-skill.js list-strategies --type wizard
 
   # 验证配置
-  node run-skill.js --validate --config examples/value-investing.json
+  node run-skill.js validate --code examples/value-investing.json
 `);
 }
 
-function parseArgs(argv) {
-  const args = {};
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (!arg.startsWith('--')) continue;
-    const key = arg.slice(2);
-    const next = argv[i + 1];
-    if (!next || next.startsWith('--')) {
-      args[key] = true;
-      continue;
-    }
-    args[key] = next;
-    i++;
+function loadConfig(codePath) {
+  if (!fs.existsSync(codePath)) {
+    throw new Error(`配置文件不存在: ${codePath}`);
   }
-  return args;
-}
-
-function loadConfig(configPath) {
-  if (!fs.existsSync(configPath)) {
-    throw new Error(`配置文件不存在: ${configPath}`);
-  }
-  return JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  return JSON.parse(fs.readFileSync(codePath, 'utf8'));
 }
 
 async function createStrategy(client, args) {
-  const config = loadConfig(args.config);
-  
+  const config = loadConfig(args.code);
+
   const validation = validateWizardConfig(config);
   if (!validation.valid) {
-    console.error('配置验证失败:');
-    validation.errors.forEach(e => console.error(`  - ${e}`));
-    process.exit(1);
+    exitError('配置验证失败: ' + validation.errors.join(', '));
   }
-  
+
   if (validation.warnings.length > 0) {
     console.log('配置警告:');
     validation.warnings.forEach(w => console.log(`  - ${w}`));
   }
-  
+
   const normalized = normalizeConfig(config);
-  
-  console.log(`创建向导式策略: ${normalized.name}`);
+
   const result = await client.createWizardStrategy(normalized);
-  
-  console.log(`\n策略创建成功!`);
-  console.log(`  ID: ${result.strategyId}`);
-  console.log(`  名称: ${result.title}`);
-  
+
+  const response = {
+    status: 'finished',
+    strategyId: result.strategyId,
+    title: result.title
+  };
+
   if (args.run) {
-    console.log(`\n启动回测...`);
-    const backtest = await client.runBacktest(result.strategyId, normalized.backtest);
-    console.log(`  回测ID: ${backtest.backtestId}`);
-    
+    console.log(`启动回测...`);
+    const backtestConfig = {
+      start: args.start || '2021-01-01',
+      end: args.end || '2025-03-28',
+      capital: args.capital || '100000',
+      benchmark: args.benchmark || '000300.XSHG',
+      frequency: 'day'
+    };
+    const backtest = await client.runBacktest(result.strategyId, backtestConfig);
+    response.backtestId = backtest.backtestId;
+
     if (args.wait) {
-      console.log('\n等待回测完成...');
+      console.log('等待回测完成...');
       const waitResult = await client.waitForBacktest(backtest.backtestId);
-      
+      response.waitStatus = waitResult.status;
+
       if (waitResult.status === 'finished') {
-        console.log('回测完成!');
-        
         if (args.full) {
           const report = await client.getFullReport(backtest.backtestId);
           const reportPath = client.saveReport(backtest.backtestId, report);
-          console.log(`\n完整报告已保存: ${reportPath}`);
-          
+          response.reportPath = reportPath;
           if (report.risk) {
-            console.log('\n风险指标:');
-            console.log(`  Alpha: ${(report.risk.alpha * 100).toFixed(2)}%`);
-            console.log(`  Beta: ${report.risk.beta?.toFixed(2) || 'N/A'}`);
-            console.log(`  Sharpe: ${report.risk.sharpe?.toFixed(2) || 'N/A'}`);
-            console.log(`  Max Drawdown: ${(report.risk.max_drawdown * 100).toFixed(2)}%`);
+            response.risk = {
+              alpha: report.risk.alpha,
+              beta: report.risk.beta,
+              sharpe: report.risk.sharpe,
+              maxDrawdown: report.risk.max_drawdown
+            };
           }
         }
       } else if (waitResult.status === 'error') {
-        console.error('回测出错:', waitResult.exception);
-      } else {
-        console.log('回测超时，请稍后查询结果');
+        response.error = waitResult.exception;
       }
     }
   }
-  
-  return result;
+
+  outputJSON(response);
 }
 
 async function updateStrategy(client, args) {
-  const config = loadConfig(args.config);
-  
+  const config = loadConfig(args.code);
+
   const validation = validateWizardConfig(config);
   if (!validation.valid) {
-    console.error('配置验证失败:');
-    validation.errors.forEach(e => console.error(`  - ${e}`));
-    process.exit(1);
+    exitError('配置验证失败: ' + validation.errors.join(', '));
   }
-  
+
   const normalized = normalizeConfig(config);
-  
-  console.log(`更新策略 ${args.id}...`);
+
   await client.updateWizardStrategy(args.id, normalized);
-  console.log('更新成功');
+
+  outputJSON({ status: 'finished', strategyId: args.id });
 }
 
 async function runBacktest(client, args) {
-  
   const backtestConfig = {
-    start: args.start || '2020-01-01',
+    start: args.start || '2021-01-01',
     end: args.end || '2025-03-28',
     capital: args.capital || '100000',
     benchmark: args.benchmark || '000300.XSHG',
     frequency: 'day'
   };
-  
-  console.log(`运行回测: 策略 ${args.id}`);
-  console.log(`  时间: ${backtestConfig.start} ~ ${backtestConfig.end}`);
-  console.log(`  资金: ${backtestConfig.capital}`);
-  
+
   const result = await client.runBacktest(args.id, backtestConfig);
-  console.log(`\n回测已启动: ${result.backtestId}`);
-  
+
+  if (args.noWait) {
+    outputJSON({ status: 'submitted', backtestId: result.backtestId });
+    return;
+  }
+
   if (args.wait) {
-    console.log('等待回测完成...');
     const waitResult = await client.waitForBacktest(result.backtestId);
-    
+
     if (waitResult.status === 'finished') {
-      console.log('回测完成!');
-      
       if (args.full) {
         const report = await client.getFullReport(result.backtestId);
         const reportPath = client.saveReport(result.backtestId, report);
-        console.log(`\n完整报告: ${reportPath}`);
-        
+
+        const response = {
+          status: 'finished',
+          backtestId: result.backtestId,
+          reportPath
+        };
+
         if (report.risk) {
-          console.log('\n风险指标:');
-          console.log(`  Alpha: ${(report.risk.alpha * 100).toFixed(2)}%`);
-          console.log(`  Beta: ${report.risk.beta?.toFixed(2) || 'N/A'}`);
-          console.log(`  Sharpe: ${report.risk.sharpe?.toFixed(2) || 'N/A'}`);
-          console.log(`  Max Drawdown: ${(report.risk.max_drawdown * 100).toFixed(2)}%`);
+          response.risk = {
+            alpha: report.risk.alpha,
+            beta: report.risk.beta,
+            sharpe: report.risk.sharpe,
+            maxDrawdown: report.risk.max_drawdown
+          };
         }
+
+        outputJSON(response);
+      } else {
+        outputJSON({ status: 'finished', backtestId: result.backtestId });
       }
     } else if (waitResult.status === 'error') {
-      console.error('回测出错:', waitResult.exception);
+      exitError('回测出错: ' + waitResult.exception);
     } else {
-      console.log('回测超时');
+      outputJSON({ status: 'timeout', backtestId: result.backtestId });
     }
+  } else {
+    outputJSON({ status: 'submitted', backtestId: result.backtestId });
   }
-  
-  return result;
 }
 
-async function getReport(client, args) {
-  
-  const report = await client.getFullReport(args.id);
-  const reportPath = path.join(DATA_DIR, `report-${args.id}-${Date.now()}.json`);
-  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
-  
-  console.log(`回测报告: ${args.id}`);
-  console.log(`  状态: ${report.result?.status || 'unknown'}`);
-  
+async function waitBacktest(client, args) {
+  const backtestId = args.backtestId || args.id;
+
+  if (!backtestId) {
+    exitError('backtest-id is required for wait command');
+  }
+
+  const waitResult = await client.waitForBacktest(backtestId);
+
+  outputJSON({
+    status: waitResult.status,
+    backtest_id: backtestId,
+    result: waitResult.result
+  });
+}
+
+async function fetchReport(client, args) {
+  const backtestId = args.backtestId || args.id;
+
+  if (!backtestId) {
+    exitError('backtest-id is required for fetch command');
+  }
+
+  const report = await client.getFullReport(backtestId);
+  const reportPath = client.saveReport(backtestId, report);
+
+  const response = {
+    status: 'finished',
+    backtestId,
+    reportPath
+  };
+
   if (report.risk) {
-    console.log('\n风险指标:');
-    console.log(`  Alpha: ${(report.risk.alpha * 100).toFixed(2)}%`);
-    console.log(`  Beta: ${report.risk.beta?.toFixed(2) || 'N/A'}`);
-    console.log(`  Sharpe: ${report.risk.sharpe?.toFixed(2) || 'N/A'}`);
-    console.log(`  Max Drawdown: ${(report.risk.max_drawdown * 100).toFixed(2)}%`);
-    console.log(`  Annual Volatility: ${(report.risk.annual_volatility * 100).toFixed(2)}%`);
+    response.risk = {
+      alpha: report.risk.alpha,
+      beta: report.risk.beta,
+      sharpe: report.risk.sharpe,
+      maxDrawdown: report.risk.max_drawdown,
+      annualVolatility: report.risk.annual_volatility
+    };
   }
-  
+
   if (report.exception) {
-    console.log(`\n异常: ${report.exception}`);
+    response.exception = report.exception;
   }
-  
-  console.log(`\n详细报告: ${reportPath}`);
+
+  outputJSON(response);
 }
 
 async function listStrategies(client, args) {
-  
   const strategies = await client.listStrategies({ type: args.type });
-  
-  console.log(`策略列表 (${strategies.length} 个):\n`);
-  
-  for (const s of strategies) {
-    console.log(`  [${s.type === 'wizard' ? 'W' : 'C'}] ${s.id} - ${s.title}`);
-  }
+
+  const result = strategies.map(s => ({
+    id: s.id,
+    title: s.title,
+    type: s.type,
+    lastModified: s.lastModified
+  }));
+
+  outputJSON({ status: 'finished', strategies: result });
 }
 
 async function deleteStrategy(client, args) {
-  
-  console.log(`删除策略 ${args.id}...`);
   const success = await client.deleteStrategy(args.id);
-  
-  if (success) {
-    console.log('删除成功');
-  } else {
-    console.log('删除失败');
-  }
+
+  outputJSON({ status: success ? 'finished' : 'error', strategyId: args.id });
 }
 
 function validateConfig(args) {
-  const config = loadConfig(args.config);
-  const validation = validateWizardConfig(config);
-  
-  console.log(`配置文件: ${args.config}`);
-  console.log(`验证结果: ${validation.valid ? '通过' : '失败'}`);
-  
-  if (validation.errors.length > 0) {
-    console.log('\n错误:');
-    validation.errors.forEach(e => console.log(`  - ${e}`));
-  }
-  
-  if (validation.warnings.length > 0) {
-    console.log('\n警告:');
-    validation.warnings.forEach(w => console.log(`  - ${w}`));
-  }
-  
-  if (validation.valid) {
-    const normalized = normalizeConfig(config);
-    console.log('\n规范化配置:');
-    console.log(JSON.stringify(normalized, null, 2));
+  try {
+    const config = loadConfig(args.code);
+    const validation = validateWizardConfig(config);
+
+    if (validation.valid) {
+      const normalized = normalizeConfig(config);
+      outputJSON({ status: 'finished', validation: 'passed', config: normalized });
+    } else {
+      outputJSON({
+        status: 'error',
+        validation: 'failed',
+        errors: validation.errors,
+        warnings: validation.warnings
+      });
+    }
+  } catch (e) {
+    outputJSON({ status: 'error', message: e.message });
   }
 }
 
 function listFactors() {
-  
   const factors = getAllFactorsFlat();
-  
-  console.log('可用因子:\n');
-  
+
   const byType = {};
   for (const f of factors) {
     if (!byType[f.type]) byType[f.type] = [];
     byType[f.type].push(f);
   }
-  
-  for (const [type, typeFactors] of Object.entries(byType)) {
-    console.log(`\n[${type}]`);
-    for (const f of typeFactors.slice(0, 10)) {
-      console.log(`  ${f.name} - ${f.label}`);
-    }
-    if (typeFactors.length > 10) {
-      console.log(`  ... 共 ${typeFactors.length} 个因子`);
-    }
-  }
-  
-  console.log('\n\n操作符:');
-  for (const op of OPERATORS) {
-    console.log(`  ${op.name} - ${op.label}`);
-  }
-  
-  console.log('\n\n模板:');
-  for (const t of TEMPLATES) {
-    console.log(`  ${t.name} - ${t.label}`);
-  }
-  
-  console.log('\n\nST选项:');
-  for (const s of ST_OPTIONS) {
-    console.log(`  ${s.value} - ${s.label}`);
-  }
-  
-  console.log('\n\n默认股票池:');
-  for (const u of DEFAULT_UNIVERSES) {
-    console.log(`  ${u.code} - ${u.name}`);
-  }
+
+  const factorList = Object.entries(byType).map(([type, typeFactors]) => ({
+    type,
+    factors: typeFactors.map(f => ({ name: f.name, label: f.label }))
+  }));
+
+  outputJSON({
+    status: 'finished',
+    factors: factorList,
+    operators: OPERATORS.map(op => ({ name: op.name, label: op.label })),
+    templates: TEMPLATES.map(t => ({ name: t.name, label: t.label })),
+    stOptions: ST_OPTIONS.map(s => ({ value: s.value, label: s.label })),
+    defaultUniverses: DEFAULT_UNIVERSES.map(u => ({ code: u.code, name: u.name }))
+  });
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
-  
+  const args = parseArgs();
+
   if (args.help || Object.keys(args).length === 0) {
     showHelp();
     process.exit(0);
   }
 
-  // --validate 和 --factors 不需要登录
-  if (args.validate) { validateConfig(args); return; }
-  if (args.factors) { listFactors(); return; }
+  if (args.subcommand === 'validate' || args.validate) {
+    validateConfig(args);
+    return;
+  }
+
+  if (args.subcommand === 'factors' || args.factors) {
+    listFactors();
+    return;
+  }
 
   const credentials = {
     username: process.env.RICEQUANT_USERNAME,
@@ -335,26 +339,30 @@ async function main() {
     await withAutoRelogin(credentials, async (cookies) => {
       const client = new WizardClient({ cookies });
 
-      if (args.create) {
-        await createStrategy(client, args);
-      } else if (args.update) {
-        await updateStrategy(client, args);
-      } else if (args.run) {
-        await runBacktest(client, args);
-      } else if (args.report) {
-        await getReport(client, args);
-      } else if (args.list) {
-        await listStrategies(client, args);
-      } else if (args.delete) {
-        await deleteStrategy(client, args);
-      } else {
-        console.error('未知命令，使用 --help 查看帮助');
-        process.exit(1);
+  if (args.subcommand === 'create-strategy' || args.create) {
+    await createStrategy(client, args);
+  } else if (args.subcommand === 'update-strategy' || args.update) {
+    await updateStrategy(client, args);
+  } else if (args.subcommand === 'run-backtest' || args.run) {
+    await runBacktest(client, args);
+  } else if (args.subcommand === 'wait' || args.wait) {
+    await waitBacktest(client, args);
+  } else if (args.subcommand === 'fetch' || args.report) {
+    await fetchReport(client, args);
+  } else if (args.subcommand === 'list-strategies' || args.list) {
+    await listStrategies(client, args);
+  } else if (args.subcommand === 'delete-strategy' || args.delete) {
+    await deleteStrategy(client, args);
+  } else if (args.subcommand === 'list-backtests') {
+    outputJSON({ status: 'error', message: 'list-backtests not implemented on wizard' });
+  } else if (args.subcommand === 'get-backtest-detail') {
+    outputJSON({ status: 'error', message: 'get-backtest-detail not implemented on wizard' });
+  } else {
+        exitError('未知命令，使用 --help 查看帮助');
       }
     });
   } catch (error) {
-    console.error('执行失败:', error.message);
-    process.exit(1);
+    exitError('执行失败: ' + error.message);
   }
 }
 

@@ -13,9 +13,9 @@ export function loadRiceQuantSession() {
 }
 
 export async function withAutoRelogin(credentials, fn) {
-  let cookies = await ensureAuth('ricequant');
+  let auth = await ensureAuth('ricequant');
   try {
-    return await fn(cookies);
+    return await fn(auth.cookies);
   } catch (err) {
     const isSessionError =
       err.message.includes('No workspace found') ||
@@ -28,7 +28,7 @@ export async function withAutoRelogin(credentials, fn) {
     if (!isSessionError) throw err;
 
     console.error(`Session appears invalid (${err.message}), re-logging in...`);
-    cookies = await ensureAuth('ricequant', { forceRefresh: true });
-    return await fn(cookies);
+    auth = await ensureAuth('ricequant', { forceRefresh: true });
+    return await fn(auth.cookies);
   }
 }

@@ -30,7 +30,7 @@ export async function runBacktestViaBrowser(config, sessionFile) {
   const page = await ctx.newPage();
 
   try {
-    await page.goto('https://guorn.com/stock');
+    await page.goto('https://guorn.com/stock', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForTimeout(5000);
     await page.waitForFunction(() => typeof window.scrat !== 'undefined' && window.scrat.utility, { timeout: 15000 });
 

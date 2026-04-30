@@ -45,7 +45,8 @@ export class THSQuantClient {
     this.outputRoot = path.resolve(options.outputRoot || OUTPUT_ROOT);
     this.origin = 'https://quant.10jqka.com.cn';
     const session = options.sessionPayload || loadJson(this.sessionFile);
-    this.cookieJar = options.cookies || session.cookies || [];
+    const rawCookies = options.cookies || session?.cookies;
+    this.cookieJar = Array.isArray(rawCookies) ? rawCookies : [];
     
     // Initialize secure HTTP client
     this.secureClient = new SecureHttpClient({
@@ -96,9 +97,12 @@ export class THSQuantClient {
     // Parse JSONP or JSON
     try {
       const trimmed = response.trim();
-      if (trimmed.startsWith('(') && trimmed.endsWith(')')) {
-        const m = trimmed.match(/\(\{.+\}\)/s);
+      if (trimmed.startsWith('callback(') && (trimmed.endsWith(')') || trimmed.endsWith(');'))) {
+        const m = trimmed.match(/^callback\((.+)\);?$/s);
         if (m) return JSON.parse(m[1]);
+      } else if (trimmed.startsWith('(') && trimmed.endsWith(')')) {
+        const m = trimmed.match(/\(\{[\s\S]+\}\)/);
+        if (m) return JSON.parse(m[0].slice(1, -1));
       }
       return JSON.parse(trimmed);
     } catch (e) {

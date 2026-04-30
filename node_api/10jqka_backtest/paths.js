@@ -1,4 +1,4 @@
-import { createPaths } from '../../common/paths.js';
+import { createPaths } from '../common/paths.js';
 import fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,0 +1,16 @@
+{
+  "formula": [
+    "创业板",
+    "非ST",
+    "换手率大于5%",
+    "近5天涨幅大于10%"
+  ],
+  "daysForSaleStrategy": "1",
+  "startDate": "2025-06-01",
+  "endDate": "2026-04-10",
+  "maxPositions": 3,
+  "dailyBuyCount": 1,
+  "takeProfit": 15,
+  "stopLoss": 8,
+  "trailingStopLoss": 4
+}

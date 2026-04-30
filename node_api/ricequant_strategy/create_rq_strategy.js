@@ -62,7 +62,7 @@ async function main() {
   };
 
   // 使用 withAutoRelogin 包装，自动处理 session 失效
-  const output = await withAutoRelogin(credentials, async (cookies) => {
+  const output = await withAutoRelogin(credentials, async ({ cookies }) => {
     const client = new RiceQuantClient({ cookies });
 
     // 1. 查找已有同名策略
