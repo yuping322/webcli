@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import assert from 'node:assert';
 import { validateWizardConfig, normalizeConfig } from '../../ricequant-wizard/lib/config-validator.js';
 
 describe('validateWizardConfig', () => {
@@ -90,47 +91,6 @@ describe('validateWizardConfig', () => {
       const result = validateWizardConfig(config);
       expect(result.valid).toBe(false);
       expect(result.errors[0]).toMatch(/不支持的 operator/);
-    });
-  });
-
-    it('should error on invalid filter (missing operator)', () => {
-      const config = {
-        name: 'test',
-        universe: ['000300.XSHG'],
-        filters: [
-          { factor: { type: 'fundamental', name: 'pe_ratio' }, rhs: 10 }
-        ]
-      };
-      const result = validateWizardConfig(config);
-      assert.strictEqual(result.valid, false);
-      assert.match(result.errors[0], /筛选条件 1/);
-      assert.match(result.errors[0], /缺少 operator/);
-    });
-
-    it('should error on invalid filter (missing factor)', () => {
-      const config = {
-        name: 'test',
-        universe: ['000300.XSHG'],
-        filters: [
-          { operator: 'greater_than', rhs: 10 }
-        ]
-      };
-      const result = validateWizardConfig(config);
-      assert.strictEqual(result.valid, false);
-      assert.match(result.errors[0], /缺少 factor/);
-    });
-
-    it('should error on invalid filter (unsupported operator)', () => {
-      const config = {
-        name: 'test',
-        universe: ['000300.XSHG'],
-        filters: [
-          { operator: 'invalid_op', factor: { type: 'fundamental', name: 'pe_ratio' }, rhs: 10 }
-        ]
-      };
-      const result = validateWizardConfig(config);
-      assert.strictEqual(result.valid, false);
-      assert.match(result.errors[0], /不支持的 operator/);
     });
   });
 

@@ -29,6 +29,12 @@ export class ZhipuClient {
 
     async _ensureAuth() {
         if (!this._auth) {
+            // 优先使用环境变量API Key
+            if (this.apiKey) {
+                this._auth = { token: this.apiKey, cookieHeader: '' };
+                return this._auth;
+            }
+            // 否则尝试从浏览器获取
             this._auth = await ensureAuth('zhipu');
         }
         return this._auth;
@@ -39,14 +45,8 @@ export class ZhipuClient {
         return this.apiKey;
     }
 
-    getCookieHeader() {
-        if (this._auth?.cookieHeader) return this._auth.cookieHeader;
-        return '';
-    }
-
     getHeaders(extraHeaders = {}) {
         const apiKey = this.getApiKey();
-        const cookieHeader = this.getCookieHeader();
 
         const headers = {
             'Content-Type': 'application/json',
@@ -59,15 +59,15 @@ export class ZhipuClient {
             headers['Authorization'] = `Bearer ${apiKey}`;
         }
 
-        if (cookieHeader) {
-            headers['Cookie'] = cookieHeader;
-        }
-
         return headers;
     }
 
     async ensureAuthenticated() {
         await this._ensureAuth();
+        const apiKey = this.getApiKey();
+        if (!apiKey) {
+            throw new Error('未配置智谱AI API Key。请设置 ZHIPUAI_API_KEY 环境变量');
+        }
     }
 
     async sendMessage(options = {}) {

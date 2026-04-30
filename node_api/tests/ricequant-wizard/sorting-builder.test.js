@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import assert from 'node:assert';
 import { SortingBuilder, validateSortingRule } from '../../ricequant-wizard/lib/sorting-builder.js';
 
 describe('SortingBuilder', () => {
@@ -26,39 +27,6 @@ describe('SortingBuilder', () => {
       const builder = new SortingBuilder();
       builder.add({ type: 'fundamental', name: 'pe_ratio' }, false, 0.3);
       expect(builder.rules[0]).toEqual({
-        factor: { type: 'fundamental', name: 'pe_ratio' },
-        ascending: false,
-        weight: 0.3
-      });
-    });
-  });
-
-    it('should add rule with default ascending and weight', () => {
-      const builder = new SortingBuilder();
-      builder.add({ type: 'fundamental', name: 'pe_ratio' });
-      expect(builder.rules[0]).toEqual({
-        factor: { type: 'fundamental', name: 'pe_ratio' },
-        ascending: true,
-        weight: 1
-      });
-    });
-
-    it('should add rule with custom ascending', () => {
-      const builder = new SortingBuilder();
-      builder.add({ type: 'fundamental', name: 'pe_ratio' }, false);
-      assert.strictEqual(builder.rules[0].ascending, false);
-    });
-
-    it('should add rule with custom weight', () => {
-      const builder = new SortingBuilder();
-      builder.add({ type: 'fundamental', name: 'pe_ratio' }, true, 0.5);
-      assert.strictEqual(builder.rules[0].weight, 0.5);
-    });
-
-    it('should add rule with all custom parameters', () => {
-      const builder = new SortingBuilder();
-      builder.add({ type: 'fundamental', name: 'pe_ratio' }, false, 0.3);
-      assert.deepStrictEqual(builder.rules[0], {
         factor: { type: 'fundamental', name: 'pe_ratio' },
         ascending: false,
         weight: 0.3

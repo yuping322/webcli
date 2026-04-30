@@ -84,41 +84,65 @@ export default {
 
   async localExtractWithBrowser() {
     const { chromium } = await import('playwright');
-    const browser = await chromium.launch({
-      headless: false,
-      args: ['--disable-blink-features=AutomationControlled']
-    });
+    const os = await import('os');
+    const path = await import('path');
+
+    const chromeProfilePath = path.default.join(os.default.homedir(),
+      'Library', 'Application Support', 'Google', 'Chrome', 'Default');
+
+    console.log(`   🔑 使用 Chrome profile: ${chromeProfilePath}`);
+
+    let context = null;
+    try {
+      context = await chromium.launchPersistentContext(chromeProfilePath, {
+        headless: false,
+        args: ['--disable-blink-features=AutomationControlled']
+      });
+    } catch (e) {
+      console.warn(`   ⚠️ 无法打开 Chrome profile（Chrome 可能正在运行）: ${e.message}`);
+      console.log(`   💡 请关闭 Chrome 后重试，或使用 `);
+      throw e;
+    }
 
     try {
-      const context = await browser.newContext({
-        viewport: { width: 1280, height: 800 }
-      });
-      const page = await context.newPage();
+      const pages = context.pages();
+      const page = pages.length > 0 ? pages[0] : await context.newPage();
 
-      console.log(`   🌐 请在打开的浏览器中确认已登录 DeepSeek...`);
+      console.log(`   🌐 正在打开 DeepSeek...`);
       await page.goto('https://chat.deepseek.com', { waitUntil: 'networkidle', timeout: 30000 });
-      await page.waitForTimeout(3000);
+      await page.waitForTimeout(5000);
 
-      const isLoggedIn = await this.checkLoggedIn(page);
+      let isLoggedIn = await this.checkLoggedIn(page);
       if (!isLoggedIn) {
-        console.log(`   ⚠️ 检测到未登录，请手动登录...`);
-        await page.waitForTimeout(60000);
+        const url = page.url();
+        console.log(`   ⚠️ 检测到未登录（${url}），请手动登录...`);
+        console.log(`   ⏳ 等待登录（最多 3 分钟）...`);
+        for (let i = 0; i < 18; i++) {
+          await page.waitForTimeout(10000);
+          isLoggedIn = await this.checkLoggedIn(page);
+          if (isLoggedIn) {
+            console.log(`   ✓ 检测到登录成功`);
+            break;
+          }
+        }
+      } else {
+        console.log(`   ✓ 检测到已登录`);
       }
 
       const cookies = await context.cookies();
+
       const cookieStr = await page.evaluate(() => document.cookie);
       const match = cookieStr.match(/userToken=([^;]+)/);
 
       if (match) {
         console.log(`   ✓ 从 httpOnly cookie 提取到 userToken`);
-        const token = match[1];
         return cookies;
       }
 
       console.log(`   ⚠️ 未找到 userToken cookie`);
       return cookies;
     } finally {
-      await browser.close();
+      if (context) await context.close();
     }
   },
 

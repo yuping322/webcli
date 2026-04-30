@@ -6,21 +6,27 @@ export default {
   dashboardUrl: 'https://kimi.com/',
 
   async verifySession(cookies) {
+    if (!cookies || cookies.length === 0) return { success: false, message: '无 Cookie' };
+
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
     try {
-      const resp = await fetch('https://www.kimi.com/api/user', {
+      const resp = await fetch('https://www.kimi.com/api/config', {
+        method: 'POST',
         headers: {
           'Cookie': cookieHeader,
+          'Content-Type': 'application/json',
           'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
-        }
+        },
+        body: JSON.stringify({ keys: [] })
       });
 
       if (resp.ok) {
         const json = await resp.json();
+        const hasToken = !!json.access_token;
         return {
-          success: true,
-          user: json.data?.user_name || json.data?.username || 'kimi-user',
-          message: 'Session 验证成功'
+          success: hasToken,
+          user: 'kimi-user',
+          message: hasToken ? 'Session 验证成功' : '未获取到 access_token'
         };
       }
 
@@ -39,11 +45,10 @@ export default {
       const url = page.url();
       if (url.includes('/auth/login') || url.includes('/signin')) return false;
 
-      const chatInput = await page.$('textarea, [placeholder*="输入"], .chat-input, [class*="composer"]');
+      const chatInput = await page.$('[contenteditable="true"], textarea, .chat-input-editor, [placeholder*="Ask"]');
       return !!chatInput;
-    } catch (e) {
-      const url = page.url();
-      return !url.includes('/auth') && !url.includes('/signin');
+    } catch {
+      return false;
     }
   },
 
@@ -53,22 +58,19 @@ export default {
 
     const result = await page.evaluate(() => {
       try {
-        const scripts = document.querySelectorAll('script');
-        for (const script of scripts) {
-          const text = script.textContent || '';
-          const tokenMatch = text.match(/(?:access_token|session_token|token)\s*[=:]\s*["']([^"']+)["']/i);
-          if (tokenMatch) return { token: tokenMatch[1] };
-        }
-      } catch (e) {}
+        const body = document.body.textContent || '';
+        const parsed = JSON.parse(body);
+        if (parsed.access_token) return { token: parsed.access_token };
+      } catch {}
       return { token: null };
     });
 
     if (result.token) {
-      console.log(`   ✓ 提取到 token`);
+      console.log(`   ✓ 提取到 access_token`);
       return { token: result.token };
     }
 
-    console.warn(`   ⚠️ 未找到额外认证数据`);
+    console.warn(`   ⚠️ 未找到 access_token`);
     return { token: null };
   },
 

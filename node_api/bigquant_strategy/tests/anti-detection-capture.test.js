@@ -37,7 +37,7 @@ const mockSessionManager = {
   save: vi.fn().mockResolvedValue(undefined)
 };
 
-vi.mock('../lib/anti-detection.js', () => ({
+vi.mock('../../common/anti-detection.js', () => ({
   AntiDetection: mockAntiDetection,
   SessionManager: vi.fn(() => mockSessionManager)
 }));
@@ -55,13 +55,15 @@ vi.mock('url', () => ({
   fileURLToPath: vi.fn(() => '/mock/path/anti-detection-capture.js')
 }));
 
-let antiDetectionCapture;
-
 describe('anti-detection-capture.js', () => {
-  beforeEach(() => {
+  let captureModule;
+
+  beforeEach(async () => {
+    vi.resetModules();
     vi.clearAllMocks();
     mockContext.newPage.mockResolvedValue(mockPage);
     mockBrowser.newContext.mockResolvedValue(mockContext);
+    captureModule = await import('../browser/anti-detection-capture.js');
   });
 
   afterEach(() => {
@@ -79,8 +81,7 @@ describe('anti-detection-capture.js', () => {
       mockSessionManager.isValid.mockResolvedValueOnce(true);
       mockSessionManager.load.mockResolvedValueOnce(existingSession);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      const result = await captureSessionWithAntiDetection();
+      const result = await captureModule.captureSessionWithAntiDetection();
       
       expect(result).toEqual(existingSession);
     });
@@ -91,9 +92,7 @@ describe('anti-detection-capture.js', () => {
       mockPage.evaluate.mockResolvedValueOnce('TestUserAgent');
       mockContext.cookies.mockResolvedValueOnce([{ name: 'sessionid', value: 'test' }]);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      
-      await captureSessionWithAntiDetection();
+      await captureModule.captureSessionWithAntiDetection();
       
       expect(mockAntiDetection.setupBrowser).toHaveBeenCalledWith(
         expect.objectContaining({ headless: false })
@@ -106,9 +105,7 @@ describe('anti-detection-capture.js', () => {
       mockPage.evaluate.mockResolvedValueOnce('TestUserAgent');
       mockContext.cookies.mockResolvedValueOnce([{ name: 'sessionid', value: 'test' }]);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      
-      await captureSessionWithAntiDetection();
+      await captureModule.captureSessionWithAntiDetection();
       
       expect(mockAntiDetection.injectAntiDetection).toHaveBeenCalled();
     });
@@ -119,9 +116,7 @@ describe('anti-detection-capture.js', () => {
       mockPage.evaluate.mockResolvedValueOnce('TestUserAgent');
       mockContext.cookies.mockResolvedValueOnce([{ name: 'sessionid', value: 'test' }]);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      
-      await captureSessionWithAntiDetection();
+      await captureModule.captureSessionWithAntiDetection();
       
       expect(mockAntiDetection.setRealisticHeaders).toHaveBeenCalledWith(
         mockPage,
@@ -138,9 +133,7 @@ describe('anti-detection-capture.js', () => {
       mockPage.evaluate.mockResolvedValueOnce('TestUserAgent');
       mockContext.cookies.mockResolvedValueOnce([{ name: 'sessionid', value: 'test' }]);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      
-      await captureSessionWithAntiDetection();
+      await captureModule.captureSessionWithAntiDetection();
       
       expect(mockPage.goto).toHaveBeenCalledWith(
         'https://bigquant.com',
@@ -154,9 +147,7 @@ describe('anti-detection-capture.js', () => {
       mockPage.evaluate.mockResolvedValueOnce('TestUserAgent');
       mockContext.cookies.mockResolvedValueOnce([{ name: 'sessionid', value: 'test' }]);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      
-      await captureSessionWithAntiDetection();
+      await captureModule.captureSessionWithAntiDetection();
       
       expect(mockAntiDetection.simulateHumanBehavior).toHaveBeenCalled();
     });
@@ -178,8 +169,7 @@ describe('anti-detection-capture.js', () => {
         return Promise.resolve('TestUserAgent');
       });
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      const result = await captureSessionWithAntiDetection();
+      const result = await captureModule.captureSessionWithAntiDetection();
       
       expect(result.cookies).toEqual(expectedCookies);
     });
@@ -190,9 +180,7 @@ describe('anti-detection-capture.js', () => {
       mockPage.evaluate.mockResolvedValueOnce('TestUserAgent');
       mockContext.cookies.mockResolvedValueOnce([{ name: 'sessionid', value: 'test' }]);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      
-      await captureSessionWithAntiDetection();
+      await captureModule.captureSessionWithAntiDetection();
       
       expect(mockSessionManager.save).toHaveBeenCalled();
     });
@@ -203,9 +191,7 @@ describe('anti-detection-capture.js', () => {
       mockPage.evaluate.mockResolvedValueOnce('TestUserAgent');
       mockContext.cookies.mockResolvedValueOnce([{ name: 'sessionid', value: 'test' }]);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      
-      await captureSessionWithAntiDetection();
+      await captureModule.captureSessionWithAntiDetection();
       
       expect(mockBrowser.close).toHaveBeenCalled();
     });
@@ -214,9 +200,7 @@ describe('anti-detection-capture.js', () => {
       mockSessionManager.isValid.mockResolvedValueOnce(false);
       mockPage.goto.mockRejectedValueOnce(new Error('Navigation failed'));
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      
-      await expect(captureSessionWithAntiDetection()).rejects.toThrow();
+      await expect(captureModule.captureSessionWithAntiDetection()).rejects.toThrow();
       expect(mockBrowser.close).toHaveBeenCalled();
     });
 
@@ -226,8 +210,7 @@ describe('anti-detection-capture.js', () => {
       mockPage.evaluate.mockResolvedValueOnce('TestUserAgent');
       mockContext.cookies.mockResolvedValueOnce([{ name: 'sessionid', value: 'test' }]);
       
-      const { captureSessionWithAntiDetection } = await import('../browser/anti-detection-capture.js');
-      const result = await captureSessionWithAntiDetection();
+      const result = await captureModule.captureSessionWithAntiDetection();
       
       expect(result.capturedAt).toBeDefined();
       expect(new Date(result.capturedAt)).toBeInstanceOf(Date);
@@ -238,9 +221,7 @@ describe('anti-detection-capture.js', () => {
     it('should throw error when no session found', async () => {
       mockSessionManager.load.mockResolvedValueOnce(null);
       
-      const { createPageWithSession } = await import('../browser/anti-detection-capture.js');
-      
-      await expect(createPageWithSession(mockBrowser)).rejects.toThrow('No session found');
+      await expect(captureModule.createPageWithSession(mockBrowser)).rejects.toThrow('No session found');
     });
 
     it('should create context with session user agent', async () => {
@@ -253,9 +234,7 @@ describe('anti-detection-capture.js', () => {
       mockBrowser.newContext.mockResolvedValueOnce(mockContext);
       mockContext.newPage.mockResolvedValueOnce(mockPage);
       
-      const { createPageWithSession } = await import('../browser/anti-detection-capture.js');
-      
-      await createPageWithSession(mockBrowser);
+      await captureModule.createPageWithSession(mockBrowser);
       
       expect(mockBrowser.newContext).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -274,9 +253,7 @@ describe('anti-detection-capture.js', () => {
       mockBrowser.newContext.mockResolvedValueOnce(mockContext);
       mockContext.newPage.mockResolvedValueOnce(mockPage);
       
-      const { createPageWithSession } = await import('../browser/anti-detection-capture.js');
-      
-      await createPageWithSession(mockBrowser);
+      await captureModule.createPageWithSession(mockBrowser);
       
       expect(mockContext.addCookies).toHaveBeenCalledWith(session.cookies);
     });
@@ -292,9 +269,7 @@ describe('anti-detection-capture.js', () => {
       mockBrowser.newContext.mockResolvedValueOnce(mockContext);
       mockContext.newPage.mockResolvedValueOnce(mockPage);
       
-      const { createPageWithSession } = await import('../browser/anti-detection-capture.js');
-      
-      await createPageWithSession(mockBrowser);
+      await captureModule.createPageWithSession(mockBrowser);
       
       expect(mockPage.addInitScript).toHaveBeenCalled();
     });
@@ -309,9 +284,7 @@ describe('anti-detection-capture.js', () => {
       mockBrowser.newContext.mockResolvedValueOnce(mockContext);
       mockContext.newPage.mockResolvedValueOnce(mockPage);
       
-      const { createPageWithSession } = await import('../browser/anti-detection-capture.js');
-      
-      await createPageWithSession(mockBrowser);
+      await captureModule.createPageWithSession(mockBrowser);
       
       expect(mockAntiDetection.injectAntiDetection).toHaveBeenCalledWith(mockPage);
     });
@@ -326,8 +299,7 @@ describe('anti-detection-capture.js', () => {
       mockBrowser.newContext.mockResolvedValueOnce(mockContext);
       mockContext.newPage.mockResolvedValueOnce(mockPage);
       
-      const { createPageWithSession } = await import('../browser/anti-detection-capture.js');
-      const result = await createPageWithSession(mockBrowser);
+      const result = await captureModule.createPageWithSession(mockBrowser);
       
       expect(result).toHaveProperty('page');
       expect(result).toHaveProperty('context');
@@ -336,11 +308,9 @@ describe('anti-detection-capture.js', () => {
 
   describe('SESSION_FILE export', () => {
     it('should export SESSION_FILE path', async () => {
-      const { SESSION_FILE } = await import('../browser/anti-detection-capture.js');
-      
-      expect(SESSION_FILE).toBeDefined();
-      expect(typeof SESSION_FILE).toBe('string');
-      expect(SESSION_FILE).toContain('session.json');
+      expect(captureModule.SESSION_FILE).toBeDefined();
+      expect(typeof captureModule.SESSION_FILE).toBe('string');
+      expect(captureModule.SESSION_FILE).toContain('session.json');
     });
   });
 });

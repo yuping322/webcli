@@ -242,7 +242,7 @@ describe('capture-workflow.js', () => {
     });
 
     it('should format JSON with indentation', () => {
-      const content = JSON.stringify({}, null, 2);
+      const content = JSON.stringify({ key: 'value' }, null, 2);
       assert.ok(content.includes('\n'));
     });
   });

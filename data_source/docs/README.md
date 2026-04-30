@@ -101,8 +101,7 @@ node /Users/fengzhi/Downloads/git/webcli/data_source/ricequant/ricequant_data_cl
 # - adjust: qfq
 
 # Output
-{"data": [{"date": "2024-01-02", "open": 10.1, "high": 10.5, "low": 10.0, "close": 10.5, "volume": 1000000, "amount": 10500000}], "columns": ["date", "open", "high", "low", "close", "volume", "amount"], "shape": [1, 7]}
-```
+ds```
 
 **示例 3**:
 ```bash

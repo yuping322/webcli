@@ -1,4 +1,4 @@
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 vi.mock('../../common/anti-detection.js', () => ({
   AntiDetection: {
@@ -6,6 +6,7 @@ vi.mock('../../common/anti-detection.js', () => ({
       'User-Agent': 'test-user-agent',
       'Accept': 'application/json, text/plain, */*',
       'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+      'Content-Type': 'application/json',
       ...headers
     })),
     fetchWithRetry: vi.fn(),

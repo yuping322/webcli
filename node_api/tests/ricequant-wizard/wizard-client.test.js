@@ -1,4 +1,4 @@
-import { describe, it, beforeEach, afterEach } from 'node:test';
+import { describe, it, beforeEach, afterEach, vi } from 'vitest';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -110,16 +110,14 @@ describe('saveJson', () => {
 
 describe('WizardClient', () => {
   let WizardClient;
-  let originalFetch;
   let fetchCalls;
 
   beforeEach(async () => {
     fetchCalls = [];
-    originalFetch = global.fetch;
-    
-    global.fetch = async (url, options) => {
+
+    const mockFetch = async (url, options) => {
       fetchCalls.push({ url, options });
-      
+
       if (url.includes('/workspaces')) {
         return {
           ok: true,
@@ -127,7 +125,7 @@ describe('WizardClient', () => {
           text: async () => JSON.stringify({ data: [{ id: 'workspace-123' }] })
         };
       }
-      
+
       if (url.includes('/isLogin')) {
         return {
           ok: true,
@@ -135,7 +133,7 @@ describe('WizardClient', () => {
           text: async () => JSON.stringify({ isLogin: true })
         };
       }
-      
+
       if (url.includes('/strategies') && !url.includes('/strategies/')) {
         return {
           ok: true,
@@ -146,7 +144,7 @@ describe('WizardClient', () => {
           ])
         };
       }
-      
+
       if (url.includes('/strategies/strat-')) {
         if (options?.method === 'DELETE') {
           return { ok: true, status: 200, text: async () => '' };
@@ -157,7 +155,7 @@ describe('WizardClient', () => {
           text: async () => JSON.stringify({ _id: 'strat-1', code: 'test code' })
         };
       }
-      
+
       if (url.includes('/backtests/') && !url.includes('/risk') && !url.includes('/logs')) {
         if (url.includes('/backtests/bt-')) {
           return {
@@ -172,7 +170,7 @@ describe('WizardClient', () => {
           text: async () => JSON.stringify({ backtestId: 'bt-new' })
         };
       }
-      
+
       if (url.includes('/risk')) {
         return {
           ok: true,
@@ -180,7 +178,7 @@ describe('WizardClient', () => {
           text: async () => JSON.stringify({ sharpe: 1.5, max_drawdown: 0.1 })
         };
       }
-      
+
       if (url.includes('/logs')) {
         return {
           ok: true,
@@ -188,7 +186,7 @@ describe('WizardClient', () => {
           text: async () => JSON.stringify({ logs: ['log1', 'log2'] })
         };
       }
-      
+
       if (options?.method === 'POST' && url.includes('/strategies')) {
         return {
           ok: true,
@@ -196,7 +194,7 @@ describe('WizardClient', () => {
           text: async () => JSON.stringify({ _id: 'new-strategy-1' })
         };
       }
-      
+
       if (options?.method === 'POST' && url.includes('/backtests')) {
         return {
           ok: true,
@@ -204,20 +202,22 @@ describe('WizardClient', () => {
           text: async () => '"bt-123"'
         };
       }
-      
+
       return {
         ok: true,
         status: 200,
         text: async () => JSON.stringify({ success: true })
       };
     };
-    
+
+    vi.stubGlobal('fetch', mockFetch);
+
     const module = await import('../../ricequant-wizard/request/wizard-client.js?' + Date.now());
     WizardClient = module.WizardClient;
   });
 
   afterEach(() => {
-    global.fetch = originalFetch;
+    vi.unstubAllGlobals();
   });
 
   describe('constructor', () => {
@@ -345,12 +345,12 @@ describe('WizardClient', () => {
     });
 
     it('should throw on non-ok response', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: false,
         status: 404,
         text: async () => 'Not Found'
-      });
-      
+      }));
+
       const client = new WizardClient({ sessionPayload: {} });
       
       await assert.rejects(
@@ -360,11 +360,11 @@ describe('WizardClient', () => {
     });
 
     it('should return text when response is not valid JSON', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => 'plain text'
-      });
-      
+      }));
+
       const client = new WizardClient({ sessionPayload: {} });
       
       const result = await client.request('/api/test');
@@ -393,11 +393,11 @@ describe('WizardClient', () => {
     });
 
     it('should throw when no workspace found', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ data: [] })
-      });
-      
+      }));
+
       const client = new WizardClient({ sessionPayload: {} });
       
       await assert.rejects(
@@ -449,13 +449,13 @@ describe('WizardClient', () => {
     });
 
     it('should handle strategy_id field', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify([
           { strategy_id: 'sid-3', title: 'Test', metadata: {}, last_modified: '2024-01-01' }
         ])
-      });
-      
+      }));
+
       const client = new WizardClient({ sessionPayload: {} });
       client.workspaceId = 'ws-1';
       
@@ -465,18 +465,18 @@ describe('WizardClient', () => {
     });
 
     it('should include wizardOption in result', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify([
-          { 
-            _id: 'strat-1', 
-            title: 'Test', 
-            metadata: { strategy_type: 'wizard', wizard_option: { max_holding_num: 10 } }, 
-            last_modified: '2024-01-01' 
+          {
+            _id: 'strat-1',
+            title: 'Test',
+            metadata: { strategy_type: 'wizard', wizard_option: { max_holding_num: 10 } },
+            last_modified: '2024-01-01'
           }
         ])
-      });
-      
+      }));
+
       const client = new WizardClient({ sessionPayload: {} });
       client.workspaceId = 'ws-1';
       
@@ -486,11 +486,11 @@ describe('WizardClient', () => {
     });
 
     it('should handle non-array response', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ error: 'not array' })
-      });
-      
+      }));
+
       const client = new WizardClient({ sessionPayload: {} });
       client.workspaceId = 'ws-1';
       
@@ -560,13 +560,13 @@ describe('WizardClient', () => {
 
   describe('updateWizardStrategy', () => {
     it('should update wizard strategy', async () => {
-      global.fetch = async (url, options) => {
+      vi.stubGlobal('fetch', async (url, options) => {
         if (options?.method === 'PATCH') {
           return { ok: true, text: async () => JSON.stringify({ success: true }) };
         }
         return { ok: true, text: async () => JSON.stringify({ data: [{ id: 'ws-1' }] }) };
-      };
-      
+      });
+
       const client = new WizardClient({ sessionPayload: {} });
       const config = { name: 'Updated', universe: ['000300.XSHG'] };
       
@@ -577,13 +577,13 @@ describe('WizardClient', () => {
     });
 
     it('should return success on error', async () => {
-      global.fetch = async (url, options) => {
+      vi.stubGlobal('fetch', async (url, options) => {
         if (options?.method === 'PATCH') {
           return { ok: false, status: 500, text: async () => 'Error' };
         }
         return { ok: true, text: async () => JSON.stringify({ data: [{ id: 'ws-1' }] }) };
-      };
-      
+      });
+
       const client = new WizardClient({ sessionPayload: {} });
       const config = { name: 'Test', universe: ['000300.XSHG'] };
       
@@ -605,7 +605,7 @@ describe('WizardClient', () => {
     });
 
     it('should return false on delete failure', async () => {
-      global.fetch = async () => ({ ok: false, status: 404, text: async () => 'Not found' });
+      vi.stubGlobal('fetch', async () => ({ ok: false, status: 404, text: async () => 'Not found' }));
       
       const client = new WizardClient({ sessionPayload: {} });
       client.workspaceId = 'ws-1';
@@ -649,11 +649,11 @@ describe('WizardClient', () => {
     });
 
     it('should parse backtestId from string response', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => '"bt-string-id"'
-      });
-      
+      }));
+
       const client = new WizardClient({ sessionPayload: {} });
       client.workspaceId = 'ws-1';
       
@@ -663,7 +663,7 @@ describe('WizardClient', () => {
     });
 
     it('should parse backtestId from object response', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ _id: 'bt-obj-id' })
       });
@@ -699,7 +699,7 @@ describe('WizardClient', () => {
     });
 
     it('should return null on error', async () => {
-      global.fetch = async () => ({ ok: false, status: 404, text: async () => 'Not found' });
+      vi.stubGlobal('fetch', async () => ({ ok: false, status: 404, text: async () => 'Not found' }));
       
       const client = new WizardClient({ sessionPayload: {} });
       client.workspaceId = 'ws-1';
@@ -721,7 +721,7 @@ describe('WizardClient', () => {
     });
 
     it('should return empty logs on error', async () => {
-      global.fetch = async () => ({ ok: false, status: 500, text: async () => 'Error' });
+      vi.stubGlobal('fetch', async () => ({ ok: false, status: 500, text: async () => 'Error' }));
       
       const client = new WizardClient({ sessionPayload: {} });
       client.workspaceId = 'ws-1';
@@ -734,7 +734,7 @@ describe('WizardClient', () => {
 
   describe('waitForBacktest', () => {
     it('should return finished on normal_exit status', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ status: 'normal_exit', progress: 1 })
       });
@@ -748,7 +748,7 @@ describe('WizardClient', () => {
     });
 
     it('should return finished on finished status', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ status: 'finished' })
       });
@@ -762,7 +762,7 @@ describe('WizardClient', () => {
     });
 
     it('should return finished on progress 1', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ status: 'running', progress: 1 })
       });
@@ -776,7 +776,7 @@ describe('WizardClient', () => {
     });
 
     it('should return finished on progress 100', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ status: 'running', progress: 100 })
       });
@@ -790,7 +790,7 @@ describe('WizardClient', () => {
     });
 
     it('should return error on error_exit status', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ status: 'error_exit', exception: 'Test error' })
       });
@@ -805,7 +805,7 @@ describe('WizardClient', () => {
     });
 
     it('should return error on cancelled status', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ status: 'cancelled' })
       });
@@ -819,7 +819,7 @@ describe('WizardClient', () => {
     });
 
     it('should return error on failed status', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ status: 'failed' })
       });
@@ -833,7 +833,7 @@ describe('WizardClient', () => {
     });
 
     it('should return timeout after maxAttempts', async () => {
-      global.fetch = async () => ({
+      vi.stubGlobal('fetch', async () => ({
         ok: true,
         text: async () => JSON.stringify({ status: 'running', progress: 0.5 })
       });
@@ -860,7 +860,7 @@ describe('WizardClient', () => {
     });
 
     it('should use result.summary when risk is null', async () => {
-      global.fetch = async (url) => {
+      vi.stubGlobal('fetch', async (url) => {
         if (url.includes('/risk')) {
           return { ok: false, status: 404, text: async () => 'Not found' };
         }

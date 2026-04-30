@@ -7,12 +7,18 @@ vi.mock('node:fs', () => ({
   mkdirSync: () => {}
 }));
 
-vi.mock('node:path', () => ({
-  dirname: () => '/mock/dir',
-  join: (...args) => args.join('/'),
-  resolve: (...args) => args.join('/'),
-  basename: (p, ext) => p.split('/').pop().replace(ext || '', '')
-}));
+vi.mock('node:path', () => {
+  const pathMod = {
+    dirname: () => '/mock/dir',
+    join: (...args) => args.join('/'),
+    resolve: (...args) => args.join('/'),
+    basename: (p, ext) => p.split('/').pop().replace(ext || '', '')
+  };
+  return {
+    default: pathMod,
+    ...pathMod
+  };
+});
 
 vi.mock('node:url', () => ({
   fileURLToPath: () => '/mock/path'

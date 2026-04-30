@@ -7,17 +7,29 @@ vi.mock('node:fs', () => ({
   mkdirSync: () => {}
 }));
 
-vi.mock('node:path', () => ({
-  basename: (p, ext) => p.split('/').pop().replace(ext || '', ''),
-  dirname: () => '/mock/dir',
-  join: (...args) => args.join('/')
-}));
+vi.mock('node:path', () => {
+  const pathMod = {
+    basename: (p, ext) => p.split('/').pop().replace(ext || '', ''),
+    dirname: () => '/mock/dir',
+    join: (...args) => args.join('/'),
+    resolve: (...args) => args.join('/'),
+  };
+  return {
+    default: pathMod,
+    ...pathMod
+  };
+});
 
 vi.mock('../request/bigquant-auth.js', () => ({
   ensureSession: async () => ({
     cookies: [{ name: 'bigjwt', value: 'test-jwt', domain: '.bigquant.com' }],
     userId: 'test-user-id'
   })
+}));
+
+vi.mock('../../common_auth/auto-login.js', () => ({
+  ensureAuth: async () => ({ cookies: [], userId: 'test-user' }),
+  loadAuth: () => ({ cookies: [], userId: 'test-user' })
 }));
 
 vi.mock('../request/bigquant-client.js', () => ({

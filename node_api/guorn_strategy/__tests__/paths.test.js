@@ -32,8 +32,8 @@ describe('paths.js', () => {
     expect(paths.DATA_ROOT).toBe(resolve(paths.SKILL_ROOT, 'data'));
   });
 
-  it('should export OUTPUT_ROOT as SKILL_ROOT/output', () => {
-    expect(paths.OUTPUT_ROOT).toBe(resolve(paths.SKILL_ROOT, 'output'));
+  it('should export OUTPUT_ROOT as SKILL_ROOT/data', () => {
+    expect(paths.OUTPUT_ROOT).toBe(resolve(paths.SKILL_ROOT, 'data'));
   });
 
   it('should export SESSION_FILE with expected path', () => {

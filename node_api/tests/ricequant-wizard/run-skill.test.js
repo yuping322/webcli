@@ -1,4 +1,4 @@
-import { describe, it, beforeEach, afterEach, mock } from 'node:test';
+import { describe, it, beforeEach, afterEach, vi } from 'vitest';
 import assert from 'node:assert';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = path.join(__dirname, '..');
 
-const mockConsoleLog = mock.fn();
-const mockConsoleError = mock.fn();
+const mockConsoleLog = vi.fn();
+const mockConsoleError = vi.fn();
 const originalConsoleLog = console.log;
 const originalConsoleError = console.error;
 
@@ -16,11 +16,11 @@ function captureConsole() {
   console.log = mockConsoleLog;
   console.error = mockConsoleError;
   return {
-    outputs: () => mockConsoleLog.mock.calls.map(c => c.arguments.join(' ')),
-    errors: () => mockConsoleError.mock.calls.map(c => c.arguments.join(' ')),
+    outputs: () => mockConsoleLog.mock.calls.map(c => c.join(' ')),
+    errors: () => mockConsoleError.mock.calls.map(c => c.join(' ')),
     reset: () => {
-      mockConsoleLog.mock.resetCalls();
-      mockConsoleError.mock.resetCalls();
+      mockConsoleLog.mockClear();
+      mockConsoleError.mockClear();
     },
     restore: () => {
       console.log = originalConsoleLog;
@@ -186,16 +186,16 @@ describe('parseArgs', () => {
 });
 
 describe('loadConfig', () => {
-  const mockExistsSync = mock.fn();
-  const mockReadFileSync = mock.fn();
+  const mockExistsSync = vi.fn();
+  const mockReadFileSync = vi.fn();
   
   beforeEach(() => {
-    mockExistsSync.mock.resetCalls();
-    mockReadFileSync.mock.resetCalls();
+    mockExistsSync.mockClear();
+    mockReadFileSync.mockClear();
   });
 
   it('should throw error when file does not exist', () => {
-    mockExistsSync.mock.mockImplementation(() => false);
+    mockExistsSync.mockImplementation(() => false);
     
     const loadConfig = (configPath) => {
       if (!mockExistsSync(configPath)) {
@@ -211,8 +211,8 @@ describe('loadConfig', () => {
   });
 
   it('should parse JSON when file exists', () => {
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({ name: 'Test Strategy' }));
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({ name: 'Test Strategy' }));
     
     const loadConfig = (configPath) => {
       if (!mockExistsSync(configPath)) {
@@ -226,8 +226,8 @@ describe('loadConfig', () => {
   });
 
   it('should throw SyntaxError for invalid JSON', () => {
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => 'not valid json');
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => 'not valid json');
     
     const loadConfig = (configPath) => {
       if (!mockExistsSync(configPath)) {
@@ -243,14 +243,14 @@ describe('loadConfig', () => {
   });
 
   it('should parse complex JSON object', () => {
-    mockExistsSync.mock.mockImplementation(() => true);
+    mockExistsSync.mockImplementation(() => true);
     const config = {
       name: 'Complex Strategy',
       universe: ['000300.XSHG'],
       filters: [{ operator: 'greater_than', factor: { type: 'fundamental', name: 'pe_ratio' }, rhs: 10 }],
       sorting: [{ factor: { type: 'fundamental', name: 'market_cap' }, ascending: false, weight: 1 }]
     };
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify(config));
+    mockReadFileSync.mockImplementation(() => JSON.stringify(config));
     
     const loadConfig = (configPath) => {
       if (!mockExistsSync(configPath)) {
@@ -466,19 +466,19 @@ describe('listFactors', () => {
 });
 
 describe('validateConfig', () => {
-  const mockExistsSync = mock.fn();
-  const mockReadFileSync = mock.fn();
+  const mockExistsSync = vi.fn();
+  const mockReadFileSync = vi.fn();
   
   beforeEach(() => {
-    mockExistsSync.mock.resetCalls();
-    mockReadFileSync.mock.resetCalls();
+    mockExistsSync.mockClear();
+    mockReadFileSync.mockClear();
   });
 
   it('should validate valid config successfully', () => {
     const capture = captureConsole();
     
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({
       name: 'Test Strategy',
       universe: ['000300.XSHG']
     }));
@@ -525,8 +525,8 @@ describe('validateConfig', () => {
   it('should show errors for invalid config', () => {
     const capture = captureConsole();
     
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({}));
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({}));
     
     const validateWizardConfig = (config) => {
       const errors = [];
@@ -568,8 +568,8 @@ describe('validateConfig', () => {
   it('should show warnings when present', () => {
     const capture = captureConsole();
     
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({
       name: 'Test Strategy',
       universe: ['000300.XSHG'],
       template: 'unknown_template'
@@ -610,34 +610,34 @@ describe('validateConfig', () => {
 });
 
 describe('createStrategy', () => {
-  const mockExistsSync = mock.fn();
-  const mockReadFileSync = mock.fn();
-  const mockCreateWizardStrategy = mock.fn();
-  const mockRunBacktest = mock.fn();
-  const mockWaitForBacktest = mock.fn();
-  const mockGetFullReport = mock.fn();
-  const mockSaveReport = mock.fn();
+  const mockExistsSync = vi.fn();
+  const mockReadFileSync = vi.fn();
+  const mockCreateWizardStrategy = vi.fn();
+  const mockRunBacktest = vi.fn();
+  const mockWaitForBacktest = vi.fn();
+  const mockGetFullReport = vi.fn();
+  const mockSaveReport = vi.fn();
   
   beforeEach(() => {
-    mockExistsSync.mock.resetCalls();
-    mockReadFileSync.mock.resetCalls();
-    mockCreateWizardStrategy.mock.resetCalls();
-    mockRunBacktest.mock.resetCalls();
-    mockWaitForBacktest.mock.resetCalls();
-    mockGetFullReport.mock.resetCalls();
-    mockSaveReport.mock.resetCalls();
+    mockExistsSync.mockClear();
+    mockReadFileSync.mockClear();
+    mockCreateWizardStrategy.mockClear();
+    mockRunBacktest.mockClear();
+    mockWaitForBacktest.mockClear();
+    mockGetFullReport.mockClear();
+    mockSaveReport.mockClear();
   });
 
   it('should create strategy with valid config', async () => {
     const capture = captureConsole();
     
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({
       name: 'Test Strategy',
       universe: ['000300.XSHG']
     }));
     
-    mockCreateWizardStrategy.mock.mockImplementation(async (config) => ({
+    mockCreateWizardStrategy.mockImplementation(async (config) => ({
       strategyId: 'strategy-123',
       title: config.name
     }));
@@ -689,24 +689,24 @@ describe('createStrategy', () => {
     
     assert.strictEqual(result.strategyId, 'strategy-123');
     assert.strictEqual(result.title, 'Test Strategy');
-    assert.strictEqual(mockCreateWizardStrategy.mock.callCount(), 1);
+    assert.strictEqual(mockCreateWizardStrategy.mock.calls.length, 1);
     assert.ok(outputText.includes('创建向导式策略'));
     assert.ok(outputText.includes('策略创建成功'));
   });
 
   it('should run backtest when --run flag is set', async () => {
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({
       name: 'Test Strategy',
       universe: ['000300.XSHG']
     }));
     
-    mockCreateWizardStrategy.mock.mockImplementation(async (config) => ({
+    mockCreateWizardStrategy.mockImplementation(async (config) => ({
       strategyId: 'strategy-123',
       title: config.name
     }));
     
-    mockRunBacktest.mock.mockImplementation(async () => ({
+    mockRunBacktest.mockImplementation(async () => ({
       backtestId: 'backtest-456'
     }));
     
@@ -738,16 +738,16 @@ describe('createStrategy', () => {
     
     await createStrategy(client, { config: '/path/to/config.json', run: true });
     
-    assert.strictEqual(mockRunBacktest.mock.callCount(), 1);
+    assert.strictEqual(mockRunBacktest.mock.calls.length, 1);
   });
 
   it('should exit with error for invalid config', async () => {
     const originalExit = process.exit;
-    const mockExit = mock.fn();
+    const mockExit = vi.fn();
     process.exit = mockExit;
     
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({}));
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({}));
     
     const validateWizardConfig = (config) => ({
       valid: false,
@@ -772,32 +772,32 @@ describe('createStrategy', () => {
     
     await createStrategy(client, { config: '/path/to/config.json' });
     
-    assert.strictEqual(mockExit.mock.callCount(), 1);
+    assert.strictEqual(mockExit.mock.calls.length, 1);
     process.exit = originalExit;
   });
 });
 
 describe('updateStrategy', () => {
-  const mockExistsSync = mock.fn();
-  const mockReadFileSync = mock.fn();
-  const mockUpdateWizardStrategy = mock.fn();
+  const mockExistsSync = vi.fn();
+  const mockReadFileSync = vi.fn();
+  const mockUpdateWizardStrategy = vi.fn();
   
   beforeEach(() => {
-    mockExistsSync.mock.resetCalls();
-    mockReadFileSync.mock.resetCalls();
-    mockUpdateWizardStrategy.mock.resetCalls();
+    mockExistsSync.mockClear();
+    mockReadFileSync.mockClear();
+    mockUpdateWizardStrategy.mockClear();
   });
 
   it('should update strategy with valid config', async () => {
     const capture = captureConsole();
     
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({
       name: 'Updated Strategy',
       universe: ['000300.XSHG']
     }));
     
-    mockUpdateWizardStrategy.mock.mockImplementation(async () => ({ success: true }));
+    mockUpdateWizardStrategy.mockImplementation(async () => ({ success: true }));
     
     const validateWizardConfig = (config) => ({ valid: true, errors: [], warnings: [] });
     const normalizeConfig = (config) => ({ ...config });
@@ -824,17 +824,17 @@ describe('updateStrategy', () => {
     const outputText = capture.outputs().join('\n');
     capture.restore();
     
-    assert.strictEqual(mockUpdateWizardStrategy.mock.callCount(), 1);
+    assert.strictEqual(mockUpdateWizardStrategy.mock.calls.length, 1);
     assert.ok(outputText.includes('更新成功'));
   });
 
   it('should exit with error for invalid config', async () => {
     const originalExit = process.exit;
-    const mockExit = mock.fn();
+    const mockExit = vi.fn();
     process.exit = mockExit;
     
-    mockExistsSync.mock.mockImplementation(() => true);
-    mockReadFileSync.mock.mockImplementation(() => JSON.stringify({}));
+    mockExistsSync.mockImplementation(() => true);
+    mockReadFileSync.mockImplementation(() => JSON.stringify({}));
     
     const validateWizardConfig = (config) => ({
       valid: false,
@@ -856,28 +856,28 @@ describe('updateStrategy', () => {
     
     await updateStrategy(client, { id: 'strategy-123', config: '/path/to/config.json' });
     
-    assert.strictEqual(mockExit.mock.callCount(), 1);
+    assert.strictEqual(mockExit.mock.calls.length, 1);
     process.exit = originalExit;
   });
 });
 
 describe('runBacktest', () => {
-  const mockRunBacktest = mock.fn();
-  const mockWaitForBacktest = mock.fn();
-  const mockGetFullReport = mock.fn();
-  const mockSaveReport = mock.fn();
+  const mockRunBacktest = vi.fn();
+  const mockWaitForBacktest = vi.fn();
+  const mockGetFullReport = vi.fn();
+  const mockSaveReport = vi.fn();
   
   beforeEach(() => {
-    mockRunBacktest.mock.resetCalls();
-    mockWaitForBacktest.mock.resetCalls();
-    mockGetFullReport.mock.resetCalls();
-    mockSaveReport.mock.resetCalls();
+    mockRunBacktest.mockClear();
+    mockWaitForBacktest.mockClear();
+    mockGetFullReport.mockClear();
+    mockSaveReport.mockClear();
   });
 
   it('should run backtest with default parameters', async () => {
     const capture = captureConsole();
     
-    mockRunBacktest.mock.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
+    mockRunBacktest.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
     
     const client = {
       runBacktest: mockRunBacktest,
@@ -907,8 +907,8 @@ describe('runBacktest', () => {
     const outputText = capture.outputs().join('\n');
     capture.restore();
     
-    assert.strictEqual(mockRunBacktest.mock.callCount(), 1);
-    const callArgs = mockRunBacktest.mock.calls[0].arguments;
+    assert.strictEqual(mockRunBacktest.mock.calls.length, 1);
+    const callArgs = mockRunBacktest.mock.calls[0];
     assert.strictEqual(callArgs[1].start, '2020-01-01');
     assert.strictEqual(callArgs[1].end, '2025-03-28');
     assert.strictEqual(callArgs[1].capital, '100000');
@@ -918,7 +918,7 @@ describe('runBacktest', () => {
   });
 
   it('should run backtest with custom parameters', async () => {
-    mockRunBacktest.mock.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
+    mockRunBacktest.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
     
     const client = { runBacktest: mockRunBacktest };
     
@@ -941,7 +941,7 @@ describe('runBacktest', () => {
       benchmark: '000905.XSHG'
     });
     
-    const callArgs = mockRunBacktest.mock.calls[0].arguments;
+    const callArgs = mockRunBacktest.mock.calls[0];
     assert.strictEqual(callArgs[1].start, '2021-01-01');
     assert.strictEqual(callArgs[1].end, '2024-01-01');
     assert.strictEqual(callArgs[1].capital, '200000');
@@ -949,8 +949,8 @@ describe('runBacktest', () => {
   });
 
   it('should wait for backtest completion with --wait flag', async () => {
-    mockRunBacktest.mock.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
-    mockWaitForBacktest.mock.mockImplementation(async () => ({ status: 'finished' }));
+    mockRunBacktest.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
+    mockWaitForBacktest.mockImplementation(async () => ({ status: 'finished' }));
     
     const client = {
       runBacktest: mockRunBacktest,
@@ -982,17 +982,17 @@ describe('runBacktest', () => {
     
     await runBacktest(client, { id: 'strategy-123', wait: true });
     
-    assert.strictEqual(mockWaitForBacktest.mock.callCount(), 1);
+    assert.strictEqual(mockWaitForBacktest.mock.calls.length, 1);
   });
 
   it('should get full report with --wait and --full flags', async () => {
-    mockRunBacktest.mock.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
-    mockWaitForBacktest.mock.mockImplementation(async () => ({ status: 'finished' }));
-    mockGetFullReport.mock.mockImplementation(async () => ({
+    mockRunBacktest.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
+    mockWaitForBacktest.mockImplementation(async () => ({ status: 'finished' }));
+    mockGetFullReport.mockImplementation(async () => ({
       backtestId: 'backtest-456',
       risk: { alpha: 0.05, sharpe: 1.5, max_drawdown: 0.15 }
     }));
-    mockSaveReport.mock.mockImplementation(() => '/data/report.json');
+    mockSaveReport.mockImplementation(() => '/data/report.json');
     
     const client = {
       runBacktest: mockRunBacktest,
@@ -1027,15 +1027,15 @@ describe('runBacktest', () => {
     
     await runBacktest(client, { id: 'strategy-123', wait: true, full: true });
     
-    assert.strictEqual(mockGetFullReport.mock.callCount(), 1);
-    assert.strictEqual(mockSaveReport.mock.callCount(), 1);
+    assert.strictEqual(mockGetFullReport.mock.calls.length, 1);
+    assert.strictEqual(mockSaveReport.mock.calls.length, 1);
   });
 
   it('should handle backtest error status', async () => {
     const capture = captureConsole();
     
-    mockRunBacktest.mock.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
-    mockWaitForBacktest.mock.mockImplementation(async () => ({
+    mockRunBacktest.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
+    mockWaitForBacktest.mockImplementation(async () => ({
       status: 'error',
       exception: 'Backtest failed'
     }));
@@ -1078,8 +1078,8 @@ describe('runBacktest', () => {
   it('should handle backtest timeout', async () => {
     const capture = captureConsole();
     
-    mockRunBacktest.mock.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
-    mockWaitForBacktest.mock.mockImplementation(async () => ({ status: 'timeout' }));
+    mockRunBacktest.mockImplementation(async () => ({ backtestId: 'backtest-456' }));
+    mockWaitForBacktest.mockImplementation(async () => ({ status: 'timeout' }));
     
     const client = {
       runBacktest: mockRunBacktest,
@@ -1117,20 +1117,20 @@ describe('runBacktest', () => {
 });
 
 describe('getReport', () => {
-  const mockGetFullReport = mock.fn();
-  const mockWriteFileSync = mock.fn();
+  const mockGetFullReport = vi.fn();
+  const mockWriteFileSync = vi.fn();
   
   beforeEach(() => {
-    mockGetFullReport.mock.resetCalls();
-    mockWriteFileSync.mock.resetCalls();
-    mockConsoleLog.mock.resetCalls();
-    mockConsoleError.mock.resetCalls();
+    mockGetFullReport.mockClear();
+    mockWriteFileSync.mockClear();
+    mockConsoleLog.mockClear();
+    mockConsoleError.mockClear();
   });
 
   it('should fetch and display report', async () => {
     const capture = captureConsole();
     
-    mockGetFullReport.mock.mockImplementation(async () => ({
+    mockGetFullReport.mockImplementation(async () => ({
       backtestId: 'backtest-456',
       result: { status: 'finished' },
       risk: {
@@ -1166,7 +1166,7 @@ describe('getReport', () => {
     const outputText = capture.outputs().join('\n');
     capture.restore();
     
-    assert.strictEqual(mockGetFullReport.mock.callCount(), 1);
+    assert.strictEqual(mockGetFullReport.mock.calls.length, 1);
     assert.ok(outputText.includes('回测报告'));
     assert.ok(outputText.includes('风险指标'));
     assert.ok(outputText.includes('Alpha'));
@@ -1176,7 +1176,7 @@ describe('getReport', () => {
   it('should handle report without risk data', async () => {
     const capture = captureConsole();
     
-    mockGetFullReport.mock.mockImplementation(async () => ({
+    mockGetFullReport.mockImplementation(async () => ({
       backtestId: 'backtest-456',
       result: { status: 'finished' }
     }));
@@ -1201,7 +1201,7 @@ describe('getReport', () => {
   it('should display exception when present', async () => {
     const capture = captureConsole();
     
-    mockGetFullReport.mock.mockImplementation(async () => ({
+    mockGetFullReport.mockImplementation(async () => ({
       backtestId: 'backtest-456',
       result: { status: 'error' },
       exception: 'Division by zero'
@@ -1228,16 +1228,16 @@ describe('getReport', () => {
 });
 
 describe('listStrategies', () => {
-  const mockListStrategies = mock.fn();
+  const mockListStrategies = vi.fn();
   
   beforeEach(() => {
-    mockListStrategies.mock.resetCalls();
+    mockListStrategies.mockClear();
   });
 
   it('should list all strategies without type filter', async () => {
     const capture = captureConsole();
     
-    mockListStrategies.mock.mockImplementation(async () => [
+    mockListStrategies.mockImplementation(async () => [
       { id: '1', title: 'Wizard Strategy', type: 'wizard' },
       { id: '2', title: 'Code Strategy', type: 'code' }
     ]);
@@ -1258,8 +1258,8 @@ describe('listStrategies', () => {
     const outputText = capture.outputs().join('\n');
     capture.restore();
     
-    assert.strictEqual(mockListStrategies.mock.callCount(), 1);
-    const callArgs = mockListStrategies.mock.calls[0].arguments;
+    assert.strictEqual(mockListStrategies.mock.calls.length, 1);
+    const callArgs = mockListStrategies.mock.calls[0];
     assert.strictEqual(callArgs[0].type, undefined);
     assert.ok(outputText.includes('策略列表'));
     assert.ok(outputText.includes('Wizard Strategy'));
@@ -1267,7 +1267,7 @@ describe('listStrategies', () => {
   });
 
   it('should filter wizard strategies with --type wizard', async () => {
-    mockListStrategies.mock.mockImplementation(async (options) => {
+    mockListStrategies.mockImplementation(async (options) => {
       if (options.type === 'wizard') {
         return [{ id: '1', title: 'Wizard Strategy', type: 'wizard' }];
       }
@@ -1282,14 +1282,14 @@ describe('listStrategies', () => {
     
     const result = await listStrategies(client, { type: 'wizard' });
     
-    const callArgs = mockListStrategies.mock.calls[0].arguments;
+    const callArgs = mockListStrategies.mock.calls[0];
     assert.strictEqual(callArgs[0].type, 'wizard');
     assert.strictEqual(result.length, 1);
     assert.strictEqual(result[0].type, 'wizard');
   });
 
   it('should filter code strategies with --type code', async () => {
-    mockListStrategies.mock.mockImplementation(async (options) => {
+    mockListStrategies.mockImplementation(async (options) => {
       if (options.type === 'code') {
         return [{ id: '2', title: 'Code Strategy', type: 'code' }];
       }
@@ -1304,7 +1304,7 @@ describe('listStrategies', () => {
     
     const result = await listStrategies(client, { type: 'code' });
     
-    const callArgs = mockListStrategies.mock.calls[0].arguments;
+    const callArgs = mockListStrategies.mock.calls[0];
     assert.strictEqual(callArgs[0].type, 'code');
     assert.strictEqual(result.length, 1);
     assert.strictEqual(result[0].type, 'code');
@@ -1312,16 +1312,16 @@ describe('listStrategies', () => {
 });
 
 describe('deleteStrategy', () => {
-  const mockDeleteStrategy = mock.fn();
+  const mockDeleteStrategy = vi.fn();
   
   beforeEach(() => {
-    mockDeleteStrategy.mock.resetCalls();
+    mockDeleteStrategy.mockClear();
   });
 
   it('should delete strategy successfully', async () => {
     const capture = captureConsole();
     
-    mockDeleteStrategy.mock.mockImplementation(async () => true);
+    mockDeleteStrategy.mockImplementation(async () => true);
     
     const client = { deleteStrategy: mockDeleteStrategy };
     
@@ -1340,14 +1340,14 @@ describe('deleteStrategy', () => {
     const outputText = capture.outputs().join('\n');
     capture.restore();
     
-    assert.strictEqual(mockDeleteStrategy.mock.callCount(), 1);
+    assert.strictEqual(mockDeleteStrategy.mock.calls.length, 1);
     assert.ok(outputText.includes('删除成功'));
   });
 
   it('should handle delete failure', async () => {
     const capture = captureConsole();
     
-    mockDeleteStrategy.mock.mockImplementation(async () => false);
+    mockDeleteStrategy.mockImplementation(async () => false);
     
     const client = { deleteStrategy: mockDeleteStrategy };
     

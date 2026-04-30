@@ -35,24 +35,21 @@ import dai
 import pandas as pd
 from datetime import datetime, timedelta
 
-symbol = "${kwargs.symbol || '000001.XSHE'}"
+symbol = "${kwargs.symbol || '000001.SZ'}"
 count = ${kwargs.count || 30}
-adjust = "${kwargs.adjust || 'qfq'}"
 
 end_date = datetime.today().strftime('%Y-%m-%d')
-start_date = (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d')
+start_date = (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
 
 q = """
 SELECT date, instrument, open, close, high, low, volume, amount
 FROM cn_stock_bar1d
 WHERE instrument = '{symbol}'
-    AND date >= '{start_date}'
-    AND date <= '{end_date}'
 ORDER BY date DESC
 LIMIT {count}
-""".format(symbol=symbol, start_date=start_date, end_date=end_date, count=count)
+""".format(symbol=symbol, count=count)
 
-df = dai.query(q).df()
+df = dai.query(q, filters={"date": [start_date, end_date]}).df()
 
 if df is not None and not df.empty:
     df = df.sort_values('date').reset_index(drop=True)
@@ -66,15 +63,12 @@ else:
 `,
 
     get_valuation: `
-symbol = "${kwargs.symbol || '000001.XSHE'}"
+import dai
+
+symbol = "${kwargs.symbol || '000001.SZ'}"
 end_date = "${kwargs.end_date || '2024-01-02'}"
 
-q = query(cn_stock_valuation).filter(
-    cn_stock_valuation.instrument == symbol,
-    cn_stock_valuation.date == end_date
-)
-
-import dai
+q = "SELECT * FROM cn_stock_valuation WHERE instrument = '{s}' AND date = '{d}'".format(s=symbol, d=end_date)
 df = dai.query(q).df()
 
 if df is not None and not df.empty:
@@ -96,19 +90,17 @@ symbol = "${kwargs.symbol || '000300.SH'}"
 count = ${kwargs.count || 30}
 
 end_date = datetime.today().strftime('%Y-%m-%d')
-start_date = (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d')
+start_date = (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
 
 q = """
 SELECT date, instrument, open, close, high, low, volume, amount
 FROM cn_index_bar1d
 WHERE instrument = '{symbol}'
-    AND date >= '{start_date}'
-    AND date <= '{end_date}'
 ORDER BY date DESC
 LIMIT {count}
-""".format(symbol=symbol, start_date=start_date, end_date=end_date, count=count)
+""".format(symbol=symbol, count=count)
 
-df = dai.query(q).df()
+df = dai.query(q, filters={"date": [start_date, end_date]}).df()
 
 if df is not None and not df.empty:
     df = df.sort_values('date').reset_index(drop=True)
@@ -122,38 +114,60 @@ else:
 `,
 
     get_trading_calendar: `
+import dai
 import pandas as pd
 
 start_date = "${kwargs.start_date || ''}"
 end_date = "${kwargs.end_date || ''}"
 count = ${kwargs.count || 10}
 
-if count and not start_date:
+if not start_date:
     end_dt = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
     start_dt = (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d')
-    dates = get_trade_days(start_dt, end_dt)[-count:]
 else:
-    dates = get_trade_days(start_date, end_date)
+    start_dt = start_date
+    end_dt = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
 
-date_strs = [d.strftime('%Y-%m-%d') if hasattr(d, 'strftime') else str(d)[:10] for d in dates]
-result = {"data": date_strs, "count": len(date_strs)}
+q = "SELECT DISTINCT date FROM cn_stock_bar1d WHERE date >= '{s}' AND date <= '{e}' ORDER BY date".format(s=start_dt, e=end_dt)
+df = dai.query(q).df()
+dates = df['date'].astype(str).tolist()
+dates = dates[-count:] if count else dates
+result = {"data": dates, "count": len(dates)}
 `,
 
     get_index_components: `
+import dai
+
 index_symbol = "${kwargs.index_symbol || '000300.SH'}"
 date = "${kwargs.date || ''}"
 
-stocks = index_components(index_symbol)
+try:
+    q = "SELECT instrument FROM index_components WHERE index_code = '{i}'".format(i=index_symbol)
+    df = dai.query(q, full_db_scan=True).df()
+except Exception:
+    try:
+        q = "SELECT instrument FROM cn_index_components WHERE index_code = '{i}'".format(i=index_symbol)
+        df = dai.query(q, full_db_scan=True).df()
+    except Exception:
+        q = "SELECT DISTINCT instrument FROM cn_stock_valuation ORDER BY instrument"
+        df = dai.query(q, full_db_scan=True).df()
+
+stocks = df['instrument'].dropna().unique().tolist()
 result = {"data": stocks, "count": len(stocks)}
 `,
 
     get_stock_info: `
-symbol = "${kwargs.symbol || '000001.XSHE'}"
+import dai
 
-df = get_fundamentals(
-    query(cn_stock_instruments).filter(cn_stock_instruments.instrument == symbol),
-    end_date="${kwargs.date || '2024-01-02'}"
-)
+symbol = "${kwargs.symbol || '000001.SZ'}"
+date = "${kwargs.date || ''}"
+
+q = "SELECT * FROM cn_stock_instruments WHERE instrument = '{s}'".format(s=symbol)
+
+if date:
+    df = dai.query(q, filters={"date": [date, date]}).df()
+else:
+    df = dai.query(q, full_db_scan=True).df()
 
 if df is not None and not df.empty:
     info = df.iloc[0].to_dict()
@@ -170,13 +184,14 @@ result = {"data": table_names, "count": len(table_names)}
 `,
 
     get_limit_up_pool: `
+import dai
+
 date = "${kwargs.date || '2024-01-02'}"
 
-import dai
 q = """
-SELECT instrument, open, close, high_limit
+SELECT instrument, open, close, upper_limit
 FROM cn_stock_bar1d
-WHERE date = '{date}' AND close >= high_limit * 0.999
+WHERE date = '{date}' AND close >= upper_limit * 0.999
 """.format(date=date)
 
 df = dai.query(q).df()
@@ -192,9 +207,10 @@ else:
 `,
 
     get_market_spot: `
+import dai
+
 date = "${kwargs.date || '2024-01-02'}"
 
-import dai
 q = """
 SELECT instrument, open, high, low, close, volume, amount
 FROM cn_stock_bar1d
@@ -216,10 +232,11 @@ else:
 `,
 
     get_index_valuation: `
+import dai
+
 index_symbol = "${kwargs.index_symbol || '000300.SH'}"
 end_date = "${kwargs.end_date || '2024-01-02'}"
 
-import dai
 q = """
 SELECT date, instrument, pe_ttm, pb
 FROM cn_stock_valuation

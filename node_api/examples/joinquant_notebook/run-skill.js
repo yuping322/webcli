@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import { parseArgs, outputJSON, exitError } from '../../common/skill-cli.js';
-import { runNotebookTest, findRecentNotebook } from '../request/test-joinquant-notebook.js';
-import { JoinQuantClient, loadJson, encodeNotebookPath } from '../request/joinquant-client.js';
-import { ensureJoinQuantSession } from '../request/ensure-joinquant-session.js';
-import { OUTPUT_ROOT, SESSION_FILE, DEFAULT_NOTEBOOK_URL } from '../paths.js';
+import { runNotebookTest, findRecentNotebook } from './request/test-joinquant-notebook.js';
+import { JoinQuantClient, loadJson, encodeNotebookPath } from './request/joinquant-client.js';
+import { ensureJoinQuantSession } from './request/ensure-joinquant-session.js';
+import { OUTPUT_ROOT, SESSION_FILE, DEFAULT_NOTEBOOK_URL } from './paths.js';
 
 async function readCodeFile(codePath) {
   if (!codePath) return null;

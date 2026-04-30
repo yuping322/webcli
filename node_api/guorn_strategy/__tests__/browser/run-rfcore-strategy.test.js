@@ -270,9 +270,9 @@ describe('run-rfcore-strategy.js', () => {
     it('should try multiple patterns for extraction', () => {
       const label = '年化收益';
       const patterns = [
-        new RegExp(label + '[：:\\s]*([\d.\-+%]+)'),
-        new RegExp(label + '\\s*([\d.\-+%]+)'),
-        new RegExp('([\d.\-+%]+)\\s*' + label)
+        new RegExp(label + '[：:\\s]*([\\d.\\-+%]+)'),
+        new RegExp(label + '\\s*([\\d.\\-+%]+)'),
+        new RegExp('([\\d.\\-+%]+)\\s*' + label)
       ];
       assert.strictEqual(patterns.length, 3);
     });

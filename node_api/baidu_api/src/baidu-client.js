@@ -1,137 +1,212 @@
-import { ensureAuth } from '../../common_auth/auto-login.js';
+import { chromium } from 'playwright';
 
 const BASE = 'https://ernie.baidu.com';
 
-const HEADERS = {
-  'content-type': 'application/json',
-  'origin': BASE,
-  'referer': BASE + '/',
-  'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
-};
-
 export class BaiduClient {
   constructor(options = {}) {
-    this._auth = null;
-    this.sessionId = options.sessionId || null;
+    this.browser = null;
+    this.page = null;
+    this._initialized = false;
   }
 
-  async _ensureAuth() {
-    if (!this._auth) {
-      this._auth = await ensureAuth('baidu');
-    }
-    return this._auth;
-  }
+  async _ensurePage() {
+    if (this.page && this._initialized) return;
 
-  getCookieHeader() {
-    if (this._auth?.cookieHeader) return this._auth.cookieHeader;
-    return '';
-  }
+    this.browser = await chromium.launch({ headless: true });
+    const context = await this.browser.newContext();
+    this.page = await context.newPage();
 
-  getHeaders(extraHeaders = {}) {
-    const cookieHeader = this.getCookieHeader();
-    return {
-      ...HEADERS,
-      ...extraHeaders,
-      ...(cookieHeader ? { 'cookie': cookieHeader } : {})
-    };
+    await this.page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await this.page.waitForTimeout(3000);
+
+    this._initialized = true;
+    console.log('✅ Baidu Playwright 页面已就绪');
   }
 
   async ensureAuthenticated() {
-    await this._ensureAuth();
+    await this._ensurePage();
   }
 
   async sendMessage(options = {}) {
-    const { message, model = 'ernie-4.0', stream = false } = options;
+    const { message, model = 'EB45T', stream = false } = options;
 
-    if (!message) {
-      throw new Error('Message is required');
-    }
+    if (!message) throw new Error('Message is required');
 
-    await this.ensureAuthenticated();
+    await this._ensurePage();
 
     console.log(`[Baidu] Sending message (model=${model}, stream=${stream})...`);
 
+    const timestamp = Date.now();
+
     const body = {
-      sessionId: this.sessionId || '',
-      parentMsgId: '',
-      content: message,
+      text: message,
+      sessionId: null,
       model: model,
-      recible: true
+      type: 10,
+      deepThoughtStatus: 2,
+      sessionName: message,
+      timestamp: timestamp,
+      deviceType: 'pc',
+      isNewYiyan: true,
+      pluginIds: '',
+      file_ids: [],
+      assistantId: '',
+      enableNewTextCreationGoal: false,
+      enableAiEditButton: false,
+      sessionType: 0,
+      plugins: [],
+      pluginInfo: [],
+      isSlowThought: false,
+      isAgentSquare: false,
+      noMultiReply: false,
+      openAiEditButton: false,
+      shareContChat: null,
+      parentChatId: '0'
     };
 
     if (stream) {
-      return this._sendStreamRequest(body, model);
+      return this._executeStream(body);
     }
 
-    return this._sendRequest(body, model);
+    return this._execute(body);
   }
 
-  async _sendRequest(body, model) {
-    const axios = (await import('axios')).default;
+  async _execute(body) {
+    const rawText = await this.page.evaluate(async (reqBody) => {
+      const resp = await fetch('/eb/chat/conversation/v2', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream'
+        },
+        body: JSON.stringify(reqBody)
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return resp.text();
+    }, body);
 
-    try {
-      const res = await axios.post(BASE + '/api/v1/chat/chat', body, {
-        headers: this.getHeaders(),
-        timeout: 120000,
-        responseType: 'stream'
+    let content = '';
+    let thinking = '';
+    let chatId = '';
+
+    const lines = rawText.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.startsWith('event:')) {
+        continue;
+      }
+      if (line.startsWith('data:')) {
+        const data = line.slice(5).trim();
+        try {
+          const obj = JSON.parse(data);
+          if (obj.code === 0 && obj.data) {
+            const d = obj.data;
+            if (d.createChatResponseVoCommonResult?.data?.chat?.id) {
+              chatId = d.createChatResponseVoCommonResult.data.chat.id;
+            }
+            if (d.result) content += d.result;
+            if (d.thought) thinking += d.thought;
+          }
+        } catch (e) {}
+      }
+    }
+
+    return { content, thinking, messageId: chatId || 'msg-' + Date.now() };
+  }
+
+  async _executeStream(body) {
+    let destroyed = false;
+
+    const Readable = (await import('stream')).Readable;
+    const stream = new Readable({ read() {} });
+
+    const page = this.page;
+
+    const pushChunk = (chunk) => {
+      if (!destroyed) stream.push(chunk);
+    };
+
+    page.evaluate(async (reqBody) => {
+      const resp = await fetch('/eb/chat/conversation/v2', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream'
+        },
+        body: JSON.stringify(reqBody)
       });
 
-      return new Promise((resolve, reject) => {
-        let content = '';
-        let done = false;
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
 
-        res.data.on('data', (chunk) => {
-          const lines = chunk.toString().split('\n');
-          lines.forEach((line) => {
-            if (!line.startsWith('data: ')) return;
-            const data = line.slice(6).trim();
-            if (data === '[DONE]' || done) return;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const text = decoder.decode(value, { stream: true });
+        window.__opencode_baidu_chunk = (window.__opencode_baidu_chunk || '') + text;
+      }
+    }, body).catch(() => {});
 
-            try {
-              const obj = JSON.parse(data);
-              if (obj.data?.biz_data?.content) {
-                content += obj.data.biz_data.content;
-              } else if (obj.content) {
-                content += obj.content;
-              } else if (obj.text) {
-                content += obj.text;
-              }
-            } catch (e) {}
+    const poll = async () => {
+      while (!destroyed) {
+        await new Promise(r => setTimeout(r, 200));
+        try {
+          if (!page || page.isClosed()) break;
+          const data = await page.evaluate(() => {
+            const chunk = window.__opencode_baidu_chunk || '';
+            window.__opencode_baidu_chunk = '';
+            return chunk;
           });
-        });
 
-        res.data.on('end', () => {
-          done = true;
-          resolve({ content, messageId: 'msg-' + Date.now() });
-        });
+          if (data) {
+            const lines = data.split('\n');
+            for (const line of lines) {
+              if (line.startsWith('data:')) {
+                try {
+                  const obj = JSON.parse(line.slice(5));
+                  if (obj.code === 0 && obj.data?.result) {
+                    pushChunk(`data: ${JSON.stringify({choices: [{delta: {content: obj.data.result}, index: 0}]})}\n\n`);
+                  }
+                  if (obj.code === 0 && obj.data?.chat?.id) {
+                    continue;
+                  }
+                } catch (e) {}
+              }
+            }
+          }
+        } catch (e) {
+          break;
+        }
+      }
+      if (!destroyed) {
+        pushChunk('data: [DONE]\n\n');
+        stream.push(null);
+      }
+    };
 
-        res.data.on('error', (err) => {
-          if (!done) reject(err);
-        });
-      });
-    } catch (error) {
-      console.error('[Baidu] Error:', error.message);
-      throw error;
-    }
-  }
+    poll();
 
-  async _sendStreamRequest(body, model) {
-    const axios = (await import('axios')).default;
+    stream._destroy = () => {
+      destroyed = true;
+    };
 
-    return axios.post(BASE + '/api/v1/chat/chat', body, {
-      headers: this.getHeaders({
-        'Accept': 'text/event-stream'
-      }),
-      timeout: 120000,
-      responseType: 'stream'
-    });
+    return { data: stream };
   }
 
   async getModels() {
     return [
-      { slug: 'ernie-4.0', title: '文心一言 4.0' },
-      { slug: 'ernie-3.5', title: '文心一言 3.5' },
-      { slug: 'ernie-bot', title: 'ERNIE Bot' }
+      { slug: 'EB45T', title: '文心一言 4.5' },
+      { slug: 'EB35T', title: '文心一言 3.5' },
+      { slug: 'ERNIE-X1', title: 'ERNIE X1' }
     ];
+  }
+
+  async close() {
+    if (this.browser) {
+      await this.browser.close();
+      this.browser = null;
+      this.page = null;
+      this._initialized = false;
+    }
   }
 }

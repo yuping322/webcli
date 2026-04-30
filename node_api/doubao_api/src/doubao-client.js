@@ -1,179 +1,181 @@
-import axios from 'axios';
-import { ensureAuth } from '../../common_auth/auto-login.js';
 import { createProxyFetch } from './proxy-fetch.js';
 
 const BASE = 'https://www.doubao.com';
+const BOT_ID = '7338286299411103781';
 const proxyFetch = createProxyFetch();
 
 const HEADERS = {
   'content-type': 'application/json',
   'origin': BASE,
   'referer': BASE + '/chat/',
-  'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
-  'x-requested-with': 'XMLHttpRequest'
+  'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
 };
+
+function uuid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+function localId() {
+  return 'local_' + Math.random().toString().slice(2, 16);
+}
 
 export class DoubaoClient {
   constructor(options = {}) {
-    this._auth = null;
-    this.sessionId = options.sessionId || null;
-  }
-
-  async _ensureAuth() {
-    if (!this._auth) {
-      this._auth = await ensureAuth('doubao');
-    }
-    return this._auth;
-  }
-
-  getCookieHeader() {
-    if (this._auth?.cookieHeader) return this._auth.cookieHeader;
-    return '';
+    this.conversationId = options.conversationId || '';
+    this.localConversationId = options.localConversationId || localId();
+    this.botId = options.botId || BOT_ID;
+    this.lastSectionId = options.lastSectionId || '';
+    this.lastMessageIndex = options.lastMessageIndex || null;
   }
 
   getHeaders(extraHeaders = {}) {
-    const cookieHeader = this.getCookieHeader();
+    return { ...HEADERS, ...extraHeaders };
+  }
 
-    const headers = {
-      ...HEADERS,
-      ...extraHeaders
+  buildMessageBody(text) {
+    const messageId = uuid();
+    const blockId = uuid();
+
+    return {
+      client_meta: {
+        local_conversation_id: this.localConversationId,
+        conversation_id: this.conversationId,
+        bot_id: this.botId,
+        last_section_id: this.lastSectionId,
+        last_message_index: this.lastMessageIndex
+      },
+      messages: [{
+        local_message_id: messageId,
+        content_block: [{
+          block_type: 10000,
+          content: {
+            text_block: {
+              text: text,
+              icon_url: '',
+              icon_url_dark: '',
+              summary: ''
+            },
+            pc_event_block: ''
+          },
+          block_id: blockId,
+          parent_id: '',
+          meta_info: [],
+          append_fields: []
+        }],
+        message_status: 0
+      }]
     };
-
-    if (cookieHeader) {
-      headers['cookie'] = cookieHeader;
-    }
-
-    return headers;
-  }
-
-  async ensureAuthenticated() {
-    await this._ensureAuth();
-  }
-
-  async createSession() {
-    try {
-      const res = await axios.post(BASE + '/api/chat/v2/chat_session/create', {}, {
-        headers: this.getHeaders(),
-        timeout: 15000
-      });
-      if (res.data && res.data.data && res.data.data.chat_session) {
-        this.sessionId = res.data.data.chat_session.id;
-        console.log('[Session] Created: ' + this.sessionId);
-        return this.sessionId;
-      }
-    } catch (e) {
-      console.error('[Session] Create failed:', e.message);
-    }
-    return this.sessionId;
   }
 
   async sendMessage(options = {}) {
-    const {
-      message,
-      model = 'doubao-default',
-      stream = false
-    } = options;
+    const { message, stream = false } = options;
 
     if (!message) {
       throw new Error('Message is required');
     }
 
-    await this.ensureAuthenticated();
-
-    console.log(`[Doubao] Sending message (stream=${stream})...`);
-
     const hdrs = this.getHeaders();
+    const body = this.buildMessageBody(message);
 
-    const body = {
-      prompt: message,
-      model: model
-    };
+    const res = await fetch(BASE + '/chat/completion', {
+      method: 'POST',
+      headers: hdrs,
+      body: JSON.stringify(body)
+    });
 
-    if (stream) {
-      return axios.post(BASE + '/api/chat/v2/completion', body, {
-        headers: hdrs,
-        timeout: 120000,
-        responseType: 'stream'
-      });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`HTTP ${res.status}: ${text.substring(0, 200)}`);
     }
 
-    const res = await axios.post(BASE + '/api/chat/v2/completion', body, {
-      headers: hdrs,
-      timeout: 120000,
-      responseType: 'stream'
-    });
+    return this.parseSSE(res, stream);
+  }
 
-    return new Promise((resolve, reject) => {
-      let content = '';
-      res.data.on('data', (chunk) => {
-        const lines = chunk.toString().split('\n');
-        lines.forEach((line) => {
-          if (!line.startsWith('data: ')) return;
-          const data = line.slice(6).trim();
-          if (data === '[DONE]') return;
+  async parseSSE(response, streamMode) {
+    const text = await response.text();
+    const lines = text.split('\n');
+
+    let currentEvent = '';
+    let content = '';
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.startsWith('event: ')) {
+        currentEvent = line.slice(7).trim();
+      } else if (line.startsWith('data: ')) {
+        const rawData = line.slice(6).trim();
+
+        if (currentEvent === 'CHUNK_DELTA') {
           try {
-            const obj = JSON.parse(data);
-            const text = obj.text || obj.content || obj.message || '';
-            if (text) {
-              content += text;
+            const parsed = JSON.parse(rawData);
+            if (parsed.text) {
+              content += parsed.text;
             }
           } catch (e) {}
-        });
-      });
-      res.data.on('end', () => {
-        resolve({ content, messageId: 'msg-' + Date.now() });
-      });
-      res.data.on('error', reject);
-    });
+        } else if (currentEvent === 'SSE_REPLY_END') {
+          break;
+        }
+      }
+    }
+
+    return { content, conversationId: this.conversationId, messageId: 'msg-' + Date.now() };
   }
 
   async getConversations(options = {}) {
     const { offset = 0, limit = 20 } = options;
 
-    await this.ensureAuthenticated();
+    const body = {
+      cmd: 3200,
+      uplink_body: {
+        pull_recent_conv_chain_uplink_body: {
+          limit,
+          message_count_per_conv: 10,
+          api_version: 1,
+          conv_version: 0,
+          direction: 3,
+          option: {
+            not_need_message: true,
+            need_complete_last_read_msg: false,
+            need_conversation_num: false,
+            need_conversation_type: 0
+          }
+        }
+      },
+      sequence_id: uuid(),
+      channel: 2,
+      version: '1'
+    };
+
     const hdrs = this.getHeaders();
 
     try {
-      const res = await axios.get(`${BASE}/api/chat/v2/conversations?offset=${offset}&limit=${limit}`, {
+      const res = await fetch(BASE + '/im/chain/recent_conv', {
+        method: 'POST',
         headers: hdrs,
-        timeout: 15000
+        body: JSON.stringify(body)
       });
 
-      if (res.data && res.data.data) {
-        return {
-          items: res.data.data.conversations || [],
-          total: res.data.data.total || 0,
-          limit,
-          offset
-        };
-      }
-      return { items: [], total: 0, limit, offset };
+      if (!res.ok) return { items: [], total: 0, limit, offset };
+      const data = await res.json();
+      return {
+        items: data.uplink_body?.pull_recent_conv_chain_uplink_body?.conversation_chain_list || [],
+        total: 0,
+        limit,
+        offset
+      };
     } catch (e) {
       console.error('[Conversations] Error:', e.message);
       return { items: [], total: 0, limit, offset };
     }
   }
 
-  async deleteConversation(conversationId) {
-    await this.ensureAuthenticated();
-    const hdrs = this.getHeaders();
-
-    try {
-      await axios.delete(`${BASE}/api/chat/v2/conversation/${conversationId}`, {
-        headers: hdrs,
-        timeout: 15000
-      });
-      return { success: true, conversationId };
-    } catch (e) {
-      console.error('[Delete] Error:', e.message);
-      return { success: false, error: e.message };
-    }
-  }
-
   async getModels() {
     return [
-      { slug: 'doubao-default', title: 'Doubao Default' },
-      { slug: 'doubao-pro', title: 'Doubao Pro' }
+      { slug: 'doubao-default', title: 'Doubao Default' }
     ];
   }
 }

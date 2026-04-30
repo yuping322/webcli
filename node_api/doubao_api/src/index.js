@@ -81,64 +81,26 @@ async function handleChatCompletions(req, res, body) {
       stream
     });
 
-    if (stream) {
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive',
-        'Access-Control-Allow-Origin': '*'
-      });
-
-      const chatId = 'chatcmpl-' + Date.now();
-
-      response.data.on('data', (chunk) => {
-        const lines = chunk.toString().split('\n');
-        lines.forEach((line) => {
-          if (line.indexOf('data: ') !== 0) return;
-          const data = line.slice(6).trim();
-          if (data === '[DONE]') {
-            res.write('data: [DONE]\n\n');
-            return;
-          }
-          try {
-            const obj = JSON.parse(data);
-            const content = obj.text || obj.content || obj.message || '';
-            if (content) {
-              sendSSE(res, {
-                id: chatId,
-                object: 'chat.completion.chunk',
-                created: Math.floor(Date.now() / 1000),
-                model: targetModel,
-                choices: [{ index: 0, delta: { content }, finish_reason: null }]
-              });
-            }
-          } catch (e) {}
-        });
-      });
-
-      response.data.on('end', () => { res.end(); });
-      response.data.on('error', () => { res.end(); });
-    } else {
-      sendJSON(res, 200, {
-        id: 'chatcmpl-' + Date.now(),
-        object: 'chat.completion',
-        created: Math.floor(Date.now() / 1000),
-        model: targetModel,
-        choices: [{
-          index: 0,
-          message: {
-            role: 'assistant',
-            content: response.content
-          },
-          finish_reason: 'stop'
-        }],
-        usage: {
-          prompt_tokens: Math.ceil(lastMessage.content.length / 4),
-          completion_tokens: Math.ceil(response.content.length / 4),
-          total_tokens: Math.ceil((lastMessage.content.length + response.content.length) / 4)
-        }
-      });
-    }
+    sendJSON(res, 200, {
+      id: 'chatcmpl-' + Date.now(),
+      object: 'chat.completion',
+      created: Math.floor(Date.now() / 1000),
+      model: targetModel,
+      choices: [{
+        index: 0,
+        message: {
+          role: 'assistant',
+          content: response.content
+        },
+        finish_reason: 'stop'
+      }],
+      usage: {
+        prompt_tokens: Math.ceil(lastMessage.content.length / 4),
+        completion_tokens: Math.ceil(response.content.length / 4),
+        total_tokens: Math.ceil((lastMessage.content.length + response.content.length) / 4)
+      }
+    });
+  }
   } catch (error) {
     console.error('[Chat] Error:', error);
     sendJSON(res, 500, { error: { message: error.message, type: 'server_error' } });

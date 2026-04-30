@@ -22,6 +22,7 @@ import siteThsQuant from './sites/thsquant.js';
 import siteBaidu from './sites/baidu.js';
 import siteZhipu from './sites/zhipu.js';
 import siteDoubao from './sites/doubao.js';
+import siteVolcengine from './sites/volcengine.js';
 import path from 'node:path';
 import fs from 'node:fs';
 
@@ -40,6 +41,7 @@ const siteMap = {
   baidu: siteBaidu,
   zhipu: siteZhipu,
   doubao: siteDoubao,
+  volcengine: siteVolcengine,
 };
 
 const SESSION_ROOT = path.resolve(import.meta.dirname, '../.sessions');
