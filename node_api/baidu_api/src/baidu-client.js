@@ -1,4 +1,6 @@
 import { chromium } from 'playwright';
+import fs from 'fs';
+import path from 'path';
 
 const BASE = 'https://ernie.baidu.com';
 
@@ -14,6 +16,24 @@ export class BaiduClient {
 
     this.browser = await chromium.launch({ headless: true });
     const context = await this.browser.newContext();
+
+    const sessionFile = path.resolve(import.meta.dirname, '../../.sessions/baidu.json');
+    if (fs.existsSync(sessionFile)) {
+      const session = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+      if (session.cookies && session.cookies.length > 0) {
+        await context.addCookies(session.cookies.map(c => ({
+          name: c.name,
+          value: c.value,
+          domain: c.domain || '.baidu.com',
+          path: c.path || '/',
+          httpOnly: c.httpOnly || false,
+          secure: c.secure || false,
+          sameSite: c.sameSite || 'Lax'
+        })));
+        console.log('✅ 已加载 baidu session cookies');
+      }
+    }
+
     this.page = await context.newPage();
 
     await this.page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -86,32 +106,36 @@ export class BaiduClient {
     }, body);
 
     let content = '';
-    let thinking = '';
     let chatId = '';
 
     const lines = rawText.split('\n');
+    let currentEvent = '';
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (line.startsWith('event:')) {
+        currentEvent = line.slice(6).trim();
         continue;
       }
       if (line.startsWith('data:')) {
-        const data = line.slice(5).trim();
+        const dataStr = line.slice(5).trim();
         try {
-          const obj = JSON.parse(data);
+          const obj = JSON.parse(dataStr);
           if (obj.code === 0 && obj.data) {
             const d = obj.data;
-            if (d.createChatResponseVoCommonResult?.data?.chat?.id) {
-              chatId = d.createChatResponseVoCommonResult.data.chat.id;
+            if (currentEvent === 'major') {
+              if (d.createChatResponseVoCommonResult?.data?.chat?.id) {
+                chatId = d.createChatResponseVoCommonResult.data.chat.id;
+              }
             }
-            if (d.result) content += d.result;
-            if (d.thought) thinking += d.thought;
+            if (currentEvent === 'message') {
+              if (d.content) content += d.content;
+            }
           }
         } catch (e) {}
       }
     }
 
-    return { content, thinking, messageId: chatId || 'msg-' + Date.now() };
+    return { content, messageId: chatId || 'msg-' + Date.now() };
   }
 
   async _executeStream(body) {
@@ -126,65 +150,86 @@ export class BaiduClient {
       if (!destroyed) stream.push(chunk);
     };
 
-    page.evaluate(async (reqBody) => {
-      const resp = await fetch('/eb/chat/conversation/v2', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'text/event-stream'
-        },
-        body: JSON.stringify(reqBody)
-      });
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const text = decoder.decode(value, { stream: true });
-        window.__opencode_baidu_chunk = (window.__opencode_baidu_chunk || '') + text;
+    const onChunk = (text) => {
+      if (text === '__done__') {
+        if (!destroyed) {
+          pushChunk('data: [DONE]\n\n');
+          stream.push(null);
+        }
+        return;
       }
-    }, body).catch(() => {});
 
-    const poll = async () => {
-      while (!destroyed) {
-        await new Promise(r => setTimeout(r, 200));
-        try {
-          if (!page || page.isClosed()) break;
-          const data = await page.evaluate(() => {
-            const chunk = window.__opencode_baidu_chunk || '';
-            window.__opencode_baidu_chunk = '';
-            return chunk;
-          });
+      if (text && text.startsWith('__error__')) {
+        console.error('[Baidu stream]', text);
+        if (!destroyed) {
+          pushChunk('data: [DONE]\n\n');
+          stream.push(null);
+        }
+        return;
+      }
 
-          if (data) {
-            const lines = data.split('\n');
-            for (const line of lines) {
-              if (line.startsWith('data:')) {
-                try {
-                  const obj = JSON.parse(line.slice(5));
-                  if (obj.code === 0 && obj.data?.result) {
-                    pushChunk(`data: ${JSON.stringify({choices: [{delta: {content: obj.data.result}, index: 0}]})}\n\n`);
-                  }
-                  if (obj.code === 0 && obj.data?.chat?.id) {
-                    continue;
-                  }
-                } catch (e) {}
+      const lines = text.split('\n');
+      let currentEvent = '';
+      for (const line of lines) {
+        if (line.startsWith('event:')) {
+          currentEvent = line.slice(6).trim();
+          continue;
+        }
+        if (line.startsWith('data:')) {
+          const dataStr = line.slice(5).trim();
+          if (!dataStr) continue;
+          try {
+            const obj = JSON.parse(dataStr);
+            if (obj.code === 0 && obj.data && currentEvent === 'message') {
+              if (obj.data.content) {
+                pushChunk(`data: ${JSON.stringify({
+                  id: 'chatcmpl-' + Date.now(),
+                  object: 'chat.completion.chunk',
+                  created: Math.floor(Date.now() / 1000),
+                  model: 'EB45T',
+                  choices: [{ index: 0, delta: { content: obj.data.content }, finish_reason: null }]
+                })}\n\n`);
               }
             }
-          }
-        } catch (e) {
-          break;
+          } catch (e) {}
         }
-      }
-      if (!destroyed) {
-        pushChunk('data: [DONE]\n\n');
-        stream.push(null);
       }
     };
 
-    poll();
+    await page.exposeFunction('__eb_push', onChunk);
+
+    const streamPromise = page.evaluate(async (reqBody) => {
+      try {
+        const resp = await fetch('/eb/chat/conversation/v2', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'text/event-stream'
+          },
+          body: JSON.stringify(reqBody)
+        });
+
+        if (!resp.ok) {
+          window.__eb_push('__error__HTTP ' + resp.status);
+          return;
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const text = decoder.decode(value, { stream: true });
+          window.__eb_push(text);
+        }
+        window.__eb_push('__done__');
+      } catch (e) {
+        window.__eb_push('__error__' + e.message);
+      }
+    }, body);
+
+    streamPromise.catch(e => {});
 
     stream._destroy = () => {
       destroyed = true;

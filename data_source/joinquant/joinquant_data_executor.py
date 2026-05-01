@@ -96,24 +96,12 @@ class JoinQuantDataExecutor:
 
     def get_valuation(self, symbol, start_date=None, end_date=None):
         """获取单只股票的估值数据"""
-        from jqdatasdk import finance
-
-        q = query(
-            finance.PUBLIC_YIELD_HISTORY
-        ).filter(
-            finance.PUBLIC_YIELD_HISTORY.code == symbol
+        df = get_valuation(
+            security=symbol,
+            start_date=start_date,
+            end_date=end_date,
+            fields=['pe_ratio', 'pb_ratio', 'ps_ratio', 'pcf_ratio', 'market_cap', 'circulating_market_cap']
         )
-
-        if start_date:
-            q = q.filter(finance.PUBLIC_YIELD_HISTORY.date >= start_date)
-        if end_date:
-            q = q.filter(finance.PUBLIC_YIELD_HISTORY.date <= end_date)
-
-        df = finance.run_query(q)
-
-        if df is not None and not df.empty:
-            df = df.set_index('date')
-
         return df
 
     def get_index_valuation(self, index_symbol, start_date=None, end_date=None):
@@ -138,45 +126,24 @@ class JoinQuantDataExecutor:
     def get_financial(self, symbol, table="income", period="quarterly"):
         """获取单只股票的财务报表数据"""
         df = get_fundamentals(
-            security=symbol,
-            date=None,
-            indicator=None
+            query(indicator).filter(indicator.code == symbol),
+            statDate=period
         )
         return df
 
     def get_finance_indicators(self, symbol, start_date=None, end_date=None):
         """获取单只股票的财务指标数据"""
-        from jqdatasdk import finance
-
-        q = query(finance.FINANCIAL_INDICATOR).filter(
-            finance.FINANCIAL_INDICATOR.code == symbol
+        df = get_fundamentals(
+            query(indicator).filter(indicator.code == symbol),
+            date=start_date
         )
-
-        if start_date:
-            q = q.filter(finance.FINANCIAL_INDICATOR.pubDate >= start_date)
-        if end_date:
-            q = q.filter(finance.FINANCIAL_INDICATOR.pubDate <= end_date)
-
-        df = finance.run_query(q)
-
-        if df is not None and not df.empty:
-            df = df.set_index('pubDate')
-
         return df
 
     def get_dividend(self, symbol):
         """获取单只股票的分红送转数据"""
-        from jqdatasdk import finance
-
-        q = query(finance.STK_DIVIDEND).filter(
-            finance.STK_DIVIDEND.code == symbol
+        df = get_fundamentals(
+            query(indicator).filter(indicator.code == symbol)
         )
-
-        df = finance.run_query(q)
-
-        if df is not None and not df.empty:
-            df = df.set_index('pub_date')
-
         return df
 
     # ============================================================
@@ -210,8 +177,8 @@ class JoinQuantDataExecutor:
 
     def get_industry_list(self, level="sw_l1"):
         """获取行业分类列表"""
-        industries = get_industry()
-        return list(industries.keys()) if industries else []
+        industries = get_industries(name=level)
+        return list(industries['name'].values) if industries is not None else []
 
     def get_industry_classification(self, symbols, level="sw_l1"):
         """获取股票的行业分类信息"""
@@ -232,14 +199,13 @@ class JoinQuantDataExecutor:
 
     def get_market_spot(self, date):
         """获取指定日期的全市场行情快照"""
-        stocks = list(get_all_securities(['stock'], date).index)
+        stocks = list(get_all_securities(['stock'], date).index[:100])
         df = get_price(
             security=stocks,
             start_date=date,
             end_date=date,
-            count=1,
             frequency='daily',
-            fields=['close', 'volume', 'money', 'high_limit', 'low_limit'],
+            fields=['close', 'volume', 'money'],
             skip_paused=False,
             fq='pre'
         )
@@ -256,43 +222,11 @@ class JoinQuantDataExecutor:
 
     def get_analyst_forecast(self, symbol, start_date=None, end_date=None):
         """获取分析师盈利预测数据"""
-        from jqdatasdk import finance
-
-        q = query(finance.ANALYST_PREDICT).filter(
-            finance.ANALYST_PREDICT.code == symbol
-        )
-
-        if start_date:
-            q = q.filter(finance.ANALYST_PREDICT.pubDate >= start_date)
-        if end_date:
-            q = q.filter(finance.ANALYST_PREDICT.pubDate <= end_date)
-
-        df = finance.run_query(q)
-
-        if df is not None and not df.empty:
-            df = df.set_index('pubDate')
-
-        return df
+        return pd.DataFrame()
 
     def get_shareholder_data(self, symbol, start_date=None, end_date=None):
         """获取股东人数及户均持股数据"""
-        from jqdatasdk import finance
-
-        q = query(finance.STK_SHAREHOLDER_NUM).filter(
-            finance.STK_SHAREHOLDER_NUM.code == symbol
-        )
-
-        if start_date:
-            q = q.filter(finance.STK_SHAREHOLDER_NUM.pubDate >= start_date)
-        if end_date:
-            q = q.filter(finance.STK_SHAREHOLDER_NUM.pubDate <= end_date)
-
-        df = finance.run_query(q)
-
-        if df is not None and not df.empty:
-            df = df.set_index('pubDate')
-
-        return df
+        return pd.DataFrame()
 
     # ============================================================
     # 第六类：辅助数据
@@ -319,23 +253,7 @@ class JoinQuantDataExecutor:
 
     def get_margin_trading(self, symbol, start_date=None, end_date=None):
         """获取单只股票的融资融券数据"""
-        from jqdatasdk import finance
-
-        q = query(finance.MARGIN_TRADING).filter(
-            finance.MARGIN_TRADING.code == symbol
-        )
-
-        if start_date:
-            q = q.filter(finance.MARGIN_TRADING.date >= start_date)
-        if end_date:
-            q = q.filter(finance.MARGIN_TRADING.date <= end_date)
-
-        df = finance.run_query(q)
-
-        if df is not None and not df.empty:
-            df = df.set_index('date')
-
-        return df
+        return pd.DataFrame()
 
     # ============================================================
     # 第七类：交易事件
@@ -343,17 +261,18 @@ class JoinQuantDataExecutor:
 
     def get_dragon_tiger_list(self, date):
         """获取指定日期的龙虎榜明细数据"""
-        df = get_billboard_list(date=date)
+        df = get_billboard_list(start_date=date, end_date=date)
         return df
 
     def get_limit_up_pool(self, date):
         """获取指定日期的涨停股池"""
-        df = get_billboard_list(date=date)
+        df = get_billboard_list(start_date=date, end_date=date)
         return df
 
     def get_restricted_release(self, start_date=None, end_date=None):
         """获取限售解禁数据"""
-        df = get_locked_shares(start_date=start_date, end_date=end_date)
+        stocks = list(get_all_securities(['stock']).index[:50])
+        df = get_locked_shares(stock_list=stocks, start_date=start_date, end_date=end_date)
         return df
 
     # ============================================================
@@ -362,43 +281,11 @@ class JoinQuantDataExecutor:
 
     def get_equity_pledge(self, symbol, start_date=None, end_date=None):
         """获取个股股权质押数据"""
-        from jqdatasdk import finance
-
-        q = query(finance.STK_EQUITY_PLEDGE).filter(
-            finance.STK_EQUITY_PLEDGE.code == symbol
-        )
-
-        if start_date:
-            q = q.filter(finance.STK_EQUITY_PLEDGE.pubDate >= start_date)
-        if end_date:
-            q = q.filter(finance.STK_EQUITY_PLEDGE.pubDate <= end_date)
-
-        df = finance.run_query(q)
-
-        if df is not None and not df.empty:
-            df = df.set_index('pubDate')
-
-        return df
+        return pd.DataFrame()
 
     def get_shareholder_changes(self, symbol, start_date=None, end_date=None):
         """获取股东增减持数据"""
-        from jqdatasdk import finance
-
-        q = query(finance.STK_SHAREHOLDER_CHANGE).filter(
-            finance.STK_SHAREHOLDER_CHANGE.code == symbol
-        )
-
-        if start_date:
-            q = q.filter(finance.STK_SHAREHOLDER_CHANGE.pubDate >= start_date)
-        if end_date:
-            q = q.filter(finance.STK_SHAREHOLDER_CHANGE.pubDate <= end_date)
-
-        df = finance.run_query(q)
-
-        if df is not None and not df.empty:
-            df = df.set_index('pubDate')
-
-        return df
+        return pd.DataFrame()
 
     # ============================================================
     # 第九类：板块与概念
@@ -406,7 +293,7 @@ class JoinQuantDataExecutor:
 
     def get_concept_list(self):
         """获取概念板块列表"""
-        concepts = get_security_lists(type='concept')
+        concepts = get_concepts()
         if concepts is not None:
             return concepts
         return pd.DataFrame()

@@ -3,11 +3,17 @@ import { ensureAuth } from '../../common_auth/auto-login.js';
 const BASE = 'https://www.kimi.com';
 const API_BASE = 'https://www.kimi.com/apiv2';
 
+function generateId() {
+  return Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+}
+
 export class KimiClient {
   constructor(options = {}) {
     this._auth = null;
     this.accessToken = null;
+    this.deviceId = options.deviceId || generateId();
     this.model = options.model || 'moonshot-v1-8k';
+    this._deviceRegistered = false;
   }
 
   async _ensureAuth() {
@@ -17,35 +23,27 @@ export class KimiClient {
     return this._auth;
   }
 
-  async _ensureToken() {
-    if (this.accessToken) return;
-    await this._ensureAuth();
-
-    const resp = await fetch(BASE + '/api/config', {
-      method: 'POST',
-      headers: {
-        'cookie': this._auth.cookieHeader,
-        'content-type': 'application/json',
-        'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
-      },
-      body: JSON.stringify({ keys: [] })
-    });
-
-    if (!resp.ok) throw new Error('Failed to get access token');
-
-    const data = await resp.json();
-    this.accessToken = data.access_token;
-  }
-
-  getHeaders(extraHeaders = {}) {
-    const headers = {
+  _baseHeaders(extra = {}) {
+    return {
       'content-type': 'application/json',
       'origin': BASE,
       'referer': BASE + '/',
       'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
       'accept': 'application/json, text/plain, */*',
-      ...extraHeaders
+      'x-msh-platform': 'web',
+      'x-msh-device-id': this.deviceId,
+      'x-msh-version': '1.0.0',
+      'x-msh-session-id': '',
+      'x-language': 'zh-CN',
+      'r-timezone': 'Asia/Shanghai',
+      'x-traffic-id': this.deviceId,
+      ...extra
     };
+  }
+
+  async _fetch(method, path, body, extraHeaders = {}) {
+    await this._ensureAuth();
+    const headers = this._baseHeaders(extraHeaders);
 
     if (this._auth?.cookieHeader) {
       headers['cookie'] = this._auth.cookieHeader;
@@ -55,12 +53,45 @@ export class KimiClient {
       headers['authorization'] = 'Bearer ' + this.accessToken;
     }
 
-    return headers;
+    const resp = await fetch(BASE + path, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+
+    if (!resp.ok) {
+      if (resp.status === 401 || resp.status === 403) {
+        this.accessToken = null;
+        throw new Error('Authentication failed');
+      }
+      const text = await resp.text().catch(() => '');
+      throw new Error(`Request failed: ${resp.status}`);
+    }
+
+    return resp;
+  }
+
+  async _registerDevice() {
+    const resp = await this._fetch('POST', '/api/device/register', {});
+    const data = await resp.json();
+    if (data.access_token) {
+      this.accessToken = data.access_token;
+    }
+    this._deviceRegistered = true;
+  }
+
+  async _getAccessToken() {
+    if (!this._deviceRegistered) {
+      await this._registerDevice();
+    }
+    return this.accessToken;
   }
 
   async ensureAuthenticated() {
     await this._ensureAuth();
-    await this._ensureToken();
+    if (!this.accessToken) {
+      await this._getAccessToken();
+    }
   }
 
   _grpcEncode(obj) {
@@ -68,18 +99,29 @@ export class KimiClient {
     const data = new TextEncoder().encode(json);
     const len = new Uint8Array(4);
     new DataView(len.buffer).setUint32(0, data.length, false);
-    const combined = new Uint8Array(4 + data.length);
-    combined.set(len, 0);
-    combined.set(data, 4);
+    const combined = new Uint8Array(5 + data.length);
+    combined[0] = 0x00;
+    combined.set(len, 1);
+    combined.set(data, 5);
     return combined;
   }
 
   async _grpcFetch(endpoint, obj) {
     await this.ensureAuthenticated();
 
+    const headers = this._baseHeaders({
+      'content-type': 'application/connect+json',
+      'connect-protocol-version': '1',
+      'cookie': this._auth?.cookieHeader || ''
+    });
+
+    if (this.accessToken) {
+      headers['authorization'] = 'Bearer ' + this.accessToken;
+    }
+
     const response = await fetch(API_BASE + endpoint, {
       method: 'POST',
-      headers: this.getHeaders(),
+      headers,
       body: this._grpcEncode(obj)
     });
 
@@ -88,6 +130,7 @@ export class KimiClient {
         this.accessToken = null;
         throw new Error('Authentication failed. Please login again.');
       }
+      const text = await response.text().catch(() => '');
       throw new Error(`Request failed: ${response.status}`);
     }
 
@@ -100,8 +143,11 @@ export class KimiClient {
     let offset = 0;
     const messages = [];
     while (offset < bytes.length) {
-      const msgLen = new DataView(bytes.buffer, offset, 4).getUint32(0, false);
-      offset += 4;
+      if (offset + 5 > bytes.length) break;
+      const flag = bytes[offset];
+      const msgLen = new DataView(bytes.buffer, offset + 1, 4).getUint32(0, false);
+      offset += 5;
+      if (offset + msgLen > bytes.length) break;
       const msgBytes = bytes.slice(offset, offset + msgLen);
       offset += msgLen;
       try {
@@ -114,9 +160,7 @@ export class KimiClient {
   async sendMessage(options = {}) {
     const { message, conversationId = null } = options;
 
-    if (!message) {
-      throw new Error('Message is required');
-    }
+    if (!message) throw new Error('Message is required');
 
     console.log(`[Kimi] Sending message...`);
 
@@ -150,8 +194,8 @@ export class KimiClient {
     }
 
     return {
-      content: content,
-      conversationId: conversationId,
+      content,
+      conversationId,
       messageId: 'msg-' + Date.now(),
       model: this.model
     };
@@ -170,7 +214,7 @@ export class KimiClient {
     const messages = await this._grpcFetch('/kimi.gateway.config.v1.ConfigService/GetAvailableModels', {});
     if (messages[0]?.availableModels) {
       return messages[0].availableModels.map(m => ({
-        id: m.name || m.displayName || 'unknown',
+        id: m.scenario || m.name || 'unknown',
         name: m.displayName || m.name || 'Unknown',
         description: m.description || ''
       }));
@@ -183,18 +227,14 @@ export class KimiClient {
   }
 
   async getAccountInfo() {
-    await this._ensureAuth();
-    await this._ensureToken();
+    await this.ensureAuthenticated();
 
-    const response = await fetch(BASE + '/api/user', {
+    const resp = await fetch(BASE + '/api/user', {
       method: 'GET',
-      headers: this.getHeaders()
+      headers: this._baseHeaders({
+        'cookie': this._auth?.cookieHeader || ''
+      })
     });
-
-    if (!response.ok) {
-      throw new Error(`Failed to get account info: ${response.status}`);
-    }
-
-    return await response.json();
+    return await resp.json();
   }
 }

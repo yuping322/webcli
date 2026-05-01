@@ -1,3 +1,4 @@
+import { loadAuth } from '../../common_auth/auto-login.js';
 import { createProxyFetch } from './proxy-fetch.js';
 
 const BASE = 'https://www.doubao.com';
@@ -30,16 +31,37 @@ export class DoubaoClient {
     this.botId = options.botId || BOT_ID;
     this.lastSectionId = options.lastSectionId || '';
     this.lastMessageIndex = options.lastMessageIndex || null;
+    this.cookieHeader = '';
+    this._initialized = false;
+
+    const auth = loadAuth('doubao');
+    if (auth && auth.cookieHeader) {
+      this.cookieHeader = auth.cookieHeader;
+    }
   }
 
   getHeaders(extraHeaders = {}) {
-    return { ...HEADERS, ...extraHeaders };
+    const headers = { ...HEADERS, ...extraHeaders };
+    if (this.cookieHeader) {
+      headers['cookie'] = this.cookieHeader;
+    }
+    return headers;
+  }
+
+  async _ensureSession() {
+    if (this._initialized) return;
+    this._initialized = true;
+
+    try {
+      await proxyFetch(BASE + '/alice/user/launch', {
+        method: 'POST',
+        headers: this.getHeaders(),
+        body: '{}'
+      });
+    } catch (e) {}
   }
 
   buildMessageBody(text) {
-    const messageId = uuid();
-    const blockId = uuid();
-
     return {
       client_meta: {
         local_conversation_id: this.localConversationId,
@@ -49,19 +71,19 @@ export class DoubaoClient {
         last_message_index: this.lastMessageIndex
       },
       messages: [{
-        local_message_id: messageId,
+        local_message_id: uuid(),
         content_block: [{
           block_type: 10000,
           content: {
             text_block: {
-              text: text,
+              text,
               icon_url: '',
               icon_url_dark: '',
               summary: ''
             },
             pc_event_block: ''
           },
-          block_id: blockId,
+          block_id: uuid(),
           parent_id: '',
           meta_info: [],
           append_fields: []
@@ -78,10 +100,12 @@ export class DoubaoClient {
       throw new Error('Message is required');
     }
 
+    await this._ensureSession();
+
     const hdrs = this.getHeaders();
     const body = this.buildMessageBody(message);
 
-    const res = await fetch(BASE + '/chat/completion', {
+    const res = await proxyFetch(BASE + '/chat/completion', {
       method: 'POST',
       headers: hdrs,
       body: JSON.stringify(body)
@@ -92,11 +116,16 @@ export class DoubaoClient {
       throw new Error(`HTTP ${res.status}: ${text.substring(0, 200)}`);
     }
 
-    return this.parseSSE(res, stream);
+    return this.parseSSE(res);
   }
 
-  async parseSSE(response, streamMode) {
+  async parseSSE(response) {
     const text = await response.text();
+
+    if (text.includes('"code":710012001')) {
+      throw new Error('Doubao 登录已过期，请运行 node run-skill.js --login 重新登录');
+    }
+
     const lines = text.split('\n');
 
     let currentEvent = '';
@@ -153,7 +182,7 @@ export class DoubaoClient {
     const hdrs = this.getHeaders();
 
     try {
-      const res = await fetch(BASE + '/im/chain/recent_conv', {
+      const res = await proxyFetch(BASE + '/im/chain/recent_conv', {
         method: 'POST',
         headers: hdrs,
         body: JSON.stringify(body)

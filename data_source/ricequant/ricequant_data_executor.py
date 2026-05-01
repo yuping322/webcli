@@ -88,13 +88,13 @@ def get_stock_daily(symbol: str, start_date: str = None, end_date: str = None,
 
         # 获取数据
         if count:
-            fields = "open,close,high,low,volume,amount"
+            fields = "open,close,high,low,volume,total_turnover"
             if adjust == "none":
                 fields += ",limit_up,limit_down"
             bars = history_bars(symbol, count, "1d", fields, include_now=True)
         else:
             bars = get_price(symbol, start_date, end_date, "1d",
-                           fields=["open", "close", "high", "low", "volume", "amount"])
+                           fields=["open", "close", "high", "low", "volume", "total_turnover"])
 
         if bars is None or len(bars) == 0:
             return {"data": [], "columns": [], "shape": [0, 0]}
@@ -166,7 +166,10 @@ def get_index_valuation(index_symbol: str, start_date: str = None, end_date: str
     """获取指数的估值数据（RiceQuant 不直接支持指数估值）"""
     try:
         # 使用 get_fundamentals 查询指数 PE/PB
-        from fundamentals import eod_derivative_indicator
+        try:
+            from rqdatac.fundamentals import eod_derivative_indicator
+        except ImportError:
+            from fundamentals import eod_derivative_indicator
 
         q = query(eod_derivative_indicator.pe_ratio,
                   eod_derivative_indicator.pb_ratio)
@@ -196,14 +199,18 @@ def get_financial(symbol: str, table: str = "income", period: str = "quarterly")
         symbol = _normalize_symbol(symbol)
 
         # 根据 table 类型选择不同的 fundamentals 查询
+        try:
+            from rqdatac.fundamentals import income_statement, balance_sheet, cash_flow_statement
+            from rqdatac import fundamentals
+        except ImportError:
+            from fundamentals import income_statement, balance_sheet, cash_flow_statement
+            import fundamentals
+
         if table == "income":
-            from fundamentals import income_statement
             q = query(income_statement)
         elif table == "balance":
-            from fundamentals import balance_sheet
             q = query(balance_sheet)
         elif table == "cashflow":
-            from fundamentals import cash_flow_statement
             q = query(cash_flow_statement)
         else:
             return {"error": f"Unknown table type: {table}", "function": "get_financial"}
@@ -223,7 +230,10 @@ def get_finance_indicators(symbol: str, start_date: str = None, end_date: str = 
     try:
         symbol = _normalize_symbol(symbol)
 
-        from fundamentals import financial_indicator
+        try:
+            from rqdatac.fundamentals import financial_indicator
+        except ImportError:
+            from fundamentals import financial_indicator
 
         q = query(financial_indicator.roe,
                   financial_indicator.roa,
@@ -262,10 +272,10 @@ def get_index_daily(symbol: str, start_date: str = None, end_date: str = None, c
     """获取指数的日线行情数据"""
     try:
         if count:
-            bars = history_bars(symbol, count, "1d", "close,volume,amount", include_now=True)
+            bars = history_bars(symbol, count, "1d", "close,volume,total_turnover", include_now=True)
         else:
             bars = get_price(symbol, start_date, end_date, "1d",
-                           fields=["open", "close", "high", "low", "volume", "amount"])
+                           fields=["open", "close", "high", "low", "volume", "total_turnover"])
 
         if bars is None or len(bars) == 0:
             return {"data": [], "columns": [], "shape": [0, 0]}
@@ -313,12 +323,12 @@ def get_market_spot(date: str) -> Dict:
     """获取指定日期的全市场行情快照"""
     try:
         # 获取全市场股票
-        all_stocks = get_all_securities(["stock"])
-        stock_list = list(all_stocks.index[:100])  # 限制数量
+        all_stocks = all_instruments(type='Stock')
+        stock_list = all_stocks['order_book_id'].head(100).tolist()  # 限制数量
 
         # 批量获取价格
         prices = get_price(stock_list, date, date, "1d",
-                          fields=["close", "volume", "amount", "turnover_rate"])
+                          fields=["close", "volume", "total_turnover", "turnover_rate"])
 
         if prices is None or prices.empty:
             return {"data": [], "columns": [], "shape": [0, 0]}
@@ -371,13 +381,13 @@ def get_trading_calendar(start_date: str = None, end_date: str = None, count: in
     try:
         if count and not start_date:
             end_dt = end_date or datetime.today().strftime('%Y-%m-%d')
-            dates = get_trading_dates(
-                (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d'),
-                end_dt
-            )
+            start_dt = (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d')
+            dates = get_trading_dates(start_dt, end_dt)
             dates = sorted(list(dates))[-count:]
         else:
-            dates = get_trading_dates(start_date, end_date)
+            _start = start_date or (pd.Timestamp.today() - pd.Timedelta(days=365)).strftime('%Y-%m-%d')
+            _end = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
+            dates = get_trading_dates(_start, _end)
             dates = sorted(list(dates))
 
         date_strs = [d.strftime('%Y-%m-%d') if hasattr(d, 'strftime') else str(d)[:10] for d in dates]
@@ -386,14 +396,39 @@ def get_trading_calendar(start_date: str = None, end_date: str = None, count: in
         return {"error": str(e), "function": "get_trading_calendar"}
 
 
+def get_trade_days(start_date: str = None, end_date: str = None, count: int = None) -> Dict:
+    """获取交易日列表（同 get_trading_calendar）"""
+    try:
+        _start = start_date
+        _end = end_date
+        if not _start and not _end:
+            _end = pd.Timestamp.today().strftime('%Y-%m-%d')
+            _start = (pd.Timestamp(_end) - pd.Timedelta(days=365)).strftime('%Y-%m-%d')
+        elif not _start:
+            _start = (pd.Timestamp(_end) - pd.Timedelta(days=365)).strftime('%Y-%m-%d')
+        elif not _end:
+            _end = pd.Timestamp.today().strftime('%Y-%m-%d')
+
+        dates = get_trading_dates(_start, _end)
+        dates = sorted(list(dates))
+        if count:
+            dates = dates[-count:]
+
+        date_strs = [d.strftime('%Y-%m-%d') if hasattr(d, 'strftime') else str(d)[:10] for d in dates]
+        return {"data": date_strs, "count": len(date_strs)}
+    except Exception as e:
+        return {"error": str(e), "function": "get_trade_days"}
+
+
 def get_stock_info(symbol: str) -> Dict:
     """获取单只股票的基本信息"""
     try:
         symbol = _normalize_symbol(symbol)
-        all_stocks = get_all_securities(["stock"])
+        all_stocks = all_instruments(type='Stock')
+        match = all_stocks[all_stocks['order_book_id'] == symbol]
 
-        if symbol in all_stocks.index:
-            info = all_stocks.loc[symbol].to_dict()
+        if not match.empty:
+            info = match.iloc[0].to_dict()
             # 处理日期字段
             for k, v in info.items():
                 if isinstance(v, (datetime, pd.Timestamp)):
@@ -523,8 +558,14 @@ def get_name_history(symbol: str) -> Dict:
 
 
 def get_st_stocks() -> Dict:
-    """获取ST股票列表（RiceQuant 不支持）"""
-    return {"error": "RiceQuant 不支持ST股票列表", "function": "get_st_stocks"}
+    """获取ST股票列表"""
+    try:
+        all_stocks = all_instruments(type='Stock')
+        st_stocks = all_stocks[all_stocks['symbol'].str.contains('ST|\\*ST', na=False)]
+        result = st_stocks['order_book_id'].tolist()
+        return {"data": result, "count": len(result)}
+    except Exception as e:
+        return {"error": str(e), "function": "get_st_stocks"}
 
 
 # ============================================================================
@@ -532,8 +573,12 @@ def get_st_stocks() -> Dict:
 # ============================================================================
 
 def get_etf_list() -> Dict:
-    """获取ETF列表（RiceQuant 不支持）"""
-    return {"error": "RiceQuant 不支持ETF列表", "function": "get_etf_list"}
+    """获取ETF列表"""
+    try:
+        etfs = all_instruments(type='ETF')
+        return _to_dict_with_date(etfs)
+    except Exception as e:
+        return {"error": str(e), "function": "get_etf_list"}
 
 
 def get_etf_hist(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
@@ -547,8 +592,12 @@ def get_fund_nav(symbol: str, start_date: str = None, end_date: str = None) -> D
 
 
 def get_convert_bond_list() -> Dict:
-    """获取可转债列表（RiceQuant 不支持）"""
-    return {"error": "RiceQuant 不支持可转债列表", "function": "get_convert_bond_list"}
+    """获取可转债列表"""
+    try:
+        bonds = all_instruments(type='ConvertibleBond')
+        return _to_dict_with_date(bonds)
+    except Exception as e:
+        return {"error": str(e), "function": "get_convert_bond_list"}
 
 
 def get_convert_bond_hist(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
@@ -655,6 +704,27 @@ def get_shareholder_changes(symbol: str, start_date: str = None, end_date: str =
 
 
 # ============================================================================
+# 通用工具函数
+# ============================================================================
+
+def get_all_securities(types: List[str] = None, date: str = None) -> Dict:
+    """获取所有证券列表（使用 all_instruments 替代）"""
+    try:
+        type_map = {
+            'stock': 'Stock', 'etf': 'ETF', 'index': 'Index',
+            'convertible_bond': 'ConvertibleBond', 'fund': 'Fund', 'future': 'Future'
+        }
+        if types and len(types) == 1:
+            rq_type = type_map.get(types[0], types[0])
+            df = all_instruments(type=rq_type)
+        else:
+            df = all_instruments()
+        return _to_dict_with_date(df)
+    except Exception as e:
+        return {"error": str(e), "function": "get_all_securities"}
+
+
+# ============================================================================
 # 主入口
 # ============================================================================
 
@@ -690,6 +760,8 @@ FUNCTION_MAP = {
     "get_macro_indicator": get_macro_indicator,
     # 辅助数据
     "get_trading_calendar": get_trading_calendar,
+    "get_trade_days": get_trade_days,
+    "get_all_securities": get_all_securities,
     "get_stock_info": get_stock_info,
     "get_ah_premium": get_ah_premium,
     "get_margin_trading": get_margin_trading,

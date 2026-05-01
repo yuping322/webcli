@@ -90,8 +90,6 @@ async function handleChatCompletions(req, res, body) {
         'Access-Control-Allow-Origin': '*'
       });
 
-      const chatId = 'chatcmpl-' + Date.now();
-
       response.data.on('data', (chunk) => {
         const lines = chunk.toString().split('\n');
         lines.forEach((line) => {
@@ -101,26 +99,7 @@ async function handleChatCompletions(req, res, body) {
             res.write('data: [DONE]\n\n');
             return;
           }
-          try {
-            const obj = JSON.parse(data);
-            let content = '';
-            if (obj.data?.biz_data?.content) {
-              content = obj.data.biz_data.content;
-            } else if (obj.content) {
-              content = obj.content;
-            } else if (obj.text) {
-              content = obj.text;
-            }
-            if (content) {
-              sendSSE(res, {
-                id: chatId,
-                object: 'chat.completion.chunk',
-                created: Math.floor(Date.now() / 1000),
-                model: targetModel,
-                choices: [{ index: 0, delta: { content }, finish_reason: null }]
-              });
-            }
-          } catch (e) {}
+          res.write(`data: ${data}\n\n`);
         });
       });
 

@@ -64,7 +64,7 @@ async function main() {
     console.log(`\n🚀 启动 [${id}] 登录流程 (方式: ${method})...`);
     const manager = new AuthManager(sites[id]);
     try {
-      const cookies = await manager.getValidSession({ forceRefresh: true, method });
+      const cookies = await manager.getValidSession({ method });
       console.log(`✨ [${id}] 完成！`);
     } catch (err) {
       console.error(`❌ [${id}] 失败: ${err.message}`);

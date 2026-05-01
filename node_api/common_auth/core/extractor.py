@@ -4,40 +4,91 @@ import sys
 import os
 import glob
 
-def get_chrome_profiles():
-    # macOS Chrome 默认路径
-    base_path = os.path.expanduser('~/Library/Application Support/Google/Chrome/')
+
+def get_browser_profiles(browser_name):
+    """获取指定浏览器的所有 profiles"""
+    profiles = []
     
-    # 获取 Default 和 Profile * 目录
-    profiles = glob.glob(os.path.join(base_path, 'Default')) + \
-               glob.glob(os.path.join(base_path, 'Profile *'))
+    if browser_name == 'chrome':
+        # macOS Chrome 默认路径
+        base_path = os.path.expanduser('~/Library/Application Support/Google/Chrome/')
+        if os.path.exists(base_path):
+            profiles = glob.glob(os.path.join(base_path, 'Default')) + \
+                      glob.glob(os.path.join(base_path, 'Profile *'))
+    elif browser_name == 'edge':
+        # macOS Edge 路径
+        base_path = os.path.expanduser('~/Library/Application Support/Microsoft Edge/')
+        if os.path.exists(base_path):
+            profiles = glob.glob(os.path.join(base_path, 'Default')) + \
+                      glob.glob(os.path.join(base_path, 'Profile *'))
+    elif browser_name == 'brave':
+        # macOS Brave 路径
+        base_path = os.path.expanduser('~/Library/Application Support/BraveSoftware/Brave-Browser/')
+        if os.path.exists(base_path):
+            profiles = glob.glob(os.path.join(base_path, 'Default')) + \
+                      glob.glob(os.path.join(base_path, 'Profile *'))
+    elif browser_name == 'firefox':
+        # macOS Firefox 路径
+        base_path = os.path.expanduser('~/Library/Application Support/Firefox/Profiles/')
+        if os.path.exists(base_path):
+            profiles = [os.path.join(base_path, d) for d in os.listdir(base_path) 
+                       if os.path.isdir(os.path.join(base_path, d))]
+    elif browser_name == 'safari':
+        # Safari 没有 profiles，只有默认位置
+        profiles = ['safari-default']
     
-    # 按 Cookies 文件的最后修改时间排序，活跃的排在后面（覆盖前面的）
-    profile_info = []
+    # 过滤有 cookies 文件的 profile
+    valid_profiles = []
     for p in profiles:
-        c_path = os.path.join(p, 'Cookies')
-        if os.path.exists(c_path):
-            profile_info.append((p, os.path.getmtime(c_path)))
+        if browser_name in ['chrome', 'edge', 'brave']:
+            c_path = os.path.join(p, 'Cookies')
+            if os.path.exists(c_path):
+                valid_profiles.append((p, os.path.getmtime(c_path)))
+        elif browser_name == 'firefox':
+            c_path = os.path.join(p, 'cookies.sqlite')
+            if os.path.exists(c_path):
+                valid_profiles.append((p, os.path.getmtime(c_path)))
+        elif browser_name == 'safari':
+            valid_profiles.append(('safari', 0))
     
-    # 按修改时间升序排序，这样修改时间最新的 profile 会在循环中最后被处理，从而覆盖前面的旧数据
-    profile_info.sort(key=lambda x: x[1])
-    return [p[0] for p in profile_info]
+    # 按修改时间升序排序（最新的最后处理）
+    valid_profiles.sort(key=lambda x: x[1])
+    return [p[0] for p in valid_profiles]
 
-def extract_cookies_from_all_profiles(domain):
+
+def extract_cookies_from_browser(browser_name, domain):
+    """从指定浏览器提取 cookies"""
     all_cookies = {}
-    profiles = get_chrome_profiles()
+    profiles = get_browser_profiles(browser_name)
     
-    if not profiles:
-        try:
-            cj = browser_cookie3.chrome(domain_name=domain)
-            return format_cookies(cj)
-        except:
-            return []
-
     for profile_path in profiles:
-        cookie_file = os.path.join(profile_path, 'Cookies')
         try:
-            cj = browser_cookie3.chrome(cookie_file=cookie_file, domain_name=domain)
+            if browser_name == 'chrome':
+                if profile_path:
+                    cookie_file = os.path.join(profile_path, 'Cookies')
+                    cj = browser_cookie3.chrome(cookie_file=cookie_file, domain_name=domain)
+                else:
+                    cj = browser_cookie3.chrome(domain_name=domain)
+            elif browser_name == 'edge':
+                if profile_path:
+                    cookie_file = os.path.join(profile_path, 'Cookies')
+                    cj = browser_cookie3.chrome(cookie_file=cookie_file, domain_name=domain)
+                else:
+                    cj = browser_cookie3.edge(domain_name=domain)
+            elif browser_name == 'brave':
+                if profile_path:
+                    cookie_file = os.path.join(profile_path, 'Cookies')
+                    cj = browser_cookie3.chrome(cookie_file=cookie_file, domain_name=domain)
+                else:
+                    cj = browser_cookie3.chrome(domain_name=domain)
+            elif browser_name == 'firefox':
+                cj = browser_cookie3.firefox(domain_name=domain)
+            elif browser_name == 'safari':
+                try:
+                    cj = browser_cookie3.safari(domain_name=domain)
+                except:
+                    continue  # Safari 可能有权限问题
+            
             for cookie in cj:
                 key = f"{cookie.name}|{cookie.domain}|{cookie.path}"
                 # 智能合并逻辑：活跃 Profile 的非空 Cookie 优先
@@ -55,6 +106,27 @@ def extract_cookies_from_all_profiles(domain):
             
     return list(all_cookies.values())
 
+
+def extract_cookies_from_all_profiles(domain):
+    """从所有支持的浏览器提取 cookies"""
+    all_cookies = {}
+    
+    # 按优先级顺序尝试浏览器
+    browsers = ['chrome', 'edge', 'brave', 'firefox', 'safari']
+    
+    for browser in browsers:
+        try:
+            cookies = extract_cookies_from_browser(browser, domain)
+            for cookie in cookies:
+                key = f"{cookie['name']}|{cookie['domain']}|{cookie['path']}"
+                if key not in all_cookies or cookie.get('value'):
+                    all_cookies[key] = cookie
+        except Exception:
+            continue
+    
+    return list(all_cookies.values())
+
+
 def format_cookies(cj):
     cookies_list = []
     for cookie in cj:
@@ -67,6 +139,7 @@ def format_cookies(cj):
             'secure': bool(cookie.secure)
         })
     return cookies_list
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
