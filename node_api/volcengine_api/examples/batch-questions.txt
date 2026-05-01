@@ -1,0 +1,6 @@
+# Batch questions for Volcengine ARK
+什么是 RESTful API？
+解释 Promise 和 async/await 的区别
+React 中 useMemo 和 useCallback 的区别
+Docker 和虚拟机有什么区别？
+Git rebase 和 merge 的区别

@@ -368,6 +368,23 @@ async function executeNotebookTest(options = {}) {
   }
 
   const notebookSnapshotPath = client.writeArtifact(`${notebookBaseName}`, notebookContent, 'ipynb');
+
+  let deleteNotebookResult = null;
+  if (newNotebookCreated) {
+    try {
+      console.warn(`Deleting notebook: ${client.notebookPath}`);
+      deleteNotebookResult = await client.deleteNotebook();
+      if (deleteNotebookResult.success) {
+        console.warn(`Notebook ${client.notebookPath} deleted successfully`);
+      } else {
+        console.warn(`Failed to delete notebook: ${deleteNotebookResult.error}`);
+      }
+    } catch (error) {
+      console.warn(`Delete notebook error: ${error.message}`);
+      deleteNotebookResult = { success: false, notebookPath: client.notebookPath, error: error.message };
+    }
+  }
+
   const resultPayload = {
     capturedAt: new Date().toISOString(),
     notebookUrl: client.directNotebookUrl,
@@ -384,6 +401,7 @@ async function executeNotebookTest(options = {}) {
     reuseNotebook,
     strategyBaseName,
     shutdownResult,
+    deleteNotebookResult,
     autoShutdown: options.autoShutdown !== false
   };
   const resultFile = client.writeArtifact(`${notebookBaseName}-result`, resultPayload, 'json');
@@ -403,6 +421,7 @@ async function executeNotebookTest(options = {}) {
     reuseNotebook,
     strategyBaseName,
     shutdownResult,
+    deleteNotebookResult,
     autoShutdown: options.autoShutdown !== false
   };
 }

@@ -1,0 +1,22 @@
+import { ProxyAgent, fetch as undiciFetch } from 'undici';
+
+const proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
+
+export function createProxyAgent() {
+  if (!proxyUrl) return null;
+  return new ProxyAgent(proxyUrl);
+}
+
+export function createProxyFetch() {
+  if (!proxyUrl) {
+    // Return a function that uses the current global.fetch at call time (for testability)
+    return (url, options = {}) => global.fetch(url, options);
+  }
+  console.log(`🔌 使用代理: ${proxyUrl}`);
+  const dispatcher = new ProxyAgent(proxyUrl);
+  return (url, options = {}) => undiciFetch(url, { ...options, dispatcher });
+}
+
+export const proxyFetch = createProxyFetch();
+export const hasProxy = !!proxyUrl;
+export { proxyUrl };

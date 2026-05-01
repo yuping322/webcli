@@ -8,15 +8,16 @@
     "login": "node run-skill.js --login",
     "test": "node run-skill.js --message 'Hello Kimi!'",
     "test:batch": "node run-skill.js --batch examples/questions.txt",
+    "test:unit": "vitest run --config vitest.config.js",
+    "test:watch": "vitest --config vitest.config.js",
     "server": "node server/openai-compatible-server.js",
     "validate": "node run-skill.js --validate",
     "list": "node run-skill.js --list",
-    "models": "node run-skill.js --models"
+    "models": "node run-skill.js --models",
+    "account": "node run-skill.js --account"
   },
   "keywords": ["kimi", "ai", "chatbot", "api"],
   "author": "",
   "license": "MIT",
-  "dependencies": {
-    "axios": "^1.6.0"
-  }
+  "dependencies": {}
 }

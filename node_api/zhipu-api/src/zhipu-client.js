@@ -1,8 +1,7 @@
 import { ensureAuth } from '../../common_auth/auto-login.js';
-import { createProxyFetch } from './proxy-fetch.js';
-
-const BASE_URL = 'https://open.bigmodel.cn/api/paas/v4';
-const proxyFetch = createProxyFetch();
+import { ZhipuBrowserClient } from '../browser/zhipu-browser-client.js';
+import { PATHS } from '../paths.js';
+import { existsSync } from 'fs';
 
 const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
 
@@ -24,49 +23,36 @@ const SUPPORTED_MODELS = [
 export class ZhipuClient {
     constructor(options = {}) {
         this._auth = null;
-        this.apiKey = options.apiKey || process.env.ZHIPUAI_API_KEY;
+        this.browserClient = null;
+        this.useBrowser = options.useBrowser !== undefined ? options.useBrowser : true;
+        this.headless = options.headless !== undefined ? options.headless : false;
+        this.sessionPath = options.sessionPath || PATHS.zhipuSession;
     }
 
     async _ensureAuth() {
         if (!this._auth) {
-            // 优先使用环境变量API Key
-            if (this.apiKey) {
-                this._auth = { token: this.apiKey, cookieHeader: '' };
-                return this._auth;
-            }
-            // 否则尝试从浏览器获取
             this._auth = await ensureAuth('zhipu');
         }
         return this._auth;
     }
 
-    getApiKey() {
-        if (this._auth?.token) return this._auth.token;
-        return this.apiKey;
-    }
+    async ensureAuthenticated() {
+        const auth = await this._ensureAuth();
 
-    getHeaders(extraHeaders = {}) {
-        const apiKey = this.getApiKey();
+        const sessionFile = auth.sessionFile || this.sessionPath || PATHS.zhipuSession;
+        const hasSession = existsSync(sessionFile);
 
-        const headers = {
-            'Content-Type': 'application/json',
-            'User-Agent': DEFAULT_USER_AGENT,
-            'Accept': 'application/json',
-            ...extraHeaders
-        };
-
-        if (apiKey) {
-            headers['Authorization'] = `Bearer ${apiKey}`;
+        if (!hasSession && (!auth.cookies || auth.cookies.length === 0)) {
+            throw new Error('未发现智谱AI浏览器会话。请先运行 node run-skill.js --login 登录');
         }
 
-        return headers;
-    }
-
-    async ensureAuthenticated() {
-        await this._ensureAuth();
-        const apiKey = this.getApiKey();
-        if (!apiKey) {
-            throw new Error('未配置智谱AI API Key。请设置 ZHIPUAI_API_KEY 环境变量');
+        if (this.useBrowser && !this.browserClient) {
+            this.browserClient = new ZhipuBrowserClient({
+                headless: this.headless,
+                sessionPath: sessionFile,
+                model: process.env.DEFAULT_MODEL || 'glm-5.1'
+            });
+            await this.browserClient.launch();
         }
     }
 
@@ -86,58 +72,26 @@ export class ZhipuClient {
 
         await this.ensureAuthenticated();
 
-        console.log(`[Zhipu] Sending message to ${model} (stream=${stream})...`);
+        const lastMessage = messages[messages.length - 1];
+        const content = typeof lastMessage === 'string' ? lastMessage : lastMessage.content;
 
-        const body = {
-            model,
-            messages,
-            stream,
-            temperature,
-            max_tokens
-        };
+        console.log(`[Zhipu] 发送消息到 ${model} (stream=${stream})...`);
 
-        if (thinking) {
-            body.thinking = thinking;
+        if (this.browserClient) {
+            return await this.browserClient.sendMessage(content, { model });
         }
 
-        try {
-            const response = await proxyFetch(`${BASE_URL}/chat/completions`, {
-                method: 'POST',
-                headers: this.getHeaders(),
-                body: JSON.stringify(body)
-            });
-
-            if (!response.ok) {
-                const errorText = await response.text();
-                console.error(`[Zhipu] HTTP ${response.status}: ${errorText}`);
-                throw new Error(`API error: ${response.status} - ${errorText}`);
-            }
-
-            if (stream) {
-                return response;
-            }
-
-            const data = await response.json();
-            return this.parseResponse(data);
-        } catch (error) {
-            console.error('[Zhipu] Error:', error.message);
-            throw error;
-        }
+        throw new Error('浏览器客户端未初始化');
     }
 
     parseResponse(data) {
-        const choice = data.choices?.[0];
-        if (!choice) {
-            throw new Error('Invalid response format');
-        }
-
         return {
             id: data.id || '',
             request_id: data.request_id || '',
             model: data.model || '',
-            content: choice.message?.content || '',
-            reasoning_content: choice.message?.reasoning_content || '',
-            finish_reason: choice.finish_reason || '',
+            content: data.content || '',
+            reasoning_content: data.reasoning_content || '',
+            finish_reason: data.finish_reason || '',
             usage: data.usage || {},
             raw: data
         };
@@ -145,5 +99,20 @@ export class ZhipuClient {
 
     async getModels() {
         return SUPPORTED_MODELS;
+    }
+
+    async getAccountInfo() {
+        await this.ensureAuthenticated();
+        return {
+            provider: 'zhipu',
+            mode: this.useBrowser ? 'browser' : 'unknown',
+        };
+    }
+
+    async close() {
+        if (this.browserClient) {
+            await this.browserClient.close();
+            this.browserClient = null;
+        }
     }
 }

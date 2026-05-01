@@ -1,25 +1,39 @@
 import { AuthManager } from './auth-manager.js';
 import site10jqka from './sites/10jqka.js';
-import siteGuorn from './sites/guorn.js';
-import siteThsQuant from './sites/thsquant.js';
-import siteJoinQuant from './sites/joinquant.js';
-import siteRiceQuant from './sites/ricequant.js';
+import siteBaidu from './sites/baidu.js';
 import siteBigQuant from './sites/bigquant.js';
-import siteLixinger from './sites/lixinger.js';
+import siteChatGLM from './sites/chatglm.js';
 import siteChatGPT from './sites/chatgpt.js';
+import siteDeepSeek from './sites/deepseek.js';
+import siteDoubao from './sites/doubao.js';
 import siteGemini from './sites/gemini.js';
+import siteGuorn from './sites/guorn.js';
+import siteJoinQuant from './sites/joinquant.js';
+import siteKimi from './sites/kimi.js';
+import siteLixinger from './sites/lixinger.js';
+import siteRiceQuant from './sites/ricequant.js';
+import siteThsQuant from './sites/thsquant.js';
+import siteVolcengine from './sites/volcengine.js';
+import siteZhipu from './sites/zhipu.js';
 import readline from 'node:readline';
 
 const sites = {
   '10jqka': site10jqka,
-  'guorn': siteGuorn,
-  'thsquant': siteThsQuant,
-  'joinquant': siteJoinQuant,
-  'ricequant': siteRiceQuant,
+  'baidu': siteBaidu,
   'bigquant': siteBigQuant,
-  'lixinger': siteLixinger,
+  'chatglm': siteChatGLM,
   'chatgpt': siteChatGPT,
-  'gemini': siteGemini
+  'deepseek': siteDeepSeek,
+  'doubao': siteDoubao,
+  'gemini': siteGemini,
+  'guorn': siteGuorn,
+  'joinquant': siteJoinQuant,
+  'kimi': siteKimi,
+  'lixinger': siteLixinger,
+  'ricequant': siteRiceQuant,
+  'thsquant': siteThsQuant,
+  'volcengine': siteVolcengine,
+  'zhipu': siteZhipu
 };
 
 async function main() {
@@ -29,7 +43,7 @@ async function main() {
   
   if (!siteId || (siteId !== 'all' && !sites[siteId])) {
     console.error('使用方法: node login.js <site_id|all> [--method=auto|manual|local|import] [--test]');
-    console.log('可用站点:', Object.keys(sites).join(', '), ', all');
+    console.log('可用站点:', Object.keys(sites).concat('all').join(', '));
     process.exit(1);
   }
 

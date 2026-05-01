@@ -1,0 +1,10 @@
+Session 文件不存在，尝试自动登录...
+自动登录成功
+执行函数: get_stock_daily
+参数: {"symbol":"000001.SZ","count":3}
+[Studio] 激活失败（可能已激活）: HTTP 400: Bad Request
+[Resource] 使用资源: D1(1C/4G) 免费 (a059c996-0938-4726-ab6d-97b7e6cb2de5)
+Task created: a6827791-4a92-4280-a343-cce30f53c007
+TaskRun triggered: dc75ae60-91d6-48ee-9398-75d96860d214
+
+    ✓ 执行成功!

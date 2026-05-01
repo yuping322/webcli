@@ -6,6 +6,7 @@ export default {
   dashboardUrl: 'https://www.joinquant.com/algorithm/index/list',
   
   async verifySession(cookies) {
+    if (!cookies || cookies.length === 0) return { success: false, message: '无 Cookie' };
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
     try {
       const resp = await fetch('https://www.joinquant.com/algorithm/index/list', {
@@ -24,7 +25,10 @@ export default {
         return { success: false, message: '页面判定为未登录状态' };
       }
 
-      if (html.includes('退出') || html.includes('logout') || html.includes('algorithmId')) {
+      if (html.includes('退出') && html.includes('logout')) {
+         return { success: true, user: 'JoinQuant User' };
+      }
+      if (html.includes('algorithmId')) {
          return { success: true, user: 'JoinQuant User' };
       }
       

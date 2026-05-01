@@ -1,0 +1,132 @@
+{
+  "cookies": [
+    {
+      "name": "HMACCOUNT_BFESS",
+      "value": "A964D5397CBD75E6",
+      "domain": ".hm.baidu.com",
+      "path": "/",
+      "expires": 1812206359.434438,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "Hm_lvt_358cae4815e85d48f7e8ab7f3680a74b",
+      "value": "1777646359",
+      "domain": ".www.kimi.com",
+      "path": "/",
+      "expires": 1809182359,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "Hm_lpvt_358cae4815e85d48f7e8ab7f3680a74b",
+      "value": "1777646359",
+      "domain": ".www.kimi.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "HMACCOUNT",
+      "value": "A964D5397CBD75E6",
+      "domain": ".www.kimi.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "theme",
+      "value": "light",
+      "domain": "www.kimi.com",
+      "path": "/",
+      "expires": 1809182360,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Strict"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.1560834666.1777646361",
+      "domain": ".kimi.com",
+      "path": "/",
+      "expires": 1812206360.681321,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gcl_au",
+      "value": "1.1.232775933.1777646361",
+      "domain": ".kimi.com",
+      "path": "/",
+      "expires": 1785422360,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "test_cookie",
+      "value": "CheckForPermission",
+      "domain": ".doubleclick.net",
+      "path": "/",
+      "expires": 1777647261.436625,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "__snaker__id",
+      "value": "Npo5c38G1xJuRfUI",
+      "domain": "www.kimi.com",
+      "path": "/",
+      "expires": 1809182374,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "gdxidpyhxdE",
+      "value": "OVGgmur6xaseHniWs%2FL4Ps4MKyNj8V9MK2auRjVECDNqt5A3By%5C05AX04%5CuVgjPLUx%2BamyMd%2Bobs3f23yLrLRIdBy9XKG8s3QOAsI%5CgWE32O56%5Cun8OROuvxgicNrD0b8KGHgcCMDJH1zI2E%2BW6ue2xnh72QJOOcvVc5RtX7JIrUqWgp%3A1777647275534",
+      "domain": "www.kimi.com",
+      "path": "/",
+      "expires": 1780239275,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "kimi-auth",
+      "value": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ1c2VyLWNlbnRlciIsImV4cCI6MTc4MDIzODM4MiwiaWF0IjoxNzc3NjQ2MzgyLCJqdGkiOiJkN3FibWJsZ3NvYTdpbGQxYnM5MCIsInR5cCI6ImFjY2VzcyIsImFwcF9pZCI6ImtpbWkiLCJzdWIiOiJkMXFodnB2MmNyZWRmaTh0M2lwZyIsInNwYWNlX2lkIjoiZDFxaHZwdjJjcmVkZmk4dDNpcDAiLCJhYnN0cmFjdF91c2VyX2lkIjoiZDFxaHZwdjJjcmVkZmk4dDNpb2ciLCJyb2xlcyI6WyJkZWVwX3Jlc2VhcmNoIl0sInNzaWQiOiIxNzMxMzU2OTc5ODE2MzM5NzU1IiwiZGV2aWNlX2lkIjoiNzYzNDkzMjk4MDA1MzUxMzczMSIsInJlZ2lvbiI6ImNuIiwibWVtYmVyc2hpcCI6eyJsZXZlbCI6MjB9fQ.6tBESQR_trAlKzmi2wUGJpFsQLn1CWUnJoJbBpnbXaUmMo5AVFGLq0o4rHMy5-gkaaemTMcwGMHdgmxwXMOOMA",
+      "domain": "www.kimi.com",
+      "path": "/",
+      "expires": 1809182382.081282,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Strict"
+    },
+    {
+      "name": "_ga_YXD8W70SZP",
+      "value": "GS2.1.s1777646360$o1$g1$t1777646384$j36$l0$h0",
+      "domain": ".kimi.com",
+      "path": "/",
+      "expires": 1812206384.044566,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "timestamp": 1777646385914,
+  "capturedAt": "2026-05-01T14:39:45.914Z",
+  "url": "https://www.kimi.com/",
+  "user": "manual-login",
+  "login": {
+    "loggedIn": true,
+    "mode": "manual"
+  }
+}

@@ -1,7 +1,8 @@
-/**
- * HTTP Security Toolkit
- * Provides secure HTTP client with anti-detection features for request-based API clients
- */
+import { ProxyAgent } from 'undici';
+
+const proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
+const dispatcher = proxyUrl ? new ProxyAgent(proxyUrl) : null;
+if (proxyUrl) console.log(`🔌 SecureHttpClient 使用代理: ${proxyUrl}`);
 
 export const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 export const SEC_CH_UA = '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"';
@@ -86,6 +87,10 @@ export class SecureHttpClient {
 
         if (body) {
           fetchOptions.body = body;
+        }
+
+        if (dispatcher) {
+          fetchOptions.dispatcher = dispatcher;
         }
 
         const response = await fetch(fullUrl, fetchOptions);

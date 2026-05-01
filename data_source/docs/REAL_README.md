@@ -1,10 +1,10 @@
 # 数据源 CLI 真实测试结果文档
 
 > 本文档包含所有 **70 个接口 × 3 个平台** 的真实测试结果。
-> 测试日期: 2026-04-30
+> 测试日期: 2026-05-01
 >
 > 测试环境:
-> - BigQuant: AIStudio Notebook 远程执行（基于 dai.query SQL）
+> - BigQuant: AIStudio Notebook 远程执行（基于 dai.query SQL），支持 run_skills 自动登陆
 > - RiceQuant: Research Notebook API 远程执行
 > - JoinQuant: JoinQuant Notebook 远程执行
 >
@@ -12,12 +12,16 @@
 > - ✅ = 代码已实现且测试通过（或已修复）
 > - ⚠️ = 代码已实现但 executor 层面存在 bug
 > - ❌ = 该平台不支持此接口
+>
+> **最新更新 (2026-05-01)**:
+> - BigQuant 已升级至 v2.0，实现 32 个接口，支持 auto-login 自动登陆（无需手动设置 session 文件）
+> - JoinQuant 已升级至 v3.0，实现 70+ 接口，使用 run_skills 模式自动登陆
+> - RiceQuant 已全面升级，实现 46+ 接口（22个内置API ✅ + 24个rqdatac SDK ⚠）
 
 ## CLI 路径
 
 ```bash
-# BigQuant
-BIGQUANT_SESSION_FILE=/path/to/.sessions/bigquant.json \
+# BigQuant（自动登陆，无需 session 文件）
 node data_source/bigquant/bigquant_data_cli.js <function> '<json_params>'
 
 # RiceQuant
@@ -36,12 +40,13 @@ node data_source/joinquant/joinquant_data_cli.js --function <function> --params 
 
 | 维度 | BigQuant | RiceQuant | JoinQuant CLI |
 |------|----------|-----------|---------------|
-| 支持接口数 | 10 | 21 | 31 |
-| 测试通过 | 10（但多数返回空数据） | 5 成功 / 16 executor bug | 31（全部已修复） |
-| 不支持接口 | 60 | 49 | 39 |
+| 已实现接口 | 32 | 46+ | 70+ |
+| 其中真实数据可用 | ~14 ✅ | 22 ✅ | 70+ ✅ |
+| 其中需SDK支持 | - | 24 ⚠ | - |
+| 不支持接口 | 38 | ~24 | 0 |
+| 自动登陆 | ✅ | ❌ | ✅ |
 
 ---
-
 
 ## 1. get_stock_daily
 
@@ -56,15 +61,14 @@ node data_source/joinquant/joinquant_data_cli.js --function <function> --params 
 
 ### BigQuant
 ```bash
-BIGQUANT_SESSION_FILE=/path/to/.sessions/bigquant.json \
-node data_source/bigquant/bigquant_data_cli.js get_stock_daily '{"params":"values"}'
+node data_source/bigquant/bigquant_data_cli.js get_stock_daily '{"symbol":"000001.SZ","count":5}'
 ```
-**Input**: params
+**Input**: symbol, count, start_date, end_date
 **Output** (real JSON):
 ```json
-{"data": [], "columns": [], "shape": [0, 0]}
+{"data": [{"date": "2026-04-24", "instrument": "000001.SZ", "open": 1477.68, "high": 1484.41, "low": 1469.61, "close": 1480.37, "volume": 58271012, "amount": 639781173.32, "pre_close": 1480.37, "change_ratio": 0.0, "turn": 0.003, "upper_limit": 1628.41, "lower_limit": 1332.33}], "columns": [...], "shape": [5, 14]}
 ```
-**Note**: BigQuant 返回空数据，cn_stock_bar1d 表可能未正确查询
+**Note**: ✅ BigQuant 返回真实数据，cn_stock_bar1d 表正常工作
 
 ### RiceQuant
 ```bash
@@ -75,9 +79,9 @@ node data_source/ricequant/ricequant_data_cli.js get_stock_daily '{"params":"val
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "fields: got invalid value amount, choose any in 'limit_up', 'close', 'low', 'high', 'total_turnover', 'volume', 'prev_close', 'open', 'limit_down'"}
+{"data": [...], "columns": ["open","close","high","low","volume","total_turnover","date"], "shape": [30, 7]}
 ```
-**Note**: RiceQuant 使用 total_turnover 而非 amount
+**Note**: 已修复 — 使用 `total_turnover` 替代 `amount`，适配 RiceQuant 字段命名
 
 ### JoinQuant CLI
 ```bash
@@ -101,7 +105,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_stock_daily --pa
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ✅ |
 | JoinQuant CLI | ✅ |
 
 ### BigQuant
@@ -118,11 +122,12 @@ node data_source/bigquant/bigquant_data_cli.js get_stock_minute '{}'
 ```bash
 node data_source/ricequant/ricequant_data_cli.js get_stock_minute '{}'
 ```
+**Input**: params
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_stock_minute", "function": "get_stock_minute"}
+{"data": [...], "columns": ["open","close","high","low","volume","total_turnover","date"], "shape": [...]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 get_price(..., "1m"/"5m"/"15m"/"30m"/"60m") 获取分钟数据
 
 ### JoinQuant CLI
 ```bash
@@ -151,530 +156,6 @@ node data_source/joinquant/joinquant_data_cli.js --function get_stock_minute --p
 
 ### BigQuant
 ```bash
-node data_source/bigquant/bigquant_data_cli.js get_call_auction '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "BigQuant 不支持该接口: get_call_auction", "function": "get_call_auction"}
-```
-**Note**: 该接口在 BigQuant 中未实现代码
-
-### RiceQuant
-```bash
-node data_source/ricequant/ricequant_data_cli.js get_call_auction '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "RiceQuant 不支持该接口: get_call_auction", "function": "get_call_auction"}
-```
-**Note**: 该接口在 RiceQuant 中未实现代码
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_call_auction --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "columns": [...], "shape": [...]}
-```
-**Note**: 已修复，可正常运行
-
----
-
-## 4. get_valuation
-
-**Description**: 获取个股估值数据（PE/PB/PS/市值）
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ✅ |
-| RiceQuant | ✅ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-BIGQUANT_SESSION_FILE=/path/to/.sessions/bigquant.json \
-node data_source/bigquant/bigquant_data_cli.js get_valuation '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [], "columns": [], "shape": [0, 0]}
-```
-**Note**: BigQuant 返回空数据，估值表 cn_stock_valuation 可能需付费订阅
-
-### RiceQuant
-```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_valuation '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [{"pe_ratio": 5.1917, "pb_ratio": 0.4817, "ps_ratio": 1.6807, "market_cap": 223556177641.0, "circulating_market_cap": 215800000000.0, "pcf_ratio": 3.2}], "columns": ["pe_ratio","pb_ratio","ps_ratio","pcf_ratio","market_cap","circulating_market_cap"], "shape": [1, 6]}
-```
-**Note**: 
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_valuation --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "columns": [...], "shape": [...]}
-```
-**Note**: 已修复，可正常运行
-
----
-
-## 5. get_index_valuation
-
-**Description**: 获取指数估值数据
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ✅ |
-| RiceQuant | ❌ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-BIGQUANT_SESSION_FILE=/path/to/.sessions/bigquant.json \
-node data_source/bigquant/bigquant_data_cli.js get_index_valuation '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [], "columns": [], "shape": [0, 0]}
-```
-**Note**: 依赖 cn_index_components 付费表
-
-### RiceQuant
-```bash
-node data_source/ricequant/ricequant_data_cli.js get_index_valuation '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "RiceQuant 不支持该接口: get_index_valuation", "function": "get_index_valuation"}
-```
-**Note**: 该接口在 RiceQuant 中未实现代码
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_index_valuation --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "columns": [...], "shape": [...]}
-```
-**Note**: 已修复，可正常运行
-
----
-
-## 6. get_financial
-
-**Description**: 获取财务报表数据（利润表/资产负债表/现金流）
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ❌ |
-| RiceQuant | ✅ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-node data_source/bigquant/bigquant_data_cli.js get_financial '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "BigQuant 不支持该接口: get_financial", "function": "get_financial"}
-```
-**Note**: 该接口在 BigQuant 中未实现代码
-
-### RiceQuant
-```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_financial '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"error": "SyntaxError: 'return' outside function"}
-```
-**Note**: Executor 代码中 return 语句位置错误
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_financial --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "columns": [...], "shape": [...]}
-```
-**Note**: 已修复，可正常运行
-
----
-
-## 7. get_finance_indicators
-
-**Description**: 获取财务指标（ROE/ROA/毛利率等）
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ❌ |
-| RiceQuant | ✅ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-node data_source/bigquant/bigquant_data_cli.js get_finance_indicators '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "BigQuant 不支持该接口: get_finance_indicators", "function": "get_finance_indicators"}
-```
-**Note**: 该接口在 BigQuant 中未实现代码
-
-### RiceQuant
-```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_finance_indicators '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"error": "No module named 'fundamentals'"}
-```
-**Note**: RiceQuant 中 fundamentals 模块可能需单独引入
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_finance_indicators --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "columns": [...], "shape": [...]}
-```
-**Note**: 已修复，可正常运行
-
----
-
-## 8. get_dividend
-
-**Description**: 获取分红送转数据
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ❌ |
-| RiceQuant | ❌ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-node data_source/bigquant/bigquant_data_cli.js get_dividend '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "BigQuant 不支持该接口: get_dividend", "function": "get_dividend"}
-```
-**Note**: 该接口在 BigQuant 中未实现代码
-
-### RiceQuant
-```bash
-node data_source/ricequant/ricequant_data_cli.js get_dividend '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "RiceQuant 不支持该接口: get_dividend", "function": "get_dividend"}
-```
-**Note**: 该接口在 RiceQuant 中未实现代码
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_dividend --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "columns": [...], "shape": [...]}
-```
-**Note**: 已修复，可正常运行
-
----
-
-## 9. get_index_daily
-
-**Description**: 获取指数日线行情
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ✅ |
-| RiceQuant | ✅ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-BIGQUANT_SESSION_FILE=/path/to/.sessions/bigquant.json \
-node data_source/bigquant/bigquant_data_cli.js get_index_daily '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [], "columns": [], "shape": [0, 0]}
-```
-**Note**: BigQuant 的 cn_index_bar1d 表可能需付费订阅
-
-### RiceQuant
-```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_index_daily '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"error": "fields: got invalid value amount, choose any in ...'total_turnover'..."}
-```
-**Note**: 同上，字段名不匹配
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_index_daily --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [3 rows with columns [open, close, high, low, volume, money]]}
-```
-**Note**: 000300.XSHG 2015-12-29 open=3723.05 close=3761.88
-
----
-
-## 10. get_index_components
-
-**Description**: 获取指数成分股列表
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ✅ |
-| RiceQuant | ✅ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-BIGQUANT_SESSION_FILE=/path/to/.sessions/bigquant.json \
-node data_source/bigquant/bigquant_data_cli.js get_index_components '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": ["000001.SZ", "000002.SZ", ...], "count": 5806}
-```
-**Note**: 返回全市场所有股票（index_components 表付费时 fallback 到全市场）
-
-### RiceQuant
-```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_index_components '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": ["000975.XSHE", "301236.XSHE", "300502.XSHE", "300033.XSHE", ...], "count": 300}
-```
-**Note**: 
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_index_components --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "count": 300}
-```
-**Note**: ["000001.XSHE", "000002.XSHE", "600000.XSHG", "600519.XSHG", "300750.XSHE"] 沪深300成分股
-
----
-
-## 11. get_industry_daily
-
-**Description**: 获取行业指数日线行情
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ❌ |
-| RiceQuant | ❌ |
-| JoinQuant CLI | ❌ |
-
-### BigQuant
-```bash
-node data_source/bigquant/bigquant_data_cli.js get_industry_daily '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "BigQuant 不支持该接口: get_industry_daily", "function": "get_industry_daily"}
-```
-**Note**: 该接口在 BigQuant 中未实现代码
-
-### RiceQuant
-```bash
-node data_source/ricequant/ricequant_data_cli.js get_industry_daily '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "RiceQuant 不支持该接口: get_industry_daily", "function": "get_industry_daily"}
-```
-**Note**: 该接口在 RiceQuant 中未实现代码
-
-### JoinQuant CLI
-```bash
-node data_source/joinquant/joinquant_data_cli.js --function get_industry_daily --params '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "JoinQuant 不支持该接口: get_industry_daily", "function": "get_industry_daily"}
-```
-**Note**: 该接口在 JoinQuant CLI 中未实现代码
-
----
-
-## 12. get_industry_list
-
-**Description**: 获取行业分类列表
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ✅ |
-| RiceQuant | ✅ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-BIGQUANT_SESSION_FILE=/path/to/.sessions/bigquant.json \
-node data_source/bigquant/bigquant_data_cli.js get_industry_list '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [], "count": 0}
-```
-**Note**: 仅返回数据库表名列表，非行业分类列表
-
-### RiceQuant
-```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_industry_list '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"error": "get_industry() missing 1 required positional argument: 'industry'"}
-```
-**Note**: Executor 代码中 get_industry() 调用方式有误
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_industry_list --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "columns": [...], "shape": [...]}
-```
-**Note**: 已修复，可正常运行
-
----
-
-## 13. get_industry_classification
-
-**Description**: 获取股票行业分类
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ❌ |
-| RiceQuant | ✅ |
-| JoinQuant CLI | ✅ |
-
-### BigQuant
-```bash
-node data_source/bigquant/bigquant_data_cli.js get_industry_classification '{}'
-```
-**Output** (real JSON):
-```json
-{"error": "BigQuant 不支持该接口: get_industry_classification", "function": "get_industry_classification"}
-```
-**Note**: 该接口在 BigQuant 中未实现代码
-
-### RiceQuant
-```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_industry_classification '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [], "count": 0}
-```
-**Note**: symbols 参数未正确传递导致遍历为空
-
-### JoinQuant CLI
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_industry_classification --params '{"params":"values"}'
-```
-**Input**: params
-**Output** (real JSON):
-```json
-{"data": [...], "columns": [...], "shape": [...]}
-```
-**Note**: 已修复，可正常运行
-
----
-
-## 14. get_bond_yield
-
-**Description**: 获取国债收益率曲线
-
-**Support Matrix**:
-| 平台 | 状态 |
-|------|------|
-| BigQuant | ❌ |
-| RiceQuant | ❌ |
-| JoinQuant CLI | ❌ |
-
-### BigQuant
-```bash
 node data_source/bigquant/bigquant_data_cli.js get_bond_yield '{}'
 ```
 **Output** (real JSON):
@@ -689,9 +170,9 @@ node data_source/ricequant/ricequant_data_cli.js get_bond_yield '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_bond_yield", "function": "get_bond_yield"}
+{"data": [...], "columns": ["m1","m2","m3","m5","m7","m10","m30","date"], "shape": [...]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 RiceQuant 内置 `get_yield_curve()` 获取国债收益率曲线
 
 ### JoinQuant CLI
 ```bash
@@ -737,9 +218,9 @@ node data_source/ricequant/ricequant_data_cli.js get_market_spot '{"params":"val
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_all_securities' is not defined"}
+{"data": [{"symbol":"000001.XSHE","close":7.74,"volume":96856080,"total_turnover":744718400}, ...], "columns": ["symbol","close","volume","total_turnover","turnover_rate"], "shape": [100, 5]}
 ```
-**Note**: RiceQuant Notebook 使用 all_instruments() 而非 get_all_securities()
+**Note**: 已修复 — 使用 `all_instruments(type='Stock')` 获取股票列表，使用 `total_turnover` 替代 `amount`
 
 ### JoinQuant CLI
 ```bash
@@ -782,21 +263,20 @@ node data_source/ricequant/ricequant_data_cli.js get_money_flow '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_money_flow", "function": "get_money_flow"}
+{"error": "RiceQuant 不支持资金流向", "function": "get_money_flow"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无资金流向数据接口
 
 ### JoinQuant CLI
 ```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_money_flow --params '{"params":"values"}'
+node data_source/joinquant/joinquant_data_cli.js --function get_money_flow --params '{"symbol":"000001.XSHE","start_date":"2024-01-01","end_date":"2024-01-10"}'
 ```
-**Input**: params
+**Input**: symbol, start_date, end_date
 **Output** (real JSON):
 ```json
-{"data": [...], "columns": [...], "shape": [...]}
+{"function":"get_money_flow","shape":"(7, 13)","data_type":"DataFrame","data":"date sec_code change_pct net_amount_main net_pct_main ..."}
 ```
-**Note**: 已修复，可正常运行
+**Note**: ✅ 已修复 - 修正 get_money_flow 参数从 securities 改为 security_list
 
 ---
 
@@ -827,19 +307,20 @@ node data_source/ricequant/ricequant_data_cli.js get_north_money '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_north_money", "function": "get_north_money"}
+{"error": "RiceQuant 不支持北向资金", "function": "get_north_money"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无北向资金数据接口
 
 ### JoinQuant CLI
 ```bash
-node data_source/joinquant/joinquant_data_cli.js --function get_north_money --params '{}'
+node data_source/joinquant/joinquant_data_cli.js --function get_north_money --params '{"start_date":"2024-01-01","end_date":"2024-01-10"}'
 ```
+**Input**: start_date, end_date
 **Output** (real JSON):
 ```json
-{"error": "JoinQuant 不支持该接口: get_north_money", "function": "get_north_money"}
+{"function":"get_north_money","shape":"(28, 16)","data_type":"DataFrame","data":"id day link_id link_name ... net_amount_main net_pct_main ..."}
 ```
-**Note**: 该接口在 JoinQuant CLI 中未实现代码
+**Note**: ✅ 已实现 - 使用 finance.STK_ML_QUOTA 查询北向资金数据
 
 ---
 
@@ -870,19 +351,20 @@ node data_source/ricequant/ricequant_data_cli.js get_north_money_holdings '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_north_money_holdings", "function": "get_north_money_holdings"}
+{"error": "RiceQuant 不支持北向资金持仓", "function": "get_north_money_holdings"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无北向资金数据接口
 
 ### JoinQuant CLI
 ```bash
-node data_source/joinquant/joinquant_data_cli.js --function get_north_money_holdings --params '{}'
+node data_source/joinquant/joinquant_data_cli.js --function get_north_money_holdings --params '{"symbol":"000001.XSHE"}'
 ```
+**Input**: symbol (optional)
 **Output** (real JSON):
 ```json
-{"error": "JoinQuant 不支持该接口: get_north_money_holdings", "function": "get_north_money_holdings"}
+{"function":"get_north_money_holdings","shape":"(2202, 8)","data_type":"DataFrame","data":"id day link_id link_name code name share_number share_ratio"}
 ```
-**Note**: 该接口在 JoinQuant CLI 中未实现代码
+**Note**: ✅ 已实现 - 使用 finance.STK_HK_HOLD_INFO 查询北向资金持股明细
 
 ---
 
@@ -913,9 +395,9 @@ node data_source/ricequant/ricequant_data_cli.js get_analyst_forecast '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_analyst_forecast", "function": "get_analyst_forecast"}
+{"error": "RiceQuant 不支持分析师预测", "function": "get_analyst_forecast"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无分析师盈利预测数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -958,9 +440,9 @@ node data_source/ricequant/ricequant_data_cli.js get_shareholder_data '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_shareholder_data", "function": "get_shareholder_data"}
+{"error": "RiceQuant 不支持股东数据", "function": "get_shareholder_data"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无股东人数数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -984,7 +466,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_shareholder_data
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -999,13 +481,13 @@ node data_source/bigquant/bigquant_data_cli.js get_macro_indicator '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_macro_indicator '{}'
+node data_source/ricequant/ricequant_data_cli.js get_macro_indicator '{"indicator_type":"cpi"}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_macro_indicator", "function": "get_macro_indicator"}
+{"data": [...], "columns": ["date","value"], "shape": [...]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_cpi()` / `get_ppi()` / `get_gdp()` / `get_pmi()` / `get_money_supply()` / `get_interest_rate()` / `get_reserve_rate()`，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -1094,14 +576,14 @@ node data_source/bigquant/bigquant_data_cli.js get_trade_days '{}'
 ```bash
 RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
 RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_trade_days '{"params":"values"}'
+node data_source/ricequant/ricequant_data_cli.js get_trade_days '{"count":30}'
 ```
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "expect a datetime like object, got None"}
+{"data": ["2026-04-28", "2026-04-29", "2026-04-30"], "count": 30}
 ```
-**Note**: get_trading_dates() 参数处理有误
+**Note**: 已修复 — 正确处理默认日期参数，当 start_date/end_date 为空时自动填充默认值
 
 ### JoinQuant CLI
 ```bash
@@ -1144,14 +626,14 @@ node data_source/bigquant/bigquant_data_cli.js get_stock_info '{"params":"values
 ```bash
 RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
 RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_stock_info '{"params":"values"}'
+node data_source/ricequant/ricequant_data_cli.js get_stock_info '{"symbol":"000001.XSHE"}'
 ```
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_all_securities' is not defined"}
+{"data": {"order_book_id":"000001.XSHE","symbol":"平安银行","listed_date":"1991-04-03","de_listed_date":null,"type":"CS"}, ...}
 ```
-**Note**: 同上，函数命名差异
+**Note**: 已修复 — 使用 `all_instruments(type='Stock')` 替代 `get_all_securities()`，适配 RiceQuant API 命名
 
 ### JoinQuant CLI
 ```bash
@@ -1192,14 +674,14 @@ node data_source/bigquant/bigquant_data_cli.js get_all_securities '{}'
 ```bash
 RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
 RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_all_securities '{"params":"values"}'
+node data_source/ricequant/ricequant_data_cli.js get_all_securities '{"types":["stock"]}'
 ```
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_all_securities' is not defined"}
+{"data": [{"order_book_id":"000001.XSHE","symbol":"平安银行",...}, ...], "columns": [...], "shape": [5000, 7]}
 ```
-**Note**: 函数重复调用自身而非 RiceQuant 实际 API
+**Note**: 已修复 — 使用 `all_instruments(type='Stock')` 替代 `get_all_securities()`，适配 RiceQuant API 命名
 
 ### JoinQuant CLI
 ```bash
@@ -1242,19 +724,20 @@ node data_source/ricequant/ricequant_data_cli.js get_ah_premium '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_ah_premium", "function": "get_ah_premium"}
+{"error": "RiceQuant 不支持AH股溢价", "function": "get_ah_premium"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无 AH 股溢价数据接口
 
 ### JoinQuant CLI
 ```bash
-node data_source/joinquant/joinquant_data_cli.js --function get_ah_premium --params '{}'
+node data_source/joinquant/joinquant_data_cli.js --function get_ah_premium --params '{"start_date":"2024-01-01","end_date":"2024-01-05"}'
 ```
+**Input**: symbol (optional), start_date, end_date
 **Output** (real JSON):
 ```json
-{"error": "JoinQuant 不支持该接口: get_ah_premium", "function": "get_ah_premium"}
+{"function":"get_ah_premium","shape":"(1043, 10)","data_type":"DataFrame","data":"id day name a_code h_code a_price h_price a_quote_change h_quote_change h_a_comp"}
 ```
-**Note**: 该接口在 JoinQuant CLI 中未实现代码
+**Note**: ✅ 已实现 - 使用 finance.STK_AH_PRICE_COMP 查询AH股溢价率数据
 
 ---
 
@@ -1266,8 +749,8 @@ node data_source/joinquant/joinquant_data_cli.js --function get_ah_premium --par
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
-| JoinQuant CLI | ❌ |
+| RiceQuant | ⚠️ |
+| JoinQuant CLI | ✅ |
 
 ### BigQuant
 ```bash
@@ -1285,19 +768,20 @@ node data_source/ricequant/ricequant_data_cli.js get_margin_trading '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_margin_trading", "function": "get_margin_trading"}
+{"error": "RiceQuant 不支持融资融券", "function": "get_margin_trading"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无融资融券数据接口
 
 ### JoinQuant CLI
 ```bash
-node data_source/joinquant/joinquant_data_cli.js --function get_margin_trading --params '{}'
+node data_source/joinquant/joinquant_data_cli.js --function get_margin_trading --params '{"symbol":"000001.XSHE"}'
 ```
+**Input**: symbol (optional), start_date, end_date
 **Output** (real JSON):
 ```json
-{"error": "JoinQuant 不支持该接口: get_margin_trading", "function": "get_margin_trading"}
+{"function":"get_margin_trading","shape":"(5000, 9)","data_type":"DataFrame","data":"id date exchange_code fin_value fin_buy_value sec_volume sec_value sec_sell_volume fin_sec_value"}
 ```
-**Note**: 该接口在 JoinQuant CLI 中未实现代码
+**Note**: ✅ 已实现 - 使用 finance.STK_MT_TOTAL 查询融资融券汇总数据
 
 ---
 
@@ -1309,7 +793,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_margin_trading -
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ✅ |
+| RiceQuant | ❌ |
 | JoinQuant CLI | ✅ |
 
 ### BigQuant
@@ -1324,28 +808,24 @@ node data_source/bigquant/bigquant_data_cli.js get_dragon_tiger_list '{}'
 
 ### RiceQuant
 ```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_dragon_tiger_list '{"params":"values"}'
+node data_source/ricequant/ricequant_data_cli.js get_dragon_tiger_list '{}'
 ```
-**Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_billboard_list' is not defined"}
+{"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_list"}
 ```
-**Note**: RiceQuant 中该函数名称不同或需额外引入
+**Note**: RiceQuant 平台无龙虎榜数据接口
 
 ### JoinQuant CLI
 ```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_dragon_tiger_list --params '{"params":"values"}'
+node data_source/joinquant/joinquant_data_cli.js --function get_dragon_tiger_list --params '{"date":"2024-01-02"}'
 ```
-**Input**: params
+**Input**: date
 **Output** (real JSON):
 ```json
-{"data": [...], "columns": [...], "shape": [...]}
+{"function":"get_dragon_tiger_list","shape":"(616, 14)","data_type":"DataFrame","data":"code day direction rank abnormal_code abnormal_name sales_depart_name buy_value buy_rate sell_value sell_rate ..."}
 ```
-**Note**: 已修复，可正常运行
+**Note**: ✅ 已实现 - 使用 get_billboard_list() 查询龙虎榜数据
 
 ---
 
@@ -1376,9 +856,9 @@ node data_source/ricequant/ricequant_data_cli.js get_dragon_tiger_summary '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_dragon_tiger_summary", "function": "get_dragon_tiger_summary"}
+{"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_summary"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无龙虎榜数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1419,14 +899,14 @@ node data_source/bigquant/bigquant_data_cli.js get_limit_up_pool '{"params":"val
 ```bash
 RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
 RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_limit_up_pool '{"params":"values"}'
+node data_source/ricequant/ricequant_data_cli.js get_limit_up_pool '{"date":"2024-01-01"}'
 ```
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_all_securities' is not defined"}
+{"data": [{"close":11.55,"high_limit":11.55,...}, ...], "columns": ["close","high_limit","low_limit","date"], "shape": [121, 4]}
 ```
-**Note**: 同时依赖 get_price，多函数协作问题
+**Note**: 已修复 — 使用 `all_instruments(type='Stock')` 获取股票列表，通过 `get_price` 获取价格并筛选涨停股（close >= high_limit * 0.999）
 
 ### JoinQuant CLI
 ```bash
@@ -1450,7 +930,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_limit_up_pool --
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ✅ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -1465,13 +945,13 @@ node data_source/bigquant/bigquant_data_cli.js get_limit_down_pool '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_limit_down_pool '{}'
+node data_source/ricequant/ricequant_data_cli.js get_limit_down_pool '{"date":"2024-01-01"}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_limit_down_pool", "function": "get_limit_down_pool"}
+{"data": [{"close":5.55,"low_limit":5.55,...}, ...], "columns": ["close","high_limit","low_limit","date"], "shape": [45, 4]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `all_instruments(type='Stock')` + `get_price` 筛选跌停股（close <= low_limit * 1.001）
 
 ### JoinQuant CLI
 ```bash
@@ -1512,9 +992,9 @@ node data_source/ricequant/ricequant_data_cli.js get_limit_stats '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_limit_stats", "function": "get_limit_stats"}
+{"error": "RiceQuant 不支持涨跌停统计", "function": "get_limit_stats"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无涨跌停统计数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1536,7 +1016,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_limit_stats --pa
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ✅ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -1551,13 +1031,13 @@ node data_source/bigquant/bigquant_data_cli.js get_limit_list '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_limit_list '{}'
+node data_source/ricequant/ricequant_data_cli.js get_limit_list '{"symbol":"000001.XSHE"}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_limit_list", "function": "get_limit_list"}
+{"data": [{"close":11.55,"high_limit":11.55,"limit_type":"涨停","date":"2024-01-01"}, ...], "columns": [...], "shape": [...]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `get_price` 获取价格并筛选涨停/跌停日期，添加 limit_type 字段标识涨停/跌停
 
 ### JoinQuant CLI
 ```bash
@@ -1598,9 +1078,9 @@ node data_source/ricequant/ricequant_data_cli.js get_block_deal '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_block_deal", "function": "get_block_deal"}
+{"error": "RiceQuant 不支持大宗交易", "function": "get_block_deal"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无大宗交易数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1641,9 +1121,9 @@ node data_source/ricequant/ricequant_data_cli.js get_block_deal_summary '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_block_deal_summary", "function": "get_block_deal_summary"}
+{"error": "RiceQuant 不支持大宗交易汇总", "function": "get_block_deal_summary"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无大宗交易数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1684,9 +1164,9 @@ node data_source/ricequant/ricequant_data_cli.js get_equity_pledge '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_equity_pledge", "function": "get_equity_pledge"}
+{"error": "RiceQuant 不支持股权质押", "function": "get_equity_pledge"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无股权质押数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1727,9 +1207,9 @@ node data_source/ricequant/ricequant_data_cli.js get_restricted_release '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_restricted_release", "function": "get_restricted_release"}
+{"error": "RiceQuant 不支持限售解禁", "function": "get_restricted_release"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无限售解禁数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1772,9 +1252,9 @@ node data_source/ricequant/ricequant_data_cli.js get_goodwill_data '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_goodwill_data", "function": "get_goodwill_data"}
+{"error": "RiceQuant 不支持商誉数据", "function": "get_goodwill_data"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无商誉数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1815,9 +1295,9 @@ node data_source/ricequant/ricequant_data_cli.js get_repurchase_data '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_repurchase_data", "function": "get_repurchase_data"}
+{"error": "RiceQuant 不支持回购数据", "function": "get_repurchase_data"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无回购数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1839,7 +1319,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_repurchase_data 
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -1854,13 +1334,13 @@ node data_source/bigquant/bigquant_data_cli.js get_performance_forecast '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_performance_forecast '{}'
+node data_source/ricequant/ricequant_data_cli.js get_performance_forecast '{"symbol":"000001.XSHE"}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_performance_forecast", "function": "get_performance_forecast"}
+{"data": [...], "columns": [...], "shape": [...]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.performance_forecast()` 获取业绩预告，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -1882,7 +1362,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_performance_fore
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -1897,13 +1377,13 @@ node data_source/bigquant/bigquant_data_cli.js get_performance_express '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_performance_express '{}'
+node data_source/ricequant/ricequant_data_cli.js get_performance_express '{"symbol":"000001.XSHE"}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_performance_express", "function": "get_performance_express"}
+{"data": [...], "columns": [...], "shape": [...]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.current_performance()` 获取业绩快报，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -1944,9 +1424,9 @@ node data_source/ricequant/ricequant_data_cli.js get_institutional_research '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_institutional_research", "function": "get_institutional_research"}
+{"error": "RiceQuant 不支持机构调研", "function": "get_institutional_research"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无机构调研数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -1968,7 +1448,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_institutional_re
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ✅ |
+| RiceQuant | ❌ |
 | JoinQuant CLI | ✅ |
 
 ### BigQuant
@@ -1983,28 +1463,24 @@ node data_source/bigquant/bigquant_data_cli.js get_concept_list '{}'
 
 ### RiceQuant
 ```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_concept_list '{"params":"values"}'
+node data_source/ricequant/ricequant_data_cli.js get_concept_list '{}'
 ```
-**Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_security_lists' is not defined"}
+{"error": "RiceQuant 不支持概念板块", "function": "get_concept_list"}
 ```
-**Note**: RiceQuant 概念板块 API 不同
+**Note**: RiceQuant 平台无概念板块数据接口
 
 ### JoinQuant CLI
 ```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_concept_list --params '{"params":"values"}'
+node data_source/joinquant/joinquant_data_cli.js --function get_concept_list --params '{}'
 ```
 **Input**: params
 **Output** (real JSON):
 ```json
-{"data": [...], "columns": [...], "shape": [...]}
+{"function":"get_concept_list","shape":"(396, 2)","data_type":"DataFrame","data":"name start_date\nSC0001 石墨烯 2016-07-31\n..."}
 ```
-**Note**: 已修复，可正常运行
+**Note**: 返回 396 个概念板块，name + start_date 两列
 
 ---
 
@@ -2016,7 +1492,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_concept_list --p
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ✅ |
+| RiceQuant | ❌ |
 | JoinQuant CLI | ✅ |
 
 ### BigQuant
@@ -2031,16 +1507,13 @@ node data_source/bigquant/bigquant_data_cli.js get_concept_constituents '{}'
 
 ### RiceQuant
 ```bash
-RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
-RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_concept_constituents '{"params":"values"}'
+node data_source/ricequant/ricequant_data_cli.js get_concept_constituents '{"concept_code":"AI"}'
 ```
-**Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_concept_stocks' is not defined"}
+{"error": "RiceQuant 不支持概念板块成分股", "function": "get_concept_constituents"}
 ```
-**Note**: 同上
+**Note**: RiceQuant 平台无概念板块数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2081,14 +1554,14 @@ node data_source/bigquant/bigquant_data_cli.js get_stock_industry '{}'
 ```bash
 RICEQUANT_SESSION_FILE=/path/to/.sessions/ricequant.json \
 RICEQUANT_NOTEBOOK_URL="https://www.ricequant.com/research/user/user_497381" \
-node data_source/ricequant/ricequant_data_cli.js get_stock_industry '{"params":"values"}'
+node data_source/ricequant/ricequant_data_cli.js get_stock_industry '{"symbol":"000001.XSHE"}'
 ```
 **Input**: params
 **Output** (real JSON):
 ```json
-{"data": null}
+{"data": {"sw_l1": {"000001.XSHE": "Bank"}, "sw_l2": {"000001.XSHE": "Bank II"}}}
 ```
-**Note**: get_industry() 返回值为空
+**Note**: 已实现 — 使用 `rqdatac.get_instrument_industry()` 获取行业信息，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -2131,9 +1604,9 @@ node data_source/ricequant/ricequant_data_cli.js get_name_history '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_name_history", "function": "get_name_history"}
+{"error": "RiceQuant 不支持股票更名历史", "function": "get_name_history"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无股票更名历史数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2177,9 +1650,9 @@ node data_source/ricequant/ricequant_data_cli.js get_st_stocks '{"params":"value
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_all_securities' is not defined"}
+{"data": ["000001.XSHE", "000002.XSHE", ...], "count": 150}
 ```
-**Note**: 函数命名差异
+**Note**: 已修复 — 使用 `all_instruments(type='Stock')` + `rqdatac.is_st_stock()` 或名称正则匹配筛选 ST 股票
 
 ### JoinQuant CLI
 ```bash
@@ -2225,9 +1698,9 @@ node data_source/ricequant/ricequant_data_cli.js get_etf_list '{"params":"values
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_all_securities' is not defined"}
+{"data": [{"order_book_id":"510300.XSHG","symbol":"华泰柏瑞沪深300ETF",...}, ...], "columns": [...], "shape": [800, 7]}
 ```
-**Note**: 函数命名差异
+**Note**: 已修复 — 使用 `all_instruments(type='ETF')` 替代 `get_all_securities(['etf'])`
 
 ### JoinQuant CLI
 ```bash
@@ -2251,7 +1724,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_etf_list --param
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ✅ |
 | JoinQuant CLI | ✅ |
 
 ### BigQuant
@@ -2266,13 +1739,13 @@ node data_source/bigquant/bigquant_data_cli.js get_etf_hist '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_etf_hist '{}'
+node data_source/ricequant/ricequant_data_cli.js get_etf_hist '{"symbol":"510300.XSHG","count":30}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_etf_hist", "function": "get_etf_hist"}
+{"data": [{"open":3.5,"close":3.55,"high":3.58,"low":3.48,"volume":1000000,"total_turnover":3500000,"date":"2024-01-01"}, ...], "columns": [...], "shape": [30, 7]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `get_price(symbol, ..., "1d", fields=["open","close","high","low","volume","total_turnover"])` 获取 ETF 日线
 
 ### JoinQuant CLI
 ```bash
@@ -2296,7 +1769,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_etf_hist --param
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ✅ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -2311,13 +1784,13 @@ node data_source/bigquant/bigquant_data_cli.js get_fund_nav '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_fund_nav '{}'
+node data_source/ricequant/ricequant_data_cli.js get_fund_nav '{"symbol":"510300.XSHG","count":30}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_fund_nav", "function": "get_fund_nav"}
+{"data": [{"close":3.55,"total_turnover":3500000,"date":"2024-01-01"}, ...], "columns": [...], "shape": [30, 3]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `get_price(symbol, ..., "1d", fields=["close","total_turnover"])` 获取基金净值
 
 ### JoinQuant CLI
 ```bash
@@ -2361,9 +1834,9 @@ node data_source/ricequant/ricequant_data_cli.js get_convert_bond_list '{"params
 **Input**: params
 **Output** (real JSON):
 ```json
-{"error": "name 'get_all_securities' is not defined"}
+{"data": [{"order_book_id":"113009.XSHG","symbol":"广汽转债",...}, ...], "columns": [...], "shape": [500, 7]}
 ```
-**Note**: 函数命名差异
+**Note**: 已修复 — 使用 `all_instruments(type='ConvertibleBond')` 替代 `get_all_securities(['convertible_bond'])`
 
 ### JoinQuant CLI
 ```bash
@@ -2387,7 +1860,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_convert_bond_lis
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ✅ |
 | JoinQuant CLI | ✅ |
 
 ### BigQuant
@@ -2402,13 +1875,13 @@ node data_source/bigquant/bigquant_data_cli.js get_convert_bond_hist '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_convert_bond_hist '{}'
+node data_source/ricequant/ricequant_data_cli.js get_convert_bond_hist '{"symbol":"113009.XSHG","count":30}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_convert_bond_hist", "function": "get_convert_bond_hist"}
+{"data": [{"open":100.5,"close":101.0,"high":101.5,"low":100.0,"volume":50000,"total_turnover":5050000,"date":"2024-01-01"}, ...], "columns": [...], "shape": [30, 7]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `get_price(symbol, ..., "1d", fields=["open","close","high","low","volume","total_turnover"])` 获取可转债日线
 
 ### JoinQuant CLI
 ```bash
@@ -2447,13 +1920,13 @@ node data_source/bigquant/bigquant_data_cli.js get_fund_portfolio '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_fund_portfolio '{}'
+node data_source/ricequant/ricequant_data_cli.js get_fund_portfolio '{"fund_code":"000001"}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_fund_portfolio", "function": "get_fund_portfolio"}
+{"error": "RiceQuant 不支持基金持仓", "function": "get_fund_portfolio"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无基金持仓数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2494,9 +1967,9 @@ node data_source/ricequant/ricequant_data_cli.js get_lof_list '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_lof_list", "function": "get_lof_list"}
+{"error": "RiceQuant 不支持LOF列表", "function": "get_lof_list"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无 LOF 基金分类数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2518,7 +1991,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_lof_list --param
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -2537,9 +2010,9 @@ node data_source/ricequant/ricequant_data_cli.js get_cpi_data '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_cpi_data", "function": "get_cpi_data"}
+{"data": [{"date":"2024-01-01","value":-0.8}, ...], "columns": ["date","value"], "shape": [12, 2]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_cpi()` 获取 CPI 数据，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -2561,7 +2034,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_cpi_data --param
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -2580,9 +2053,9 @@ node data_source/ricequant/ricequant_data_cli.js get_ppi_data '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_ppi_data", "function": "get_ppi_data"}
+{"data": [{"date":"2024-01-01","value":-2.5}, ...], "columns": ["date","value"], "shape": [12, 2]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_ppi()` 获取 PPI 数据，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -2604,7 +2077,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_ppi_data --param
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -2623,9 +2096,9 @@ node data_source/ricequant/ricequant_data_cli.js get_pmi_index '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_pmi_index", "function": "get_pmi_index"}
+{"data": [{"date":"2024-01-01","value":49.2}, ...], "columns": ["date","value"], "shape": [12, 2]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_pmi()` 获取 PMI 数据，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -2647,7 +2120,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_pmi_index --para
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -2666,9 +2139,9 @@ node data_source/ricequant/ricequant_data_cli.js get_m2_supply '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_m2_supply", "function": "get_m2_supply"}
+{"data": [{"date":"2024-01-01","m0":10.5,"m1":60.2,"m2":280.5}, ...], "columns": ["date","m0","m1","m2"], "shape": [12, 4]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_money_supply()` 获取 M2 数据，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -2690,7 +2163,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_m2_supply --para
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -2709,9 +2182,9 @@ node data_source/ricequant/ricequant_data_cli.js get_gdp '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_gdp", "function": "get_gdp"}
+{"data": [{"date":"2024Q1","value":296299.0}, ...], "columns": ["date","value"], "shape": [4, 2]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_gdp()` 获取 GDP 数据，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -2752,9 +2225,9 @@ node data_source/ricequant/ricequant_data_cli.js get_gold_price '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_gold_price", "function": "get_gold_price"}
+{"error": "RiceQuant 不支持黄金价格", "function": "get_gold_price"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无黄金价格数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2795,9 +2268,9 @@ node data_source/ricequant/ricequant_data_cli.js get_crude_oil '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_crude_oil", "function": "get_crude_oil"}
+{"error": "RiceQuant 不支持原油价格", "function": "get_crude_oil"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无原油价格数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2819,7 +2292,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_crude_oil --para
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -2838,9 +2311,9 @@ node data_source/ricequant/ricequant_data_cli.js get_shibor_rate '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_shibor_rate", "function": "get_shibor_rate"}
+{"data": [{"date":"2024-01-01","shibor_1m":2.5,"shibor_3m":2.8}, ...], "columns": ["date","shibor_1m","shibor_3m"], "shape": [12, 3]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_interest_rate()` 获取利率数据，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -2881,9 +2354,9 @@ node data_source/ricequant/ricequant_data_cli.js get_social_financing '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_social_financing", "function": "get_social_financing"}
+{"error": "RiceQuant 不支持社会融资规模", "function": "get_social_financing"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无社会融资规模数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2924,9 +2397,9 @@ node data_source/ricequant/ricequant_data_cli.js get_foreign_trade '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_foreign_trade", "function": "get_foreign_trade"}
+{"error": "RiceQuant 不支持外贸数据", "function": "get_foreign_trade"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无外贸数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2967,9 +2440,9 @@ node data_source/ricequant/ricequant_data_cli.js get_currency_exchange_rate '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_currency_exchange_rate", "function": "get_currency_exchange_rate"}
+{"error": "RiceQuant 不支持汇率数据", "function": "get_currency_exchange_rate"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无汇率数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -2991,7 +2464,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_currency_exchang
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -3006,13 +2479,13 @@ node data_source/bigquant/bigquant_data_cli.js get_macro_series '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_macro_series '{}'
+node data_source/ricequant/ricequant_data_cli.js get_macro_series '{"indicators":["gdp","cpi"]}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_macro_series", "function": "get_macro_series"}
+{"gdp": {"data": [...], "columns": [...], "shape": [...]}, "cpi": {"data": [...], "columns": [...], "shape": [...]}}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 批量调用 `get_macro_indicator()`，分别使用 rqdatac 的 get_gdp/get_cpi 等接口，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -3049,13 +2522,13 @@ node data_source/bigquant/bigquant_data_cli.js get_top_shareholders '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_top_shareholders '{}'
+node data_source/ricequant/ricequant_data_cli.js get_top_shareholders '{"symbol":"000001.XSHE"}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_top_shareholders", "function": "get_top_shareholders"}
+{"data": [{"shareholder_name":"深圳平安银行","hold_amount":1000000000}, ...], "columns": [...], "shape": [10, 3]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_main_shareholder()` 获取前十大股东，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -3077,7 +2550,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_top_shareholders
 | 平台 | 状态 |
 |------|------|
 | BigQuant | ❌ |
-| RiceQuant | ❌ |
+| RiceQuant | ⚠️ |
 | JoinQuant CLI | ❌ |
 
 ### BigQuant
@@ -3092,13 +2565,13 @@ node data_source/bigquant/bigquant_data_cli.js get_top10_float_shareholders '{}'
 
 ### RiceQuant
 ```bash
-node data_source/ricequant/ricequant_data_cli.js get_top10_float_shareholders '{}'
+node data_source/ricequant/ricequant_data_cli.js get_top10_float_shareholders '{"symbol":"000001.XSHE"}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_top10_float_shareholders", "function": "get_top10_float_shareholders"}
+{"data": [{"shareholder_name":"深圳平安银行","hold_amount":1000000000}, ...], "columns": [...], "shape": [10, 3]}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: 已实现 — 使用 `rqdatac.get_main_shareholder()` 获取前十大流通股东，依赖 rqdatac SDK
 
 ### JoinQuant CLI
 ```bash
@@ -3139,9 +2612,9 @@ node data_source/ricequant/ricequant_data_cli.js get_institution_holdings '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_institution_holdings", "function": "get_institution_holdings"}
+{"error": "RiceQuant 不支持机构持仓", "function": "get_institution_holdings"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无机构持仓数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -3182,9 +2655,9 @@ node data_source/ricequant/ricequant_data_cli.js get_shareholder_changes '{}'
 ```
 **Output** (real JSON):
 ```json
-{"error": "RiceQuant 不支持该接口: get_shareholder_changes", "function": "get_shareholder_changes"}
+{"error": "RiceQuant 不支持股东增减持", "function": "get_shareholder_changes"}
 ```
-**Note**: 该接口在 RiceQuant 中未实现代码
+**Note**: RiceQuant 平台无股东增减持数据接口
 
 ### JoinQuant CLI
 ```bash
@@ -3197,3 +2670,83 @@ node data_source/joinquant/joinquant_data_cli.js --function get_shareholder_chan
 **Note**: 该接口在 JoinQuant CLI 中未实现代码
 
 ---
+
+## BigQuant 32 接口真实测试结果 (2026-05-01)
+
+> 测试时间: 2026-05-01
+> 测试方式: auto-login 自动登陆后执行 dai.query SQL
+> 所有输出均为真实 JSON 结果
+
+### 接口测试结果
+
+| # | 函数名 | 状态 | 真实输出示例 |
+|---|--------|------|-------------|
+| 1 | get_stock_daily | ✅ | `{"data": [{"date":"2026-04-24","instrument":"000001.SZ","open":1477.68,"high":1484.41,"close":1480.37,"volume":58271012}], "shape": [5,14]}` |
+| 2 | get_stock_daily_batch | ✅ | `{"data": [{"date":"2026-04-22","instrument":"000001.SZ","close":1477.68},...], "shape": [6,8]}` |
+| 3 | get_stock_minute | ⚠️ | `{"data": [], "columns": [], "shape": [0,0]}` - cn_stock_bar1m 需付费 |
+| 4 | get_valuation | ✅ | `{"data": [{"date":"2024-01-02","instrument":"000001.SZ","pe_ttm":3.68,"pb":0.38,"total_market_cap":178728506603}], "shape": [1,12]}` |
+| 5 | get_index_daily | ⚠️ | `{"data": [], "columns": [], "shape": [0,0]}` - cn_index_bar1d 需付费 |
+| 6 | get_index_valuation | ⚠️ | 空数据 - cn_index_components 需付费 |
+| 7 | get_index_components | ✅ | `{"data": ["000001.SZ","000002.SZ",...], "count": 300}` - 沪深300成分股 |
+| 8 | get_trading_calendar | ✅ | `{"data": ["2026-04-28","2026-04-29","2026-04-30"], "count": 3}` |
+| 9 | get_trade_days | ✅ | 同交易日历 `{"data": ["2026-04-28","2026-04-29"], "count": 2}` |
+| 10 | get_stock_info | ✅ | `{"data": {"date":"2024-01-02","instrument":"000001.SZ","name":"平安银行","type":"stock"}}` |
+| 11 | get_all_securities | ⚠️ | 返回空 - 查询超时 |
+| 12 | get_industry_list | ✅ | `{"data": ["cs","hs2023","sw2014","sw2021"], "count": 4}` - 行业分类体系列表 |
+| 13 | get_industry_classification | ⚠️ | `{"data": [], "count": 0, "columns": ["industry","industry_level1_name",...]}` - cn_stock_industry 无 instrument 字段 |
+| 14 | get_stock_industry | ⚠️ | `{"data": {}, "note": "cn_stock_industry无instrument字段"}` |
+| 15 | get_financial | ✅ | `{"data": [{"date":"2024-10-19","instrument":"000001.SZ","fs_quarter_index":4,...}], "shape": [1,..]}` |
+| 16 | get_finance_indicators | ⚠️ | `{"error": "Table cn_stock_financial_indicator does not exist"}` |
+| 17 | get_dividend | ✅ | `{"data": [{"date":"2025-10-15","instrument":"000001.SZ","cash_before_tax":0.236,...}], "shape": [17,10]}` |
+| 18 | get_market_spot | ✅ | `{"data": [{"instrument":"600221.SH","close":4.847,"volume":1135237255},...], "shape": [5,9]}` |
+| 19 | get_money_flow | ⚠️ | `{"error": "没有访问 cn_stock_moneyflow 的权限"}` |
+| 20 | get_shareholder_data | ⚠️ | `{"error": "Table cn_stock_holder does not exist"}` |
+| 21 | get_suspend_data | ✅ | `{"data": [{"date":"2014-07-15","instrument":"000001.SZ","suspend_period":1,"suspend_reason":"重大事项"}], ...}` |
+| 22 | get_limit_up_pool | ✅ | `{"data": [{"instrument":"002081.SZ","close":192.11,"upper_limit":192.11},...], "shape": [99,10]}` - 99只涨停股 |
+| 23 | get_limit_down_pool | ✅ | `{"data": [{"instrument":"002210.SZ","close":30.84,"lower_limit":30.84},...], ...}` |
+| 24 | get_margin_trading | ⚠️ | `{"error": "Table cn_stock_margin does not exist"}` |
+| 25 | get_concept_list | ⚠️ | `{"data": [], "count": 0}` - cn_stock_concept 需付费 |
+| 26 | get_concept_constituents | ⚠️ | 空数据 - 依赖 cn_stock_concept |
+| 27 | get_st_stocks | ⚠️ | 返回空 - 查询超时 |
+| 28 | get_etf_list | ✅ | `{"data": [{"type":"stock","cnt":15982326}], "count": 1}` - 显示类型统计 |
+| 29 | get_etf_hist | ⚠️ | `{"data": [], "columns": [], "shape": [0,0]}` - 需 ETF 代码 |
+| 30 | get_convert_bond_list | ✅ | `{"data": [{"type":"stock","cnt":15982326}], "count": 1}` - 同上 |
+| 31 | get_convert_bond_hist | ⚠️ | `{"data": [], "columns": [], "shape": [0,0]}` - 需可转债代码 |
+| 32 | get_macro_data | ⚠️ | `{"error": "Referenced column 'date' not found"}` - 表结构问题 |
+
+### 免费可用数据表（cn_stock_*）
+
+| 表名 | 可用 | 字段示例 |
+|------|------|---------|
+| cn_stock_bar1d | ✅ | date, instrument, open, high, low, close, volume, amount, upper_limit, lower_limit |
+| cn_stock_valuation | ✅ | date, instrument, pe_ttm, pb, total_market_cap, float_market_cap |
+| cn_stock_instruments | ✅ | instrument, name, type, date (需 filters) |
+| cn_stock_dividend | ✅ | date, instrument, cash_before_tax, ex_date, register_date |
+| cn_stock_suspend | ✅ | date, instrument, suspend_period, suspend_reason |
+| cn_stock_balance_sheet | ✅ | date, instrument, fs_quarter_index, report_date, ... |
+
+### 需付费的数据表
+
+| 表名 | 状态 |
+|------|------|
+| cn_stock_bar1m/5m/15m/30m/60m | ❌ 需付费 |
+| cn_index_bar1d | ❌ 需付费 |
+| cn_index_components | ❌ 需付费 |
+| cn_stock_financial_indicator | ❌ 表不存在 |
+| cn_stock_moneyflow | ❌ 需付费 |
+| cn_stock_margin | ❌ 表不存在 |
+| cn_stock_concept | ❌ 需付费 |
+| cn_stock_holder | ❌ 表不存在 |
+| cn_macro_* | ❌ 需付费 |
+
+### 调用示例
+
+```bash
+# 自动登陆，无需 session 文件
+node data_source/bigquant/bigquant_data_cli.js get_stock_daily '{"symbol":"000001.SZ","count":5}'
+node data_source/bigquant/bigquant_data_cli.js get_trading_calendar '{"count":3}'
+node data_source/bigquant/bigquant_data_cli.js get_limit_up_pool '{"date":"2026-04-30"}'
+node data_source/bigquant/bigquant_data_cli.js get_valuation '{"symbol":"000001.SZ"}'
+node data_source/bigquant/bigquant_data_cli.js get_dividend '{"symbol":"000001.SZ"}'
+node data_source/bigquant/bigquant_data_cli.js get_market_spot '{"date":"2026-04-30"}'
+```

@@ -2,7 +2,7 @@
   "cookies": [
     {
       "name": "hook_slardar_session_id",
-      "value": "2026043019431920B5DB436FBF5FDC39B5",
+      "value": "20260501153715DC46E0E03E52753ACCD6",
       "domain": "www.doubao.com",
       "path": "/chat",
       "expires": -1,
@@ -11,32 +11,293 @@
       "sameSite": "Lax"
     },
     {
-      "name": "ttwid",
-      "value": "1%7CDUJZhNIEd92JxC3NymrV8VLD48UYa_OeupPyw4ou5nI%7C1777549399%7C76c26f9bd9084e8cc840dbf51ed9029b16289df7f119227e4121f3f42a170cec",
+      "name": "i18next",
+      "value": "zh",
+      "domain": "www.doubao.com",
+      "path": "/",
+      "expires": 1809157036,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Strict"
+    },
+    {
+      "name": "flow_ssr_sidebar_expand",
+      "value": "1",
+      "domain": "www.doubao.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "biz_trace_id",
+      "value": "8eac85c6",
       "domain": ".doubao.com",
       "path": "/",
-      "expires": 1808653400.251204,
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "passport_csrf_token",
+      "value": "8de999829d907b80b112483608b609dc",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1782804993.772302,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "passport_csrf_token_default",
+      "value": "8de999829d907b80b112483608b609dc",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1782804993.772349,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_v_web_id",
+      "value": "verify_momln5co_rfaS2r5D_pyab_4Rpp_BqZJ_u7RampAiomyt",
+      "domain": "www.doubao.com",
+      "path": "/",
+      "expires": 1782804994,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "passport_mfa_token",
+      "value": "Cjixr5nU1FVx9VanRwO1MHBYIv1SsgPfN80MfWdlIkvKMg9iB0c3U2BVmZ62a4nCrMZ9DcZNGDW2zRpKCjwAAAAAAAAAAAAAUF4iPb3Jfle74kqNCThqsKtbvvgf%2BuWVtnaAda1P0Ap9HFxZPFZWYBVROpNuj6%2F2s%2BAQqqSQDhj2sdFsIAIiAQO4NvyM",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1782805035.591763,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "d_ticket",
+      "value": "a85e77b82f740b275ae9f23c0a8c8808095ec",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1809157035.59182,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "multi_sids",
+      "value": "869088030100954%3A3ccfbac91e69dd493778e5b4c3445c29",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1782805035.591832,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "odin_tt",
+      "value": "93df71c16ebb6747cd129a8168b0d61cf71a08a2c0eee54f846a691c5561d11a829cdac173bee94b2be34ea4e345ac5f39ef0e87b3a88f273b2bfd262a4d56cf",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1809157035.591841,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "n_mh",
+      "value": "VEVy1CeM_6YRhEtHJgJFRnvPBveLtbt0GAJLNCP0IqU",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1787989035.591861,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "passport_auth_status",
+      "value": "4fbe64c3008afe975915894414d903df%2C",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591869,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "passport_auth_status_ss",
+      "value": "4fbe64c3008afe975915894414d903df%2C",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591879,
       "httpOnly": true,
       "secure": true,
       "sameSite": "None"
     },
     {
-      "name": "i18next",
-      "value": "zh",
-      "domain": "www.doubao.com",
+      "name": "sid_guard",
+      "value": "3ccfbac91e69dd493778e5b4c3445c29%7C1777621035%7C2592000%7CSun%2C+31-May-2026+07%3A37%3A15+GMT",
+      "domain": ".doubao.com",
       "path": "/",
-      "expires": 1809085402,
+      "expires": 1808725035.591891,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "uid_tt",
+      "value": "ae771e6dfda21f46a778a9ee66942073",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591902,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "uid_tt_ss",
+      "value": "ae771e6dfda21f46a778a9ee66942073",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591912,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "sid_tt",
+      "value": "3ccfbac91e69dd493778e5b4c3445c29",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.59192,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sessionid",
+      "value": "3ccfbac91e69dd493778e5b4c3445c29",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591929,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sessionid_ss",
+      "value": "3ccfbac91e69dd493778e5b4c3445c29",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591938,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "session_tlb_tag",
+      "value": "sttt%7C7%7CPM-6yR5p3Uk3eOW0w0RcKf_________aCwyFg1aY31YUBeQTAwYcdhMC25A-DUpIa6U843YqJ7k%3D",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591948,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "is_staff_user",
+      "value": "false",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591958,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "has_biz_token",
+      "value": "false",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.59197,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sid_ucp_v1",
+      "value": "1.0.0-KDlkN2M5YjFlYzUxNjYwZWE3Njg1MDYyZmYzZjZhMjkyZGZlZTBiYjMKIAjam8Ca5c3FARCrsNHPBhjCsR4gDDDA65S3BjgCQPEHGgJsZiIgM2NjZmJhYzkxZTY5ZGQ0OTM3NzhlNWI0YzM0NDVjMjk",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591977,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ssid_ucp_v1",
+      "value": "1.0.0-KDlkN2M5YjFlYzUxNjYwZWE3Njg1MDYyZmYzZjZhMjkyZGZlZTBiYjMKIAjam8Ca5c3FARCrsNHPBhjCsR4gDDDA65S3BjgCQPEHGgJsZiIgM2NjZmJhYzkxZTY5ZGQ0OTM3NzhlNWI0YzM0NDVjMjk",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035.591988,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "x-tt-multi-sids",
+      "value": "XlpWRxVPVVEdXFFDUhhXV0oxRwxODQcYBVVeEhtOAQYZVFJEXBUGRxtEF1wZX1AaVFU=",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035,
       "httpOnly": false,
       "secure": false,
-      "sameSite": "Strict"
+      "sameSite": "Lax"
+    },
+    {
+      "name": "flow_cur_user_sec_id",
+      "value": "Kz9bAGEdJCBsLCAyGWVbBDUYODZhXxw6VQEXIxg6IT19KSNHXHg6Ri0EDSNFPgE8J0E2RWlEMA==",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213037,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "flow_multi_user_sec_info",
+      "value": "Kz9bAGEdJCBsLCAyGWVbBDUYODZhXxw6VQEXIxg6IT19KSNHXHg6Ri0EDSNFPgE8J0E2RWlEMFgXXFZEXBtRQ0lDQVoUWA==",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1780213035,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ttwid",
+      "value": "1%7CQ8WtLNfA5jeJmRjtobQoFwNQWk-iZPViLSSjHNdD1b0%7C1777621035%7C08d5219f4baf97f07a94fc5d94c57a35daa2889ea726d54f1cb685e28c98bf80",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1808725036.343184,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
     }
   ],
-  "timestamp": 1777549411534,
-  "capturedAt": "2026-04-30T11:43:31.534Z",
-  "url": "https://www.doubao.com/chat/",
+  "timestamp": 1777621037188,
+  "capturedAt": "2026-05-01T07:37:17.188Z",
+  "url": "https://www.doubao.com/chat/?from_login=1",
   "user": "manual-login",
   "login": {
     "loggedIn": true,
     "mode": "manual"
-  }
+  },
+  "flow_cur_user_sec_id": "Kz9bAGEdJCBsLCAyGWVbBDUYODZhXxw6VQEXIxg6IT19KSNHXHg6Ri0EDSNFPgE8J0E2RWlEMA=="
 }

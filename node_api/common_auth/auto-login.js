@@ -64,7 +64,7 @@ export async function ensureAuth(siteId, options = {}) {
 
   const cookies = await manager.getValidSession({
     forceRefresh: options.forceRefresh || false,
-    method: options.method || 'all',
+    method: options.method || 'local',
   });
 
   const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');

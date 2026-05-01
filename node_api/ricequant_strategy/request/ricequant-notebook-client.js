@@ -218,6 +218,9 @@ export class RiceQuantNotebookClient {
 
     const contentType = response.headers.get('content-type') || '';
     if (!/json/i.test(contentType)) {
+      if (options.allowNonJson) {
+        return { data: null, response, text, url };
+      }
       throw new Error(`接口未返回 JSON ${url}: ${text.slice(0, 200)}`);
     }
 
@@ -326,8 +329,10 @@ export class RiceQuantNotebookClient {
     const url = this.buildApiUrl(`contents/${encodeNotebookPath(notebookPath)}`, { _: Date.now() });
     
     try {
-      const result = await this.requestJson(url, {
-        method: 'DELETE'
+      await this.requestJson(url, {
+        method: 'DELETE',
+        headers: { accept: '*/*' },
+        allowNonJson: true
       });
       return { success: true, notebookPath };
     } catch (error) {
@@ -372,7 +377,8 @@ export class RiceQuantNotebookClient {
     try {
       await this.requestJson(url, {
         method: 'DELETE',
-        headers: { accept: '*/*' }
+        headers: { accept: '*/*' },
+        allowNonJson: true
       });
       return { success: true, sessionId };
     } catch (error) {

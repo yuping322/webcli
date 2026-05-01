@@ -4,12 +4,25 @@
   "description": "ZhipuAI web API proxy - OpenAI compatible",
   "type": "module",
   "main": "src/index.js",
+  "bin": {
+    "zhipu": "./run-skill.js"
+  },
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "server": "node server/openai-compatible-server.js",
+    "cli": "node run-skill.js",
+    "test": "node run-skill.js --message '你好'",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "login": "node run-skill.js --login"
   },
   "dependencies": {
     "dotenv": "^16.3.1",
+    "playwright": "^1.40.0",
     "undici": "^6.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0"
   }
 }

@@ -1,16 +1,24 @@
 {
   "name": "doubao-api",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Doubao web API proxy - OpenAI compatible",
   "type": "module",
-  "main": "src/index.js",
+  "main": "request/doubao-client.js",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "start": "node server/openai-compatible-server.js",
+    "dev": "node --watch server/openai-compatible-server.js",
+    "cli": "node run-skill.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "login": "node run-skill.js --login",
+    "validate": "node run-skill.js --validate"
   },
   "dependencies": {
-    "axios": "^1.6.0",
     "dotenv": "^16.3.1",
     "undici": "^6.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^1.6.0"
   }
 }

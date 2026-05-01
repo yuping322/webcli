@@ -11,59 +11,91 @@ export default {
       if (token) {
         return this.verifyWithToken(token);
       }
-      return false;
+      return { success: false, message: '无 Cookie 且未设置 DEEPSEEK_TOKEN' };
     }
 
-    try {
-      const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
-      const resp = await fetch('https://chat.deepseek.com/api/v0/users', {
-        headers: {
-          'Cookie': cookieHeader,
-          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
+    const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
+    const dsSession = cookies.find(c => c.name === 'ds_session_id');
+    const userToken = cookies.find(c => c.name === 'deepseek_userToken');
+
+    if (userToken) {
+      try {
+        const resp = await fetch('https://chat.deepseek.com/api/v0/chat/create_pow_challenge', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${userToken.value}`,
+            'Content-Type': 'application/json',
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
+          },
+          body: JSON.stringify({ target_path: '/api/v0/chat/completion' }),
+          signal: AbortSignal.timeout(10000)
+        });
+        const text = await resp.text();
+        if (resp.ok && text.includes('"code":0')) {
+          return { success: true, user: 'deepseek-user', message: 'Token 验证成功' };
         }
-      });
-
-      if (resp.ok) {
-        const json = await resp.json();
-        const userId = json.data?.biz_data?.user?.id;
-        const email = json.email || json.data?.biz_data?.user?.email || '';
-        return {
-          success: true,
-          user: email || `User-${userId}` || 'logged-in',
-          message: 'Cookie 验证成功'
-        };
-      }
-
-      if (resp.status === 401 || resp.status === 403) {
-        return { success: false, message: 'Cookie 已失效' };
-      }
-
-      return { success: false, message: `验证失败: ${resp.status}` };
-    } catch (e) {
-      return { success: false, message: e.message };
+        if (text.includes('"code":40002') || text.includes('"code":400')) {
+          return { success: false, message: 'Token 已失效' };
+        }
+        if (resp.status === 401 || resp.status === 403) {
+          return { success: false, message: 'Token 已失效' };
+        }
+      } catch {}
     }
+
+    if (dsSession) {
+      try {
+        const resp = await fetch('https://chat.deepseek.com/api/v0/chat/create_pow_challenge', {
+          method: 'POST',
+          headers: {
+            'Cookie': cookieHeader,
+            'Content-Type': 'application/json',
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
+          },
+          body: JSON.stringify({ target_path: '/api/v0/chat/completion' }),
+          signal: AbortSignal.timeout(10000)
+        });
+        const text = await resp.text();
+        if (resp.ok && text.includes('"code":0')) {
+          return { success: true, user: 'deepseek-user', message: 'Cookie 验证成功' };
+        }
+        if (text.includes('"code":40002') || text.includes('"code":400')) {
+          return { success: false, message: 'Cookie 已失效（缺少 httpOnly Token）' };
+        }
+        if (resp.status === 401 || resp.status === 403) {
+          return { success: false, message: 'Cookie 已失效' };
+        }
+      } catch (e) {
+        return { success: false, message: e.message };
+      }
+    }
+
+    return { success: false, message: '未找到有效的 DeepSeek 认证信息' };
   },
 
   async verifyWithToken(token) {
     try {
-      const resp = await fetch('https://chat.deepseek.com/api/v0/users', {
+      const resp = await fetch('https://chat.deepseek.com/api/v0/chat/create_pow_challenge', {
+        method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
           'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
-        }
+        },
+        body: JSON.stringify({ target_path: '/api/v0/chat/completion' }),
+        signal: AbortSignal.timeout(10000)
       });
-
-      if (resp.ok) {
-        const json = await resp.json();
-        const userId = json.data?.biz_data?.user?.id;
-        const email = json.email || json.data?.biz_data?.user?.email || '';
-        return {
-          success: true,
-          user: email || `User-${userId}` || 'token-user',
-          message: 'Token 验证成功'
-        };
+      const text = await resp.text();
+      if (resp.ok && text.includes('"code":0')) {
+        return { success: true, user: 'token-user', message: 'Token 验证成功' };
       }
-      return { success: false, message: 'Token 已失效' };
+      if (text.includes('"code":40002') || text.includes('"code":400')) {
+        return { success: false, message: 'Token 已失效' };
+      }
+      if (resp.status === 401 || resp.status === 403) {
+        return { success: false, message: 'Token 已失效' };
+      }
+      return { success: false, message: `Token 验证失败: ${resp.status}` };
     } catch (e) {
       return { success: false, message: e.message };
     }
@@ -82,6 +114,52 @@ export default {
     }
   },
 
+  async restoreSession(page, context, cookies) {
+    const lsCookies = cookies.filter(c => c.name.startsWith(this.id + '_ls_'));
+    const normalCookies = cookies.filter(c => !c.name.startsWith(this.id + '_ls_') && c.name !== 'deepseek_userToken');
+
+    // Add normal cookies
+    if (normalCookies.length > 0) {
+      await context.addCookies(normalCookies);
+    }
+
+    // Get userToken value
+    const userTokenCookie = cookies.find(c => c.name === 'deepseek_userToken');
+    const token = userTokenCookie ? userTokenCookie.value : '';
+
+    // Inject localStorage via addInitScript (before any page JS runs)
+    const lsEntries = lsCookies.map(c => {
+      const prefix = this.id + '_ls_';
+      const originalKey = c.name.startsWith(prefix) ? c.name.slice(prefix.length) : c.name;
+      return { key: originalKey, value: c.value };
+    });
+
+    await context.addInitScript((data) => {
+      if (data.token) {
+        localStorage.setItem('userToken', JSON.stringify({ value: data.token }));
+      }
+      for (const entry of data.lsEntries) {
+        try { localStorage.setItem(entry.key, entry.value); } catch (e) {}
+      }
+    }, { token, lsEntries });
+
+    // Intercept API requests to add Authorization header
+    if (token) {
+      await page.route('**/api/**', async (route) => {
+        const headers = {
+          ...route.request().headers(),
+          'Authorization': `Bearer ${token}`
+        };
+        try {
+          const response = await route.fetch({ headers });
+          await route.fulfill({ response });
+        } catch (e) {
+          await route.continue();
+        }
+      });
+    }
+  },
+
   async localExtractWithBrowser() {
     const { chromium } = await import('playwright');
     const os = await import('os');
@@ -95,12 +173,13 @@ export default {
     let context = null;
     try {
       context = await chromium.launchPersistentContext(chromeProfilePath, {
-        headless: false,
+        headless: true,
         args: ['--disable-blink-features=AutomationControlled']
       });
+
     } catch (e) {
       console.warn(`   ⚠️ 无法打开 Chrome profile（Chrome 可能正在运行）: ${e.message}`);
-      console.log(`   💡 请关闭 Chrome 后重试，或使用 `);
+      console.log(`   💡 请关闭 Chrome 后重试，或使用 --method=manual 手动登录`);
       throw e;
     }
 
@@ -139,7 +218,72 @@ export default {
         return cookies;
       }
 
-      console.log(`   ⚠️ 未找到 userToken cookie`);
+      console.log(`   ⚠️ 未找到 userToken cookie，尝试从 localStorage 提取 tokens...`);
+      try {
+        const lsData = await page.evaluate(() => {
+          const result = {};
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.toLowerCase().includes('token') || key.toLowerCase().includes('auth') || key.toLowerCase().includes('user')) {
+              result[key] = localStorage.getItem(key);
+            }
+          }
+          return result;
+        });
+        if (Object.keys(lsData).length > 0) {
+          console.log(`   ✓ 从 localStorage 提取到 ${Object.keys(lsData).length} 个键`);
+
+          const userToken = lsData['userToken'];
+          if (userToken) {
+            try {
+              const tokenData = JSON.parse(userToken);
+              if (tokenData.value) {
+                cookies.push({
+                  name: 'deepseek_userToken',
+                  value: tokenData.value,
+                  domain: 'chat.deepseek.com',
+                  path: '/',
+                  expires: Math.floor(Date.now() / 1000) + 86400 * 30,
+                  httpOnly: false,
+                  secure: true,
+                  sameSite: 'Lax'
+                });
+                console.log(`   ✓ 从 localStorage 提取到 userToken`);
+              }
+            } catch (e) {
+              cookies.push({
+                name: 'deepseek_userToken',
+                value: userToken,
+                domain: 'chat.deepseek.com',
+                path: '/',
+                expires: Math.floor(Date.now() / 1000) + 86400 * 30,
+                httpOnly: false,
+                secure: true,
+                sameSite: 'Lax'
+              });
+              console.log(`   ✓ 从 localStorage 提取到 userToken (raw)`);
+            }
+          }
+
+          for (const [key, value] of Object.entries(lsData)) {
+            if (key !== 'userToken') {
+              cookies.push({
+                name: `deepseek_ls_${key}`,
+                value: typeof value === 'string' ? value : JSON.stringify(value),
+                domain: 'chat.deepseek.com',
+                path: '/',
+                expires: Math.floor(Date.now() / 1000) + 86400 * 30,
+                httpOnly: false,
+                secure: true,
+                sameSite: 'Lax'
+              });
+            }
+          }
+        }
+      } catch (e) {
+        console.warn(`   ⚠️ localStorage 提取失败: ${e.message}`);
+      }
+
       return cookies;
     } finally {
       if (context) await context.close();

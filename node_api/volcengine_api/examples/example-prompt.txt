@@ -1,0 +1,1 @@
+请解释 JavaScript 中的闭包（closure）是什么，并举一个实际的使用例子。

@@ -1,0 +1,77 @@
+{
+  "cookies": [
+    {
+      "name": "ssxmod_itna",
+      "value": "1-YqGh0KAKGKMFi7G7DgDYqWK7KDtd075DyiDBP017D_xQvP08D6QDB_K6evaEmAVrvqqK0ruGbqg0qDsbbW4GzDidKGhDBWE7dB7bRY4oC3EgDrWm0wYhp_3W/DMeee6Wqk9bYtAZkZ2HbYtF4XbnAeD84_NDYoDCqDS0DD9B2eD4S3Dt4DIDAYDDxDWUeDB31bQDGPiujuireqYh7bixi3QCQqDmqw1xivFN=airCxFxA35OEWQ/DGnD0jv204ix03sOgODzurDbOo=gIkDtwB5VGIr=PaQ/KEPF8GP32e_3ohInY538iw5W_PQGzYxZY_DtmKixuCvqpKTe2bDDAjW8QYbQ24/boKvgivwWHoWRqYmodmKCTCb0xB0OQnrS2NnD8bGYbDPQxtE0qCT4tRZAioBxPAG1bD5AiHl0Y8b/BhZ3hiwxe6vDD",
+      "domain": ".chatglm.cn",
+      "path": "/",
+      "expires": 1777640957,
+      "secure": false
+    },
+    {
+      "name": "ssxmod_itna2",
+      "value": "1-YqGh0KAKGKMFi7G7DgDYqWK7KDtd075DyiDBP017D_xQvP08D6QDB_K6evaEmAVrvqqK0ruGbqgW4DWpAYS74tqDjRGP_AfrRarDBdIKfuAU7GH4wL8KZ7o8cnIjIBEwZF4heWDdtZ4oDM6nn7h9YQUMAS=StjjubM6qBAA/A3hdoi0Pj3LKqk2qGqjfRTdqamuKTw_PoGXYE_q/f4WoniTM7Q0xXeibE_iWM1cPp1GeDTWK5Iq6K=QQPZuq0La=tANQpGO6HeutYcgCta06a=rvXt2jUKaa5=FrbFngQCGjUqlBAu=NXvT271zr473KtMHguOPRdtTGpgdtl8OwdUhr2EaNjrPn=7_=3CWxnwxbmpLzGuivCWcf3s_pFEGlgGUx8dLCExrtSH2_h3_ii37pwQQbI_EpOwvqdAMn7_Yk3S_DLpo_rik=iM=VL=zftWrLrbQQWWYkptMDqeHH88vOD_fay_ex3KD8QufISSa4=xKnUZCxxWehpfOQxTP7hO=8bryO8oM=27semIQntKUmUnhOr32gXdf4phs7REwf5FoRkLC_xR8gQxjnZnG1D8ZqR4qQoB2PIcGhUiUpdDo/YxlB=WGqTTQWGHrfDTlb3vGBEg8OOeBQIR5tkDE=ooiTCuL_iMEp4WlNK5tdLqHHbd7h7uaShGEox_AakV6N2iGX/yHq6fbQpPG4f4lodBK4G=DXxjDZxfBDtDzDV4jAu/fitGG0vXM3/UqAq2pAuq_UPG_3Y5wqCQUE490lGG/XteSUPqGGlt/i4FDjhHlUQm4i4oAeQxT0YBxs0E/X48zAGGeYdxrAoxbxD",
+      "domain": ".chatglm.cn",
+      "path": "/",
+      "expires": 1777640957,
+      "secure": false
+    },
+    {
+      "name": "acw_tc",
+      "value": "7b3975ba17776386227344928e6c8e9de187ee2e5003e6d80b7ad0971d7488",
+      "domain": "chatglm.cn",
+      "path": "/",
+      "expires": 1777640422,
+      "secure": false
+    },
+    {
+      "name": "cdn_sec_tc",
+      "value": "6f0d6e1317776386227186821e937460a556da49f376717b2e57adff0d",
+      "domain": "chatglm.cn",
+      "path": "/",
+      "expires": 1777642222,
+      "secure": false
+    },
+    {
+      "name": "chatglm_refresh_token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiLnlKjmiLdfOEpGdXNDIiwiZXhwIjoxNzkzMTkwNjYyLCJuYmYiOjE3Nzc2Mzg2NjIsImlhdCI6MTc3NzYzODY2MiwianRpIjoiNjllOTdjNjUzYmQwNDQ2ZmE3ODA2M2IwNzcyYzJmNDgiLCJ1aWQiOiI2OWY0OWNkZjI0ZjA0OWE5MjQ0ZTU1ZTIiLCJkZXZpY2VfaWQiOiI4MTcxMWVlMzIxODY0NTZmYjZkYWZmMjNmMDY3M2ZhMCIsInR5cGUiOiJyZWZyZXNoIn0.MPOTgXrHJIE__jKV0JXHG2pZAzC4KwQkIk5flHeEC8o",
+      "domain": "chatglm.cn",
+      "path": "/",
+      "expires": 1793190662,
+      "secure": true
+    },
+    {
+      "name": "chatglm_token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiLnlKjmiLdfOEpGdXNDIiwiZXhwIjoxNzc3NzI1MDYyLCJuYmYiOjE3Nzc2Mzg2NjIsImlhdCI6MTc3NzYzODY2MiwianRpIjoiYmQ4YTNkNzM0MDVjNGY2ZWE5ZWRmYzc0MWY1NzUzOGYiLCJ1aWQiOiI2OWY0OWNkZjI0ZjA0OWE5MjQ0ZTU1ZTIiLCJkZXZpY2VfaWQiOiI4MTcxMWVlMzIxODY0NTZmYjZkYWZmMjNmMDY3M2ZhMCIsInR5cGUiOiJhY2Nlc3MifQ.NhXMsi31eUSsgaYFc8mF_ZMdpWHMda2U2Pc3FPkX71g",
+      "domain": "chatglm.cn",
+      "path": "/",
+      "expires": 1780230662,
+      "secure": true
+    },
+    {
+      "name": "chatglm_token_expires",
+      "value": "2026-05-01%2022:31:02",
+      "domain": "chatglm.cn",
+      "path": "/",
+      "expires": 1780230662,
+      "secure": true
+    },
+    {
+      "name": "chatglm_user_id",
+      "value": "69f49cdf24f049a9244e55e2",
+      "domain": "chatglm.cn",
+      "path": "/",
+      "expires": 1780230662,
+      "secure": true
+    }
+  ],
+  "timestamp": 1777639203107,
+  "capturedAt": "2026-05-01T12:40:03.107Z",
+  "url": "https://chatglm.cn/",
+  "user": "chatglm-user",
+  "login": {
+    "loggedIn": true,
+    "mode": "auth-manager",
+    "message": "Cookie 验证通过"
+  }
+}

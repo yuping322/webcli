@@ -1,0 +1,346 @@
+{
+  "cookies": [
+    {
+      "name": "acw_tc",
+      "value": "6f0d687017776213551666821e9bf8a64db1bfd6057943ec121cdbfa4f",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": 1777624955.179391,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cdn_sec_tc",
+      "value": "6f0d687017776213551666821e9bf8a64db1bfd6057943ec121cdbfa4f",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": 1777624955.179523,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "volc_platform_clear_user_locale",
+      "value": "1",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": 1785397355.179793,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "__spti",
+      "value": "11_000J3bvYHqXPtPrMwlQ3ilQxfn2UtC",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1793173399.844648,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "__sptiho",
+      "value": "5C11_000J3bvYHqXPtPrMwlQ3ilQxfn2UtC_bEv/KoxCOM4AcC",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1793173399.844668,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "__spti",
+      "value": "11_000J3bvYHqXPtPrMwlQ3ilQxfn2UtC",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1793173399.844679,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://volcengine.com",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "__sptiho",
+      "value": "5C11_000J3bvYHqXPtPrMwlQ3ilQxfn2UtC_bEv/KoxCOM4AcC",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1793173399.844692,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://volcengine.com",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "p_c_check",
+      "value": "1",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://volcengine.com",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "vcloudWebId",
+      "value": "de57d5f1-4e6e-4aae-baa6-3e6f342f09bd",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "user_locale",
+      "value": "zh",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1785397396,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "monitor_huoshan_web_id",
+      "value": "1460091910358971093",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1809157397,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "monitor_session_id",
+      "value": "2525056163735971188",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1777623197,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "monitor_session_id_flag",
+      "value": "1",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "isIntranet",
+      "value": "0",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1777880555,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "volc-design-locale",
+      "value": "zh",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_v_web_id",
+      "value": "20260501154236F292C86427D8287BC154",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "s_v_web_id",
+      "value": "20260501154236F292C86427D8287BC154",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://volcengine.com",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "VOLCFE_im_uuid",
+      "value": "1777621358362388479",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1778226158,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "monitor_traceid_base_cookie",
+      "value": "1",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1809157392,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "digest",
+      "value": "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE5YzBkZmFjYmZiNDExZjA4OWMwMDAxNjNlMDcwOGJkIn0.eyJhdWQiOlsiY29uc29sZS52b2xjZW5naW5lLmNvbSJdLCJleHAiOjE3Nzc3OTQxOTUsImlhdCI6MTc3NzYyMTM5NSwiaXNzIjoiaHR0cHM6Ly9zaWduaW4udm9sY2VuZ2luZS5jb20iLCJqdGkiOiI3ZGRiYjRjYy03MmZlLTRjNmUtOWZhYy1jYzRjZTdhZDlmMzYiLCJtc2ciOiJINHNJQUFBQUFBQUMvK0pTNW1JT1NjMFI0dE8yTURNME5qWTBOTFkwTURZeWxuaXo2ZUo1Tm9YSm15K2VaOU5nRlBMZ1luZE1UczR2elNzUitIN280a3QyS1JHdnFFVC8wbEwvZ2xDdlhJK2k4SlJzenhJbkp5V1FTVnBzeWZtNXVmbDVYbGlWQUFJQUFQLy9FY0hQZVc4QUFBQT0iLCJuYW1lIjoiSlphT3V1T3BVSm1Icldka0l0QkIiLCJzY29wZXMiOm51bGwsInN1YiI6IjIxMDA1ODQ4MjMiLCJ0b3BpYyI6InNpZ25pbl9jcmVkZW50aWFsIiwidHJuIjoidHJuOmlhbTo6MjEwMDU4NDgyMzpyb290IiwidmVyc2lvbiI6InYxIiwiemlwIjoiZ3ppcCJ9.VAMUCYNwkWalxSLKqz0il_coDsA0mM8GgBUib53WJ-Q8XiArld-2pByxUbulea93cYgSmBcZf-GndnpF6fiNZr52YbW1TU0JsuWjzuma3O-e2s0rLori3SwhGc1wJpckbzPOovzCyBEUuGEZlrMRJUaGCtsHnIgL0NH34Yu7AErpoK759C9YjA5Z0mphfoJpN17fsSLe6lDHuOzQLS7seBxoDrdkZ5mdSS0XizU248jilR4APk1Zirx2XHbZtVU_O0leBBqE2Mgs16I74gnfLQ2ozaW0fEDYbOjiaNV8qSxbrxDecros_KTiwq3ngUeyCYQ_t0MmGH_FcLKTKKSUZA",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1809157396.261255,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://volcengine.com",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "AccountID",
+      "value": "2100584823",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1809157396.261304,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "AccountID",
+      "value": "2100584823",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1809157396.26132,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://volcengine.com",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "userInfo",
+      "value": "eyJhbGciOiJSUzI1NiIsImtpZCI6ImE5YzBkZmFjYmZiNDExZjA4OWMwMDAxNjNlMDcwOGJkIn0.eyJhY2NfaSI6MjEwMDU4NDgyMywiYXVkIjpbImNvbnNvbGUudm9sY2VuZ2luZS5jb20iXSwiZXhwIjoxNzgwMjEzMzk1LCJpIjoiNmExMjViMjc0NTMxMTFmMWIwNmIzNDM2YWMxMjAwNTIiLCJpZF9uIjoiSlphT3V1T3BVSm1Icldka0l0QkIiLCJtc2ciOm51bGwsInBpZCI6IjdkZGJiNGNjLTcyZmUtNGM2ZS05ZmFjLWNjNGNlN2FkOWYzNiIsInNzX24iOiJKWmFPdXVPcFVKbUhyV2RrSXRCQiIsInQiOiJBY2NvdW50IiwidG9waWMiOiJzaWduaW5fdXNlcl9pbmZvIiwidmVyc2lvbiI6InYxIiwiemlwIjoiIn0.FMZMTg5YBBogIlxHD-AQ3QszacmKjx5qVZyhFLQQMdGBep6Jhw6U6EtmjHSR0dg_1wHUK6VtQr2SRxMT5KQ9uKxfxAHaIixE5CJDgFcmcarXV8oIwQQTVva5osL-WOhX4CnAQf451Nt1rg-P2qE2ceFJ8nNoHurMhBdma74C2Dtk0W2uva22dFPgjc62Jmg_JuI8O5e_jNGJ--5RFo-1Cowo1UL58RiI8U2vIQoZeUBQmH3jnn_AOUuIjWIuDrhl9XJdVHzS94uh3SSG9H7GDZ5QMA3Uh5BVUXIqNKKXhhlHTkPq_yV2onN1yFNJeBNw008MkKNpn6aOAeY8f-NNmA",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1809157396.261359,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "volcengineLoginMethod",
+      "value": "mobile",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "csrfToken",
+      "value": "a5ac5a3a5acf045b696f83be00410ce1",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "csrfToken",
+      "value": "a5ac5a3a5acf045b696f83be00410ce1",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://volcengine.com",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "gfkadpd",
+      "value": "520918,36088",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": 1777880597,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "__tea_cache_tokens_3569",
+      "value": "{%22web_id%22:%227634825554735416883%22%2C%22user_unique_id%22:%2211_000J3bvYHqXPtPrMwlQ3ilQxfn2UtC%22%2C%22timestamp%22:1777621397121%2C%22_type_%22:%22default%22}",
+      "domain": ".volcengine.com",
+      "path": "/",
+      "expires": 1778226197,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "i18next",
+      "value": "zh",
+      "domain": "console.volcengine.com",
+      "path": "/",
+      "expires": 1809157398,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Strict"
+    },
+    {
+      "name": "fg_uid",
+      "value": "RID20260501154319C2C6491A53536B5854AC",
+      "domain": "api.feelgood.cn",
+      "path": "/",
+      "expires": 1809157399.756098,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "acw_tc",
+      "value": "6f84219517776213995572629e6d196b1aa4ebee51e774d86241b826ed",
+      "domain": "www.volcengine.com",
+      "path": "/",
+      "expires": 1777624999.844576,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cdn_sec_tc",
+      "value": "6f84219517776213995572629e6d196b1aa4ebee51e774d86241b826ed",
+      "domain": "www.volcengine.com",
+      "path": "/",
+      "expires": 1777624999.844606,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "timestamp": 1777621409197,
+  "capturedAt": "2026-05-01T07:43:29.197Z",
+  "url": "https://console.volcengine.com/ark/region:ark+cn-beijing/experience/chat?csid=excs-202605011543-%5BKtokjUClBxiBhcBQViKsf%5D&modelId=doubao-seed-2-0-pro-260215",
+  "user": "manual-login",
+  "login": {
+    "loggedIn": true,
+    "mode": "manual"
+  }
+}

@@ -6,6 +6,7 @@ export default {
   dashboardUrl: 'https://www.ricequant.com/research/user/user_497381/tree',
   
   async verifySession(cookies) {
+    if (!cookies || cookies.length === 0) return { success: false, message: '无 Cookie' };
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
     try {
       const resp = await fetch('https://www.ricequant.com/api/user/isLogin.do', {
@@ -17,10 +18,10 @@ export default {
         }
       });
 
-      if (!resp.ok) return false;
+      if (!resp.ok) return { success: false, message: `HTTP ${resp.status}` };
       const json = await resp.json();
       if (json.code === 0 && (json.userId || json.user_id)) {
-        return { success: true, user: json.fullname || json.username || json.userId };
+        return { success: true, user: json.fullname || json.username || json.userId, message: 'Session 验证成功' };
       }
       return { success: false, message: json.message || '未登录' };
     } catch (e) {

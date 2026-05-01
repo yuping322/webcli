@@ -6,18 +6,28 @@ export default {
   dashboardUrl: 'https://backtest.10jqka.com.cn/backtest/app.html#/strategybacktest',
   
   async verifySession(cookies) {
+    if (!cookies || cookies.length === 0) return { success: false, message: '无 Cookie' };
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
-    const res = await fetch('https://backtest.10jqka.com.cn/tradebacktest/yieldbacktest', {
-      method: 'POST',
-      headers: { 
-        'Cookie': cookieHeader,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ query: '测试' })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (data.errorcode === -401) return { success: false, message: '未授权或 Cookie 已失效' };
-    return { success: true, user: '已登录' };
+    try {
+      const res = await fetch('https://backtest.10jqka.com.cn/tradebacktest/yieldbacktest', {
+        method: 'POST',
+        headers: { 
+          'Cookie': cookieHeader,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ query: '测试' }),
+        signal: AbortSignal.timeout(10000)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.errorcode !== -401) {
+        return { success: true, user: '已登录', message: 'Cookie 验证成功' };
+      }
+      if (data.errorcode === -401) return { success: false, message: '未授权或 Cookie 已失效' };
+      if (res.status === 401 || res.status === 403) return { success: false, message: `Cookie 已失效 (HTTP ${res.status})` };
+      return { success: false, message: `验证失败: HTTP ${res.status}` };
+    } catch (e) {
+      return { success: false, message: `验证请求失败: ${e.message}` };
+    }
   },
 
   async checkLoggedIn(page) {

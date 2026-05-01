@@ -6,19 +6,29 @@ export class BrowserEngine {
   constructor(options = {}) {
     this.headless = options.headless !== false;
     this.userDataDir = options.userDataDir || path.join(process.cwd(), 'tmp/browser_context');
+    this.proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
+  }
+
+  _buildArgs() {
+    const args = ['--disable-blink-features=AutomationControlled'];
+    if (this.proxy) {
+      args.push(`--proxy-server=${this.proxy}`);
+      console.log(`🔌 浏览器使用代理: ${this.proxy}`);
+    }
+    return args;
   }
 
   async launchHeaded() {
     return await chromium.launch({ 
       headless: false,
-      args: ['--disable-blink-features=AutomationControlled']
+      args: this._buildArgs()
     });
   }
 
   async launchContext(cookies = []) {
     const browser = await chromium.launch({ 
       headless: this.headless,
-      args: ['--disable-blink-features=AutomationControlled']
+      args: this._buildArgs()
     });
     
     const context = await browser.newContext({

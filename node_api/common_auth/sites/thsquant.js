@@ -6,6 +6,7 @@ export default {
   dashboardUrl: 'https://quant.10jqka.com.cn/view/study-index.html',
   
   async verifySession(cookies) {
+    if (!cookies || cookies.length === 0) return { success: false, message: '无 Cookie' };
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
     const res = await fetch('https://quant.10jqka.com.cn/platform/user/getauthdata', {
       headers: {

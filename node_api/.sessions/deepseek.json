@@ -1,8 +1,190 @@
 {
   "cookies": [
     {
+      "name": "oai-did",
+      "value": "bdd02057-22e3-4937-9d91-1477e4f3b086",
+      "domain": ".chatgpt.com",
+      "path": "/",
+      "expires": 1806583975.190109,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cf_clearance",
+      "value": "xmo6wBDTw0YrGTzYjRjND4nVJmCr7Z8zP.lTNEbtB7w-1775479978-1.2.1.1-QTpvNgDihEUUCQOPJ17o91Ja_Q517rd6pMpDmqW_IYiig4kL7MPBIB7hnei_4eYgPA9JmYDLFRB2PftryG2t5rWW4scElbnrOEqyJ_mvBslZnOv5yqGqIaj3NcxfSb5_lWQ.hvNxGEMZYjGBVOS33z.RnPF29gAiTa6kNkOPzHOfWY7Lskn0ekI161qxXuevPAujVUVRPyBFMaju2alBEGx.NoF3X1IMCqtlg37OGip_jFZCbLQxvGts2yq4R0VswzLHCaOykGrx2KmRM8ao8QPbTR7s5TKnAUdua.GZGxY0hfEPGJy5DLUwM45ZHfoXAKlY6ZqFHcISuwEBLntCIQ",
+      "domain": ".chatgpt.com",
+      "path": "/",
+      "expires": 1807015978.152958,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None",
+      "partitionKey": "https://chatgpt.com",
+      "_crHasCrossSiteAncestor": false
+    },
+    {
+      "name": "g_state",
+      "value": "{\"i_l\":0,\"i_ll\":1775479980547,\"i_b\":\"k6OlKVOzPXkcjxyE/t9mBc6Y6ajupkGqUSeRLP62Eh4\",\"i_e\":{\"enable_itp_optimization\":0}}",
+      "domain": "chatgpt.com",
+      "path": "/",
+      "expires": 1791031980,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "oai_consent_analytics",
+      "value": "true",
+      "domain": ".chatgpt.com",
+      "path": "/",
+      "expires": 1791031983.152226,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "oai_consent_marketing",
+      "value": "true",
+      "domain": ".chatgpt.com",
+      "path": "/",
+      "expires": 1791031983.15254,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "oai-allow-ne",
+      "value": "true",
+      "domain": ".chatgpt.com",
+      "path": "/",
+      "expires": 1791031983.155012,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "oai-sc",
+      "value": "0gAAAAABp06zPe1DW1iMoJCfHCNpHcGZv1iLHbrlE27qVFLTSo0SslRSfLMYkEkvlBuQK84JIQG9hoVKcHwEkfdkEBPhmz139ZhuXCeGE1j8yvLbJcm83AZGkxV7-cxOd42KPSbEKCr30E6Ikq_ATuqvYKRTNZl1iLLns7dMxFw8e8dCNipGTTooHmONm_0tW0u-e4UMwLPorELfJ5OoDK8UlfKOyVqI-BtSyyzhkIqeVF9_YmKkJtT4",
+      "domain": ".chatgpt.com",
+      "path": "/",
+      "expires": 1807016015.186283,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "_dd_s",
+      "value": "aid=ea11cce7-b0f4-40dc-aee2-814f76150792&rum=0&expire=1775480919779&logs=1&id=9584c8be-2463-4f0f-8d67-c6c020e9ad59&created=1775479977931",
+      "domain": "chatgpt.com",
+      "path": "/",
+      "expires": 1807016019,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Strict"
+    },
+    {
+      "name": "HMACCOUNT_BFESS",
+      "value": "52547BCAD59CABE9",
+      "domain": ".hm.baidu.com",
+      "path": "/",
+      "expires": 1812177003.429504,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "sensorsdata2015jssdkchannel",
+      "value": "%7B%22prop%22%3A%7B%22_sa_channel_landing_url%22%3A%22%22%7D%7D",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812177276.126972,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sajssdk_2015_cross_new_user",
+      "value": "1",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1777651199,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sensorsdata2015jssdkcross",
+      "value": "%7B%22distinct_id%22%3A%2219de23ae6a61ba-025b29a5f606e2-18525631-921600-19de23ae6a716b5%22%2C%22first_id%22%3A%22%22%2C%22props%22%3A%7B%22%24latest_traffic_source_type%22%3A%22%E7%9B%B4%E6%8E%A5%E6%B5%81%E9%87%8F%22%2C%22%24latest_search_keyword%22%3A%22%E6%9C%AA%E5%8F%96%E5%88%B0%E5%80%BC_%E7%9B%B4%E6%8E%A5%E6%89%93%E5%BC%80%22%2C%22%24latest_referrer%22%3A%22%22%7D%2C%22identities%22%3A%22eyIkaWRlbnRpdHlfY29va2llX2lkIjoiMTlkZTIzYWU2YTYxYmEtMDI1YjI5YTVmNjA2ZTItMTg1MjU2MzEtOTIxNjAwLTE5ZGUyM2FlNmE3MTZiNSJ9%22%2C%22history_login_id%22%3A%7B%22name%22%3A%22%22%2C%22value%22%3A%22%22%7D%7D",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1808721276,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.1106453940.1777617004",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812177276.182809,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "Hm_lvt_a1b1a5545a8f11fdd72d54f10971c4ea",
+      "value": "1777617003,1777617276",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1809153276,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga_SF8X67RPF9",
+      "value": "GS2.1.s1777617004$o1$g1$t1777617276$j60$l0$h0",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812177276.182664,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sensorsdata2015jssdksession",
+      "value": "%7B%22session_id%22%3A%2219de23ae6ac2da805eb94671a326d81852563192160019de23ae6ad2901%22%2C%22first_session_time%22%3A1777617004203%2C%22latest_session_time%22%3A1777617561133%7D",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812177561.134132,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "smidV2",
+      "value": "202605011540183c1f9642dad3a4b13fd9a45781995deb00a4e667064212720",
+      "domain": "chat.deepseek.com",
+      "path": "/",
+      "expires": 1812181218.486714,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": ".thumbcache_6b2e5483f9d858d7c661c5e276b6a6ae",
+      "value": "d+C2EQPjeKgAyYyp0WIXZvZpPoG6lEQqmL28kwlfUotWLEmwDUMFZ8Aui+yAoY82jUQVeRNHocNnohGqwaD46A%3D%3D",
+      "domain": "chat.deepseek.com",
+      "path": "/",
+      "expires": 1812181218.729735,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
       "name": "HWWAFSESID",
-      "value": "ec152a21950eb306225",
+      "value": "5b024dc33ed3958706c",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -12,7 +194,7 @@
     },
     {
       "name": "HWWAFSESTIME",
-      "value": "1777560178540",
+      "value": "1777628827764",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -22,7 +204,7 @@
     },
     {
       "name": "ds_session_id",
-      "value": "8e1137b4ad5d4c2eacbbdd92a84b9470",
+      "value": "3d4a3f5153c14f20a57564417e030467",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -31,33 +213,33 @@
       "sameSite": "Strict"
     },
     {
-      "name": "smidV2",
-      "value": "202604302243030ef37dda3d10c4a38005889334f864eb0039937951768b720",
+      "name": "deepseek_userToken",
+      "value": "/mSyQ1kUb1dYmWUyM4LD2eZghnLgctbz3SnAYlRXISpk2wGC4X7fxq+VZ6kgrixD",
       "domain": "chat.deepseek.com",
       "path": "/",
-      "expires": 1812120183.097087,
+      "expires": 1780220837,
       "httpOnly": false,
-      "secure": false,
+      "secure": true,
       "sameSite": "Lax"
     },
     {
-      "name": ".thumbcache_6b2e5483f9d858d7c661c5e276b6a6ae",
-      "value": "DRcEAX9RALLo2NC1QuBUDf35gc/VKlAmEbfHsPcySWQfprTw1r1hBPTzxUwROl8otwxxyRWPJ5u3R+WL5MfamQ%3D%3D",
+      "name": "deepseek_ls___tea_cache_tokens_20006317",
+      "value": "{\"web_id\":\"7634824995985850638\",\"user_unique_id\":\"06bdb4ef-16b9-415c-a753-b878aa3138bb\",\"timestamp\":1777628831169,\"_type_\":\"default\"}",
       "domain": "chat.deepseek.com",
       "path": "/",
-      "expires": 1812120183.74781,
+      "expires": 1780220837,
       "httpOnly": false,
-      "secure": false,
+      "secure": true,
       "sameSite": "Lax"
     }
   ],
-  "timestamp": 1777560487431,
-  "capturedAt": "2026-04-30T14:48:07.431Z",
+  "timestamp": 1777628837478,
+  "capturedAt": "2026-05-01T09:47:17.478Z",
   "url": "https://chat.deepseek.com/",
-  "user": "manual-login",
+  "user": "deepseek-user",
   "login": {
     "loggedIn": true,
-    "mode": "manual"
-  },
-  "token": null
+    "mode": "auth-manager",
+    "message": "Token 验证成功"
+  }
 }

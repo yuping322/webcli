@@ -18,7 +18,7 @@ let client = null;
 
 async function initClient() {
     client = new DeepSeekClient();
-    console.log('✅ DeepSeek 客户端已初始化');
+    console.log('DeepSeek client initialized');
 }
 
 function parseBody(req) {
@@ -51,7 +51,7 @@ function sendJSON(res, statusCode, data) {
 }
 
 function sendSSE(res, data) {
-    res.write(`data: ${JSON.stringify(data)}\n\n`);
+    res.write('data: ' + JSON.stringify(data) + '\n\n');
 }
 
 async function handleChatCompletions(req, res, body) {
@@ -72,8 +72,8 @@ async function handleChatCompletions(req, res, body) {
         });
     }
 
-    const thinking = model?.includes('reasoner') || false;
-    const search = model?.includes('search') || false;
+    const thinking = model && model.includes('reasoner') || false;
+    const search = model && model.includes('search') || false;
     const targetModel = model || 'deepseek-default';
 
     try {
@@ -213,64 +213,71 @@ async function handleRequest(req, res) {
     }
 }
 
-export async function startServer() {
-    console.log('\n🚀 DeepSeek 兼容代理服务器...\n');
+export async function startServer(portOverride) {
+    const port = portOverride || PORT;
+
+    console.log('\nStarting DeepSeek proxy server...\n');
 
     try {
         await initClient();
     } catch (error) {
-        console.error('❌ 初始化失败:', error.message);
+        console.error(' :', error.message);
         process.exit(1);
     }
 
     const server = http.createServer(handleRequest);
 
-    server.listen(PORT, () => {
+    server.listen(port, () => {
         console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        console.log('✅ DeepSeek Proxy 服务器已启动！');
+        console.log('DeepSeek Proxy server started!');
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        console.log(`📡 端口: ${PORT}`);
-        console.log(`🔑 API Key: ${API_KEY}`);
+        console.log(' : ' + port);
+        console.log(' API Key: ' + API_KEY);
         console.log('');
-        console.log('端点:');
-        console.log(`  POST http://localhost:${PORT}/v1/chat/completions`);
-        console.log(`  GET  http://localhost:${PORT}/v1/models`);
-        console.log(`  GET  http://localhost:${PORT}/health`);
+        console.log(' :');
+        console.log('  POST http://localhost:' + port + '/v1/chat/completions');
+        console.log('  GET  http://localhost:' + port + '/v1/models');
+        console.log('  GET  http://localhost:' + port + '/health');
         console.log('');
-        console.log('使用示例:');
+        console.log(' :');
         console.log('');
-        console.log(`  curl http://localhost:${PORT}/v1/chat/completions \\`);
-        console.log(`    -H "Content-Type: application/json" \\`);
-        console.log(`    -H "Authorization: Bearer ${API_KEY}" \\`);
-        console.log(`    -d '{"model":"deepseek-reasoner","messages":[{"role":"user","content":"你好"}]}'`);
+        console.log('  curl http://localhost:' + port + '/v1/chat/completions \\');
+        console.log('    -H "Content-Type: application/json" \\');
+        console.log('    -H "Authorization: Bearer ' + API_KEY + '" \\');
+        console.log('    -d \'{"model":"deepseek-reasoner","messages":[{"role":"user","content":" "}]}\'');
         console.log('');
-        console.log('OpenAI SDK 配置:');
+        console.log('OpenAI SDK :');
         console.log('');
         console.log('  import OpenAI from "openai";');
-        console.log('  ');
         console.log('  const openai = new OpenAI({');
-        console.log(`    apiKey: "${API_KEY}",`);
-        console.log(`    baseURL: "http://localhost:${PORT}/v1"`);
+        console.log('    apiKey: "' + API_KEY + '",');
+        console.log('    baseURL: "http://localhost:' + port + '/v1"');
         console.log('  });');
         console.log('');
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     });
 
     server.on('error', (error) => {
-        console.error('❌ 服务器错误:', error.message);
+        console.error(' :', error.message);
         process.exit(1);
     });
 
     process.on('SIGINT', () => {
-        console.log('\n\n🛑 正在关闭服务器...');
+        console.log('\n\n ...');
         server.close(() => {
-            console.log('✅ 服务器已关闭');
+            console.log('  ');
             process.exit(0);
         });
     });
+
+    return server;
 }
 
-startServer().catch(error => {
-    console.error('❌ 启动失败:', error);
-    process.exit(1);
-});
+// Auto-start when run directly
+const thisFile = fileURLToPath(import.meta.url);
+if (process.argv[1] === thisFile) {
+    startServer().catch(error => {
+        console.error(' :', error);
+        process.exit(1);
+    });
+}

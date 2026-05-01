@@ -1,0 +1,19 @@
+请帮我分析以下代码的性能问题，并给出优化建议：
+
+function processData(items) {
+  let result = [];
+  for (let i = 0; i < items.length; i++) {
+    for (let j = 0; j < items.length; j++) {
+      if (items[i] > items[j]) {
+        result.push(items[i] + items[j]);
+      }
+    }
+  }
+  return result;
+}
+
+请从以下几个方面分析：
+1. 时间复杂度
+2. 空间复杂度
+3. 潜在的 bug
+4. 优化建议

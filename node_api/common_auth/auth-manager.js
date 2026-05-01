@@ -49,15 +49,23 @@ export class AuthManager {
   async getValidSession(options = {}) {
     const { forceRefresh = false, method = 'all' } = options;
 
-    if (!forceRefresh) {
+    if (!forceRefresh && method !== 'local') {
       const session = this.loadSession();
       if (session && session.cookies) {
-        console.log(`🔍 [${this.site.id}] 正在验证缓存 Session...`);
-        const v = this.normalizeVerify(await this.site.verifySession(session.cookies));
-        if (v.success) {
-          console.log(`✅ [${this.site.id}] 缓存验证成功: ${v.user}`);
-          return session.cookies;
+        const relevantCookies = this.filterCookiesByDomain(session.cookies);
+        if (relevantCookies.length === 0) {
+          console.log(`⚠️ [${this.site.id}] 缓存 Session 中没有匹配的 Cookie（domain: ${this.site.domain}），将重新提取`);
         } else {
+          console.log(`🔍 [${this.site.id}] 正在验证缓存 Session...`);
+          const v = this.normalizeVerify(await this.site.verifySession(relevantCookies, session));
+          if (v.success) {
+            console.log(`✅ [${this.site.id}] 缓存验证成功: ${v.user}`);
+            return relevantCookies;
+          }
+          if (this.isNetworkError(v.message)) {
+            console.warn(`⚠️ [${this.site.id}] 无法连接服务器验证缓存，直接使用已有 Session`);
+            return relevantCookies;
+          }
           console.log(`⚠️ [${this.site.id}] 缓存已失效: ${v.message}`);
         }
       }
@@ -87,11 +95,30 @@ export class AuthManager {
     return JSON.parse(fs.readFileSync(this.sessionPath, 'utf8'));
   }
 
-  async saveSessionWithVerify(cookies, url = '') {
-    console.log(`🛡️ [${this.site.id}] 正在执行最终验证...`);
-    const v = this.normalizeVerify(await this.site.verifySession(cookies));
+  isNetworkError(msg) {
+    return msg.includes('fetch failed') || msg.includes('ENOTFOUND') || msg.includes('ECONNREFUSED') || msg.includes('ETIMEDOUT') || msg.includes('ERR_CONNECTION') || msg.includes('NS_ERROR_CONNECTION') || msg.includes('net::ERR');
+  }
 
-    if (!v.success) {
+  filterCookiesByDomain(cookies) {
+    if (!cookies || cookies.length === 0) return [];
+    const domain = this.site.domain;
+    return cookies.filter(c => {
+      const cookieDomain = c.domain || '';
+      return cookieDomain.includes(domain) || domain.includes(cookieDomain.replace(/^\./, ''));
+    });
+  }
+
+  async saveSessionWithVerify(cookies, url = '', extraData = {}) {
+    console.log(`🛡️ [${this.site.id}] 正在执行最终验证...`);
+    const v = this.normalizeVerify(await this.site.verifySession(cookies, extraData));
+
+    let loggedIn = v.success;
+    const isNetErr = !v.success && this.isNetworkError(v.message);
+
+    if (isNetErr) {
+      console.warn(`⚠️ [${this.site.id}] 无法连接服务器验证 (${v.message})，直接使用本地 Cookie`);
+      loggedIn = true;
+    } else if (!v.success) {
       console.error(`❌ [${this.site.id}] 验证失败: ${v.message}`);
       return false;
     }
@@ -101,16 +128,17 @@ export class AuthManager {
       timestamp: Date.now(),
       capturedAt: new Date().toISOString(),
       url,
-      user: v.user || 'unknown',
+      user: v.user || (isNetErr ? 'local-extract' : 'unknown'),
       login: {
-        loggedIn: v.success,
+        loggedIn,
         mode: 'auth-manager',
-        message: v.message || ''
-      }
+        message: isNetErr ? '网络不可达，使用本地 Cookie' : v.message
+      },
+      ...extraData
     };
     if (!fs.existsSync(SESSION_ROOT)) fs.mkdirSync(SESSION_ROOT, { recursive: true });
     fs.writeFileSync(this.sessionPath, JSON.stringify(data, null, 2));
-    console.log(`💾 [${this.site.id}] Session 验证成功 (${v.user || 'unknown'})并已存档。`);
+    console.log(`💾 [${this.site.id}] Session 已存档。`);
     return true;
   }
 
@@ -119,9 +147,11 @@ export class AuthManager {
 
     if (this.site.localExtractWithBrowser) {
       try {
-        const cookies = await this.site.localExtractWithBrowser();
+        const result = await this.site.localExtractWithBrowser();
+        const cookies = Array.isArray(result) ? result : result?.cookies;
+        const extraData = (result && !Array.isArray(result) && result.localStorage) ? { localStorage: result.localStorage } : {};
         if (cookies && cookies.length > 0) {
-          const success = await this.saveSessionWithVerify(cookies, this.site.loginUrl);
+          const success = await this.saveSessionWithVerify(cookies, this.site.loginUrl, extraData);
           if (success) return cookies;
         }
       } catch (e) {
@@ -138,7 +168,7 @@ export class AuthManager {
         if (success) return cookies;
       }
     } catch (e) {
-      console.warn(`⚠️ 本地提取失败: ${e.message}`);
+      console.warn(`⚠️ [${this.site.id}] 本地提取失败: ${e.message}`);
     }
     return null;
   }
@@ -153,7 +183,7 @@ export class AuthManager {
           if (success) return cookies;
         }
       } catch (e) {
-        console.warn(`⚠️ API 登录失败: ${e.message}`);
+        console.warn(`⚠️ [${this.site.id}] API 登录失败: ${e.message}`);
       }
     }
 
@@ -161,20 +191,40 @@ export class AuthManager {
     const { browser, context } = await this.engine.launchContext();
     const page = await context.newPage();
     try {
-      await page.goto(this.site.loginUrl, { waitUntil: 'load', timeout: 30000 });
+      await page.goto(this.site.loginUrl, { waitUntil: 'load', timeout: 60000 });
       await this.site.automatedLogin(page, process.env);
       
-      const loggedIn = await this.site.checkLoggedIn(page);
+const loggedIn = await this.site.checkLoggedIn(page);
       if (loggedIn) {
         if (this.site.dashboardUrl) {
           await page.goto(this.site.dashboardUrl, { waitUntil: 'networkidle', timeout: 15000 });
         }
-        const cookies = await context.cookies();
+        const cookies = this.site.cookieDomains
+          ? await context.cookies(this.site.cookieDomains)
+          : await context.cookies();
         const success = await this.saveSessionWithVerify(cookies, page.url());
+        if (success && this.site.extractExtraAuthData) {
+          try {
+            const extraData = await this.site.extractExtraAuthData(page, context) || {};
+            if (extraData && Object.keys(extraData).length > 0) {
+              const session = this.loadSession();
+              if (session) {
+                Object.assign(session, extraData);
+                fs.writeFileSync(this.sessionPath, JSON.stringify(session, null, 2));
+              }
+            }
+          } catch (e) {
+            console.warn(`⚠️ [${this.site.id}] 提取额外认证数据失败: ${e.message}`);
+          }
+        }
         if (success) return cookies;
       }
     } catch (e) {
-      console.warn(`⚠️ 浏览器登录失败: ${e.message}`);
+      console.warn(`⚠️ [${this.site.id}] 浏览器登录失败: ${e.message}`);
+      if (e.message?.includes('Timeout') || e.message?.includes('ERR_CONNECTION') || e.message?.includes('NS_ERROR_CONNECTION') || e.message?.includes('net::ERR')) {
+        console.warn(`💡 提示: 无法连接 ${this.site.domain}，请尝试设置 HTTPS_PROXY 环境变量`);
+        console.warn(`   export HTTPS_PROXY=http://127.0.0.1:7890`);
+      }
     } finally {
       await browser.close();
     }
@@ -187,7 +237,16 @@ export class AuthManager {
     const context = await browser.newContext();
     const page = await context.newPage();
 
-    await page.goto(this.site.loginUrl);
+    try {
+      await page.goto(this.site.loginUrl, { timeout: 60000 });
+    } catch (e) {
+      console.warn(`⚠️ [${this.site.id}] 页面加载超时: ${e.message}`);
+      if (e.message?.includes('Timeout') || e.message?.includes('ERR_CONNECTION') || e.message?.includes('net::ERR')) {
+        console.warn(`💡 提示: 无法连接 ${this.site.domain}，请检查网络或设置 HTTPS_PROXY 环境变量`);
+        console.warn(`   export HTTPS_PROXY=http://127.0.0.1:7890`);
+      }
+      console.warn(`⚠️ 浏览器可能显示空白页面，请确认能访问 ${this.site.domain} 后再登录`);
+    }
 
     console.log('\n=========================================');
     console.log(`请在打开的浏览器中完成 [${this.site.name}] 的登录。`);
@@ -241,7 +300,9 @@ export class AuthManager {
         clearTimeout(timeoutId);
 
         try {
-          const cookies = await context.cookies();
+          const cookies = this.site.cookieDomains
+            ? await context.cookies(this.site.cookieDomains)
+            : await context.cookies();
           if (cookies && cookies.length > 0) {
             let extraData = {};
             if (this.site.extractExtraAuthData) {
@@ -281,14 +342,17 @@ export class AuthManager {
       const checkInterval = setInterval(async () => {
         if (isSaving) return;
         try {
-          if (!browser.isConnected()) {
+          if (!browser.isConnected() || page.isClosed()) {
             await trySaveCookiesBeforeExit('浏览器已被手动关闭。');
             return;
           }
 
           if (await this.site.checkLoggedIn(page)) {
-            const cookies = await context.cookies();
-            await doSaveAndExit(cookies, page.url());
+          const cookies = this.site.cookieDomains
+            ? await context.cookies(this.site.cookieDomains)
+            : await context.cookies();
+          await doSaveAndExit(cookies, page.url());
+
           }
         } catch (e) {
           if (
@@ -316,21 +380,75 @@ export class AuthManager {
       return;
     }
 
+    // Filter cookies to only include those relevant to the target domain
+    const domain = this.site.domain;
+    const relevantCookies = session.cookies.filter(c => {
+      const cookieDomain = c.domain || '';
+      return cookieDomain.includes(domain) || domain.includes(cookieDomain.replace(/^\./, ''));
+    });
+
+    if (relevantCookies.length === 0) {
+      console.error(`❌ [${this.site.id}] Session 中没有找到与 ${domain} 相关的 Cookie。`);
+      return;
+    }
+
     console.log(`📺 [${this.site.id}] 正在启动视觉验证浏览器...`);
     const browser = await this.engine.launchHeaded();
     const context = await browser.newContext();
-    await context.addCookies(this.sanitizeCookies(session.cookies));
+    
     const page = await context.newPage();
-    
-    await page.goto(this.site.dashboardUrl || this.site.loginUrl);
-    
+    const targetUrl = this.site.dashboardUrl || this.site.loginUrl;
+
+    if (this.site.restoreSession) {
+      await this.site.restoreSession(page, context, this.sanitizeCookies(relevantCookies), session);
+    } else {
+      await context.addCookies(this.sanitizeCookies(relevantCookies));
+    }
+
+    await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
+
+    // Inject localStorage from saved session after navigation (correct origin)
+    if (this.site.postNavigateRestore) {
+      try {
+        await this.site.postNavigateRestore(page, context, this.sanitizeCookies(relevantCookies), session);
+      } catch (e) {
+        console.warn(`⚠️ [${this.site.id}] postNavigateRestore 失败: ${e.message}`);
+      }
+    } else if (session.localStorage && typeof session.localStorage === 'object') {
+      try {
+        await page.evaluate((lsData) => {
+          for (const [k, v] of Object.entries(lsData)) {
+            try { localStorage.setItem(k, v); } catch {}
+          }
+        }, session.localStorage);
+        await context.addCookies(this.sanitizeCookies(relevantCookies));
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
+      } catch {}
+    }
+    if (this.site.detectLoggedOutHint) {
+      try {
+        if (await this.site.detectLoggedOutHint(page)) {
+          console.warn(`⚠️ [${this.site.id}] 页面显示“登录以同步历史会话”，当前 Session 未恢复为完整登录态。`);
+        } else if (this.site.checkLoggedIn && await this.site.checkLoggedIn(page)) {
+          console.log(`✅ [${this.site.id}] 页面检测为已登录。`);
+        } else {
+          console.warn(`⚠️ [${this.site.id}] 未检测到明确已登录状态。`);
+        }
+      } catch (e) {
+        console.warn(`⚠️ [${this.site.id}] 视觉状态检测失败: ${e.message}`);
+      }
+    }
+
     console.log('\n=========================================');
     console.log(`正在查看 [${this.site.name}] 的视觉状态。`);
     console.log('如果页面显示已登录，说明 Session 正确。');
     console.log('请在看清楚后手动关闭浏览器。');
     console.log('=========================================\n');
 
-    await page.waitForEvent('close', { timeout: 0 }); // Wait until user closes
+    await Promise.race([
+      page.waitForEvent('close', { timeout: 0 }),
+      browser.contexts()[0]?.waitForEvent('close', { timeout: 0 }) || new Promise(() => {})
+    ]);
     await browser.close();
   }
 

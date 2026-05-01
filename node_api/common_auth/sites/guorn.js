@@ -6,6 +6,7 @@ export default {
   dashboardUrl: 'https://guorn.com/',
   
   async verifySession(cookies) {
+    if (!cookies || cookies.length === 0) return { success: false, message: '无 Cookie' };
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
     try {
       const res = await fetch('https://guorn.com/user/profile', {

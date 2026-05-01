@@ -7,6 +7,7 @@ export default {
   loginApi: 'https://www.lixinger.com/api/account/sign-in/by-account',
   
   async verifySession(cookies) {
+    if (!cookies || cookies.length === 0) return { success: false, message: '无 Cookie' };
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
     try {
       const resp = await fetch('https://www.lixinger.com/api/company/screener/dates', {

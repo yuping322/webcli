@@ -251,8 +251,7 @@ async function ensureScreenerPage(page, targetUrl) {
  * @returns {Promise<import('playwright').BrowserContext>}
  */
 export async function loadOrCreateSession(browser, options = {}) {
-  const method = options.forceRefresh ? 'all' : 'local';
-  const auth = await ensureAuth('lixinger', { forceRefresh: options.forceRefresh, method });
+  const auth = await ensureAuth('lixinger', { forceRefresh: options.forceRefresh });
 
   const context = await browser.newContext({
     locale: 'zh-CN',

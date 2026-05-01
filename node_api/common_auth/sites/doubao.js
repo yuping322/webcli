@@ -45,11 +45,14 @@ export default {
       });
 
       const text = await resp.text();
-      if (text.includes('"code":0') || text.includes('SSE_HEARTBEAT') || text.includes('event:')) {
-        return { success: true, user: 'doubao-user', message: 'Session 验证成功' };
-      }
       if (text.includes('710012001')) {
         return { success: false, message: '登录已过期，请重新登录' };
+      }
+      if (text.includes('"code":0')) {
+        return { success: true, user: 'doubao-user', message: 'Session 验证成功' };
+      }
+      if (text.includes('SSE_HEARTBEAT') || text.includes('event:')) {
+        console.warn(`⚠️ [doubao] 收到 SSE 响应但无有效 code，可能未登录`);
       }
       return { success: false, message: 'Session 无效' };
     } catch (e) {
@@ -64,15 +67,8 @@ export default {
       const cdpSession = await page.context().newCDPSession(page);
       const { cookies } = await cdpSession.send('Network.getAllCookies');
       const flowSec = cookies.find(c => c.name === 'flow_cur_user_sec_id');
-      if (flowSec && flowSec.value) {
-        console.log(`   ✓ flow_cur_user_sec_id present: ${flowSec.value.substring(0, 20)}...`);
-        return true;
-      }
-
-      console.log('   ⚠️ flow_cur_user_sec_id is empty, user not logged in');
-      return false;
+      return !!(flowSec && flowSec.value);
     } catch (e) {
-      console.log('   ⚠️ checkLoggedIn error:', e.message);
       return false;
     }
   },
