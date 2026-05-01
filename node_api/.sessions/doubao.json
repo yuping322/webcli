@@ -1,0 +1,42 @@
+{
+  "cookies": [
+    {
+      "name": "hook_slardar_session_id",
+      "value": "2026043019431920B5DB436FBF5FDC39B5",
+      "domain": "www.doubao.com",
+      "path": "/chat",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ttwid",
+      "value": "1%7CDUJZhNIEd92JxC3NymrV8VLD48UYa_OeupPyw4ou5nI%7C1777549399%7C76c26f9bd9084e8cc840dbf51ed9029b16289df7f119227e4121f3f42a170cec",
+      "domain": ".doubao.com",
+      "path": "/",
+      "expires": 1808653400.251204,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "i18next",
+      "value": "zh",
+      "domain": "www.doubao.com",
+      "path": "/",
+      "expires": 1809085402,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Strict"
+    }
+  ],
+  "timestamp": 1777549411534,
+  "capturedAt": "2026-04-30T11:43:31.534Z",
+  "url": "https://www.doubao.com/chat/",
+  "user": "manual-login",
+  "login": {
+    "loggedIn": true,
+    "mode": "manual"
+  }
+}

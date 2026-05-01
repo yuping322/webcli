@@ -1,0 +1,93 @@
+{
+  "cookies": [
+    {
+      "name": "account",
+      "value": "\"2|1:0|10:1775981595|7:account|16:MTMzMTEzOTAzMjM=|662fa8559dd08810811e174f1a6c69385198d7ddee38da04a3e446b691a4c29a\"",
+      "domain": "guorn.com",
+      "path": "/",
+      "expires": 1778573595,
+      "secure": false
+    },
+    {
+      "name": "token",
+      "value": "\"2|1:0|10:1775981595|5:token|76:N2IyZWY0ZjJlODI2NGJjY2JhNmRjMzVjOGU3MTZhYzI3Y2FhNjY1ZTNlYWM4ZjMzYWEyMzEzZGQ=|6c53c6b208d49b6d1e158c777a60c4d15006f0e2632d1f750da13f10239a9bd7\"",
+      "domain": "guorn.com",
+      "path": "/",
+      "expires": 1778573595,
+      "secure": false
+    },
+    {
+      "name": "uname",
+      "value": "\"2|1:0|10:1775981595|5:uname|12:eXVwaW5nMzIy|e45069c71a67e52accd38fdf2f5b3c0fe88601bc4bb53bbb2ce03897ee2e0985\"",
+      "domain": "guorn.com",
+      "path": "/",
+      "expires": 1778573595,
+      "secure": false
+    },
+    {
+      "name": "user",
+      "value": "\"2|1:0|10:1775981595|4:user|12:MjgwMjEyOA==|3a59dd0df696ec9aec438e9c290bcb02d79062a1fac4d30f3b0af21a4b781ebe\"",
+      "domain": "guorn.com",
+      "path": "/",
+      "expires": 1778573595,
+      "secure": false
+    },
+    {
+      "name": "_xsrf",
+      "value": "2|e3dd0810|a8098bbf63795a2421dd87ed7c909c41|1776046570",
+      "domain": "guorn.com",
+      "path": "/",
+      "expires": 1778638570,
+      "secure": false
+    },
+    {
+      "name": "tempStrategyOwner",
+      "value": "13311390323",
+      "domain": "guorn.com",
+      "path": "/",
+      "expires": 1776325256,
+      "secure": false
+    },
+    {
+      "name": "Hm_lvt_40ee94ccee2cf1051316f73e3fbcf8ac",
+      "value": "1774622274,1775981589,1776046571",
+      "domain": ".guorn.com",
+      "path": "/",
+      "expires": 1807774870,
+      "secure": false
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.2.393106087.1775981590",
+      "domain": ".guorn.com",
+      "path": "/",
+      "expires": 1810798871,
+      "secure": false
+    },
+    {
+      "name": "_ga_F86HQLY9XG",
+      "value": "GS2.2.s1776238796$o6$g1$t1776238871$j49$l0$h0",
+      "domain": ".guorn.com",
+      "path": "/",
+      "expires": 1810798871,
+      "secure": false
+    },
+    {
+      "name": "_gid",
+      "value": "GA1.2.42459528.1776238796",
+      "domain": ".guorn.com",
+      "path": "/",
+      "expires": 1776325271,
+      "secure": false
+    }
+  ],
+  "timestamp": 1777522038968,
+  "capturedAt": "2026-04-30T04:07:18.968Z",
+  "url": "https://guorn.com/user/login",
+  "user": "yuping322",
+  "login": {
+    "loggedIn": true,
+    "mode": "auth-manager",
+    "message": ""
+  }
+}

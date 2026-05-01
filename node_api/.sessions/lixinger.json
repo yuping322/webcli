@@ -1,0 +1,29 @@
+{
+  "cookies": [
+    {
+      "name": "jwt",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI1ZjU5OTg1ZDYwMmFmMDY0MjY0Mzc3MDQiLCJpYXQiOjE3NzU2MjA0NjIsImV4cCI6MTgwMTU0MDQ2Mn0.aNZx6cMTQmR_JIHK4LgYoztX4ARR1UA6z8WASn_zolM",
+      "domain": ".lixinger.com",
+      "path": "/",
+      "expires": 1801540462,
+      "secure": true
+    },
+    {
+      "name": "lang",
+      "value": "cmn_hans_cn",
+      "domain": ".lixinger.com",
+      "path": "/",
+      "expires": 1807156462,
+      "secure": false
+    }
+  ],
+  "timestamp": 1777453317900,
+  "capturedAt": "2026-04-29T09:01:57.900Z",
+  "url": "https://www.lixinger.com/login",
+  "user": "理杏仁用户",
+  "login": {
+    "loggedIn": true,
+    "mode": "auth-manager",
+    "message": ""
+  }
+}

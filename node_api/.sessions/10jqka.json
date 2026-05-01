@@ -1,0 +1,222 @@
+{
+  "cookies": [
+    {
+      "name": "uid",
+      "value": "CvQjhWnxyJYN3zwXA7EYAg==",
+      "domain": "stat.10jqka.com.cn",
+      "path": "/",
+      "expires": 1812013204.224573,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "PHPSESSID",
+      "value": "qgp9r2u0ids0rjsk8nikh89tns6kjodt",
+      "domain": "upass.10jqka.com.cn",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ta_random_userid",
+      "value": "xa5p5xjcqi",
+      "domain": "upass.10jqka.com.cn",
+      "path": "/",
+      "expires": 1812013207.78873,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_ukey",
+      "value": "A10702B8689642C6BE607730E11E6E4A",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778662403.361388,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_uver",
+      "value": "1.0.0",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778662403.361473,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_dpass",
+      "value": "1kZ7NP995EOTOvgw%2BQzYpDq1CuIntVihX4FrU%2Bl45DzfMd%2BEUn%2BVnL9O3PVTcVYLHi80LrSsTFH9a%2B6rtRvqGg%3D%3D",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778662403.361489,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_did",
+      "value": "D74329BCC1944FB697725546823E3E38",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778662403.361506,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_ttype",
+      "value": "WEB",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778662403.361521,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ttype",
+      "value": "WEB",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1777539638.551453,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ths_login_uname",
+      "value": "mx_kj1ku00qp",
+      "domain": "upass.10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.551586,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "user",
+      "value": "MDpteF9rajFrdTAwcXA6Ok5vbmU6NTAwOjc4MjAyODk0ODo3LDExMTExMTExMTExLDQwOzQ0LDExLDQwOzYsMSw0MDs1LDEsNDA7MSwxMDEsNDA7MiwxLDQwOzMsMSw0MDs1LDEsNDA7OCwwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMSw0MDsxMDIsMSw0MDoxNjo6Ojc3MjAyODk0ODoxNzc3NDUzMjQwOjo6MTc0MTE2NjgyMDo2MDQ4MDA6MDoxNmUxYThmMDA3NjMyNmJkOTE4NDMwNGM1NzhiYTc0MWY6ZGVmYXVsdF81OjA%3D",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.551619,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "userid",
+      "value": "772028948",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.551738,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_name",
+      "value": "mx_kj1ku00qp",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.551785,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "escapename",
+      "value": "mx_kj1ku00qp",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.551818,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ticket",
+      "value": "f0eb73a29194cf4fbd7538721f983d79",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.551921,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "user_status",
+      "value": "0",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.552014,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utk",
+      "value": "bd85e1cf4b1c8abd678d51e2ca41a8d7",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.55205,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sess_tk",
+      "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6InNlc3NfdGtfMSIsImJ0eSI6InNlc3NfdGsifQ.eyJqdGkiOiIxZjc0YmE3OGM1MDQ0MzE4ZDk2YjMyNzYwMDhmMWE2ZTEiLCJpYXQiOjE3Nzc0NTMyNDAsImV4cCI6MTc3ODA1ODA0MCwic3ViIjoiNzcyMDI4OTQ4IiwiaXNzIjoidXBhc3MuMTBqcWthLmNvbS5jbiIsImF1ZCI6IjIwMjAxMTE4NTI4ODkwNzIiLCJhY3QiOiJvZmMiLCJjdWhzIjoiN2MxYWMyNDM2NDQ5YmM4MTBmNTJlNWMxODEwNjQxZDEyODA4YTgxYzhhZWZkN2YzZTEwM2U0M2QxMzc5Yjk0ZiJ9.c0KzhxsYmmzKcwl3qd1wpqkTF-KToiyO7Ze2MsNwi8uipwozi3UsZcnCNZeKxUATRisEKpEgrMLfVStu6d2tvw",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.552103,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cuc",
+      "value": "eqwoj8xevivb",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778058038.552229,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "v",
+      "value": "AzddAzTdEv9jUpZzsaJGp4svwCCE_Ate5dCP0onkU4ZtOFnekcybrvWgHySa",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1812013238.925833,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "etrade_robot_session",
+      "value": "9437ede38644aa773454fb6de0bb78dc4a608700",
+      "domain": "backtest.10jqka.com.cn",
+      "path": "/",
+      "expires": 1777482039.541325,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "timestamp": 1777453240256,
+  "capturedAt": "2026-04-29T09:00:40.256Z",
+  "url": "https://backtest.10jqka.com.cn/backtest/app.html#/mystrategy",
+  "user": "manual-login",
+  "login": {
+    "loggedIn": true,
+    "mode": "manual"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "cookies": [
+    {
+      "name": "uid",
+      "value": "wKiXm2nz6SBW2QWQQ9aFAg==",
+      "domain": "www.joinquant.com",
+      "path": "/",
+      "expires": 1812152608.636716,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "token",
+      "value": "f3cb13c080235f1ee4478dc9d2a84e6fa7deacff",
+      "domain": "www.joinquant.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "PHPSESSID",
+      "value": "i3mr22l4ls1lrrfb3dt7jf5ou1",
+      "domain": "www.joinquant.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "finishExtInfo203164f4fb5e876ce07d8d750861522b",
+      "value": "1",
+      "domain": "www.joinquant.com",
+      "path": "/",
+      "expires": 1777679012,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "uid",
+      "value": "wKiXm2nz6SVWWgWLQGWRAg==",
+      "domain": "cdn.joinquant.com",
+      "path": "/",
+      "expires": 1812152613.002941,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "timestamp": 1777592615702,
+  "capturedAt": "2026-04-30T23:43:35.702Z",
+  "url": "https://www.joinquant.com/algorithm/index/list",
+  "user": "JoinQuant User",
+  "login": {
+    "loggedIn": true,
+    "mode": "auth-manager",
+    "message": ""
+  }
+}

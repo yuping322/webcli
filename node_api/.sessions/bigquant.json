@@ -1,0 +1,69 @@
+{
+  "cookies": [
+    {
+      "name": "_c_WBKFRo",
+      "value": "WtU6MsiMFjOfG1mKrCInmTd1DRz6QnlHwYth0c8a",
+      "domain": ".bigquant.com",
+      "path": "/",
+      "expires": 1807497248,
+      "secure": false
+    },
+    {
+      "name": "Hm_lvt_c58f67ca105d070ca7563b4b14210980",
+      "value": "1775961247,1776051553,1776754504,1777439743",
+      "domain": ".bigquant.com",
+      "path": "/",
+      "expires": 1808975743,
+      "secure": false
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.1398857881.1775961248",
+      "domain": ".bigquant.com",
+      "path": "/",
+      "expires": 1811999743,
+      "secure": false
+    },
+    {
+      "name": "bigjwt",
+      "value": "eyJhbGciOiJSUzI1NiIsImtpZCI6IjNiZGE5MjMzLWViNWUtNDU4MC1iNzc5LWY0MGVlYzNjMWE1MCIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiZTYyNzc3MTgtMGYzNy0xMWVkLTkzYmItZGE3NTczMWFhNzdjIiwidXNlcm5hbWUiOiJ5dXBpbmczMjIiLCJzdGF0dXMiOiJBY3RpdmUiLCJhbGxvd2VkX2lwIjpudWxsLCJzcGFjZV9pZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMCJ9LCJpc3MiOiJiaWdhdXRoIiwiYXVkIjoiYXBpIiwic3ViIjoiZTYyNzc3MTgtMGYzNy0xMWVkLTkzYmItZGE3NTczMWFhNzdjIiwiaWF0IjoxNzc3NDM5NzU5LCJleHAiOjE3NzgwNDQ1NTl9.o6-bcBnQG4qdD2syQrMoMlyONVIUNeAfMG2AnM4LiSfL7DgDzfJIUOa-iK-Fp62mFg721__a1Cubl9akgbidTtyMUoDl1aEvHM5OPE72n2oqrXIezFjQEhomJ_C9EbjKajN1Qh-UGAlJPCpWuHohbusDt5NAsqJPeqb1hDH-fpk",
+      "domain": ".bigquant.com",
+      "path": "/",
+      "expires": 1778044557,
+      "secure": false
+    },
+    {
+      "name": "_ga_B58V018K6L",
+      "value": "GS2.1.s1777439743$o4$g1$t1777439768$j35$l0$h0",
+      "domain": ".bigquant.com",
+      "path": "/",
+      "expires": 1811999768,
+      "secure": false
+    },
+    {
+      "name": "bigdid",
+      "value": "15d9c505-34b1-4310-ad51-9299b893d91d",
+      "domain": "bigquant.com",
+      "path": "/",
+      "expires": 1810521247,
+      "secure": false
+    },
+    {
+      "name": "biguid",
+      "value": "e6277718-0f37-11ed-93bb-da75731aa77c",
+      "domain": "bigquant.com",
+      "path": "/",
+      "expires": 1778044562,
+      "secure": false
+    }
+  ],
+  "timestamp": 1777542178505,
+  "capturedAt": "2026-04-30T09:42:58.505Z",
+  "url": "https://bigquant.com",
+  "user": "yuping322",
+  "login": {
+    "loggedIn": true,
+    "mode": "auth-manager",
+    "message": ""
+  }
+}

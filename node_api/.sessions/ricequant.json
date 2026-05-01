@@ -1,0 +1,45 @@
+{
+  "cookies": [
+    {
+      "name": "tgw_l7_route",
+      "value": "006b76bf4a6398f05baf657858ca2891",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": 1777597076,
+      "secure": true
+    },
+    {
+      "name": "jupyter-hub-token",
+      "value": "",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": null,
+      "secure": false
+    },
+    {
+      "name": "rqjwt",
+      "value": "eyJhbGciOiAiSFM1MTIiLCAiaWF0IjogMTc3NzU5MzUwNywgImV4cCI6IDE3ODAxODU1MDd9.eyJpZCI6IDQ5NzM4MSwgInVzZXJuYW1lIjogInl1cGluZzMyMiIsICJlbWFpbCI6IG51bGwsICJmdWxsbmFtZSI6ICJ5dXBpbmczMjIiLCAicGljdHVyZSI6ICJodHRwczovL3FjZG4ucmljZXF1YW50LmNvbS9pbWcvYXZhdGFyL2RlZmF1bHQtYXZhdGFyLnBuZyJ9.njxzPbpu4F2CO8epLHtlf3yfcrY2nJC-5MO3FVXf1dszuvMudmSpThGmca97r43TYlEA_yWM8-i9ztmsPIzdug",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": null,
+      "secure": false
+    },
+    {
+      "name": "sid",
+      "value": "bVuavuqo3b6cw42otSGZVgjvPZMuXOVc|5e2fa641a8b45e3203205444cab031578ce6ddc0868e557fae3843dda405808e9573a66ad4cbc6c5ea05a18e4a3dedddc77fb61f75414f4b47954e07f74f1a3f",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": null,
+      "secure": false
+    }
+  ],
+  "timestamp": 1777612445967,
+  "capturedAt": "2026-05-01T05:14:05.967Z",
+  "url": "https://www.ricequant.com/login",
+  "user": "yuping322",
+  "login": {
+    "loggedIn": true,
+    "mode": "auth-manager",
+    "message": ""
+  }
+}

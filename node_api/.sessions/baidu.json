@@ -1,0 +1,132 @@
+{
+  "cookies": [
+    {
+      "name": "BAIDUID",
+      "value": "616DC9D68CCB013F061F1E9B1037EB04:FG=1",
+      "domain": ".baidu.com",
+      "path": "/",
+      "expires": 1809097271.960921,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "BAIDUID_BFESS",
+      "value": "616DC9D68CCB013F061F1E9B1037EB04:FG=1",
+      "domain": ".baidu.com",
+      "path": "/",
+      "expires": 1809097271.960985,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "HMACCOUNT",
+      "value": "260CD1484A2B96B5",
+      "domain": ".hm.baidu.com",
+      "path": "/",
+      "expires": 1812121274.361167,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "HMACCOUNT_BFESS",
+      "value": "260CD1484A2B96B5",
+      "domain": ".hm.baidu.com",
+      "path": "/",
+      "expires": 1812121274.361451,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "RT",
+      "value": "\"z=1&dm=baidu.com&si=68faa95c-8e2c-407b-b807-18f99b74f16a&ss=molm33go&sl=0&tt=0&bcn=https%3A%2F%2Ffclog.baidu.com%2Flog%2Fweirwood%3Ftype%3Dperf\"",
+      "domain": ".baidu.com",
+      "path": "/",
+      "expires": 1778166074,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "Hm_lvt_01e907653ac089993ee83ed00ef9c2f3",
+      "value": "1777561275",
+      "domain": ".ernie.baidu.com",
+      "path": "/",
+      "expires": 1809097274,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "Hm_lpvt_01e907653ac089993ee83ed00ef9c2f3",
+      "value": "1777561275",
+      "domain": ".ernie.baidu.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "HMACCOUNT",
+      "value": "260CD1484A2B96B5",
+      "domain": ".ernie.baidu.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "__bid_n",
+      "value": "19ddee88c5c50729f05fcb",
+      "domain": ".baidu.com",
+      "path": "/",
+      "expires": 1812121275.554164,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "XFI",
+      "value": "6f74e360-44a5-11f1-860c-07ceda7709a0",
+      "domain": "ernie.baidu.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "XFCS",
+      "value": "0C6FF1064CFD18DC56166AF98B68F94000A0FA152B3B2B97197150D45592C050",
+      "domain": "ernie.baidu.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ab_sr",
+      "value": "1.0.1_Y2Y2MjVlZjA3NWJkYTE0OWQ4YjAzZGZkNmI2YTY1ZTZmNzYxZTEzMGVjODc2ZGQ4Nzk1ZWZiZmQyNzZkMTdjNGIzNmRjYzMxN2ViMmExZDgyMWE5MjkwOGNmZWYzOGNlOTZkNjgxZmU4ZDQ2MWYxZWQxNzliZmJhNTljYzA3MjcyY2RiZDBlMzRiZTZlMzIzYTgyNTJkZDNkYjI4ZTIxYjgzNTU0M2ZhMTNjYzczOWU5NGI0Mzg4Yzg2MzM1ZWQyNjRkNjY5OTMyNjM1ZjBjMDM5Mzk3Mzg4Y2NjNjVmYTI=",
+      "domain": ".baidu.com",
+      "path": "/",
+      "expires": 1777568476.210301,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    }
+  ],
+  "timestamp": 1777561276868,
+  "capturedAt": "2026-04-30T15:01:16.868Z",
+  "url": "https://ernie.baidu.com/",
+  "user": "playwright-capture",
+  "login": {
+    "loggedIn": true,
+    "mode": "playwright"
+  }
+}

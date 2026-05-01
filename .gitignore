@@ -2,7 +2,7 @@ experiments/
 strategy_autoresearch*/
 bak/
 .env
-.sessions/
+
 **/__pycache__/
 **/*.pyc
 **/.DS_Store

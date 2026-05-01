@@ -1,0 +1,292 @@
+{
+  "cookies": [
+    {
+      "name": "_ga",
+      "value": "GA1.1.792840714.1775915374",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1810475374,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_clck",
+      "value": "9hg8hv%7C2%7Cg58%7C0%7C0",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1807770398,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_did",
+      "value": "0D904DF77CCF4877B8AAA8AC7FF04843",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778033273,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_dpass",
+      "value": "Bv57AuqGNHeCR25znx8iD91PrBqnSJby9hxkOh3%2BrjgrmKQfpaUA%2FOHPk0Xju%2B0kHi80LrSsTFH9a%2B6rtRvqGg%3D%3D",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778033273,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_ttype",
+      "value": "WEB",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778033273,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_ukey",
+      "value": "A10702B8689642C6BE607730E11E6E4A",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778033273,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_uver",
+      "value": "1.0.0",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778033273,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga_KQBDS1VPQF",
+      "value": "GS2.1.s1776855178$o3$g0$t1776855178$j60$l0$h0",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1811415178,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cuc",
+      "value": "k6luups5z8zd",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "escapename",
+      "value": "mx_kj1ku00qp",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "quantoken",
+      "value": "c6de042b8bf50e1416ece7bb05be27285b86180321799a623eb0d3e944df28675206ea6d6c88a159456a50b88b1edcf5c0f1ac9d36ce00a717d65cea29286c4bb6d23a720c6d458b64b8c35557cf83cd",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1777778551,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sess_tk",
+      "value": "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6InNlc3NfdGtfMSIsImJ0eSI6InNlc3NfdGsifQ.eyJqdGkiOiI1ODQzNDMwNjY0Njg5NjdlNDU0NDgwNTA1YmU0YTU0NjEiLCJpYXQiOjE3Nzc1MTkzNTAsImV4cCI6MTc3ODEyNDE1MCwic3ViIjoiNzcyMDI4OTQ4IiwiaXNzIjoidXBhc3MuMTBqcWthLmNvbS5jbiIsImF1ZCI6IjIwMjAxMTE4NTI4ODkwNzIiLCJhY3QiOiJvZmMiLCJjdWhzIjoiYmZiNDFjZDY5ODZkNzYzODYwYjBjMzg5YjY1N2MyN2Y3MDczMDQ2YjYxNTgzMTIyNTg5NzgzMGY0MWJkZThlZCJ9.ml43lSLLpIhvm9-Vkg22I827i3qG_pT0eDkR5lN3_pDlGYdiQ0op7suHsQT3cVnAhG9-TZspDS3aJbHDyAgMQw",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ticket",
+      "value": "d635cd85ac5ce24e60d6a88fd4e6427c",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ttype",
+      "value": "WEB",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1777605750,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "u_name",
+      "value": "mx_kj1ku00qp",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "user",
+      "value": "MDpteF9rajFrdTAwcXA6Ok5vbmU6NTAwOjc4MjAyODk0ODo3LDExMTExMTExMTExLDQwOzQ0LDExLDQwOzYsMSw0MDs1LDEsNDA7MSwxMDEsNDA7MiwxLDQwOzMsMSw0MDs1LDEsNDA7OCwwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMSw0MDsxMDIsMSw0MDoxNjo6Ojc3MjAyODk0ODoxNzc3NTE5MzUwOjo6MTc0MTE2NjgyMDo2MDQ4MDA6MDoxNDZhNWU0NWI1MDgwNDQ0NTdlOTY2ODY0MDY0MzQzNTg6ZGVmYXVsdF81OjA%3D",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "user_status",
+      "value": "0",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "userid",
+      "value": "772028948",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utk",
+      "value": "8a3f2ae4ab5905a97915f46eadc31ed5",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "v",
+      "value": "BCW1iVRpULycacbKlYXH1roHggVnAEoAIQAcAKsAfgCFDlQAL_wKA9YABQMg",
+      "domain": ".10jqka.com.cn",
+      "path": "/",
+      "expires": 1809055350,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ta_random_userid",
+      "value": "afilobzy3n",
+      "domain": "upass.10jqka.com.cn",
+      "path": "/",
+      "expires": 1810475389,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "PHPSESSID",
+      "value": "rpdklqgpink4pa2v1qj7tso2o0r2fhc1",
+      "domain": "upass.10jqka.com.cn",
+      "path": "/",
+      "expires": null,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ths_login_uname",
+      "value": "mx_kj1ku00qp",
+      "domain": "upass.10jqka.com.cn",
+      "path": "/",
+      "expires": 1778124150,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "uid",
+      "value": "CvRo5WnaUWyhf0VhA5DdAg==",
+      "domain": "stat.10jqka.com.cn",
+      "path": "/",
+      "expires": 1810475371,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "v_c",
+      "value": "r9bmew6npcx4g96q2898735nmv",
+      "domain": "quant.10jqka.com.cn",
+      "path": "/",
+      "expires": 1807451488,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "QUANT_RESEARCH_SESSIONID",
+      "value": "i23b8k3kv7si57t0dtahnngtun",
+      "domain": "quant.10jqka.com.cn",
+      "path": "/",
+      "expires": 1777778551,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "jupyterhub-hub-login",
+      "value": "\"2|1:0|10:1775915604|20:jupyterhub-hub-login|44:NWRjYWU3YTdkYTIyNGZkYjhlODJmZGQxNTY2MTZhMzA=|306540c38b1537dbfb771e64483ed419bc8b7899ca0bcafff540b6f8ba540dbe\"",
+      "domain": "supermind.10jqka.com.cn",
+      "path": "/notebook/hub/",
+      "expires": 1778507604,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "other_uid",
+      "value": "Ths_iwencai_Xuangu_3408f2156d2a9dac849f4b6000dc35c1",
+      "domain": "search.10jqka.com.cn",
+      "path": "/",
+      "expires": 1807493855,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "timestamp": 1778127600000,
+  "capturedAt": "2026-04-30T12:00:00.000Z",
+  "url": "https://quant.10jqka.com.cn/view/study-index.html",
+  "user": "chrome-extract",
+  "login": {
+    "loggedIn": true,
+    "mode": "chrome-extraction"
+  }
+}
