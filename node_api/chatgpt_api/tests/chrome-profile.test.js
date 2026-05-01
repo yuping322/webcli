@@ -1,5 +1,5 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, beforeEach, vi } from 'vitest';
+import { expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -41,27 +41,27 @@ describe('Chrome Profile - utility functions', () => {
   describe('stripWrappingQuotes', () => {
     it('should strip double quotes', () => {
       const result = stripWrappingQuotes('"test path"');
-      assert.strictEqual(result, 'test path');
+      expect(result).toBe('test path');
     });
 
     it('should strip single quotes', () => {
       const result = stripWrappingQuotes("'test path'");
-      assert.strictEqual(result, 'test path');
+      expect(result).toBe('test path');
     });
 
     it('should not modify unquoted strings', () => {
       const result = stripWrappingQuotes('test path');
-      assert.strictEqual(result, 'test path');
+      expect(result).toBe('test path');
     });
 
     it('should handle empty string', () => {
       const result = stripWrappingQuotes('');
-      assert.strictEqual(result, '');
+      expect(result).toBe('');
     });
 
     it('should handle nested quotes', () => {
       const result = stripWrappingQuotes('"\'test\'"');
-      assert.strictEqual(result, "'test'");
+      expect(result).toBe("'test'");
     });
   });
 
@@ -69,106 +69,106 @@ describe('Chrome Profile - utility functions', () => {
     it('should expand ~/ to home directory', () => {
       process.env.HOME = '/home/testuser';
       const result = expandHome '~/test');
-      assert.strictEqual(result, '/home/testuser/test');
+      expect(result).toBe('/home/testuser/test');
     });
 
     it('should not modify non-home paths', () => {
       const result = expandHome('/absolute/path');
-      assert.strictEqual(result, '/absolute/path');
+      expect(result).toBe('/absolute/path');
     });
 
     it('should handle missing HOME env', () => {
       delete process.env.HOME;
       const result = expandHome '~/test');
-      assert.strictEqual(result, '~/test');
+      expect(result).toBe('~/test');
     });
 
     it('should handle relative paths without ~/', () => {
       const result = expandHome('relative/path');
-      assert.strictEqual(result, 'relative/path');
+      expect(result).toBe('relative/path');
     });
   });
 
   describe('PROFILE_DIR_PATTERNS', () => {
     it('should match Default', () => {
-      assert.ok(PROFILE_DIR_PATTERNS.some(p => p.test('Default')));
+      expect(PROFILE_DIR_PATTERNS.some(p => p.test('Default'))).toBe(true));
     });
 
     it('should match Profile N', () => {
-      assert.ok(PROFILE_DIR_PATTERNS.some(p => p.test('Profile 1')));
-      assert.ok(PROFILE_DIR_PATTERNS.some(p => p.test('Profile 5')));
-      assert.ok(PROFILE_DIR_PATTERNS.some(p => p.test('Profile 100')));
+      expect(PROFILE_DIR_PATTERNS.some(p => p.test('Profile 1'))).toBe(true));
+      expect(PROFILE_DIR_PATTERNS.some(p => p.test('Profile 5'))).toBe(true));
+      expect(PROFILE_DIR_PATTERNS.some(p => p.test('Profile 100'))).toBe(true));
     });
 
     it('should match Guest Profile', () => {
-      assert.ok(PROFILE_DIR_PATTERNS.some(p => p.test('Guest Profile')));
+      expect(PROFILE_DIR_PATTERNS.some(p => p.test('Guest Profile'))).toBe(true));
     });
 
     it('should match System Profile', () => {
-      assert.ok(PROFILE_DIR_PATTERNS.some(p => p.test('System Profile')));
+      expect(PROFILE_DIR_PATTERNS.some(p => p.test('System Profile'))).toBe(true));
     });
 
     it('should not match random names', () => {
-      assert.strictEqual(PROFILE_DIR_PATTERNS.some(p => p.test('Random')), false);
-      assert.strictEqual(PROFILE_DIR_PATTERNS.some(p => p.test('Custom')), false);
+      expect(PROFILE_DIR_PATTERNS.some(p => p.test('Random'))).toBe(false);
+      expect(PROFILE_DIR_PATTERNS.some(p => p.test('Custom'))).toBe(false);
     });
   });
 
   describe('looksLikeProfileDir', () => {
     it('should return true for Default', () => {
-      assert.strictEqual(looksLikeProfileDir('/test/Default'), true);
+      expect(looksLikeProfileDir('/test/Default')).toBe(true);
     });
 
     it('should return true for Profile N', () => {
-      assert.strictEqual(looksLikeProfileDir('/test/Profile 1'), true);
+      expect(looksLikeProfileDir('/test/Profile 1')).toBe(true);
     });
 
     it('should return false for random paths', () => {
-      assert.strictEqual(looksLikeProfileDir('/test/random'), false);
+      expect(looksLikeProfileDir('/test/random')).toBe(false);
     });
 
     it('should return true for Guest Profile', () => {
-      assert.strictEqual(looksLikeProfileDir('/test/Guest Profile'), true);
+      expect(looksLikeProfileDir('/test/Guest Profile')).toBe(true);
     });
   });
 
   describe('looksLikeUserDataDir', () => {
     it('should return true when contains Local State', () => {
-      assert.strictEqual(looksLikeUserDataDir('/test/Local State'), true);
+      expect(looksLikeUserDataDir('/test/Local State')).toBe(true);
     });
 
     it('should return false otherwise', () => {
-      assert.strictEqual(looksLikeUserDataDir('/test/Default'), false);
+      expect(looksLikeUserDataDir('/test/Default')).toBe(false);
     });
   });
 
   describe('resolveChromeProfile', () => {
     it('should return null for null input', async () => {
       const { resolveChromeProfile } = await import('../browser/chrome-profile.js');
-      assert.strictEqual(resolveChromeProfile(null), null);
+      expect(resolveChromeProfile(null)).toBe(null);
     });
 
     it('should return null for empty string', async () => {
       const { resolveChromeProfile } = await import('../browser/chrome-profile.js?cachebuster=' + Date.now());
-      assert.strictEqual(resolveChromeProfile(''), null);
+      expect(resolveChromeProfile('')).toBe(null);
     });
 
     it('should return null for undefined', async () => {
       const { resolveChromeProfile } = await import('../browser/chrome-profile.js?cachebuster=' + Date.now());
-      assert.strictEqual(resolveChromeProfile(undefined), null);
+      expect(resolveChromeProfile(undefined)).toBe(null);
     });
   });
 
   describe('formatResolvedChromeProfile', () => {
     it('should return 未指定 for null', async () => {
       const { formatResolvedChromeProfile } = await import('../browser/chrome-profile.js?cachebuster=' + Date.now());
-      assert.strictEqual(formatResolvedChromeProfile(null), '未指定');
+      expect(formatResolvedChromeProfile(null)).toBe('未指定');
     });
 
     it('should return userDataDir when no profileDirectory', async () => {
       const { formatResolvedChromeProfile } = await import('../browser/chrome-profile.js?cachebuster=' + Date.now());
       const result = formatResolvedChromeProfile({ userDataDir: '/test/chrome' });
-      assert.strictEqual(result, '/test/chrome');
+      expect(result).toBe('/test/chrome');
     });
 
     it('should return formatted string with profile', async () => {
@@ -177,8 +177,8 @@ describe('Chrome Profile - utility functions', () => {
         userDataDir: '/test/chrome',
         profileDirectory: 'Profile 1'
       });
-      assert.ok(result.includes('/test/chrome'));
-      assert.ok(result.includes('Profile 1'));
+      expect(result.includes('/test/chrome'))).toBe(true);
+      expect(result.includes('Profile 1'))).toBe(true);
     });
   });
 
@@ -191,7 +191,7 @@ describe('Chrome Profile - utility functions', () => {
       
       const enhanced = enhanceChromeProfileError(originalError, profileConfig);
       
-      assert.ok(enhanced.message.includes('正在被其他 Chrome 进程占用'));
+      expect(enhanced.message.includes('正在被其他 Chrome 进程占用'))).toBe(true);
     });
 
     it('should enhance ProcessSingleton error', async () => {
@@ -202,7 +202,7 @@ describe('Chrome Profile - utility functions', () => {
       
       const enhanced = enhanceChromeProfileError(originalError, profileConfig);
       
-      assert.ok(enhanced.message.includes('正在被其他 Chrome 进程占用'));
+      expect(enhanced.message.includes('正在被其他 Chrome 进程占用'))).toBe(true);
     });
 
     it('should enhance SingletonLock error', async () => {
@@ -213,7 +213,7 @@ describe('Chrome Profile - utility functions', () => {
       
       const enhanced = enhanceChromeProfileError(originalError, profileConfig);
       
-      assert.ok(enhanced.message.includes('正在被其他 Chrome 进程占用'));
+      expect(enhanced.message.includes('正在被其他 Chrome 进程占用'))).toBe(true);
     });
 
     it('should return original error for other errors', async () => {
@@ -224,7 +224,7 @@ describe('Chrome Profile - utility functions', () => {
       
       const enhanced = enhanceChromeProfileError(originalError, profileConfig);
       
-      assert.strictEqual(enhanced.message, 'Random error');
+      expect(enhanced.message).toBe('Random error');
     });
   });
 });

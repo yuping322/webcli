@@ -262,7 +262,7 @@ async function handleRequest(req, res) {
   }
 }
 
-async function startServer() {
+export async function startServer() {
   console.log('volcengine openai-compatible server starting...\n');
 
   try {
@@ -303,7 +303,10 @@ async function startServer() {
   });
 }
 
-startServer().catch(error => {
-  console.error('start failed:', error);
-  process.exit(1);
-});
+// Auto-start when run directly
+if (import.meta.url === `file://${process.argv[1]}`) {
+  startServer().catch(error => {
+    console.error('start failed:', error);
+    process.exit(1);
+  });
+}

@@ -6,52 +6,67 @@ export class MessageSender {
   constructor(options = {}) {
     this.client = new KimiClient(options);
     this.saveHistory = options.saveHistory !== false;
+    this.maxRetries = options.retries || 3;
+    this.retryDelay = options.retryDelay || 2000;
   }
 
   async send(message, options = {}) {
     const startTime = Date.now();
+    let lastError;
 
-    try {
-      const response = await this.client.sendMessage({
-        message,
-        ...options
-      });
+    for (let attempt = 1; attempt <= this.maxRetries; attempt++) {
+      try {
+        if (attempt > 1) {
+          console.log(`🔄 重试发送消息 (尝试 ${attempt}/${this.maxRetries})...`);
+          await new Promise(resolve => setTimeout(resolve, this.retryDelay * (attempt - 1)));
+        }
 
-      const duration = Date.now() - startTime;
-
-      console.log('');
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log('📨 Kimi 响应:');
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log(response.content);
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log(`⏱️  耗时: ${(duration / 1000).toFixed(2)}s`);
-      console.log(`🤖 模型: ${response.model || options.model || 'unknown'}`);
-      console.log(`🆔 对话 ID: ${response.conversationId || 'new'}`);
-      console.log('');
-
-      if (this.saveHistory) {
-        this.saveToHistory({
-          timestamp: new Date().toISOString(),
+        const response = await this.client.sendMessage({
           message,
-          response: response.content,
-          model: response.model,
-          conversationId: response.conversationId,
-          messageId: response.messageId,
-          duration
+          ...options
         });
+
+        const duration = Date.now() - startTime;
+
+        console.log('');
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log('📨 Kimi 响应:');
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log(response.content);
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log(`⏱️  耗时: ${(duration / 1000).toFixed(2)}s`);
+        console.log(`🤖 模型: ${response.model || options.model || 'unknown'}`);
+        console.log(`🆔 对话 ID: ${response.conversationId || 'new'}`);
+        console.log('');
+
+        if (this.saveHistory) {
+          this.saveToHistory({
+            timestamp: new Date().toISOString(),
+            message,
+            response: response.content,
+            model: response.model,
+            conversationId: response.conversationId,
+            messageId: response.messageId,
+            duration
+          });
+        }
+
+        return response;
+
+      } catch (error) {
+        lastError = error;
+        console.warn(`⚠️  发送失败 (尝试 ${attempt}/${this.maxRetries}): ${error.message}`);
+        
+        if (attempt === this.maxRetries) {
+          console.error('');
+          console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+          console.error('❌ 发送失败 - 已耗尽所有重试次数');
+          console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+          console.error(lastError.message);
+          console.error('');
+          throw lastError;
+        }
       }
-
-      return response;
-
-    } catch (error) {
-      console.error('');
-      console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.error('❌ 发送失败');
-      console.error('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.error(error.message);
-      console.error('');
-      throw error;
     }
   }
 

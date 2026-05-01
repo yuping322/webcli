@@ -1,5 +1,5 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, beforeEach, vi } from 'vitest';
+import { expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,20 +11,20 @@ describe('Multi Account Manager - logic tests', () => {
       const file = 'session-account1.json';
       const accountId = file.replace('session-', '').replace('.json', '');
       
-      assert.strictEqual(accountId, 'account1');
+      expect(accountId).toBe('account1');
     });
 
     it('should filter session files', () => {
       const files = ['session-valid.json', 'other.json', 'readme.txt', 'session-test2.json'];
       const sessionFiles = files.filter(f => f.endsWith('.json') && f.startsWith('session-'));
       
-      assert.strictEqual(sessionFiles.length, 2);
+      expect(sessionFiles.length).toBe(2);
     });
 
     it('should generate account ID', () => {
       const id = `account-${Date.now()}`;
       
-      assert.ok(id.startsWith('account-'));
+      expect(id.startsWith('account-'))).toBe(true);
     });
   });
 
@@ -33,21 +33,21 @@ describe('Multi Account Manager - logic tests', () => {
       const validStrategies = ['round-robin', 'weighted', 'least-used', 'least-recent'];
       const strategy = 'round-robin';
       
-      assert.ok(validStrategies.includes(strategy));
+      expect(validStrategies.includes(strategy))).toBe(true);
     });
 
     it('should validate weighted strategy', () => {
       const validStrategies = ['round-robin', 'weighted', 'least-used', 'least-recent'];
       const strategy = 'weighted';
       
-      assert.ok(validStrategies.includes(strategy));
+      expect(validStrategies.includes(strategy))).toBe(true);
     });
 
     it('should reject invalid strategy', () => {
       const validStrategies = ['round-robin', 'weighted', 'least-used', 'least-recent'];
       const strategy = 'invalid';
       
-      assert.strictEqual(validStrategies.includes(strategy), false);
+      expect(validStrategies.includes(strategy)).toBe(false);
     });
   });
 
@@ -62,9 +62,9 @@ describe('Multi Account Manager - logic tests', () => {
       currentIndex++;
       const third = accounts[currentIndex % accounts.length];
       
-      assert.strictEqual(first.id, 'a1');
-      assert.strictEqual(second.id, 'a2');
-      assert.strictEqual(third.id, 'a1');
+      expect(first.id).toBe('a1');
+      expect(second.id).toBe('a2');
+      expect(third.id).toBe('a1');
     });
 
     it('should skip disabled accounts', () => {
@@ -75,7 +75,7 @@ describe('Multi Account Manager - logic tests', () => {
       
       const enabledAccounts = accounts.filter(a => a.enabled);
       
-      assert.strictEqual(enabledAccounts.length, 1);
+      expect(enabledAccounts.length).toBe(1);
     });
 
     it('should skip expired accounts', () => {
@@ -86,7 +86,7 @@ describe('Multi Account Manager - logic tests', () => {
       
       const activeAccounts = accounts.filter(a => a.status !== 'expired');
       
-      assert.strictEqual(activeAccounts.length, 1);
+      expect(activeAccounts.length).toBe(1);
     });
   });
 
@@ -100,7 +100,7 @@ describe('Multi Account Manager - logic tests', () => {
       
       const totalWeight = accounts.reduce((sum, acc) => sum + acc.weight, 0);
       
-      assert.strictEqual(totalWeight, 6);
+      expect(totalWeight).toBe(6);
     });
 
     it('should handle zero weight', () => {
@@ -111,7 +111,7 @@ describe('Multi Account Manager - logic tests', () => {
       
       const totalWeight = accounts.reduce((sum, acc) => sum + acc.weight, 0);
       
-      assert.strictEqual(totalWeight, 1);
+      expect(totalWeight).toBe(1);
     });
   });
 
@@ -126,7 +126,7 @@ describe('Multi Account Manager - logic tests', () => {
         acc.requestCount < min.requestCount ? acc : min
       );
       
-      assert.strictEqual(leastUsed.id, 'low');
+      expect(leastUsed.id).toBe('low');
     });
 
     it('should handle equal counts', () => {
@@ -139,7 +139,7 @@ describe('Multi Account Manager - logic tests', () => {
         acc.requestCount < min.requestCount ? acc : min
       );
       
-      assert.ok(leastUsed);
+      expect(leastUsed).toBeTruthy();
     });
   });
 
@@ -157,7 +157,7 @@ describe('Multi Account Manager - logic tests', () => {
         return acc.lastUsed < prev.lastUsed ? acc : prev;
       });
       
-      assert.strictEqual(oldest.id, 'old');
+      expect(oldest.id).toBe('old');
     });
 
     it('should handle null lastUsed', () => {
@@ -168,7 +168,7 @@ describe('Multi Account Manager - logic tests', () => {
       
       const withLastUsed = accounts.filter(a => a.lastUsed !== null);
       
-      assert.strictEqual(withLastUsed.length, 1);
+      expect(withLastUsed.length).toBe(1);
     });
   });
 
@@ -179,8 +179,8 @@ describe('Multi Account Manager - logic tests', () => {
       account.requestCount++;
       account.lastUsed = Date.now();
       
-      assert.strictEqual(account.requestCount, 1);
-      assert.ok(account.lastUsed > 0);
+      expect(account.requestCount).toBe(1);
+      expect(account.lastUsed > 0).toBeTruthy();
     });
   });
 
@@ -198,11 +198,11 @@ describe('Multi Account Manager - logic tests', () => {
       const expired = accounts.filter(a => a.status === 'expired').length;
       const totalRequests = accounts.reduce((sum, a) => sum + a.requestCount, 0);
       
-      assert.strictEqual(total, 3);
-      assert.strictEqual(enabled, 2);
-      assert.strictEqual(active, 2);
-      assert.strictEqual(expired, 1);
-      assert.strictEqual(totalRequests, 10);
+      expect(total).toBe(3);
+      expect(enabled).toBe(2);
+      expect(active).toBe(2);
+      expect(expired).toBe(1);
+      expect(totalRequests).toBe(10);
     });
   });
 
@@ -224,8 +224,8 @@ describe('Multi Account Manager - logic tests', () => {
         }))
       };
       
-      assert.strictEqual(config.strategy, 'round-robin');
-      assert.strictEqual(config.accounts.length, 2);
+      expect(config.strategy).toBe('round-robin');
+      expect(config.accounts.length).toBe(2);
     });
   });
 });

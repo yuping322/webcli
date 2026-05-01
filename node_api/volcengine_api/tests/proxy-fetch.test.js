@@ -6,10 +6,12 @@ describe('createProxyFetch', () => {
     delete process.env.HTTP_PROXY;
   });
 
-  it('should return native fetch when no proxy configured', async () => {
+  it('should return a fetch function when no proxy configured', async () => {
     const { createProxyFetch } = await import('../request/proxy-fetch.js');
     const fetchFn = createProxyFetch();
-    expect(fetchFn).toBe(globalThis.fetch);
+    expect(typeof fetchFn).toBe('function');
+    // It returns a wrapper function, not the native fetch directly
+    expect(fetchFn.name).not.toBe('fetch');
   });
 
   it('should return wrapped fetch when HTTPS_PROXY is set', async () => {

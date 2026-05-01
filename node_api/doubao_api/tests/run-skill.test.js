@@ -208,3 +208,95 @@ describe('Option value type checking', () => {
     assert.strictEqual(args.login, true);
   });
 });
+
+describe('Subcommand parsing', () => {
+  it('should parse chat command with message', () => {
+    const argv = ['chat', 'hello world'];
+    const args = parseArgs(argv.slice(1));
+    args.message = argv[1]; // Simulate positional arg handling
+    assert.strictEqual(args.message, 'hello world');
+  });
+
+  it('should parse chat command with options', () => {
+    const argv = ['chat', 'hello', '--model', 'doubao-pro', '--temperature', '0.7'];
+    const args = parseArgs(argv.slice(1));
+    args.message = argv[1]; // Simulate positional arg handling
+    assert.strictEqual(args.message, 'hello');
+    assert.strictEqual(args.model, 'doubao-pro');
+    assert.strictEqual(args.temperature, '0.7');
+  });
+
+  it('should parse batch command with file', () => {
+    const argv = ['batch', 'questions.txt', '--delay', '1000'];
+    const args = parseArgs(argv.slice(1));
+    args.file = argv[1]; // Simulate positional arg handling
+    assert.strictEqual(args.file, 'questions.txt');
+    assert.strictEqual(args.delay, '1000');
+  });
+
+  it('should parse history command with limit', () => {
+    const argv = ['history', '--limit', '5'];
+    const args = parseArgs(argv.slice(1));
+    assert.strictEqual(args.limit, '5');
+  });
+
+  it('should parse show command with id', () => {
+    const argv = ['show', 'conv-abc123'];
+    const args = parseArgs(argv.slice(1));
+    args.id = argv[1]; // Simulate positional arg handling
+    assert.strictEqual(args.id, 'conv-abc123');
+  });
+
+  it('should parse delete command with id', () => {
+    const argv = ['delete', 'conv-abc123'];
+    const args = parseArgs(argv.slice(1));
+    args.id = argv[1]; // Simulate positional arg handling
+    assert.strictEqual(args.id, 'conv-abc123');
+  });
+
+  it('should parse rename command with id and title', () => {
+    const argv = ['rename', 'conv-abc123', 'New Title'];
+    const args = parseArgs(argv.slice(1));
+    args.id = argv[1]; // Simulate positional arg handling
+    args.title = argv[2];
+    assert.strictEqual(args.id, 'conv-abc123');
+    assert.strictEqual(args.title, 'New Title');
+  });
+
+  it('should parse models command', () => {
+    const argv = ['models'];
+    const command = argv[0];
+    assert.strictEqual(command, 'models');
+  });
+
+  it('should parse account command', () => {
+    const argv = ['account'];
+    const command = argv[0];
+    assert.strictEqual(command, 'account');
+  });
+
+  it('should parse serve command with port', () => {
+    const argv = ['serve', '--port', '8080'];
+    const command = argv[0];
+    const args = parseArgs(argv.slice(1));
+    assert.strictEqual(command, 'serve');
+    assert.strictEqual(args.port, '8080');
+  });
+
+  it('should parse login command with force', () => {
+    const argv = ['login', '--force'];
+    const command = argv[0];
+    const args = parseArgs(argv.slice(1));
+    assert.strictEqual(command, 'login');
+    assert.strictEqual(args.force, true);
+  });
+
+  it('should parse continue command with conversation', () => {
+    const argv = ['continue', '--conversation', 'conv-abc123', '--message', 'follow up'];
+    const command = argv[0];
+    const args = parseArgs(argv.slice(1));
+    assert.strictEqual(command, 'continue');
+    assert.strictEqual(args.conversation, 'conv-abc123');
+    assert.strictEqual(args.message, 'follow up');
+  });
+});

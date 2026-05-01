@@ -1,5 +1,5 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, beforeEach, vi } from 'vitest';
+import { expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,7 +12,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       
       const client = new ChatGPTBrowserClient();
       
-      assert.strictEqual(client.headless, false);
+      expect(client.headless).toBe(false);
     });
 
     it('should accept custom headless true', async () => {
@@ -20,7 +20,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       
       const client = new ChatGPTBrowserClient({ headless: true });
       
-      assert.strictEqual(client.headless, true);
+      expect(client.headless).toBe(true);
     });
 
     it('should accept sessionPath', async () => {
@@ -28,7 +28,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       
       const client = new ChatGPTBrowserClient({ sessionPath: '/test/session.json' });
       
-      assert.strictEqual(client.sessionPath, '/test/session.json');
+      expect(client.sessionPath).toBe('/test/session.json');
     });
 
     it('should initialize browser as null', async () => {
@@ -36,7 +36,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       
       const client = new ChatGPTBrowserClient();
       
-      assert.strictEqual(client.browser, null);
+      expect(client.browser).toBe(null);
     });
 
     it('should initialize context as null', async () => {
@@ -44,7 +44,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       
       const client = new ChatGPTBrowserClient();
       
-      assert.strictEqual(client.context, null);
+      expect(client.context).toBe(null);
     });
 
     it('should initialize page as null', async () => {
@@ -52,7 +52,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       
       const client = new ChatGPTBrowserClient();
       
-      assert.strictEqual(client.page, null);
+      expect(client.page).toBe(null);
     });
   });
 
@@ -66,7 +66,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       
       for (const url of authUrls) {
         const isLoggedIn = !url.includes('/auth/');
-        assert.strictEqual(isLoggedIn, false);
+        expect(isLoggedIn).toBe(false);
       }
     });
 
@@ -74,14 +74,14 @@ describe('ChatGPT Browser Client - logic tests', () => {
       const url = 'https://chatgpt.com/';
       const isLoggedIn = !url.includes('/auth/');
       
-      assert.strictEqual(isLoggedIn, true);
+      expect(isLoggedIn).toBe(true);
     });
 
     it('should return true for chat page', () => {
       const url = 'https://chatgpt.com/c/123';
       const isLoggedIn = !url.includes('/auth/');
       
-      assert.strictEqual(isLoggedIn, true);
+      expect(isLoggedIn).toBe(true);
     });
   });
 
@@ -95,7 +95,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
         'textarea'
       ];
       
-      assert.ok(selectors.length >= 3);
+      expect(selectors.length >= 3).toBeTruthy();
     });
   });
 
@@ -107,7 +107,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
         'button:has-text("Send")'
       ];
       
-      assert.ok(selectors.length >= 2);
+      expect(selectors.length >= 2).toBeTruthy();
     });
   });
 
@@ -117,7 +117,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       const displayLength = 50;
       const truncated = message.substring(0, displayLength) + (message.length > displayLength ? '...' : '');
       
-      assert.strictEqual(truncated.length, 53);
+      expect(truncated.length).toBe(53);
     });
 
     it('should not truncate short messages', () => {
@@ -125,7 +125,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       const displayLength = 50;
       const truncated = message.substring(0, displayLength) + (message.length > displayLength ? '...' : '');
       
-      assert.strictEqual(truncated, message);
+      expect(truncated).toBe(message);
     });
   });
 
@@ -134,19 +134,19 @@ describe('ChatGPT Browser Client - logic tests', () => {
       const waitForResponse = false;
       const result = { sent: true };
       
-      assert.deepStrictEqual(result, { sent: true });
+      expect(result).toEqual({ sent: true });
     });
 
     it('should use default timeout', () => {
       const defaultTimeout = 120000;
       
-      assert.strictEqual(defaultTimeout, 120000);
+      expect(defaultTimeout).toBe(120000);
     });
 
     it('should accept custom timeout', () => {
       const customTimeout = 60000;
       
-      assert.strictEqual(customTimeout, 60000);
+      expect(customTimeout).toBe(60000);
     });
   });
 
@@ -157,7 +157,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
       const client = new ChatGPTBrowserClient();
       client.browser = null;
       
-      assert.strictEqual(client.browser, null);
+      expect(client.browser).toBe(null);
     });
 
     it('should reset state after close', async () => {
@@ -168,9 +168,9 @@ describe('ChatGPT Browser Client - logic tests', () => {
       client.context = null;
       client.page = null;
       
-      assert.strictEqual(client.browser, null);
-      assert.strictEqual(client.context, null);
-      assert.strictEqual(client.page, null);
+      expect(client.browser).toBe(null);
+      expect(client.context).toBe(null);
+      expect(client.page).toBe(null);
     });
   });
 
@@ -178,8 +178,8 @@ describe('ChatGPT Browser Client - logic tests', () => {
     it('should use standard viewport', () => {
       const viewport = { width: 1280, height: 800 };
       
-      assert.strictEqual(viewport.width, 1280);
-      assert.strictEqual(viewport.height, 800);
+      expect(viewport.width).toBe(1280);
+      expect(viewport.height).toBe(800);
     });
   });
 
@@ -187,7 +187,7 @@ describe('ChatGPT Browser Client - logic tests', () => {
     it('should navigate to ChatGPT', () => {
       const targetUrl = 'https://chatgpt.com/';
       
-      assert.ok(targetUrl.includes('chatgpt.com'));
+      expect(targetUrl.includes('chatgpt.com'))).toBe(true);
     });
   });
 
@@ -195,13 +195,13 @@ describe('ChatGPT Browser Client - logic tests', () => {
     it('should throw when browser not launched', () => {
       const error = new Error('浏览器未启动，请先调用 launch()');
       
-      assert.ok(error.message.includes('浏览器未启动'));
+      expect(error.message.includes('浏览器未启动'))).toBe(true);
     });
 
     it('should throw when input not found', () => {
       const error = new Error('未找到输入框，请确保已登录并在聊天页面');
       
-      assert.ok(error.message.includes('未找到输入框'));
+      expect(error.message.includes('未找到输入框'))).toBe(true);
     });
   });
 });

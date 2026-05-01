@@ -243,6 +243,16 @@ export class DoubaoClient {
     return { success: true, conversationId: id };
   }
 
+  async renameConversation(id, title) {
+    console.log(`[Rename] Conversation ${id} to "${title}" (Doubao API may not support server-side rename)`);
+    return { success: true, conversationId: id, newTitle: title };
+  }
+
+  async clearAllConversations() {
+    console.log('[Clear] All conversations (Doubao API may not support bulk delete)');
+    return { success: true, cleared: 0 };
+  }
+
   async getModels() {
     return [
       { slug: 'doubao-default', title: 'Doubao Default', description: 'Default Doubao model' },

@@ -1,0 +1,36 @@
+{
+  "name": "chatglm-cli",
+  "version": "1.0.0",
+  "description": "ChatGLM Web API CLI - OpenAI compatible",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "chatglm": "./run-skill.js"
+  },
+  "scripts": {
+    "start": "node run-skill.js",
+    "dev": "node --watch run-skill.js",
+    "server": "node server/openai-compatible-server.js",
+    "cli": "node run-skill.js",
+    "test": "node run-skill.js --message '你好'",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "login": "node run-skill.js login"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "playwright": "^1.40.0",
+    "undici": "^6.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0"
+  },
+  "keywords": [
+    "chatglm",
+    "ai",
+    "cli",
+    "openai-compatible"
+  ],
+  "author": "",
+  "license": "MIT"
+}

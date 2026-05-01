@@ -1,5 +1,5 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, beforeEach, vi } from 'vitest';
+import { expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +14,7 @@ describe('Browser Message Sender - logic tests', () => {
         keepOpen: false
       };
       
-      assert.strictEqual(defaultOptions.sessionPath, '/test/session.json');
+      expect(defaultOptions.sessionPath).toBe('/test/session.json');
     });
 
     it('should accept custom sessionPath', () => {
@@ -24,19 +24,19 @@ describe('Browser Message Sender - logic tests', () => {
         keepOpen: true
       };
       
-      assert.strictEqual(customOptions.sessionPath, '/custom/session.json');
+      expect(customOptions.sessionPath).toBe('/custom/session.json');
     });
 
     it('should use default headless false', () => {
       const defaultHeadless = false;
       
-      assert.strictEqual(defaultHeadless, false);
+      expect(defaultHeadless).toBe(false);
     });
 
     it('should accept custom headless', () => {
       const customHeadless = true;
       
-      assert.strictEqual(customHeadless, true);
+      expect(customHeadless).toBe(true);
     });
   });
 
@@ -45,20 +45,20 @@ describe('Browser Message Sender - logic tests', () => {
       const messages = [];
       const results = [];
       
-      assert.strictEqual(results.length, 0);
+      expect(results.length).toBe(0);
     });
 
     it('should handle single message', () => {
       const messages = ['Single'];
       const expectedCount = 1;
       
-      assert.strictEqual(messages.length, expectedCount);
+      expect(messages.length).toBe(expectedCount);
     });
 
     it('should handle multiple messages', () => {
       const messages = ['M1', 'M2', 'M3'];
       
-      assert.strictEqual(messages.length, 3);
+      expect(messages.length).toBe(3);
     });
 
     it('should create new chat for messages after first', () => {
@@ -66,7 +66,7 @@ describe('Browser Message Sender - logic tests', () => {
       const newChatPerMessage = true;
       const newChatCount = messages.length - 1;
       
-      assert.strictEqual(newChatCount, 2);
+      expect(newChatCount).toBe(2);
     });
 
     it('should not create new chat for first message', () => {
@@ -74,7 +74,7 @@ describe('Browser Message Sender - logic tests', () => {
       const newChatPerMessage = true;
       const newChatCount = messages.length > 1 ? messages.length - 1 : 0;
       
-      assert.strictEqual(newChatCount, 0);
+      expect(newChatCount).toBe(0);
     });
   });
 
@@ -85,8 +85,8 @@ describe('Browser Message Sender - logic tests', () => {
         timestamp: '2024-01-01T00:00:00Z'
       };
       
-      assert.ok(mockResponse.content);
-      assert.ok(mockResponse.timestamp);
+      expect(mockResponse.content).toBeTruthy();
+      expect(mockResponse.timestamp).toBeTruthy();
     });
 
     it('should handle empty response', () => {
@@ -95,7 +95,7 @@ describe('Browser Message Sender - logic tests', () => {
         timestamp: '2024-01-01T00:00:00Z'
       };
       
-      assert.strictEqual(mockResponse.content, '');
+      expect(mockResponse.content).toBe('');
     });
 
     it('should handle special characters in response', () => {
@@ -104,7 +104,7 @@ describe('Browser Message Sender - logic tests', () => {
         timestamp: '2024-01-01T00:00:00Z'
       };
       
-      assert.ok(mockResponse.content.includes('你好'));
+      expect(mockResponse.content.includes('你好'))).toBe(true);
     });
   });
 
@@ -112,19 +112,19 @@ describe('Browser Message Sender - logic tests', () => {
     it('should handle launch error', () => {
       const error = new Error('Launch failed');
       
-      assert.strictEqual(error.message, 'Launch failed');
+      expect(error.message).toBe('Launch failed');
     });
 
     it('should handle send error', () => {
       const error = new Error('Network error');
       
-      assert.strictEqual(error.message, 'Network error');
+      expect(error.message).toBe('Network error');
     });
 
     it('should handle newChat error', () => {
       const error = new Error('New chat failed');
       
-      assert.strictEqual(error.message, 'New chat failed');
+      expect(error.message).toBe('New chat failed');
     });
   });
 
@@ -136,9 +136,9 @@ describe('Browser Message Sender - logic tests', () => {
         timestamp: '2024-01-01T00:00:00Z'
       };
       
-      assert.ok(result.message);
-      assert.ok(result.response);
-      assert.ok(result.timestamp);
+      expect(result.message).toBeTruthy();
+      expect(result.response).toBeTruthy();
+      expect(result.timestamp).toBeTruthy();
     });
 
     it('should format batch results correctly', () => {
@@ -147,9 +147,9 @@ describe('Browser Message Sender - logic tests', () => {
         { message: 'M2', response: 'R2', timestamp: 'T2' }
       ];
       
-      assert.strictEqual(results.length, 2);
-      assert.strictEqual(results[0].message, 'M1');
-      assert.strictEqual(results[1].message, 'M2');
+      expect(results.length).toBe(2);
+      expect(results[0].message).toBe('M1');
+      expect(results[1].message).toBe('M2');
     });
   });
 });

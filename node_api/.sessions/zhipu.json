@@ -1,149 +1,163 @@
 {
   "cookies": [
     {
-      "name": "HMACCOUNT",
-      "value": "363069B437A4593F",
-      "domain": ".bigmodel.cn",
+      "name": "acw_tc",
+      "value": "2760777617776747212883238e682eab48645697f36292da6b9d4fa3388aab",
+      "domain": "bigmodel.cn",
       "path": "/",
-      "expires": null,
-      "secure": false
+      "expires": 1777676521.295127,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
-      "name": "Hm_lpvt_a1b1a5545a8f11fdd72d54f10971c4ea",
-      "value": "1777638689",
-      "domain": ".bigmodel.cn",
+      "name": "HMACCOUNT_BFESS",
+      "value": "7CC521BC61F03A2D",
+      "domain": ".hm.baidu.com",
       "path": "/",
-      "expires": null,
-      "secure": false
+      "expires": 1812234722.570036,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
     },
     {
       "name": "Hm_lvt_a1b1a5545a8f11fdd72d54f10971c4ea",
-      "value": "1777616101",
+      "value": "1777674723",
       "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1809174689,
-      "secure": false
+      "expires": 1809210722,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
-      "name": "_ga",
-      "value": "GA1.1.342451363.1777616102",
+      "name": "Hm_lpvt_a1b1a5545a8f11fdd72d54f10971c4ea",
+      "value": "1777674723",
       "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1812198689,
-      "secure": false
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
-      "name": "_ga_SF8X67RPF9",
-      "value": "GS2.1.s1777638622$o5$g1$t1777639386$j60$l0$h0",
+      "name": "HMACCOUNT",
+      "value": "7CC521BC61F03A2D",
       "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1812199386,
-      "secure": false
-    },
-    {
-      "name": "bigmodel_token_production",
-      "value": "eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX3R5cGUiOiJQRVJTT05BTCIsInVzZXJfY2hhbm5lbCI6IldFQiIsInVzZXJfaWQiOjcwOTU0ODIsInVzZXJfa2V5IjoiOGUzYjJmYmItMDliOS00MmEyLWFhNzItYWI3ODA3MmE4OTQ5IiwiY3VzdG9tZXJfaWQiOiIxNTg2MTc3MzY0MzcxMTQ1NSIsInVzZXJuYW1lIjoia29rd25oNTYifQ.dqONURZStA8ZZcn3LgX2rRJaMRMmV_YHJfZwed6halhRKFbOPMs78-GqH1jjVuNQqxJLAICWTpbJNivyrKxRYA",
-      "domain": ".bigmodel.cn",
-      "path": "/",
-      "expires": 1778220932,
-      "secure": true
-    },
-    {
-      "name": "sajssdk_2015_cross_new_user",
-      "value": "1",
-      "domain": ".bigmodel.cn",
-      "path": "/",
-      "expires": 1777651199,
-      "secure": false
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
       "name": "sensorsdata2015jssdkchannel",
       "value": "%7B%22prop%22%3A%7B%22_sa_channel_landing_url%22%3A%22%22%7D%7D",
       "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1812198689,
-      "secure": false
+      "expires": 1812234723.266176,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "sajssdk_2015_cross_new_user",
+      "value": "1",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1777737599,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
       "name": "sensorsdata2015jssdkcross",
-      "value": "%7B%22distinct_id%22%3A%2215861773643711455%22%2C%22first_id%22%3A%2219de22d20d3373-08ebfbc937d5dc-18525631-921600-19de22d20d42904%22%2C%22props%22%3A%7B%22%24latest_traffic_source_type%22%3A%22%E7%9B%B4%E6%8E%A5%E6%B5%81%E9%87%8F%22%2C%22%24latest_search_keyword%22%3A%22%E6%9C%AA%E5%8F%96%E5%88%B0%E5%80%BC_%E7%9B%B4%E6%8E%A5%E6%89%93%E5%BC%80%22%2C%22%24latest_referrer%22%3A%22%22%7D%2C%22identities%22%3A%22eyIkaWRlbnRpdHlfY29va2llX2lkIjoiMTlkZTIyZDIwZDMzNzMtMDhlYmZiYzkzN2Q1ZGMtMTg1MjU2MzEtOTIxNjAwLTE5ZGUyMmQyMGQ0MjkwNCIsIiRpZGVudGl0eV9sb2dpbl9pZCI6IjE1ODYxNzczNjQzNzExNDU1In0%3D%22%2C%22history_login_id%22%3A%7B%22name%22%3A%22%24identity_login_id%22%2C%22value%22%3A%2215861773643711455%22%7D%7D",
+      "value": "%7B%22distinct_id%22%3A%2219de5ab9fc2c4d-0a9add3c0ca4588-18525631-921600-19de5ab9fc327a0%22%2C%22first_id%22%3A%22%22%2C%22props%22%3A%7B%22%24latest_traffic_source_type%22%3A%22%E7%9B%B4%E6%8E%A5%E6%B5%81%E9%87%8F%22%2C%22%24latest_search_keyword%22%3A%22%E6%9C%AA%E5%8F%96%E5%88%B0%E5%80%BC_%E7%9B%B4%E6%8E%A5%E6%89%93%E5%BC%80%22%2C%22%24latest_referrer%22%3A%22%22%7D%2C%22identities%22%3A%22eyIkaWRlbnRpdHlfY29va2llX2lkIjoiMTlkZTVhYjlmYzJjNGQtMGE5YWRkM2MwY2E0NTg4LTE4NTI1NjMxLTkyMTYwMC0xOWRlNWFiOWZjMzI3YTAifQ%3D%3D%22%2C%22history_login_id%22%3A%7B%22name%22%3A%22%22%2C%22value%22%3A%22%22%7D%7D",
       "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1808742689,
-      "secure": false
+      "expires": 1808778723,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
-      "name": "sensorsdata2015jssdksession",
-      "value": "%7B%22session_id%22%3A%2219de384b5f3a8602d7992db8c8961852563192160019de384b5f417ca%22%2C%22first_session_time%22%3A1777638618611%2C%22latest_session_time%22%3A1777639385945%7D",
+      "name": "_ga_SF8X67RPF9",
+      "value": "GS2.1.s1777674723$o1$g0$t1777674723$j60$l0$h0",
       "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1812199385,
-      "secure": false
+      "expires": 1812234723.364809,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.730111877.1777674723",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812234723.365036,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "acw_tc",
+      "value": "276082b517776747238268983ea58e4b698c32071e8d4cd7f28a20262a4542",
+      "domain": "open.bigmodel.cn",
+      "path": "/",
+      "expires": 1777676523.830796,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "SERVERCORSID",
+      "value": "b99e893383a5900153d2b730618bb0fe|1777674724|1777674723",
+      "domain": "zhipuaishengchan.datasink.sensorsdata.cn",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
     },
     {
       "name": "ssxmod_itna",
-      "value": "1-eqIxyiitGQDtexiqYjr4iKAjcStIDI=DBP01OD_xQyP08D6jDB4hliucBGxNG=e=ScAr_KDfrH4bqD0yDmDnqD8XDQeDvKZ3bqD0ALvhUKs9C04q3cgAdTqd8sUHkw1=0miMBtFBKUuPIwEzCGoZKxoD884DKqGmD0=DAdqD7TvXDYALDBYD74G_DDeDioTDGMn3uDDFe1uN5=2QmC_3PPDERDb=DiUQSPD1z=caP=2YCPGfGWpTuGrDbqmAuB4rx03Gao8DzqbDbhotMUkDtuBYOWIbracQDsmP_GEg5gd5ino4UohYS_DZY4wY4d75qBQKiGRkz1hxYDGSBzTldDDfrQeg=2YQGzQ4R1UnxEchr17eqaNW/pqeA2YmnAwVEqzAiPDehYxepGeY0y7mPQ2PmGrmmeG5wieXnGYeKvGYo/ph/4blpUYD",
+      "value": "1-YqGxBD9DuDgAYAK0=G0D20Dmx3qbx_27m=DBP01ksDupxjKidqDUAQk=F8o2wYxiwmxF/2GioeYnxGNdi3xiNDAxq0iDCfejsKt825xYt6nCGeKFn=AMbhe3u9ZbPX5QD/1gFFs5xypX1moDnePDQKDoxGkDiyKD0It5xiiHx0rD0eDPxDYDGRmDDHANUxDj0OpO9gGk0YPNRoDb6h_CDGCkCdDSmSApRgGVG3DaEB3hUhhDmKDI6lKO0oDFEM3dq0k34i3dOo97q0ODXAhulEAmU29pQ0Ndgzo48ioinm4B00Nel0NpluimGP9welTMC5x7GOAw4nhlCBrDDWNlY5rhnMk_wC3RCpGztE=mr4=xipix4xxhxxKBQYo=MA5bD4e7YuQ=iGxQ0N4x4IiiQAeSG=BwDlYvKAm/d=FWddaz4D",
       "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1777641186,
-      "secure": false
+      "expires": 1777676821,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
       "name": "ssxmod_itna2",
-      "value": "1-eqIxyiitGQDtexiqYjr4iKAjcStIDI=DBP01OD_xQyP08D6jDB4hliucBGxNG=e=ScAr_KDfrH4bDG8mxwoKPO3GaSrZO4DlZ8DawWo7mLyPhxDqHuIwm9MOfqFAiM40IhA66c0rn8Y4fFDUlbYxxqQ_xnfvDkANZzmi4nRYBS4bw4lP0RubfS8b6YBbq4wRPUSP4GmDu_gnrXQiofqQ7uMrQudi4ZM=fWWXB_cn5LZfxepcwZqULCpdFOkxRDcLvjKH3ye8V7pu7Z4uxjlXXGQ4uSjSZzxS2KictElblAeuaw=slCKWFuupDYpKvEWvFIa0FeCGwxUxHQpAFaO4FczHGji7jAIiemzraF0hRu5=Pi4u7/YDNm0/Y6G9KdEyB__enDpFGBiPouhU2/mHCAP/RAClB4lbx9yG_ToZTHbKZB47G3UlAH754x8rPmHfaHAcW5Dtdo/8eaz9r_Gr8GnnaqlcQ=cd3R/_Gf8iihdA4baym7nA8UFufuczMI3OMDPz50BegX_LYMhF35hVdrs22f9B0BtYwfmOHzcWXpRGnpFlEKxxSr7cxCmwqtO7FZXt35tK7FQbK2O91XqdXyhNWDie_eS=0c2UPD",
+      "value": "1-YqGxBD9DuDgAYAK0=G0D20Dmx3qbx_27m=DBP01ksDupxjKidqDUAQk=F8o2wYxiwmxF/2GioeY3xDfb51F3S2EY6AwvesiYQCLafGPD",
       "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1777641186,
-      "secure": false
+      "expires": 1777676821,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
-      "name": "acw_tc",
-      "value": "2760777117776386896176392e4e85d4c62e5b482642fd325c5866e7519461",
-      "domain": "open.bigmodel.cn",
+      "name": "sensorsdata2015jssdksession",
+      "value": "%7B%22session_id%22%3A%2219de5ab9fc71c680dca5c0167980e1852563192160019de5ab9fc830cb%22%2C%22first_session_time%22%3A1777674723271%2C%22latest_session_time%22%3A1777675023274%7D",
+      "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1777640489,
-      "secure": false
-    },
-    {
-      "name": "605ea18895037d16",
-      "value": "zC1qiMvrrH5TZIskl4Eave%2Bw9Fx8LHO7rul7gFNIHTrPd0fIfCko4kUBOmjBsjFDtz%2BjUj39WydTen26ShR3kOZU7kHAmwO98ICB7oYCj4fBYBDo%2BAB%2BqD1IOvIT1XHt35QW0xw8C6%2FjuMHmodoJ5iSW5LeJYkGqIcH5S%2FFwPtdS6FiBhFuMyJ3tc%2FdaVrYHLrFbka5XjvDyxYm8m2z8qpz8i9MzdQFj9UiX8P9ZcSjtSVFBufpB8kuEc%2FaVqE8wql4syWtrvkqyGFJH1lNs3xF%2BD%2FnTl4LOlzA3m2kHaJZf1g1DK6x%2BpA%3D%3D",
-      "domain": "bigmodel.cn",
-      "path": "/",
-      "expires": null,
-      "secure": false
-    },
-    {
-      "name": "TDC_itoken",
-      "value": "30397143%3A1777616113",
-      "domain": "bigmodel.cn",
-      "path": "/",
-      "expires": 1812176113,
-      "secure": false
-    },
-    {
-      "name": "_TDID_CK",
-      "value": "1777623818905",
-      "domain": "bigmodel.cn",
-      "path": "/",
-      "expires": null,
-      "secure": false
-    },
-    {
-      "name": "acw_tc",
-      "value": "2760825317776386889257967ec8e4630f2070c4d0ac2114b452c206a6e3d0",
-      "domain": "bigmodel.cn",
-      "path": "/",
-      "expires": 1777640488,
-      "secure": false
+      "expires": 1812235023.275374,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     }
   ],
-  "timestamp": 1777639688883,
-  "capturedAt": "2026-05-01T12:48:08.883Z",
+  "timestamp": 1777675024106,
+  "capturedAt": "2026-05-01T22:37:04.106Z",
   "url": "https://bigmodel.cn/",
-  "user": "bigmodel-user",
+  "user": "manual-login",
   "login": {
     "loggedIn": true,
-    "mode": "auth-manager",
-    "message": "Cookie 验证通过"
-  }
+    "mode": "manual"
+  },
+  "token": null
 }

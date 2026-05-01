@@ -1,12 +1,92 @@
 #!/usr/bin/env node
 
-import { readFileSync } from 'fs';
+/**
+ * Baidu ERNIE Bot CLI - 文心一言命令行工具 (v3.0)
+ * 
+ * 清理版本：自动登录、重试逻辑、速度控制
+ * 移除：login/validate 命令、旧版兼容代码
+ */
+
+import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync } from 'fs';
 import { ensureBaiduSession, loadBaiduSession } from './request/ensure-session.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
+import { PATHS } from './paths.js';
+import { join } from 'path';
 
-function parseArgs(argv) {
+// ==================== 配置 ====================
+const CONFIG = {
+  defaultModel: process.env.DEFAULT_MODEL || 'EB45T',
+  maxRetries: parseInt(process.env.MAX_RETRIES) || 3,
+  retryDelay: parseInt(process.env.RETRY_DELAY) || 2000,
+  requestDelay: parseInt(process.env.REQUEST_DELAY) || 1000,
+  batchDelay: parseInt(process.env.BATCH_DELAY) || 3000,
+  maxBackoff: 30000 // 最大退避时间 30 秒
+};
+
+// ==================== 重试工具函数 ====================
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function retryWithBackoff(fn, maxRetries = CONFIG.maxRetries, baseDelay = CONFIG.retryDelay) {
+  let lastError;
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      if (attempt > 1) {
+        // 指数退避：delay * 2^(attempt-1)，但不超过最大值
+        const delay = Math.min(baseDelay * Math.pow(2, attempt - 2), CONFIG.maxBackoff);
+        console.log(`⏳ 第 ${attempt}/${maxRetries} 次尝试，等待 ${delay}ms...`);
+        await sleep(delay);
+      }
+      
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      console.log(`⚠️  尝试 ${attempt}/${maxRetries} 失败: ${error.message}`);
+      
+      // 最后一次尝试失败，抛出错误
+      if (attempt === maxRetries) {
+        throw error;
+      }
+    }
+  }
+  
+  throw lastError;
+}
+
+// ==================== 自动登录包装器 ====================
+
+async function autoLogin() {
+  try {
+    // 先尝试加载现有 session
+    const session = loadBaiduSession();
+    if (session && session.cookies && session.cookies.length > 0) {
+      console.log(`✅ 使用现有 session (${session.cookies.length} cookies)`);
+      return session;
+    }
+  } catch (e) {
+    // 忽略加载错误，继续尝试重新登录
+  }
+  
+  console.log('🔐 自动登录中...');
+  const auth = await retryWithBackoff(async () => {
+    return await ensureBaiduSession({ forceRefresh: false });
+  });
+  
+  console.log(`✅ 自动登录成功: ${auth.user || 'baidu'}`);
+  return auth;
+}
+
+// ==================== 参数解析 ====================
+
+function parseCommandArgs(argv) {
+  const command = argv[0];
   const args = {};
-  for (let i = 0; i < argv.length; i++) {
+  const positional = [];
+  
+  for (let i = 1; i < argv.length; i++) {
     const arg = argv[i];
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
@@ -14,121 +94,404 @@ function parseArgs(argv) {
       if (value && !value.startsWith('--')) {
         args[key] = value;
         i++;
-      } else { args[key] = true; }
+      } else { 
+        args[key] = true; 
+      }
+    } else if (!arg.startsWith('-')) {
+      positional.push(arg);
     }
   }
-  return args;
+  return { command, args, positional };
 }
+
+// ==================== 帮助信息 ====================
 
 function showHelp() {
   console.log(`
-Baidu ERNIE Bot API Skill - 程序化提交问题到文心一言
+Baidu ERNIE Bot CLI v3.0 - 文心一言命令行工具
 
 用法:
-  node run-skill.js [选项]
+  node run-skill.js <command> [选项]
 
-选项:
-  --login              打开浏览器进行登录
-  --force              强制重新登录
+命令:
+  # 消息发送
+  chat --message <text> [--model <name>] [--conversation <id>]
+                          发送单条消息
+  chat --file <path>      从文件发送消息
+  batch <file>            批量发送消息 (支持 # 注释)
 
-  --message <text>     发送单条消息
-  --file <path>        从文件读取消息内容
-  --batch <path>       批量发送消息（每行一条）
+  # 对话历史
+  history [--limit <n>] [--all] [--search <q>] [--offset <n>]
+                          列出对话历史
+  show <id>               查看对话详情
+  delete <id>             删除对话
+  rename <id> <title>     重命名对话
+  clear                   清空所有历史
+  continue --message <text> [--conversation <id>]
+                          继续对话
 
-  --model <name>       指定模型 (EB45T, EB35T, ERNIE-X1 等)
-  --conversation <id>  继续已有对话
+  # 模型与账户
+  models                  列出可用模型
+  account                 显示账户信息
 
-  --validate           验证 session 是否有效
-  --list               列出最近的对话
-  --delete <id>        删除特定对话
-  --models             列出可用模型
-  --account            显示账户信息
+  # 多账户管理
+  add-account [name]      添加账号
+  list-accounts           列出所有账号
+  remove-account <id>     删除账号
+  enable-account <id>     启用账号
+  disable-account <id>    禁用账号
+  set-strategy <name>     设置负载均衡策略
+  validate-accounts       验证所有账号
 
-  --add-account [name]     添加多账号
-  --list-accounts          列出所有账号
-  --remove-account <id>    删除账号
-  --enable-account <id>    启用账号
-  --disable-account <id>   禁用账号
-  --set-strategy <name>    设置负载均衡策略
-  --validate-accounts      验证所有账号
-  --account-stats          查看账号统计
+  # 服务
+  serve [--port <n>]      启动 OpenAI 兼容服务器
 
-  --help               显示此帮助信息
+全局选项:
+  --model <name>          指定模型 (EB45T, EB35T, ERNIE-X1)
+  --conversation <id>     指定对话ID继续对话
+  --stream                启用流式输出
+  --temperature <v>       设置温度参数
+  --max-tokens <n>        设置最大token数
+  --thinking              启用深度思考
+  --json                  输出JSON格式
+  --delay <ms>            设置请求间隔 (默认 ${CONFIG.requestDelay}ms)
+  --batch-delay <ms>      批量发送间隔 (默认 ${CONFIG.batchDelay}ms)
+  --max-retries <n>       最大重试次数 (默认 ${CONFIG.maxRetries})
+  --retry-delay <ms>      重试延迟 (默认 ${CONFIG.retryDelay}ms)
+  --help, -h              显示帮助信息
+
+环境变量:
+  DEFAULT_MODEL           默认模型
+  MAX_RETRIES             最大重试次数
+  RETRY_DELAY             重试延迟
+  REQUEST_DELAY           请求间隔
+  BATCH_DELAY             批量发送间隔
+  OPENAI_API_KEY          API Key (用于 serve 命令)
+  PORT                    服务端口 (用于 serve 命令)
 
 示例:
-  # 首次登录
-  node run-skill.js --login
-
-  # 发送单条消息
-  node run-skill.js --message "解释一下量子计算"
-
-  # 批量发送
-  node run-skill.js --batch questions.txt
-
-  # 验证 session
-  node run-skill.js --validate
-
-  # 列出可用模型
-  node run-skill.js --models
-
-  # 多账号管理
-  node run-skill.js --add-account "账号2"
-  node run-skill.js --list-accounts
+  node run-skill.js chat --message "你好" --model EB45T
+  node run-skill.js chat --file prompt.txt
+  node run-skill.js batch questions.txt --delay 5000
+  node run-skill.js history --limit 20 --search "关键词"
+  node run-skill.js serve --port 8080
 `);
 }
 
-async function main() {
-  const args = parseArgs(process.argv.slice(2));
+// ==================== 历史管理 ====================
 
-  if (args.help || Object.keys(args).length === 0) {
-    showHelp();
+function getConversationsFile() {
+  return PATHS.conversationsFile || join(PATHS.data, 'conversations.json');
+}
+
+function loadConversations() {
+  const file = getConversationsFile();
+  if (!existsSync(file)) return [];
+  try {
+    return JSON.parse(readFileSync(file, 'utf-8'));
+  } catch {
+    return [];
+  }
+}
+
+function saveConversations(conversations) {
+  const file = getConversationsFile();
+  if (!existsSync(PATHS.data)) mkdirSync(PATHS.data, { recursive: true });
+  writeFileSync(file, JSON.stringify(conversations, null, 2), 'utf-8');
+}
+
+function displayConversations(conversations, startIndex = 1) {
+  if (conversations.length === 0) {
+    console.log('   暂无对话记录');
+    return;
+  }
+  
+  conversations.forEach((c, i) => {
+    const num = startIndex + i;
+    const date = c.updatedAt ? new Date(c.updatedAt).toLocaleString() : '未知时间';
+    const title = c.title || '未命名对话';
+    console.log(`\n${num}. ${title}`);
+    console.log(`   ID: ${c.id}`);
+    console.log(`   时间: ${date}`);
+    if (c.preview) console.log(`   预览: ${c.preview.slice(0, 50)}${c.preview.length > 50 ? '...' : ''}`);
+  });
+  console.log('');
+}
+
+async function handleHistory(args) {
+  const limit = parseInt(args.limit) || 20;
+  const offset = parseInt(args.offset) || 0;
+  const all = args.all;
+  const search = args.search;
+
+  const conversations = loadConversations();
+  
+  if (search) {
+    const filtered = conversations.filter(c => 
+      (c.title || '').toLowerCase().includes(search.toLowerCase()) ||
+      (c.preview || '').toLowerCase().includes(search.toLowerCase())
+    );
+    console.log(`\n🔍 搜索结果 (${filtered.length} 个):`);
+    displayConversations(filtered.slice(0, limit));
     return;
   }
 
-  try {
-    if (args.login || args.force) {
-      console.log('🔐 开始登录流程...\n');
-      const auth = await ensureBaiduSession({ forceRefresh: !!args.force });
-      console.log(`✅ 登录完成！用户: ${auth.user || 'baidu'}`);
-      return;
-    }
+  const displayLimit = all ? conversations.length : limit;
+  const toShow = conversations.slice(offset, offset + displayLimit);
+  
+  console.log(`\n📜 对话历史 (${conversations.length} 个):`);
+  if (offset > 0) console.log(`   (从第 ${offset + 1} 个开始)`);
+  displayConversations(toShow, offset + 1);
+}
 
-    if (args.validate) {
-      const auth = loadBaiduSession();
-      if (!auth) {
-        console.log('❌ Session 不存在');
-        console.log('💡 请运行: node run-skill.js --login');
+async function handleShow(id) {
+  const conversations = loadConversations();
+  const conv = conversations.find(c => c.id === id);
+  
+  if (!conv) {
+    console.log(`❌ 未找到对话: ${id}`);
+    return;
+  }
+
+  console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log(`📋 对话详情: ${conv.title || '未命名'}`);
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log(`ID: ${conv.id}`);
+  console.log(`创建时间: ${conv.createdAt ? new Date(conv.createdAt).toLocaleString() : '未知'}`);
+  console.log(`更新时间: ${conv.updatedAt ? new Date(conv.updatedAt).toLocaleString() : '未知'}`);
+  console.log('');
+  
+  if (conv.messages && conv.messages.length > 0) {
+    conv.messages.forEach((msg, i) => {
+      const role = msg.role === 'user' ? '👤 你' : '🤖 AI';
+      console.log(`${role}:`);
+      console.log(`   ${msg.content}`);
+      console.log('');
+    });
+  } else {
+    console.log('暂无消息记录');
+  }
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+}
+
+async function handleDelete(id) {
+  const conversations = loadConversations();
+  const index = conversations.findIndex(c => c.id === id);
+  
+  if (index === -1) {
+    console.log(`❌ 未找到对话: ${id}`);
+    return;
+  }
+  
+  conversations.splice(index, 1);
+  saveConversations(conversations);
+  console.log(`✅ 已删除对话: ${id}`);
+}
+
+async function handleRename(id, title) {
+  const conversations = loadConversations();
+  const conv = conversations.find(c => c.id === id);
+  
+  if (!conv) {
+    console.log(`❌ 未找到对话: ${id}`);
+    return;
+  }
+  
+  conv.title = title;
+  conv.updatedAt = Date.now();
+  saveConversations(conversations);
+  console.log(`✅ 已重命名对话为: ${title}`);
+}
+
+async function handleClear() {
+  saveConversations([]);
+  console.log('✅ 已清空所有对话历史');
+}
+
+async function handleContinue(args) {
+  const message = args.message;
+  let conversationId = args.conversation;
+  
+  if (!message) {
+    console.error('❌ 请提供 --message 参数');
+    process.exit(1);
+  }
+
+  // If no conversation ID provided, try to get the most recent one
+  if (!conversationId) {
+    const conversations = loadConversations();
+    if (conversations.length === 0) {
+      console.error('❌ 没有可用的对话历史，请使用 --conversation 指定对话ID');
+      process.exit(1);
+    }
+    conversationId = conversations[0].id;
+    console.log(`💬 继续最近对话: ${conversations[0].title || conversationId}`);
+  }
+
+  const options = buildMessageOptions(args);
+  options.conversationId = conversationId;
+
+  await sendMessage(message, options);
+}
+
+// ==================== 辅助函数 ====================
+
+function buildMessageOptions(args) {
+  return {
+    model: args.model || CONFIG.defaultModel,
+    stream: args.stream || false,
+    temperature: args.temperature ? parseFloat(args.temperature) : undefined,
+    maxTokens: args['max-tokens'] ? parseInt(args['max-tokens']) : undefined,
+    thinking: args.thinking || false,
+    maxRetries: args['max-retries'] ? parseInt(args['max-retries']) : CONFIG.maxRetries,
+    retryDelay: args['retry-delay'] ? parseInt(args['retry-delay']) : CONFIG.retryDelay,
+    requestDelay: args.delay ? parseInt(args.delay) : CONFIG.requestDelay
+  };
+}
+
+function checkFileExists(filepath) {
+  if (!existsSync(filepath)) {
+    console.error(`❌ 文件不存在: ${filepath}`);
+    process.exit(1);
+  }
+}
+
+function readMessagesFromFile(filepath) {
+  checkFileExists(filepath);
+  const content = readFileSync(filepath, 'utf-8');
+  return content.split('\n')
+    .map(line => line.trim())
+    .filter(line => line && !line.startsWith('#'));
+}
+
+// ==================== 主函数 ====================
+
+async function main() {
+  const argv = process.argv.slice(2);
+  
+  if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') {
+    showHelp();
+    return;
+  }
+  
+  const { command, args, positional } = parseCommandArgs(argv);
+  
+  try {
+    // 消息发送命令 - 需要自动登录
+    if (command === 'chat') {
+      await autoLogin();
+      const options = buildMessageOptions(args);
+
+      if (args.message) {
+        if (!args.message.trim()) {
+          console.error('❌ 消息不能为空');
+          process.exit(1);
+        }
+        await retryWithBackoff(async () => {
+          await sendMessage(args.message, options);
+        });
+      } else if (args.file) {
+        checkFileExists(args.file);
+        const content = readFileSync(args.file, 'utf-8').trim();
+        if (!content) {
+          console.error('❌ 文件内容为空');
+          process.exit(1);
+        }
+        await retryWithBackoff(async () => {
+          await sendMessage(content, options);
+        });
+      } else {
+        console.error('❌ 请提供 --message 或 --file 参数');
+        console.log('💡 用法: node run-skill.js chat --message "你好"');
         process.exit(1);
       }
-      console.log(`👤 用户: ${auth.user || 'unknown'}`);
-      console.log(`📊 Cookies: ${auth.cookies?.length || 0} 个`);
-      console.log('✅ Session 有效');
       return;
     }
 
-    if (args.list) {
-      const { BaiduClient } = await import('./request/baidu-client.js');
-      const client = new BaiduClient();
-      console.log('📋 获取对话列表...');
-      const result = await client.getConversations({ limit: 10 });
-      console.log(`找到 ${result.items.length} 个对话`);
+    if (command === 'batch') {
+      await autoLogin();
+      const filePath = positional[0];
+      if (!filePath) {
+        console.error('❌ 请提供批量消息文件路径');
+        console.log('💡 用法: node run-skill.js batch <file> [--model <name>] [--delay <ms>]');
+        process.exit(1);
+      }
+      
+      const messages = readMessagesFromFile(filePath);
+      
+      if (messages.length === 0) {
+        console.log('📭 文件中没有有效消息 (空文件或全是注释)');
+        return;
+      }
+      
+      const options = buildMessageOptions(args);
+      options.delay = args['batch-delay'] ? parseInt(args['batch-delay']) : CONFIG.batchDelay;
+
+      console.log(`📦 从文件 ${filePath} 读取到 ${messages.length} 条消息`);
+      await retryWithBackoff(async () => {
+        await sendBatchMessages(messages, options);
+      });
       return;
     }
 
-    if (args.delete) {
-      const { BaiduClient } = await import('./request/baidu-client.js');
-      const client = new BaiduClient();
-      console.log(`🗑️  删除对话: ${args.delete}...`);
-      await client.deleteConversation(args.delete);
-      console.log('✅ 对话已删除');
+    // 历史管理命令 - 不需要登录
+    if (command === 'history') {
+      await handleHistory(args);
       return;
     }
 
-    if (args.models) {
+    if (command === 'show') {
+      const id = positional[0];
+      if (!id) {
+        console.error('❌ 请提供对话 ID');
+        console.log('💡 用法: node run-skill.js show <id>');
+        process.exit(1);
+      }
+      await handleShow(id);
+      return;
+    }
+
+    if (command === 'delete') {
+      const id = positional[0];
+      if (!id) {
+        console.error('❌ 请提供对话 ID');
+        process.exit(1);
+      }
+      await handleDelete(id);
+      return;
+    }
+
+    if (command === 'rename') {
+      const id = positional[0];
+      const title = positional[1];
+      if (!id || !title) {
+        console.error('❌ 用法: node run-skill.js rename <id> <title>');
+        process.exit(1);
+      }
+      await handleRename(id, title);
+      return;
+    }
+
+    if (command === 'clear') {
+      await handleClear();
+      return;
+    }
+
+    if (command === 'continue') {
+      await autoLogin();
+      await handleContinue(args);
+      return;
+    }
+
+    // 模型命令 - 需要登录
+    if (command === 'models') {
+      await autoLogin();
       const { BaiduClient } = await import('./request/baidu-client.js');
       const client = new BaiduClient();
       console.log('🤖 获取可用模型列表...');
-      const models = await client.getModels();
+      const models = await retryWithBackoff(async () => {
+        return await client.getModels();
+      });
       console.log(`\n可用模型 (${models.length} 个):\n`);
       models.forEach((m, i) => {
         console.log(`${i + 1}. ${m.slug}`);
@@ -138,29 +501,35 @@ async function main() {
       return;
     }
 
-    if (args.account) {
+    // 账户命令 - 需要登录
+    if (command === 'account') {
+      await autoLogin();
       const { BaiduClient } = await import('./request/baidu-client.js');
       const client = new BaiduClient();
-      const account = await client.getAccountInfo();
+      const account = await retryWithBackoff(async () => {
+        return await client.getAccountInfo();
+      });
       console.log('\n👤 账户信息:');
       console.log(`用户: ${account.user}`);
       console.log(`Cookies: ${account.cookies} 个`);
       return;
     }
 
-    // Multi-account commands
+    // 多账户管理
     const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
     const manager = new MultiAccountManager();
 
-    if (args['add-account']) {
-      const name = typeof args['add-account'] === 'string' ? args['add-account'] : undefined;
+    if (command === 'add-account') {
+      const name = positional[0];
       console.log('👤 添加新账号...');
-      const account = await manager.addAccount({ name });
+      const account = await retryWithBackoff(async () => {
+        return await manager.addAccount({ name });
+      });
       console.log(`✅ 账号已添加: ${account.name} (${account.id})`);
       return;
     }
 
-    if (args['list-accounts']) {
+    if (command === 'list-accounts') {
       const stats = manager.getStats();
       console.log(`\n📋 共 ${stats.total} 个账号, ${stats.active} 个活跃`);
       console.log(`策略: ${stats.strategy}\n`);
@@ -173,69 +542,78 @@ async function main() {
       return;
     }
 
-    if (args['remove-account']) {
-      manager.removeAccount(args['remove-account']);
-      console.log(`✅ 账号已删除: ${args['remove-account']}`);
+    if (command === 'remove-account') {
+      const id = positional[0];
+      if (!id) {
+        console.error('❌ 请提供账号 ID');
+        process.exit(1);
+      }
+      manager.removeAccount(id);
+      console.log(`✅ 账号已删除: ${id}`);
       return;
     }
 
-    if (args['enable-account']) { manager.setAccountEnabled(args['enable-account'], true); console.log('✅ 账号已启用'); return; }
-    if (args['disable-account']) { manager.setAccountEnabled(args['disable-account'], false); console.log('⏸️ 账号已禁用'); return; }
-
-    if (args['set-strategy']) {
-      manager.setStrategy(args['set-strategy']);
-      console.log(`✅ 负载均衡策略已设置为: ${args['set-strategy']}`);
+    if (command === 'enable-account') {
+      const id = positional[0];
+      if (!id) {
+        console.error('❌ 请提供账号 ID');
+        process.exit(1);
+      }
+      manager.setAccountEnabled(id, true);
+      console.log(`✅ 账号已启用: ${id}`);
       return;
     }
 
-    if (args['validate-accounts']) {
+    if (command === 'disable-account') {
+      const id = positional[0];
+      if (!id) {
+        console.error('❌ 请提供账号 ID');
+        process.exit(1);
+      }
+      manager.setAccountEnabled(id, false);
+      console.log(`⏸️ 账号已禁用: ${id}`);
+      return;
+    }
+
+    if (command === 'set-strategy') {
+      const strategy = positional[0];
+      if (!strategy) {
+        console.error('❌ 请提供策略名称 (round-robin, weighted, least-used, least-recent)');
+        process.exit(1);
+      }
+      manager.setStrategy(strategy);
+      console.log(`✅ 负载均衡策略已设置为: ${strategy}`);
+      return;
+    }
+
+    if (command === 'validate-accounts') {
       console.log('🔍 验证所有账号...');
-      await manager.validateAllAccounts();
+      await retryWithBackoff(async () => {
+        await manager.validateAllAccounts();
+      });
       const stats = manager.getStats();
       console.log(`✅ ${stats.active} 个活跃, ${stats.expired} 个过期`);
       return;
     }
 
-    if (args['account-stats']) {
-      const stats = manager.getStats();
-      console.log('\n📊 账号统计:');
-      console.log(`总计: ${stats.total}`);
-      console.log(`已启用: ${stats.enabled}`);
-      console.log(`活跃: ${stats.active}`);
-      console.log(`过期: ${stats.expired}`);
-      console.log(`总请求数: ${stats.totalRequests}`);
-      console.log(`策略: ${stats.strategy}`);
+    // 服务命令
+    if (command === 'serve') {
+      await autoLogin();
+      const port = args.port || process.env.PORT || 8001;
+      process.env.PORT = String(port);
+      
+      const { startServer } = await import('./server/openai-compatible-server.js');
+      await startServer();
       return;
     }
 
-    // Send message
-    const options = {
-      model: args.model || process.env.DEFAULT_MODEL || 'EB45T',
-      conversationId: args.conversation || null
-    };
-
-    if (args.message) {
-      await sendMessage(args.message, options);
-    } else if (args.file) {
-      const content = readFileSync(args.file, 'utf-8').trim();
-      await sendMessage(content, options);
-    } else if (args.batch) {
-      const content = readFileSync(args.batch, 'utf-8');
-      const messages = content.split('\n')
-        .map(line => line.trim())
-        .filter(line => line && !line.startsWith('#'));
-      await sendBatchMessages(messages, options);
-    } else {
-      console.error('❌ 请指定 --message, --file 或 --batch');
-      console.log('💡 运行 --help 查看使用说明');
-      process.exit(1);
-    }
+    // 未知命令
+    console.error(`❌ 未知命令: ${command}`);
+    console.log('💡 运行 --help 查看使用说明');
+    process.exit(1);
 
   } catch (error) {
     console.error('\n❌ 执行失败:', error.message, '\n');
-    if (error.message.includes('Authentication') || error.message.includes('Cookie')) {
-      console.log('💡 请运行: node run-skill.js --login');
-    }
     process.exit(1);
   }
 }

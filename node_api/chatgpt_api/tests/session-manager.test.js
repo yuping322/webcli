@@ -1,5 +1,4 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,7 +14,7 @@ describe('Session Manager - logic tests', () => {
       
       const cookieString = cookies.map(c => `${c.name}=${c.value}`).join('; ');
       
-      assert.strictEqual(cookieString, 'cookie1=value1; cookie2=value2');
+      expect(cookieString).toBe('cookie1=value1; cookie2=value2');
     });
 
     it('should handle single cookie', () => {
@@ -23,7 +22,7 @@ describe('Session Manager - logic tests', () => {
       
       const cookieString = cookies.map(c => `${c.name}=${c.value}`).join('; ');
       
-      assert.strictEqual(cookieString, 'single=only');
+      expect(cookieString).toBe('single=only');
     });
 
     it('should find specific cookie', () => {
@@ -34,7 +33,7 @@ describe('Session Manager - logic tests', () => {
       
       const cookie = cookies.find(c => c.name === 'session-token');
       
-      assert.strictEqual(cookie.value, 'token123');
+      expect(cookie.value).toBe('token123');
     });
 
     it('should return null for missing cookie', () => {
@@ -42,7 +41,7 @@ describe('Session Manager - logic tests', () => {
       
       const cookie = cookies.find(c => c.name === 'missing') || null;
       
-      assert.strictEqual(cookie, null);
+      expect(cookie).toBeNull();
     });
   });
 
@@ -55,7 +54,7 @@ describe('Session Manager - logic tests', () => {
         'cf_clearance'
       ];
       
-      assert.strictEqual(authCookieNames.length, 4);
+      expect(authCookieNames).toHaveLength(4);
     });
 
     it('should filter auth cookies', () => {
@@ -69,7 +68,7 @@ describe('Session Manager - logic tests', () => {
         c.name.includes('auth') || c.name.includes('cf')
       );
       
-      assert.strictEqual(authCookies.length, 2);
+      expect(authCookies).toHaveLength(2);
     });
   });
 
@@ -78,7 +77,7 @@ describe('Session Manager - logic tests', () => {
       const capturedAt = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
       const daysAgo = Math.floor((Date.now() - capturedAt.getTime()) / (1000 * 60 * 60 * 24));
       
-      assert.strictEqual(daysAgo, 3);
+      expect(daysAgo).toBe(3);
     });
 
     it('should detect expired session (30+ days)', () => {
@@ -86,7 +85,7 @@ describe('Session Manager - logic tests', () => {
       const daysAgo = Math.floor((Date.now() - capturedAt.getTime()) / (1000 * 60 * 60 * 24));
       const isExpired = daysAgo > 30;
       
-      assert.strictEqual(isExpired, true);
+      expect(isExpired).toBe(true);
     });
 
     it('should accept fresh session', () => {
@@ -94,7 +93,7 @@ describe('Session Manager - logic tests', () => {
       const daysAgo = Math.floor((Date.now() - capturedAt.getTime()) / (1000 * 60 * 60 * 24));
       const isExpired = daysAgo > 30;
       
-      assert.strictEqual(isExpired, false);
+      expect(isExpired).toBe(false);
     });
   });
 
@@ -102,14 +101,14 @@ describe('Session Manager - logic tests', () => {
     it('should use custom user agent', () => {
       const customUA = 'Mozilla/5.0 CustomUA';
       
-      assert.ok(customUA.includes('Mozilla'));
+      expect(customUA).toContain('Mozilla');
     });
 
     it('should have default user agent', () => {
       const defaultUA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
       
-      assert.ok(defaultUA.includes('Macintosh'));
-      assert.ok(defaultUA.includes('Chrome'));
+      expect(defaultUA).toContain('Macintosh');
+      expect(defaultUA).toContain('Chrome');
     });
   });
 
@@ -119,7 +118,7 @@ describe('Session Manager - logic tests', () => {
       
       const manager = new SessionManager();
       
-      assert.strictEqual(manager.sessionData, null);
+      expect(manager.sessionData).toBeNull();
     });
   });
 });

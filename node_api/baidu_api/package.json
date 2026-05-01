@@ -1,9 +1,13 @@
 {
   "name": "baidu-api",
-  "version": "2.0.0",
-  "description": "Baidu ERNIE Bot web API proxy - OpenAI compatible",
+  "version": "2.1.0",
+  "description": "Baidu ERNIE Bot CLI - OpenAI compatible API proxy",
   "type": "module",
   "main": "request/baidu-client.js",
+  "bin": {
+    "baidu-cli": "./bin/cli.js",
+    "ernie": "./bin/cli.js"
+  },
   "scripts": {
     "start": "node server/openai-compatible-server.js",
     "dev": "node --watch server/openai-compatible-server.js",
@@ -11,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "login": "node run-skill.js --login",
+    "login": "node run-skill.js login",
     "validate": "node run-skill.js --validate"
   },
   "dependencies": {
@@ -20,5 +24,12 @@
   },
   "devDependencies": {
     "vitest": "^1.6.0"
-  }
+  },
+  "keywords": [
+    "baidu",
+    "ernie-bot",
+    "cli",
+    "openai",
+    "api-proxy"
+  ]
 }

@@ -48,7 +48,19 @@ export class KimiClient {
 
   async _ensureAuth() {
     if (!this._auth) {
-      this._auth = await ensureAuth('kimi');
+      try {
+        // 首先尝试从 session 文件加载
+        const { ensureKimiSession } = await import('./ensure-session.js');
+        this._auth = await ensureKimiSession({ method: 'session-only' });
+      } catch (error) {
+        // 如果失败，尝试使用 ensureAuth 但捕获错误
+        try {
+          this._auth = await ensureAuth('kimi', { method: 'session-only' });
+        } catch (e) {
+          // 如果都失败了，抛出原始错误
+          throw new Error('无法获取 Kimi 认证信息，请确保已登录');
+        }
+      }
     }
     return this._auth;
   }

@@ -1,5 +1,5 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, beforeEach, vi } from 'vitest';
+import { expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EventEmitter } from 'node:events';
@@ -21,14 +21,14 @@ function createMockRequest(options = {}) {
 
 function createMockResponse() {
   const res = new EventEmitter();
-  res.writeHead = mock.fn((statusCode, headers) => {
+  res.writeHead = vi.fn((statusCode, headers) => {
     res._statusCode = statusCode;
     res._headers = headers;
   });
-  res.write = mock.fn((data) => {
+  res.write = vi.fn((data) => {
     res._writtenData = (res._writtenData || '') + data;
   });
-  res.end = mock.fn((data) => {
+  res.end = vi.fn((data) => {
     res._ended = true;
     if (data) res._endedData = data;
   });
@@ -55,7 +55,7 @@ describe('OpenAI Server - utility functions', () => {
       };
       
       const result = await parseBody(req);
-      assert.deepStrictEqual(result, { test: 'value' });
+      expect(result).toEqual({ test: 'value' });
     });
 
     it('should reject on invalid JSON', async () => {
@@ -75,7 +75,7 @@ describe('OpenAI Server - utility functions', () => {
         });
       };
       
-      await assert.rejects(async () => await parseBody(req), SyntaxError);
+      await expect(async ().rejects.toThrow() => await parseBody(req), SyntaxError);
     });
 
     it('should handle chunked data', async () => {
@@ -96,7 +96,7 @@ describe('OpenAI Server - utility functions', () => {
       };
       
       const result = await parseBody(req);
-      assert.deepStrictEqual(result, { part1: 'value' });
+      expect(result).toEqual({ part1: 'value' });
     });
   });
 
@@ -110,27 +110,27 @@ describe('OpenAI Server - utility functions', () => {
 
     it('should return false when no authorization header', () => {
       const req = createMockRequest({ headers: {} });
-      assert.strictEqual(verifyApiKey(req, 'test-api-key'), false);
+      expect(verifyApiKey(req).toBe('test-api-key'), false);
     });
 
     it('should return true for valid API key', () => {
       const req = createMockRequest({ headers: { authorization: 'Bearer test-api-key' } });
-      assert.strictEqual(verifyApiKey(req, 'test-api-key'), true);
+      expect(verifyApiKey(req).toBe('test-api-key'), true);
     });
 
     it('should return false for invalid API key', () => {
       const req = createMockRequest({ headers: { authorization: 'Bearer wrong-key' } });
-      assert.strictEqual(verifyApiKey(req, 'test-api-key'), false);
+      expect(verifyApiKey(req).toBe('test-api-key'), false);
     });
 
     it('should handle authorization header without Bearer prefix', () => {
       const req = createMockRequest({ headers: { authorization: 'test-api-key' } });
-      assert.strictEqual(verifyApiKey(req, 'test-api-key'), true);
+      expect(verifyApiKey(req).toBe('test-api-key'), true);
     });
 
     it('should be case sensitive', () => {
       const req = createMockRequest({ headers: { authorization: 'Bearer TEST-API-KEY' } });
-      assert.strictEqual(verifyApiKey(req, 'test-api-key'), false);
+      expect(verifyApiKey(req).toBe('test-api-key'), false);
     });
   });
 
@@ -148,8 +148,8 @@ describe('OpenAI Server - utility functions', () => {
       
       sendJSON(res, 200, { status: 'ok' });
       
-      assert.strictEqual(res._statusCode, 200);
-      assert.strictEqual(res._headers['Content-Type'], 'application/json');
+      expect(res._statusCode).toBe(200);
+      expect(res._headers['Content-Type']).toBe('application/json');
     });
 
     it('should end with JSON stringified data', () => {
@@ -157,8 +157,8 @@ describe('OpenAI Server - utility functions', () => {
       
       sendJSON(res, 200, { message: 'success' });
       
-      assert.strictEqual(res._ended, true);
-      assert.strictEqual(res._endedData, '{"message":"success"}');
+      expect(res._ended).toBe(true);
+      expect(res._endedData).toBe('{"message":"success"}');
     });
 
     it('should handle 400 status', () => {
@@ -166,7 +166,7 @@ describe('OpenAI Server - utility functions', () => {
       
       sendJSON(res, 400, { error: { message: 'Bad request' } });
       
-      assert.strictEqual(res._statusCode, 400);
+      expect(res._statusCode).toBe(400);
     });
 
     it('should handle 500 status', () => {
@@ -174,7 +174,7 @@ describe('OpenAI Server - utility functions', () => {
       
       sendJSON(res, 500, { error: { message: 'Server error' } });
       
-      assert.strictEqual(res._statusCode, 500);
+      expect(res._statusCode).toBe(500);
     });
 
     it('should handle null data', () => {
@@ -182,7 +182,7 @@ describe('OpenAI Server - utility functions', () => {
       
       sendJSON(res, 200, null);
       
-      assert.strictEqual(res._endedData, 'null');
+      expect(res._endedData).toBe('null');
     });
 
     it('should handle array data', () => {
@@ -190,7 +190,7 @@ describe('OpenAI Server - utility functions', () => {
       
       sendJSON(res, 200, [1, 2, 3]);
       
-      assert.strictEqual(res._endedData, '[1,2,3]');
+      expect(res._endedData).toBe('[1,2,3]');
     });
   });
 
@@ -204,8 +204,8 @@ describe('OpenAI Server - utility functions', () => {
       
       sendSSE(res, { id: 'test', content: 'message' });
       
-      assert.ok(res._writtenData.includes('data: '));
-      assert.ok(res._writtenData.includes('\n\n'));
+      expect(res._writtenData.includes('data: '))).toBe(true);
+      expect(res._writtenData.includes('\n\n'))).toBe(true);
     });
 
     it('should JSON stringify the data', () => {
@@ -213,7 +213,7 @@ describe('OpenAI Server - utility functions', () => {
       
       sendSSE(res, { test: 'value' });
       
-      assert.ok(res._writtenData.includes('"test":"value"'));
+      expect(res._writtenData.includes('"test":"value"'))).toBe(true);
     });
 
     it('should handle simple string data', () => {
@@ -221,7 +221,7 @@ describe('OpenAI Server - utility functions', () => {
       
       sendSSE(res, 'simple message');
       
-      assert.strictEqual(res._writtenData, 'data: "simple message"\n\n');
+      expect(res._writtenData).toBe('data: "simple message"\n\n');
     });
 
     it('should handle numeric data', () => {
@@ -229,7 +229,7 @@ describe('OpenAI Server - utility functions', () => {
       
       sendSSE(res, 123);
       
-      assert.strictEqual(res._writtenData, 'data: 123\n\n');
+      expect(res._writtenData).toBe('data: 123\n\n');
     });
   });
 
@@ -269,7 +269,7 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleChatCompletions();
       await handler(req, res, {});
       
-      assert.strictEqual(res._statusCode, 400);
+      expect(res._statusCode).toBe(400);
     });
 
     it('should return 400 when messages is not an array', async () => {
@@ -279,7 +279,7 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleChatCompletions();
       await handler(req, res, { messages: 'not an array' });
       
-      assert.strictEqual(res._statusCode, 400);
+      expect(res._statusCode).toBe(400);
     });
 
     it('should return 400 when no user message found', async () => {
@@ -289,7 +289,7 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleChatCompletions();
       await handler(req, res, { messages: [{ role: 'system', content: 'system msg' }] });
       
-      assert.strictEqual(res._statusCode, 400);
+      expect(res._statusCode).toBe(400);
     });
 
     it('should handle valid request', async () => {
@@ -299,9 +299,9 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleChatCompletions();
       await handler(req, res, { messages: [{ role: 'user', content: 'Hello' }] });
       
-      assert.strictEqual(res._statusCode, 200);
+      expect(res._statusCode).toBe(200);
       const data = JSON.parse(res._endedData);
-      assert.strictEqual(data.choices[0].message.role, 'assistant');
+      expect(data.choices[0].message.role).toBe('assistant');
     });
   });
 
@@ -326,10 +326,10 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleModels();
       await handler(req, res);
       
-      assert.strictEqual(res._statusCode, 200);
+      expect(res._statusCode).toBe(200);
       const data = JSON.parse(res._endedData);
-      assert.strictEqual(data.object, 'list');
-      assert.strictEqual(data.data.length, 2);
+      expect(data.object).toBe('list');
+      expect(data.data.length).toBe(2);
     });
   });
 
@@ -369,7 +369,7 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleRequest('test-api-key');
       await handler(req, res);
       
-      assert.strictEqual(res._statusCode, 200);
+      expect(res._statusCode).toBe(200);
     });
 
     it('should return 401 for wrong API key', async () => {
@@ -383,7 +383,7 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleRequest('test-api-key');
       await handler(req, res);
       
-      assert.strictEqual(res._statusCode, 401);
+      expect(res._statusCode).toBe(401);
     });
 
     it('should handle /health endpoint', async () => {
@@ -397,9 +397,9 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleRequest('test-api-key');
       await handler(req, res);
       
-      assert.strictEqual(res._statusCode, 200);
+      expect(res._statusCode).toBe(200);
       const data = JSON.parse(res._endedData);
-      assert.strictEqual(data.status, 'ok');
+      expect(data.status).toBe('ok');
     });
 
     it('should return 404 for unknown route', async () => {
@@ -413,7 +413,7 @@ describe('OpenAI Server - utility functions', () => {
       const handler = createHandleRequest('test-api-key');
       await handler(req, res);
       
-      assert.strictEqual(res._statusCode, 404);
+      expect(res._statusCode).toBe(404);
     });
   });
 });

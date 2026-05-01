@@ -1,0 +1,30 @@
+{
+  "name": "chatgpt-api",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "ChatGPT API CLI Tool - 完整的命令行工具",
+  "main": "run-skill.js",
+  "bin": {
+    "chatgpt-cli": "./run-skill.js"
+  },
+  "scripts": {
+    "test": "npx vitest run",
+    "test:watch": "npx vitest",
+    "test:coverage": "npx vitest run --coverage",
+    "cli": "node run-skill.js",
+    "serve": "node run-skill.js serve"
+  },
+  "dependencies": {
+    "minimist": "^1.2.8",
+    "dotenv": "^17.4.2"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  },
+  "keywords": [
+    "chatgpt",
+    "cli",
+    "api",
+    "openai"
+  ]
+}

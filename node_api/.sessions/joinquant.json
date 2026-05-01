@@ -1,38 +1,18 @@
 {
   "cookies": [
     {
-      "name": "user-21333940833",
-      "value": "2|1:0|10:1777638001|16:user-21333940833|48:NWZkYjBmZmEtNjQxNy00MzYyLTk2ZWYtZTU3YmJlNjY5MmY0|2c0c6bb8035cc796b82931a24f373ae3130354ba896cae6c5b8419e2ee774207",
-      "domain": "www.joinquant.com",
-      "path": "/user/21333940833/",
-      "expires": 1780230001.515769,
-      "httpOnly": true,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "jupyter-hub-token",
-      "value": "\"2|1:0|10:1777638001|17:jupyter-hub-token|44:ZjdlNjhlYzUyOTdkNDk0OGI2ZWUyMjk5ODZmN2UyNzc=|e8c44a10f2ccfece2db2d3ca0333f39adb88fb549215ac941f07a5f1b3eb4f32\"",
-      "domain": "www.joinquant.com",
-      "path": "/hub/",
-      "expires": 1780230001.423503,
-      "httpOnly": true,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
       "name": "uid",
-      "value": "wKgyrWn0mmB+TAXEYqm9Ag==",
+      "value": "wKiXm2n1OR1YAAWXRftWAg==",
       "domain": "www.joinquant.com",
       "path": "/",
-      "expires": 1812197984.826016,
+      "expires": 1812238621.587579,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "token",
-      "value": "24b0702bf899744127032dd3423e1e3127f508f3",
+      "value": "72a86744fae69226a2b9263827e390c1bc7be547",
       "domain": "www.joinquant.com",
       "path": "/",
       "expires": -1,
@@ -42,7 +22,7 @@
     },
     {
       "name": "PHPSESSID",
-      "value": "mu6gjis38576ufmee6gmfhohn1",
+      "value": "031o47rhebnkishqialmgfgnu6",
       "domain": "www.joinquant.com",
       "path": "/",
       "expires": -1,
@@ -52,10 +32,10 @@
     },
     {
       "name": "uid",
-      "value": "wKgyrWn0mm946gW0ZTF/Ag==",
+      "value": "wKgyrWn1OUOASwW6YufjAg==",
       "domain": "cdn.joinquant.com",
       "path": "/",
-      "expires": 1812197999.296174,
+      "expires": 1812238659.688789,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
@@ -65,24 +45,14 @@
       "value": "1",
       "domain": "www.joinquant.com",
       "path": "/",
-      "expires": 1777724399,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "_xsrf",
-      "value": "2|060a59a7|074748217fb45ffc0b5595fbf3de9ffa|1777638001",
-      "domain": "www.joinquant.com",
-      "path": "/",
-      "expires": 1780230001.639354,
+      "expires": 1777765059,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     }
   ],
-  "timestamp": 1777638006381,
-  "capturedAt": "2026-05-01T12:20:00.624Z",
+  "timestamp": 1777678661322,
+  "capturedAt": "2026-05-01T23:37:41.322Z",
   "url": "https://www.joinquant.com/view/user/floor?type=mainFloor",
   "user": "manual-login",
   "login": {

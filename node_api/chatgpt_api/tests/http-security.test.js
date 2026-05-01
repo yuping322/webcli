@@ -1,11 +1,11 @@
-import { describe, it, beforeEach, afterEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, vi.beforeEach, afterEach, vi } from 'vitest';
+import { expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-let mockFetch = mock.fn(async (url, options) => {
+let mockFetch = vi.fn(async (url, options) => {
   return {
     ok: true,
     status: 200,
@@ -22,7 +22,7 @@ function resetMocks() {
 }
 
 describe('http-security', () => {
-  beforeEach(() => {
+  vi.beforeEach(() => {
     resetMocks();
   });
 
@@ -32,8 +32,8 @@ describe('http-security', () => {
       
       const limiter = new RateLimiter();
       
-      assert.strictEqual(limiter.maxRequestsPerMinute, 10);
-      assert.strictEqual(limiter.minInterval, 6000);
+      expect(limiter.maxRequestsPerMinute).toBe(10);
+      expect(limiter.minInterval).toBe(6000);
     });
 
     it('should initialize with custom maxRequestsPerMinute', async () => {
@@ -41,8 +41,8 @@ describe('http-security', () => {
       
       const limiter = new RateLimiter(30);
       
-      assert.strictEqual(limiter.maxRequestsPerMinute, 30);
-      assert.strictEqual(limiter.minInterval, 2000);
+      expect(limiter.maxRequestsPerMinute).toBe(30);
+      expect(limiter.minInterval).toBe(2000);
     });
 
     it('should initialize with lastRequestTime 0', async () => {
@@ -50,7 +50,7 @@ describe('http-security', () => {
       
       const limiter = new RateLimiter();
       
-      assert.strictEqual(limiter.lastRequestTime, 0);
+      expect(limiter.lastRequestTime).toBe(0);
     });
 
     it('should initialize with empty requestQueue', async () => {
@@ -58,7 +58,7 @@ describe('http-security', () => {
       
       const limiter = new RateLimiter();
       
-      assert.deepStrictEqual(limiter.requestQueue, []);
+      expect(limiter.requestQueue).toEqual([]);
     });
 
     describe('waitForSlot', () => {
@@ -72,7 +72,7 @@ describe('http-security', () => {
         await limiter.waitForSlot();
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed < 100);
+        expect(elapsed < 100).toBeTruthy();
       });
 
       it('should wait when not enough time has passed', async () => {
@@ -85,7 +85,7 @@ describe('http-security', () => {
         await limiter.waitForSlot();
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed >= 500);
+        expect(elapsed >= 500).toBeTruthy();
       });
 
       it('should update lastRequestTime after waiting', async () => {
@@ -95,7 +95,7 @@ describe('http-security', () => {
         
         await limiter.waitForSlot();
         
-        assert.ok(limiter.lastRequestTime > 0);
+        expect(limiter.lastRequestTime > 0).toBeTruthy();
       });
 
       it('should handle first request (lastRequestTime = 0)', async () => {
@@ -107,8 +107,8 @@ describe('http-security', () => {
         await limiter.waitForSlot();
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed < 100);
-        assert.ok(limiter.lastRequestTime > 0);
+        expect(elapsed < 100).toBeTruthy();
+        expect(limiter.lastRequestTime > 0).toBeTruthy();
       });
 
       it('should calculate correct wait time for 10 requests per minute', async () => {
@@ -121,7 +121,7 @@ describe('http-security', () => {
         await limiter.waitForSlot();
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed >= 5000);
+        expect(elapsed >= 5000).toBeTruthy();
       });
 
       it('should handle multiple sequential calls', async () => {
@@ -135,7 +135,7 @@ describe('http-security', () => {
         await limiter.waitForSlot();
         const time2 = limiter.lastRequestTime;
         
-        assert.ok(time2 >= time1);
+        expect(time2 >= time1).toBeTruthy();
       });
 
       it('should work with very high rate limit', async () => {
@@ -148,7 +148,7 @@ describe('http-security', () => {
         await limiter.waitForSlot();
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed < 100);
+        expect(elapsed < 100).toBeTruthy();
       });
 
       it('should work with very low rate limit', async () => {
@@ -161,7 +161,7 @@ describe('http-security', () => {
         await limiter.waitForSlot();
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed < 100);
+        expect(elapsed < 100).toBeTruthy();
       });
     });
   });
@@ -173,11 +173,11 @@ describe('http-security', () => {
         
         const client = new SecureHttpClient();
         
-        assert.strictEqual(client.baseUrl, '');
-        assert.strictEqual(client.maxRequestsPerMinute, 10);
-        assert.strictEqual(client.sessionValidator, undefined);
-        assert.ok(client.rateLimiter);
-        assert.ok(client.currentUserAgent);
+        expect(client.baseUrl).toBe('');
+        expect(client.maxRequestsPerMinute).toBe(10);
+        expect(client.sessionValidator).toBe(undefined);
+        expect(client.rateLimiter).toBeTruthy();
+        expect(client.currentUserAgent).toBeTruthy();
       });
 
       it('should initialize with custom baseUrl', async () => {
@@ -185,7 +185,7 @@ describe('http-security', () => {
         
         const client = new SecureHttpClient({ baseUrl: 'https://api.example.com' });
         
-        assert.strictEqual(client.baseUrl, 'https://api.example.com');
+        expect(client.baseUrl).toBe('https://api.example.com');
       });
 
       it('should initialize with custom maxRequestsPerMinute', async () => {
@@ -193,7 +193,7 @@ describe('http-security', () => {
         
         const client = new SecureHttpClient({ maxRequestsPerMinute: 20 });
         
-        assert.strictEqual(client.maxRequestsPerMinute, 20);
+        expect(client.maxRequestsPerMinute).toBe(20);
       });
 
       it('should initialize with sessionValidator', async () => {
@@ -202,7 +202,7 @@ describe('http-security', () => {
         const validator = async () => true;
         const client = new SecureHttpClient({ sessionValidator: validator });
         
-        assert.strictEqual(client.sessionValidator, validator);
+        expect(client.sessionValidator).toBe(validator);
       });
 
       it('should initialize currentUserAgent with default value', async () => {
@@ -210,7 +210,7 @@ describe('http-security', () => {
         
         const client = new SecureHttpClient();
         
-        assert.strictEqual(client.currentUserAgent, USER_AGENT);
+        expect(client.currentUserAgent).toBe(USER_AGENT);
       });
 
       it('should initialize currentSecChUa with default value', async () => {
@@ -218,7 +218,7 @@ describe('http-security', () => {
         
         const client = new SecureHttpClient();
         
-        assert.strictEqual(client.currentSecChUa, SEC_CH_UA);
+        expect(client.currentSecChUa).toBe(SEC_CH_UA);
       });
     });
 
@@ -228,7 +228,7 @@ describe('http-security', () => {
         
         const client = new SecureHttpClient();
         
-        assert.strictEqual(typeof client.rotateUserAgent, 'function');
+        expect(typeof client.rotateUserAgent).toBe('function');
       });
 
       it('should not throw when called', async () => {
@@ -247,7 +247,7 @@ describe('http-security', () => {
         
         client.rotateUserAgent();
         
-        assert.strictEqual(client.currentUserAgent, originalUA);
+        expect(client.currentUserAgent).toBe(originalUA);
       });
     });
 
@@ -261,8 +261,8 @@ describe('http-security', () => {
         await client.randomDelay(100, 200);
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed >= 100);
-        assert.ok(elapsed <= 300);
+        expect(elapsed >= 100).toBeTruthy();
+        expect(elapsed <= 300).toBeTruthy();
       });
 
       it('should use default min/max values', async () => {
@@ -274,8 +274,8 @@ describe('http-security', () => {
         await client.randomDelay();
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed >= 1000);
-        assert.ok(elapsed <= 3100);
+        expect(elapsed >= 1000).toBeTruthy();
+        expect(elapsed <= 3100).toBeTruthy();
       });
 
       it('should handle custom min and max', async () => {
@@ -287,8 +287,8 @@ describe('http-security', () => {
         await client.randomDelay(50, 100);
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed >= 50);
-        assert.ok(elapsed <= 150);
+        expect(elapsed >= 50).toBeTruthy();
+        expect(elapsed <= 150).toBeTruthy();
       });
 
       it('should handle same min and max', async () => {
@@ -300,8 +300,8 @@ describe('http-security', () => {
         await client.randomDelay(100, 100);
         const elapsed = Date.now() - startTime;
         
-        assert.ok(elapsed >= 90);
-        assert.ok(elapsed <= 120);
+        expect(elapsed >= 90).toBeTruthy();
+        expect(elapsed <= 120).toBeTruthy();
       });
     });
 
@@ -320,8 +320,8 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com');
         
-        assert.strictEqual(result, 'response body');
-        assert.strictEqual(mockFetch.mock.callCount(), 1);
+        expect(result).toBe('response body');
+        expect(mockFetch.mock.callCount()).toBe(1);
       });
 
       it('should prepend baseUrl to relative URLs', async () => {
@@ -338,7 +338,7 @@ describe('http-security', () => {
         
         const result = await client.request('/endpoint');
         
-        assert.strictEqual(result, 'https://api.example.com/endpoint');
+        expect(result).toBe('https://api.example.com/endpoint');
       });
 
       it('should not prepend baseUrl to absolute URLs', async () => {
@@ -355,7 +355,7 @@ describe('http-security', () => {
         
         const result = await client.request('https://other.com/endpoint');
         
-        assert.strictEqual(result, 'https://other.com/endpoint');
+        expect(result).toBe('https://other.com/endpoint');
       });
 
       it('should include User-Agent header', async () => {
@@ -372,7 +372,7 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com');
         
-        assert.ok(result.includes('Mozilla'));
+        expect(result.includes('Mozilla'))).toBe(true);
       });
 
       it('should include sec-ch-ua header', async () => {
@@ -389,7 +389,7 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com');
         
-        assert.ok(result.includes('Chromium'));
+        expect(result.includes('Chromium'))).toBe(true);
       });
 
       it('should merge custom headers', async () => {
@@ -409,7 +409,7 @@ describe('http-security', () => {
         });
         
         const headers = JSON.parse(result);
-        assert.strictEqual(headers['X-Custom'], 'custom-value');
+        expect(headers['X-Custom']).toBe('custom-value');
       });
 
       it('should include body in request', async () => {
@@ -429,7 +429,7 @@ describe('http-security', () => {
           body: 'test body'
         });
         
-        assert.strictEqual(result, 'test body');
+        expect(result).toBe('test body');
       });
 
       it('should throw on timeout', async () => {
@@ -470,8 +470,8 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com');
         
-        assert.strictEqual(result, 'success');
-        assert.strictEqual(mockFetch.mock.callCount(), 2);
+        expect(result).toBe('success');
+        expect(mockFetch.mock.callCount()).toBe(2);
       });
 
       it('should retry on 503 status', async () => {
@@ -496,8 +496,8 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com');
         
-        assert.strictEqual(result, 'success');
-        assert.strictEqual(mockFetch.mock.callCount(), 2);
+        expect(result).toBe('success');
+        expect(mockFetch.mock.callCount()).toBe(2);
       });
 
       it('should retry on 500 status', async () => {
@@ -522,8 +522,8 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com');
         
-        assert.strictEqual(result, 'success');
-        assert.strictEqual(mockFetch.mock.callCount(), 2);
+        expect(result).toBe('success');
+        expect(mockFetch.mock.callCount()).toBe(2);
       });
 
       it('should throw after max retries exceeded', async () => {
@@ -583,7 +583,7 @@ describe('http-security', () => {
         
         await client.request('https://example.com');
         
-        assert.strictEqual(validatorCalled, true);
+        expect(validatorCalled).toBe(true);
       });
 
       it('should throw when session validation fails', async () => {
@@ -615,8 +615,8 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com');
         
-        assert.strictEqual(result, 'success');
-        assert.strictEqual(mockFetch.mock.callCount(), 2);
+        expect(result).toBe('success');
+        expect(mockFetch.mock.callCount()).toBe(2);
       });
 
       it('should throw after retries on persistent network error', async () => {
@@ -647,7 +647,7 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com');
         
-        assert.strictEqual(result, 'GET');
+        expect(result).toBe('GET');
       });
 
       it('should use custom method', async () => {
@@ -663,7 +663,7 @@ describe('http-security', () => {
         
         const result = await client.request('https://example.com', { method: 'POST' });
         
-        assert.strictEqual(result, 'POST');
+        expect(result).toBe('POST');
       });
 
       it('should use default timeout 30000ms', async () => {
@@ -671,7 +671,7 @@ describe('http-security', () => {
         
         const client = new SecureHttpClient();
         
-        assert.ok(client);
+        expect(client).toBeTruthy();
       });
 
       it('should use custom timeout', async () => {
@@ -726,7 +726,7 @@ describe('http-security', () => {
         await client.request('https://example.com', { maxRetries: 3 });
         
         const elapsed = Date.now() - startTime;
-        assert.ok(elapsed >= 5000);
+        expect(elapsed >= 5000).toBeTruthy();
       });
 
       it('should handle Retry-After header on 429', async () => {
@@ -753,7 +753,7 @@ describe('http-security', () => {
         await client.request('https://example.com');
         
         const elapsed = Date.now() - startTime;
-        assert.ok(elapsed >= 2000);
+        expect(elapsed >= 2000).toBeTruthy();
       });
     });
 
@@ -761,25 +761,25 @@ describe('http-security', () => {
       it('should export USER_AGENT constant', async () => {
         const { USER_AGENT } = await import('../../common/http-security.js?cachebuster=' + Date.now());
         
-        assert.ok(USER_AGENT);
-        assert.ok(USER_AGENT.includes('Mozilla'));
+        expect(USER_AGENT).toBeTruthy();
+        expect(USER_AGENT.includes('Mozilla'))).toBe(true);
       });
 
       it('should export SEC_CH_UA constant', async () => {
         const { SEC_CH_UA } = await import('../../common/http-security.js?cachebuster=' + Date.now());
         
-        assert.ok(SEC_CH_UA);
-        assert.ok(SEC_CH_UA.includes('Chromium'));
+        expect(SEC_CH_UA).toBeTruthy();
+        expect(SEC_CH_UA.includes('Chromium'))).toBe(true);
       });
 
       it('should export default object with all exports', async () => {
         const httpSecurity = await import('../../common/http-security.js?cachebuster=' + Date.now());
         
-        assert.ok(httpSecurity.default);
-        assert.ok(httpSecurity.default.SecureHttpClient);
-        assert.ok(httpSecurity.default.RateLimiter);
-        assert.ok(httpSecurity.default.USER_AGENT);
-        assert.ok(httpSecurity.default.SEC_CH_UA);
+        expect(httpSecurity.default).toBeTruthy();
+        expect(httpSecurity.default.SecureHttpClient).toBeTruthy();
+        expect(httpSecurity.default.RateLimiter).toBeTruthy();
+        expect(httpSecurity.default.USER_AGENT).toBeTruthy();
+        expect(httpSecurity.default.SEC_CH_UA).toBeTruthy();
       });
     });
   });

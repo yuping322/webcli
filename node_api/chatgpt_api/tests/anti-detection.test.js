@@ -1,5 +1,4 @@
-import { describe, it, beforeEach, mock } from 'node:test';
-import assert from 'node:assert';
+import { describe, it, expect, vi } from 'vitest';
 
 describe('AntiDetection - static methods', () => {
   describe('getRandomUserAgent', () => {
@@ -8,8 +7,9 @@ describe('AntiDetection - static methods', () => {
       
       const ua = AntiDetection.getRandomUserAgent();
       
-      assert.ok(ua.includes('Mozilla'));
-      assert.ok(ua.includes('Chrome'));
+      expect(ua).toContain('Mozilla');
+      expect(ua).toContain('Chrome');
+      expect().toBeTruthy(ua.includes('Chrome'));
     });
 
     it('should return different user agents on multiple calls', async () => {
@@ -20,7 +20,7 @@ describe('AntiDetection - static methods', () => {
         uas.add(AntiDetection.getRandomUserAgent());
       }
       
-      assert.ok(uas.size > 1);
+      expect().toBeTruthy(uas.size > 1);
     });
 
     it('should return Chrome user agents', async () => {
@@ -28,7 +28,7 @@ describe('AntiDetection - static methods', () => {
       
       for (let i = 0; i < 10; i++) {
         const ua = AntiDetection.getRandomUserAgent();
-        assert.ok(ua.includes('Chrome'));
+        expect().toBeTruthy(ua.includes('Chrome'));
       }
     });
 
@@ -36,7 +36,7 @@ describe('AntiDetection - static methods', () => {
       const { AntiDetection } = await import('../../common/anti-detection.js?cachebuster=' + Date.now());
       
       const ua = AntiDetection.getRandomUserAgent();
-      assert.ok(/\d+\.\d+\.\d+\.\d+/.test(ua));
+      expect().toBeTruthy(/\d+\.\d+\.\d+\.\d+/.test(ua));
     });
   });
 
@@ -46,9 +46,9 @@ describe('AntiDetection - static methods', () => {
       
       const headers = AntiDetection.createRealisticHeaders();
       
-      assert.ok(headers['User-Agent']);
-      assert.ok(headers['Accept']);
-      assert.ok(headers['Accept-Language']);
+      expect().toBeTruthy(headers['User-Agent']);
+      expect().toBeTruthy(headers['Accept']);
+      expect().toBeTruthy(headers['Accept-Language']);
     });
 
     it('should merge custom headers', async () => {
@@ -56,7 +56,7 @@ describe('AntiDetection - static methods', () => {
       
       const headers = AntiDetection.createRealisticHeaders({ 'X-Custom': 'value' });
       
-      assert.strictEqual(headers['X-Custom'], 'value');
+      expect().toBe(headers['X-Custom'], 'value');
     });
 
     it('should override default headers with custom', async () => {
@@ -64,7 +64,7 @@ describe('AntiDetection - static methods', () => {
       
       const headers = AntiDetection.createRealisticHeaders({ 'User-Agent': 'CustomUA' });
       
-      assert.strictEqual(headers['User-Agent'], 'CustomUA');
+      expect().toBe(headers['User-Agent'], 'CustomUA');
     });
 
     it('should include sec-ch-ua headers', async () => {
@@ -72,9 +72,9 @@ describe('AntiDetection - static methods', () => {
       
       const headers = AntiDetection.createRealisticHeaders();
       
-      assert.ok(headers['Sec-Ch-Ua']);
-      assert.ok(headers['Sec-Ch-Ua-Mobile']);
-      assert.ok(headers['Sec-Ch-Ua-Platform']);
+      expect().toBeTruthy(headers['Sec-Ch-Ua']);
+      expect().toBeTruthy(headers['Sec-Ch-Ua-Mobile']);
+      expect().toBeTruthy(headers['Sec-Ch-Ua-Platform']);
     });
 
     it('should include connection headers', async () => {
@@ -82,8 +82,8 @@ describe('AntiDetection - static methods', () => {
       
       const headers = AntiDetection.createRealisticHeaders();
       
-      assert.ok(headers['Connection']);
-      assert.ok(headers['Accept-Encoding']);
+      expect().toBeTruthy(headers['Connection']);
+      expect().toBeTruthy(headers['Accept-Encoding']);
     });
   });
 
@@ -95,8 +95,8 @@ describe('AntiDetection - static methods', () => {
       await AntiDetection.randomDelay(50, 100);
       const elapsed = Date.now() - startTime;
       
-      assert.ok(elapsed >= 50);
-      assert.ok(elapsed <= 150);
+      expect().toBeTruthy(elapsed >= 50);
+      expect().toBeTruthy(elapsed <= 150);
     });
 
     it('should use default range 1000-3000', async () => {
@@ -106,8 +106,8 @@ describe('AntiDetection - static methods', () => {
       await AntiDetection.randomDelay();
       const elapsed = Date.now() - startTime;
       
-      assert.ok(elapsed >= 1000);
-      assert.ok(elapsed <= 3100);
+      expect().toBeTruthy(elapsed >= 1000);
+      expect().toBeTruthy(elapsed <= 3100);
     });
 
     it('should handle same min and max', async () => {
@@ -117,8 +117,8 @@ describe('AntiDetection - static methods', () => {
       await AntiDetection.randomDelay(50, 50);
       const elapsed = Date.now() - startTime;
       
-      assert.ok(elapsed >= 40);
-      assert.ok(elapsed <= 70);
+      expect().toBeTruthy(elapsed >= 40);
+      expect().toBeTruthy(elapsed <= 70);
     });
 
     it('should handle zero delay', async () => {
@@ -128,7 +128,7 @@ describe('AntiDetection - static methods', () => {
       await AntiDetection.randomDelay(0, 0);
       const elapsed = Date.now() - startTime;
       
-      assert.ok(elapsed < 20);
+      expect().toBeTruthy(elapsed < 20);
     });
   });
 });
@@ -140,9 +140,9 @@ describe('RateLimiter (anti-detection)', () => {
       
       const limiter = new RateLimiter();
       
-      assert.strictEqual(limiter.minDelay, 1000);
-      assert.strictEqual(limiter.maxDelay, 3000);
-      assert.strictEqual(limiter.lastRequestTime, 0);
+      expect().toBe(limiter.minDelay, 1000);
+      expect().toBe(limiter.maxDelay, 3000);
+      expect().toBe(limiter.lastRequestTime, 0);
     });
 
     it('should accept custom delays', async () => {
@@ -150,8 +150,8 @@ describe('RateLimiter (anti-detection)', () => {
       
       const limiter = new RateLimiter({ minDelay: 500, maxDelay: 1000 });
       
-      assert.strictEqual(limiter.minDelay, 500);
-      assert.strictEqual(limiter.maxDelay, 1000);
+      expect().toBe(limiter.minDelay, 500);
+      expect().toBe(limiter.maxDelay, 1000);
     });
 
     it('should handle zero delays', async () => {
@@ -159,8 +159,8 @@ describe('RateLimiter (anti-detection)', () => {
       
       const limiter = new RateLimiter({ minDelay: 0, maxDelay: 0 });
       
-      assert.strictEqual(limiter.minDelay, 0);
-      assert.strictEqual(limiter.maxDelay, 0);
+      expect().toBe(limiter.minDelay, 0);
+      expect().toBe(limiter.maxDelay, 0);
     });
   });
 
@@ -174,7 +174,7 @@ describe('RateLimiter (anti-detection)', () => {
       await limiter.wait();
       const elapsed = Date.now() - startTime;
       
-      assert.ok(elapsed >= 50);
+      expect().toBeTruthy(elapsed >= 50);
     });
 
     it('should update lastRequestTime', async () => {
@@ -184,7 +184,7 @@ describe('RateLimiter (anti-detection)', () => {
       
       await limiter.wait();
       
-      assert.ok(limiter.lastRequestTime > 0);
+      expect().toBeTruthy(limiter.lastRequestTime > 0);
     });
 
     it('should not wait if enough time passed', async () => {
@@ -197,7 +197,7 @@ describe('RateLimiter (anti-detection)', () => {
       await limiter.wait();
       const elapsed = Date.now() - startTime;
       
-      assert.ok(elapsed < 100);
+      expect().toBeTruthy(elapsed < 100);
     });
 
     it('should handle multiple sequential calls', async () => {
@@ -211,7 +211,7 @@ describe('RateLimiter (anti-detection)', () => {
       await limiter.wait();
       const time2 = limiter.lastRequestTime;
       
-      assert.ok(time2 >= time1);
+      expect().toBeTruthy(time2 >= time1);
     });
   });
 });

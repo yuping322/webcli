@@ -1,9 +1,33 @@
 #!/usr/bin/env node
 
-import { readFileSync } from 'fs';
+/**
+ * Kimi API CLI Tool v2.0
+ * 自动登录模式，支持重试和速度控制
+ */
+
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import { join } from 'path';
 import { ensureKimiSession, loadKimiSession } from './request/ensure-session.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
 import { KimiClient } from './request/kimi-client.js';
+
+// ==================== 配置 ====================
+const CONFIG = {
+  // 速度控制
+  requestDelay: parseInt(process.env.REQUEST_DELAY) || 2000,
+  batchDelay: parseInt(process.env.BATCH_DELAY) || 3000,
+  minDelay: 1000,
+  
+  // 重试配置
+  maxRetries: parseInt(process.env.MAX_RETRIES) || 3,
+  retryDelay: parseInt(process.env.RETRY_DELAY) || 2000,
+  
+  // 模型默认配置
+  defaultModel: process.env.DEFAULT_MODEL || 'moonshot-v1-8k',
+  
+  // 测试记录文件
+  testRecordFile: join(process.cwd(), 'TEST_EXECUTION_RECORD.md')
+};
 
 function parseArgs(argv) {
   const args = {};
@@ -25,16 +49,10 @@ function parseArgs(argv) {
 
 function showHelp() {
   console.log(`
-Kimi API Skill - 程序化提交问题到 Kimi
+Kimi API CLI Tool v2.0 - 自动登录模式
 
 用法:
   node run-skill.js [选项]
-
-认证:
-  --login              打开浏览器进行登录
-  --force              强制重新登录（即使 session 有效）
-  --headed             使用有头模式（显示浏览器窗口）
-  --use-profile <path> 使用现有的 Chrome profile
 
 消息:
   --message <text>     发送单条消息
@@ -42,9 +60,6 @@ Kimi API Skill - 程序化提交问题到 Kimi
   --batch <path>       批量发送消息（每行一条）
   --model <name>       指定模型 (moonshot-v1-8k, moonshot-v1-32k, moonshot-v1-128k)
   --conversation <id>  继续已有对话
-
-Session:
-  --validate           验证 session 是否有效
 
 对话管理:
   --list               列出最近的对话（最多 10 个）
@@ -57,51 +72,88 @@ Session:
   --models             列出可用模型
   --account            显示账户信息
 
-多账号管理:
-  --add-account [name]    添加新账号
-  --list-accounts         列出所有账号
-  --remove-account <id>   删除账号
-  --enable-account <id>   启用账号
-  --disable-account <id>  禁用账号
-  --set-weight <id> <weight>  设置账号权重
-  --set-strategy <strategy>   设置负载均衡策略
-  --validate-accounts     验证所有账号
-  --account-stats         显示账号统计
-
+高级选项:
+  --delay <ms>         请求间隔（默认 ${CONFIG.requestDelay}ms）
+  --retries <n>        重试次数（默认 ${CONFIG.maxRetries}）
+  --test-flow          执行对话+查历史测试流程
   --help               显示此帮助信息
 
-示例:
-  # 首次登录
-  node run-skill.js --login
+环境变量:
+  REQUEST_DELAY        请求间隔（ms）
+  BATCH_DELAY          批量请求间隔（ms）
+  MAX_RETRIES          最大重试次数
+  DEFAULT_MODEL        默认模型
 
-  # 发送单条消息
+示例:
+  # 发送单条消息（自动登录）
   node run-skill.js --message "解释一下量子计算"
 
-  # 指定模型
+  # 指定模型发送
   node run-skill.js --message "写一个快速排序算法" --model moonshot-v1-32k
 
   # 批量发送
-  node run-skill.js --batch questions.txt
+  node run-skill.js --batch questions.txt --delay 2000
 
-  # 验证 session
-  node run-skill.js --validate
-
-  # 列出对话
+  # 列出对话（自动登录）
   node run-skill.js --list
 
-  # 查看对话详情
-  node run-skill.js --show conv-abc123
-
-  # 删除对话
-  node run-skill.js --delete conv-abc123
-
-  # 列出可用模型
-  node run-skill.js --models
-
-  # 查看账户信息
-  node run-skill.js --account
+  # 执行完整测试流程
+  node run-skill.js --test-flow
 `);
 }
+
+// ==================== 重试工具函数 ====================
+
+async function withRetry(operation, operationName, maxRetries = CONFIG.maxRetries) {
+  let lastError;
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      console.log(`🔄 ${operationName} (尝试 ${attempt}/${maxRetries})...`);
+      const result = await operation();
+      console.log(`✅ ${operationName} 成功`);
+      return result;
+    } catch (error) {
+      lastError = error;
+      console.log(`⚠️ ${operationName} 失败: ${error.message}`);
+      
+      if (attempt < maxRetries) {
+        const delay = CONFIG.retryDelay * attempt;
+        console.log(`⏳ ${delay}ms 后重试...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+  }
+  
+  throw new Error(`${operationName} 在 ${maxRetries} 次尝试后仍失败: ${lastError.message}`);
+}
+
+async function delay(ms) {
+  const actualDelay = Math.max(ms, CONFIG.minDelay);
+  if (actualDelay > 0) {
+    console.log(`⏳ 等待 ${actualDelay}ms...`);
+    await new Promise(resolve => setTimeout(resolve, actualDelay));
+  }
+}
+
+// ==================== 带自动登录的客户端 ====================
+
+async function createClientWithAutoLogin() {
+  const client = new KimiClient({
+    model: CONFIG.defaultModel
+  });
+  
+  // 自动确保认证
+  await withRetry(
+    () => client._ensureAuth(),
+    '自动登录',
+    CONFIG.maxRetries
+  );
+  
+  return client;
+}
+
+// ==================== 主函数 ====================
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -111,41 +163,26 @@ async function main() {
     return;
   }
 
+  // 更新配置
+  if (args.delay) CONFIG.requestDelay = parseInt(args.delay);
+  if (args.retries) CONFIG.maxRetries = parseInt(args.retries);
+
   try {
-    if (args.login || args.force) {
-      console.log('🔐 开始登录流程...');
-      console.log('');
-
-      await ensureKimiSession({ forceRefresh: !!args.force });
-
-      console.log('');
-      console.log('✅ 登录完成！现在可以发送消息了');
-      return;
-    }
-
-    if (args.validate) {
-      const auth = await ensureKimiSession();
-
-      if (auth.cookies && auth.cookies.length > 0) {
-        console.log('✅ Session 有效');
-        console.log('');
-        console.log(`  用户: ${auth.user || 'unknown'}`);
-        console.log(`  Cookie 数量: ${auth.cookies.length}`);
-      } else {
-        console.log('❌ Session 已失效');
-        console.log('💡 请运行: node run-skill.js --login');
-        process.exit(1);
-      }
+    // 测试流程：对话 + 查历史
+    if (args['test-flow']) {
+      await executeTestFlow();
       return;
     }
 
     if (args.list || args['list-all']) {
-      const client = new KimiClient();
+      const client = await createClientWithAutoLogin();
+      await delay(CONFIG.requestDelay);
 
       const limit = args['list-all'] ? 100 : 10;
-      console.log(`📋 获取对话列表 (最多 ${limit} 个)...`);
-
-      const result = await client.getConversations({ limit });
+      const result = await withRetry(
+        () => client.getConversations({ limit }),
+        '获取对话列表'
+      );
 
       console.log('');
       console.log(`找到 ${result.items.length} 个对话 (总共 ${result.total} 个):`);
@@ -169,10 +206,13 @@ async function main() {
     }
 
     if (args.search) {
-      const client = new KimiClient();
+      const client = await createClientWithAutoLogin();
+      await delay(CONFIG.requestDelay);
 
-      console.log(`🔍 搜索对话: "${args.search}"...`);
-      const results = await client.searchConversations(args.search);
+      const results = await withRetry(
+        () => client.searchConversations(args.search),
+        '搜索对话'
+      );
 
       console.log('');
       console.log(`找到 ${results.length} 个匹配的对话:`);
@@ -190,10 +230,13 @@ async function main() {
     }
 
     if (args.show) {
-      const client = new KimiClient();
+      const client = await createClientWithAutoLogin();
+      await delay(CONFIG.requestDelay);
 
-      console.log(`📖 获取对话详情: ${args.show}...`);
-      const conv = await client.getConversation(args.show);
+      const conv = await withRetry(
+        () => client.getConversation(args.show),
+        '获取对话详情'
+      );
 
       console.log('');
       console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
@@ -207,20 +250,26 @@ async function main() {
     }
 
     if (args.delete) {
-      const client = new KimiClient();
+      const client = await createClientWithAutoLogin();
+      await delay(CONFIG.requestDelay);
 
-      console.log(`🗑️  删除对话: ${args.delete}...`);
-      await client.deleteConversation(args.delete);
+      await withRetry(
+        () => client.deleteConversation(args.delete),
+        '删除对话'
+      );
 
       console.log('✅ 对话已删除');
       return;
     }
 
     if (args.models) {
-      const client = new KimiClient();
+      const client = await createClientWithAutoLogin();
+      await delay(CONFIG.requestDelay);
 
-      console.log('🤖 获取可用模型列表...');
-      const models = await client.getModels();
+      const models = await withRetry(
+        () => client.getModels(),
+        '获取模型列表'
+      );
 
       console.log('');
       console.log(`可用模型 (${models.length} 个):`);
@@ -238,154 +287,39 @@ async function main() {
     }
 
     if (args.account) {
-      const client = new KimiClient();
+      const client = await createClientWithAutoLogin();
+      await delay(CONFIG.requestDelay);
 
-      console.log('👤 获取账户信息...');
-
-      try {
-        const account = await client.getAccountInfo();
-
-        console.log('');
-        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        console.log('账户信息');
-        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        if (account.data?.user_name) console.log(`用户名: ${account.data.user_name}`);
-        if (account.data?.phone_number) console.log(`手机: ${account.data.phone_number}`);
-        if (account.data?.email) console.log(`邮箱: ${account.data.email}`);
-        console.log('');
-      } catch (error) {
-        console.log('');
-        console.log('⚠️  无法获取账户信息，但这不影响发送消息');
-        console.log('💡 可以尝试直接发送消息测试');
-        console.log('');
-      }
-
-      return;
-    }
-
-    if (args['add-account'] !== undefined) {
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      const name = typeof args['add-account'] === 'string' ? args['add-account'] : undefined;
-
-      await manager.addAccount({
-        name,
-        headless: !args.headed,
-        useStealth: true
-      });
-
-      return;
-    }
-
-    if (args['list-accounts']) {
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      manager.listAccounts();
-      return;
-    }
-
-    if (args['remove-account']) {
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      manager.removeAccount(args['remove-account']);
-      return;
-    }
-
-    if (args['enable-account']) {
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      manager.setAccountEnabled(args['enable-account'], true);
-      return;
-    }
-
-    if (args['disable-account']) {
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      manager.setAccountEnabled(args['disable-account'], false);
-      return;
-    }
-
-    if (args['set-weight']) {
-      const accountId = args['set-weight'];
-      const weightIdx = process.argv.indexOf('--set-weight') + 2;
-      const weight = weightIdx < process.argv.length ? parseInt(process.argv[weightIdx]) : NaN;
-
-      if (isNaN(weight) || weight < 1) {
-        console.error('❌ 权重必须是大于 0 的整数');
-        console.log('💡 用法: node run-skill.js --set-weight <id> <weight>');
-        process.exit(1);
-      }
-
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      manager.setAccountWeight(accountId, weight);
-      return;
-    }
-
-    if (args['set-strategy']) {
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      manager.setStrategy(args['set-strategy']);
-      return;
-    }
-
-    if (args['validate-accounts']) {
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      await manager.validateAllAccounts();
-      return;
-    }
-
-    if (args['account-stats']) {
-      const { MultiAccountManager } = await import('../chatgpt_api/browser/multi-account-manager.js');
-      const manager = new MultiAccountManager();
-
-      const stats = manager.getStats();
+      const account = await withRetry(
+        () => client.getAccountInfo(),
+        '获取账户信息'
+      );
 
       console.log('');
       console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log('账号统计');
+      console.log('账户信息');
       console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log(`总账号数: ${stats.total}`);
-      console.log(`启用账号: ${stats.enabled}`);
-      console.log(`有效账号: ${stats.active}`);
-      console.log(`失效账号: ${stats.expired}`);
-      console.log(`总请求数: ${stats.totalRequests}`);
-      console.log(`负载均衡策略: ${stats.strategy}`);
-      console.log('');
-      console.log('账号详情:');
-      stats.accounts.forEach((acc, i) => {
-        const status = acc.enabled ?
-          (acc.status === 'active' ? '✅' : '❌') : '⏸️';
-        console.log(`  ${i + 1}. ${status} ${acc.name}`);
-        console.log(`     请求数: ${acc.requestCount}`);
-        console.log(`     权重: ${acc.weight}`);
-        console.log(`     最后使用: ${acc.lastUsed}`);
-      });
+      if (account.data?.user_name) console.log(`用户名: ${account.data.user_name}`);
+      if (account.data?.phone_number) console.log(`手机: ${account.data.phone_number}`);
+      if (account.data?.email) console.log(`邮箱: ${account.data.email}`);
       console.log('');
 
       return;
     }
 
     const options = {
-      model: args.model || process.env.DEFAULT_MODEL || 'moonshot-v1-8k',
-      conversationId: args.conversation || null
+      model: args.model || CONFIG.defaultModel,
+      conversationId: args.conversation || null,
+      delay: CONFIG.requestDelay,
+      retries: CONFIG.maxRetries
     };
 
     if (args.message) {
-      await sendMessage(args.message, options);
+      await sendMessageWithRetry(args.message, options);
 
     } else if (args.file) {
       const content = readFileSync(args.file, 'utf-8').trim();
-      await sendMessage(content, options);
+      await sendMessageWithRetry(content, options);
 
     } else if (args.batch) {
       const content = readFileSync(args.batch, 'utf-8');
@@ -393,7 +327,7 @@ async function main() {
         .map(line => line.trim())
         .filter(line => line && !line.startsWith('#'));
 
-      await sendBatchMessages(messages, options);
+      await sendBatchMessagesWithRetry(messages, options);
 
     } else {
       console.error('❌ 请指定 --message, --file 或 --batch');
@@ -405,12 +339,209 @@ async function main() {
     console.error('');
     console.error('❌ 执行失败:', error.message);
     console.error('');
-
-    if (error.message.includes('Authentication failed')) {
-      console.log('💡 请运行: node run-skill.js --login');
-    }
-
     process.exit(1);
+  }
+}
+
+// ==================== 带重试的消息发送 ====================
+
+async function sendMessageWithRetry(message, options) {
+  await withRetry(
+    async () => {
+      await ensureKimiSession();
+      await sendMessage(message, options);
+    },
+    '发送消息',
+    options.retries || CONFIG.maxRetries
+  );
+}
+
+async function sendBatchMessagesWithRetry(messages, options) {
+  console.log(`📦 批量发送 ${messages.length} 条消息...`);
+  console.log('');
+
+  for (let i = 0; i < messages.length; i++) {
+    const message = messages[i];
+    console.log(`[${i + 1}/${messages.length}] 发送消息...`);
+
+    try {
+      await sendMessageWithRetry(message, options);
+      
+      if (i < messages.length - 1) {
+        const delay = options.delay || CONFIG.batchDelay;
+        console.log(`⏳ 等待 ${delay}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    } catch (error) {
+      console.error(`❌ 第 ${i + 1} 条消息发送失败:`, error.message);
+    }
+  }
+
+  console.log('');
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('📊 批量发送完成');
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('');
+}
+
+// ==================== 测试流程 ====================
+
+async function executeTestFlow() {
+  const testResults = [];
+  const startTime = Date.now();
+
+  console.log('');
+  console.log('🧪 开始执行测试流程');
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('');
+
+  // 步骤 1: 自动登录
+  try {
+    console.log('步骤 1/5: 自动登录');
+    const client = await createClientWithAutoLogin();
+    testResults.push({ step: '自动登录', status: 'success', time: Date.now() - startTime });
+    console.log('✅ 自动登录成功');
+    console.log('');
+  } catch (error) {
+    testResults.push({ step: '自动登录', status: 'failed', error: error.message });
+    console.error('❌ 自动登录失败:', error.message);
+    throw error;
+  }
+
+  // 步骤 2: 获取模型列表
+  await delay(CONFIG.requestDelay);
+  try {
+    console.log('步骤 2/5: 获取模型列表');
+    const client = await createClientWithAutoLogin();
+    const models = await withRetry(() => client.getModels(), '获取模型列表');
+    testResults.push({ step: '获取模型列表', status: 'success', models: models.length });
+    console.log(`✅ 找到 ${models.length} 个模型`);
+    console.log('');
+  } catch (error) {
+    testResults.push({ step: '获取模型列表', status: 'failed', error: error.message });
+    console.error('❌ 获取模型列表失败:', error.message);
+  }
+
+  // 步骤 3: 发送测试消息
+  await delay(CONFIG.requestDelay);
+  let conversationId = null;
+  try {
+    console.log('步骤 3/5: 发送测试消息');
+    const testMessage = '你好，这是一个测试消息。请简单回复。';
+    await sendMessageWithRetry(testMessage, { model: CONFIG.defaultModel });
+    testResults.push({ step: '发送消息', status: 'success', message: testMessage });
+    console.log('✅ 消息发送成功');
+    console.log('');
+  } catch (error) {
+    testResults.push({ step: '发送消息', status: 'failed', error: error.message });
+    console.error('❌ 发送消息失败:', error.message);
+  }
+
+  // 步骤 4: 查询对话历史
+  await delay(CONFIG.requestDelay);
+  try {
+    console.log('步骤 4/5: 查询对话历史');
+    const client = await createClientWithAutoLogin();
+    const conversations = await withRetry(
+      () => client.getConversations({ limit: 10 }),
+      '获取对话列表'
+    );
+    testResults.push({ step: '查询历史', status: 'success', conversations: conversations.items.length });
+    console.log(`✅ 找到 ${conversations.items.length} 个对话`);
+    
+    if (conversations.items.length > 0) {
+      console.log('');
+      console.log('最近对话:');
+      conversations.items.slice(0, 3).forEach((conv, i) => {
+        console.log(`  ${i + 1}. ${conv.title || 'Untitled'} (${conv.id})`);
+      });
+    }
+    console.log('');
+  } catch (error) {
+    testResults.push({ step: '查询历史', status: 'failed', error: error.message });
+    console.error('❌ 查询历史失败:', error.message);
+  }
+
+  // 步骤 5: 获取账户信息
+  await delay(CONFIG.requestDelay);
+  try {
+    console.log('步骤 5/5: 获取账户信息');
+    const client = await createClientWithAutoLogin();
+    const account = await withRetry(() => client.getAccountInfo(), '获取账户信息');
+    testResults.push({ step: '账户信息', status: 'success', user: account.data?.user_name });
+    console.log(`✅ 用户信息: ${account.data?.user_name || 'unknown'}`);
+    console.log('');
+  } catch (error) {
+    testResults.push({ step: '账户信息', status: 'failed', error: error.message });
+    console.error('❌ 获取账户信息失败:', error.message);
+  }
+
+  // 生成测试报告
+  const totalTime = Date.now() - startTime;
+  const successCount = testResults.filter(r => r.status === 'success').length;
+  const failedCount = testResults.filter(r => r.status === 'failed').length;
+
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('📊 测试报告');
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log(`总耗时: ${(totalTime / 1000).toFixed(2)}s`);
+  console.log(`成功: ${successCount}/${testResults.length}`);
+  console.log(`失败: ${failedCount}/${testResults.length}`);
+  console.log('');
+  console.log('详细结果:');
+  testResults.forEach((result, i) => {
+    const icon = result.status === 'success' ? '✅' : '❌';
+    console.log(`  ${i + 1}. ${icon} ${result.step}`);
+    if (result.error) {
+      console.log(`     错误: ${result.error}`);
+    }
+  });
+  console.log('');
+  console.log('✅ 测试流程完成');
+  console.log('');
+
+  // 写入测试记录文件
+  writeTestRecord(testResults, totalTime);
+}
+
+// ==================== 写入测试记录 ====================
+
+function writeTestRecord(results, totalTime) {
+  try {
+    const timestamp = new Date().toISOString();
+    const successCount = results.filter(r => r.status === 'success').length;
+    const failedCount = results.filter(r => r.status === 'failed').length;
+
+    let record = `# Kimi API 测试执行记录\n\n`;
+    record += `**执行时间**: ${timestamp}\n`;
+    record += `**总耗时**: ${(totalTime / 1000).toFixed(2)}s\n`;
+    record += `**成功率**: ${successCount}/${results.length} (${((successCount / results.length) * 100).toFixed(1)}%)\n\n`;
+    record += `## 测试结果\n\n`;
+    record += `| 步骤 | 状态 | 详情 |\n`;
+    record += `|------|------|------|\n`;
+    
+    results.forEach(r => {
+      const status = r.status === 'success' ? '✅ 成功' : '❌ 失败';
+      let detail = '';
+      if (r.models) detail = `${r.models} 个模型`;
+      else if (r.conversations !== undefined) detail = `${r.conversations} 个对话`;
+      else if (r.user) detail = `用户: ${r.user}`;
+      else if (r.message) detail = `消息已发送`;
+      else if (r.error) detail = `错误: ${r.error}`;
+      record += `| ${r.step} | ${status} | ${detail} |\n`;
+    });
+
+    record += `\n## 配置信息\n\n`;
+    record += `- 请求延迟: ${CONFIG.requestDelay}ms\n`;
+    record += `- 批量延迟: ${CONFIG.batchDelay}ms\n`;
+    record += `- 最大重试: ${CONFIG.maxRetries} 次\n`;
+    record += `- 默认模型: ${CONFIG.defaultModel}\n`;
+
+    writeFileSync(CONFIG.testRecordFile, record, 'utf-8');
+    console.log(`📝 测试记录已写入: ${CONFIG.testRecordFile}`);
+    console.log('');
+  } catch (error) {
+    console.warn('⚠️ 写入测试记录失败:', error.message);
   }
 }
 
