@@ -97,7 +97,13 @@ _result = _to_dict(df)
 `,
 
     get_call_auction: `
-_result = {"error": "RiceQuant 不支持集合竞价数据", "function": "get_call_auction"}
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_open_auction_info(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持集合竞价数据", "function": "get_call_auction"}
 `,
 
     // ===== 估值数据 =====
@@ -283,11 +289,55 @@ except Exception as e:
     _result = {"error": str(e), "function": "get_market_spot"}
 `,
 
-    get_money_flow: `_result = {"error": "RiceQuant 不支持资金流向", "function": "get_money_flow"}`,
-    get_north_money: `_result = {"error": "RiceQuant 不支持北向资金", "function": "get_north_money"}`,
-    get_north_money_holdings: `_result = {"error": "RiceQuant 不支持北向资金持仓", "function": "get_north_money_holdings"}`,
-    get_analyst_forecast: `_result = {"error": "RiceQuant 不支持分析师预测", "function": "get_analyst_forecast"}`,
-    get_shareholder_data: `_result = {"error": "RiceQuant 不支持股东数据", "function": "get_shareholder_data"}`,
+    get_money_flow: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+frequency = kwargs.get('frequency', '1d')
+try:
+    import rqdatac
+    df = rqdatac.get_capital_flow(symbol, start_date=start_date, end_date=end_date, frequency=frequency)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持资金流向", "function": "get_money_flow"}
+`,
+    get_north_money: `
+symbols = kwargs.get('symbols', None)
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+if symbols is None: symbols = 'shanghai_connect'
+if isinstance(symbols, str): symbols = [symbols]
+try:
+    import rqdatac
+    df = rqdatac.get_stock_connect(symbols, start_date=start_date, end_date=end_date, expect_df=True)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持北向资金", "function": "get_north_money"}
+`,
+    get_north_money_holdings: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_stock_connect(symbol, start_date=start_date, end_date=end_date, expect_df=True)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持北向资金持仓", "function": "get_north_money_holdings"}
+`,
+    get_analyst_forecast: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    factors = ["profit_fcst", "target_price"]
+    df = rqdatac.get_factor([symbol], factors, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持分析师预测", "function": "get_analyst_forecast"}
+`,
+    get_shareholder_data: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_holder_number(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持股东数据", "function": "get_shareholder_data"}
+`,
 
     get_macro_indicator: `
 indicator_type = kwargs.get('indicator_type', 'cpi')
@@ -305,7 +355,16 @@ if fn:
 else: _result = {"error": f"Unknown indicator: {indicator_type}", "function": "get_macro_indicator"}
 `,
 
-    get_margin_trading: `_result = {"error": "RiceQuant 不支持融资融券", "function": "get_margin_trading"}`,
+    get_margin_trading: `
+symbol = kwargs.get('symbol')
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+fields = kwargs.get('fields')
+try:
+    import rqdatac
+    df = rqdatac.get_securities_margin(symbol, start_date=start_date, end_date=end_date, fields=fields, expect_df=True)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持融资融券", "function": "get_margin_trading"}
+`,
 
     // ===== 辅助数据 =====
     get_trading_calendar: `
@@ -375,8 +434,25 @@ _result = _to_dict(df)
     get_ah_premium: `_result = {"error": "RiceQuant 不支持AH股溢价", "function": "get_ah_premium"}`,
 
     // ===== 交易事件 =====
-    get_dragon_tiger_list: `_result = {"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_list"}`,
-    get_dragon_tiger_summary: `_result = {"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_summary"}`,
+    get_dragon_tiger_list: `
+date = kwargs.get('date')
+types = kwargs.get('types')
+try:
+    import rqdatac
+    df = rqdatac.get_abnormal_stocks(date, date, types=types)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_list"}
+`,
+    get_dragon_tiger_summary: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+sides = kwargs.get('sides'); types = kwargs.get('types')
+try:
+    import rqdatac
+    df = rqdatac.get_abnormal_stocks_detail(symbol, start_date=start_date, end_date=end_date, sides=sides, types=types)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_summary"}
+`,
 
     get_limit_up_pool: `
 date = kwargs.get('date')
@@ -414,21 +490,108 @@ else:
     _result = _to_dict(result) if not result.empty else {"data": [], "columns": [], "shape": [0, 0]}
 `,
 
-    get_block_deal: `_result = {"error": "RiceQuant 不支持大宗交易", "function": "get_block_deal"}`,
-    get_block_deal_summary: `_result = {"error": "RiceQuant 不支持大宗交易汇总", "function": "get_block_deal_summary"}`,
+    get_block_deal: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_block_trade(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持大宗交易", "function": "get_block_deal"}
+`,
+    get_block_deal_summary: `
+date = kwargs.get('date'); start_date = kwargs.get('start_date', date); end_date = kwargs.get('end_date', date)
+try:
+    import rqdatac
+    df = rqdatac.get_block_trade(start_date=start_date, end_date=end_date)
+    if df is not None and not df.empty:
+        summary = df.groupby('symbol').agg({'volume':'sum','total_turnover':'sum','price':'mean'}).reset_index()
+        _result = _to_dict(summary)
+    else: _result = {"data": [], "columns": [], "shape": [0, 0]}
+except: _result = {"error": "RiceQuant 不支持大宗交易汇总", "function": "get_block_deal_summary"}
+`,
 
     // ===== 公司事件 =====
-    get_equity_pledge: `_result = {"error": "RiceQuant 不支持股权质押", "function": "get_equity_pledge"}`,
-    get_restricted_release: `_result = {"error": "RiceQuant 不支持限售解禁", "function": "get_restricted_release"}`,
-    get_goodwill_data: `_result = {"error": "RiceQuant 不支持商誉数据", "function": "get_goodwill_data"}`,
-    get_repurchase_data: `_result = {"error": "RiceQuant 不支持回购数据", "function": "get_repurchase_data"}`,
-    get_performance_forecast: `_result = {"error": "RiceQuant 不支持业绩预告", "function": "get_performance_forecast"}`,
-    get_performance_express: `_result = {"error": "RiceQuant 不支持业绩快报", "function": "get_performance_express"}`,
-    get_institutional_research: `_result = {"error": "RiceQuant 不支持机构调研", "function": "get_institutional_research"}`,
+    get_equity_pledge: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_pledge(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持股权质押", "function": "get_equity_pledge"}
+`,
+    get_restricted_release: `
+symbol = kwargs.get('symbol')
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_restricted_shares(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持限售解禁", "function": "get_restricted_release"}
+`,
+    get_goodwill_data: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_goodwill(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持商誉数据", "function": "get_goodwill_data"}
+`,
+    get_repurchase_data: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_buy_back(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持回购数据", "function": "get_repurchase_data"}
+`,
+    get_performance_forecast: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.performance_forecast(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持业绩预告", "function": "get_performance_forecast"}
+`,
+    get_performance_express: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.current_performance(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持业绩快报", "function": "get_performance_express"}
+`,
+    get_institutional_research: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_investor_ra(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持机构调研", "function": "get_institutional_research"}
+`,
 
     // ===== 板块与概念 =====
-    get_concept_list: `_result = {"error": "RiceQuant 不支持概念板块", "function": "get_concept_list"}`,
-    get_concept_constituents: `_result = {"error": "RiceQuant 不支持概念板块成分股", "function": "get_concept_constituents"}`,
+    get_concept_list: `
+try:
+    import rqdatac
+    concepts = rqdatac.get_concept_list()
+    _result = {"data": concepts, "count": len(concepts)}
+except: _result = {"error": "RiceQuant 不支持概念板块", "function": "get_concept_list"}
+`,
+    get_concept_constituents: `
+concept_code = kwargs.get('concept_code', kwargs.get('concept', ''))
+try:
+    import rqdatac
+    stocks = rqdatac.get_concept(concept_code)
+    _result = {"data": stocks, "count": len(stocks)}
+except: _result = {"error": "RiceQuant 不支持概念板块成分股", "function": "get_concept_constituents"}
+`,
 
     get_st_stocks: `
 try:
@@ -444,7 +607,14 @@ except:
     _result = {"data": st_stocks['order_book_id'].tolist(), "count": len(st_stocks)}
 `,
 
-    get_name_history: `_result = {"error": "RiceQuant 不支持股票更名历史", "function": "get_name_history"}`,
+    get_name_history: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+try:
+    import rqdatac
+    df = rqdatac.get_name_change(symbol)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持股票更名历史", "function": "get_name_history"}
+`,
 
     // ===== 基金与可转债 =====
     get_etf_list: `
@@ -542,8 +712,24 @@ except: _result = {"error": "RiceQuant 不支持Shibor利率", "function": "get_
     // ===== 股东深度 =====
     get_top_shareholders: `_result = {"error": "RiceQuant 不支持前十大股东", "function": "get_top_shareholders"}`,
     get_top10_float_shareholders: `_result = {"error": "RiceQuant 不支持前十大流通股东", "function": "get_top10_float_shareholders"}`,
-    get_institution_holdings: `_result = {"error": "RiceQuant 不支持机构持仓", "function": "get_institution_holdings"}`,
-    get_shareholder_changes: `_result = {"error": "RiceQuant 不支持股东增减持", "function": "get_shareholder_changes"}`,
+    get_institution_holdings: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_institutional_holding(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持机构持仓", "function": "get_institution_holdings"}
+`,
+    get_shareholder_changes: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_leader_shares_change(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持股东增减持", "function": "get_shareholder_changes"}
+`,
 
     // ===== 期货 =====
     get_futures_list: `
@@ -810,6 +996,193 @@ try:
 except Exception as e:
     _result = {"error": str(e), "function": "get_options_chain"}
 `,
+
+    // ===== Tick与快照 =====
+    get_tick_data: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+count = kwargs.get('count')
+if count and not start_date:
+    dates = get_trading_dates((datetime.today()-timedelta(days=count*2)).strftime('%Y-%m-%d'), datetime.today().strftime('%Y-%m-%d'))
+    dates = sorted(list(dates))[-count:]
+    start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0],'strftime') else str(dates[0])[:10]
+try:
+    import rqdatac
+    df = rqdatac.get_tick_price(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持Tick数据", "function": "get_tick_data"}
+`,
+
+    get_current_snapshot: `
+symbols = kwargs.get('symbols', ['000001.XSHE'])
+try:
+    import rqdatac
+    norm_symbols = [_normalize_symbol(s) for s in symbols]
+    df = rqdatac.current_snapshot(norm_symbols)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持实时快照", "function": "get_current_snapshot"}
+`,
+
+    // ===== 换手率与停牌 =====
+    get_turnover_rate: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_turnover_rate(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持换手率数据", "function": "get_turnover_rate"}
+`,
+
+    is_suspended: `
+symbols = kwargs.get('symbols', ['000001.XSHE'])
+date = kwargs.get('date')
+try:
+    import rqdatac
+    norm_symbols = [_normalize_symbol(s) for s in symbols]
+    result = rqdatac.is_suspended(norm_symbols, date)
+    _result = {"data": result}
+except: _result = {"error": "RiceQuant 不支持停牌查询", "function": "is_suspended"}
+`,
+
+    // ===== 股本与除权除息 =====
+    get_shares: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_shares(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持股本数据", "function": "get_shares"}
+`,
+
+    get_share_transformation: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_share_transformation(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持股本变动", "function": "get_share_transformation"}
+`,
+
+    get_ex_factor: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_ex_factor(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持复权因子", "function": "get_ex_factor"}
+`,
+
+    // ===== ST信息与板块概念 =====
+    get_st_info: `
+symbols = kwargs.get('symbols')
+date = kwargs.get('date')
+try:
+    import rqdatac
+    if symbols:
+        norm_symbols = [_normalize_symbol(s) for s in symbols]
+        result = rqdatac.is_st_stock(norm_symbols, date)
+    else:
+        stocks = all_instruments(type='Stock')
+        stock_ids = stocks['order_book_id'].tolist()
+        result = rqdatac.is_st_stock(stock_ids, date)
+    _result = {"data": result}
+except: _result = {"error": "RiceQuant 不支持ST信息查询", "function": "get_st_info"}
+`,
+
+    get_stock_concept: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+try:
+    import rqdatac
+    concepts = rqdatac.get_instrument_industry(symbol)
+    _result = {"data": concepts}
+except: _result = {"error": "RiceQuant 不支持个股概念", "function": "get_stock_concept"}
+`,
+
+    get_sector_stocks: `
+sector = kwargs.get('sector', kwargs.get('industry', ''))
+date = kwargs.get('date')
+try:
+    import rqdatac
+    industries = rqdatac.get_industry()
+    if sector in industries:
+        index_code = industries[sector]
+        stocks = index_components(index_code, date)
+        _result = {"data": stocks, "count": len(stocks)}
+    else: _result = {"error": "Unknown sector", "function": "get_sector_stocks"}
+except: _result = {"error": "RiceQuant 不支持板块成分股", "function": "get_sector_stocks"}
+`,
+
+    // ===== 融资标的 =====
+    get_margin_stocks_list: `
+date = kwargs.get('date')
+try:
+    import rqdatac
+    stocks = rqdatac.get_margin_stocks(date=date)
+    _result = {"data": stocks, "count": len(stocks)}
+except: _result = {"error": "RiceQuant 不支持融资标的", "function": "get_margin_stocks_list"}
+`,
+
+    // ===== 宏观数据补充 =====
+    get_reserve_ratio: `
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_reserve_rate(start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持存款准备金率", "function": "get_reserve_ratio"}
+`,
+
+    get_macro_factors: `
+indicators = kwargs.get('indicators', ['cpi', 'ppi', 'gdp'])
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+results = {}
+fm = {'cpi':'get_cpi','ppi':'get_ppi','gdp':'get_gdp','pmi':'get_pmi','m2':'get_money_supply','shibor':'get_interest_rate','reserve':'get_reserve_rate'}
+for ind in indicators:
+    fn = fm.get(ind)
+    if fn:
+        try:
+            import rqdatac
+            func = getattr(rqdatac, fn)
+            result = func(start_date=start_date, end_date=end_date)
+            results[ind] = _to_dict(result) if isinstance(result, pd.DataFrame) else {"data": result}
+        except: results[ind] = {"error": "Failed"}
+_result = results
+`,
+
+    // ===== 公司事件补充 =====
+    get_private_placement: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_private_placement(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持定向增发", "function": "get_private_placement"}
+`,
+
+    get_allotment: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_allotment(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持配股数据", "function": "get_allotment"}
+`,
+
+    get_split: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+try:
+    import rqdatac
+    df = rqdatac.get_split(symbol, start_date=start_date, end_date=end_date)
+    _result = _to_dict(df)
+except: _result = {"error": "RiceQuant 不支持拆股数据", "function": "get_split"}
+`,
 };
 
 function getNotebookUrlFromSession(sessionFile) {
@@ -849,15 +1222,15 @@ async function main() {
         console.error('');
         console.error('可用函数列表 (' + Object.keys(codeMap).length + ' 个):');
         const categories = {
-            '行情': ['get_stock_daily','get_stock_daily_batch','get_stock_minute','get_call_auction'],
+            '行情': ['get_stock_daily','get_stock_daily_batch','get_stock_minute','get_call_auction','get_tick_data','get_current_snapshot'],
             '估值': ['get_valuation','get_valuation_batch','get_index_valuation'],
             '财务': ['get_financial','get_finance_indicators','get_dividend'],
-            '指数与行业': ['get_index_daily','get_index_components','get_index_weights','get_industry_daily','get_industry_list','get_industry_classification','get_stock_industry'],
-            '宏观与情绪': ['get_bond_yield','get_market_spot','get_money_flow','get_north_money','get_north_money_holdings','get_analyst_forecast','get_shareholder_data','get_macro_indicator','get_margin_trading'],
+            '指数与行业': ['get_index_daily','get_index_components','get_index_weights','get_industry_daily','get_industry_list','get_industry_classification','get_stock_industry','get_sector_stocks'],
+            '宏观与情绪': ['get_bond_yield','get_market_spot','get_money_flow','get_north_money','get_north_money_holdings','get_analyst_forecast','get_shareholder_data','get_macro_indicator','get_margin_trading','get_reserve_ratio','get_macro_factors'],
             '辅助数据': ['get_trading_calendar','get_trade_days','get_all_securities','get_stock_info','get_ah_premium'],
             '交易事件': ['get_dragon_tiger_list','get_dragon_tiger_summary','get_limit_up_pool','get_limit_down_pool','get_limit_stats','get_limit_list','get_block_deal','get_block_deal_summary'],
-            '公司事件': ['get_equity_pledge','get_restricted_release','get_goodwill_data','get_repurchase_data','get_performance_forecast','get_performance_express','get_institutional_research'],
-            '板块与概念': ['get_concept_list','get_concept_constituents','get_st_stocks','get_name_history'],
+            '公司事件': ['get_equity_pledge','get_restricted_release','get_goodwill_data','get_repurchase_data','get_performance_forecast','get_performance_express','get_institutional_research','get_private_placement','get_allotment','get_split'],
+            '板块与概念': ['get_concept_list','get_concept_constituents','get_st_stocks','get_name_history','get_stock_concept'],
             '基金与可转债': ['get_etf_list','get_etf_hist','get_fund_nav','get_convert_bond_list','get_convert_bond_hist','get_fund_portfolio','get_lof_list'],
             '宏观扩展': ['get_cpi_data','get_ppi_data','get_pmi_index','get_m2_supply','get_gdp','get_gold_price','get_crude_oil','get_shibor_rate','get_social_financing','get_foreign_trade','get_currency_exchange_rate','get_macro_series'],
             '股东深度': ['get_top_shareholders','get_top10_float_shareholders','get_institution_holdings','get_shareholder_changes'],
@@ -867,6 +1240,9 @@ async function main() {
             '基本面筛选': ['get_stock_screener','get_factor_exposure'],
             '期货增强': ['get_futures_continuation'],
             '期权增强': ['get_options_chain'],
+            '股本与除权除息': ['get_shares','get_share_transformation','get_ex_factor'],
+            '换手率与停牌': ['get_turnover_rate','is_suspended'],
+            '融资标的': ['get_margin_stocks_list'],
         };
         for (const [cat, funcs] of Object.entries(categories)) {
             console.error(`  ${cat}:`);

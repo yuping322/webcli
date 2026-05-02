@@ -213,7 +213,7 @@ async function handleHistory(args) {
   const offset = args.offset ? parseInt(args.offset) : 0;
   const search = args.search || null;
 
-  console.log('📋 智谱AI对话历史请前往 https://chatglm.cn/ 查看');
+  console.log('📋 智谱AI对话历史请前往 https://bigmodel.cn/ 查看');
   console.log('');
   console.log('查询参数:');
   console.log(`  limit: ${limit}`);
@@ -231,7 +231,7 @@ async function handleShow(args) {
   }
 
   console.log('⚠️  智谱AI暂不支持远程查看对话详情');
-  console.log(`� 请访问 https://chatglm.cn/ 查看对话 ${id}`);
+  console.log(`💡 请访问 https://bigmodel.cn/ 查看对话 ${id}`);
 }
 
 async function handleDelete(args) {
@@ -244,7 +244,7 @@ async function handleDelete(args) {
   }
 
   console.log('⚠️  智谱AI暂不支持远程删除对话');
-  console.log(`💡 请访问 https://chatglm.cn/ 管理对话 ${id}`);
+  console.log(`💡 请访问 https://bigmodel.cn/ 管理对话 ${id}`);
 }
 
 async function handleRename(args) {
@@ -258,12 +258,12 @@ async function handleRename(args) {
   }
 
   console.log('⚠️  智谱AI暂不支持远程重命名对话');
-  console.log(`💡 请访问 https://chatglm.cn/ 重命名对话 ${id}`);
+  console.log(`💡 请访问 https://bigmodel.cn/ 重命名对话 ${id}`);
 }
 
 async function handleClear() {
   console.log('⚠️  智谱AI暂不支持批量清除对话');
-  console.log('💡 请访问 https://chatglm.cn/ 管理对话');
+  console.log('💡 请访问 https://bigmodel.cn/ 管理对话');
 }
 
 async function handleContinue(args) {

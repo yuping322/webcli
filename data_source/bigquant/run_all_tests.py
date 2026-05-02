@@ -69,20 +69,38 @@ TESTS = [
 
 
 def extract_json(text):
-    """提取 JSON 对象"""
+    """从混合输出（日志+JSON）中提取最后的 JSON 对象"""
     text = text.strip()
     if not text:
         return None
+    # 尝试直接解析
     try:
         return json.loads(text)
     except:
-        # 尝试从末尾提取 JSON
-        idx = text.rfind('{')
-        if idx >= 0:
+        pass
+    # 尝试从末尾提取 JSON（处理 mixed stdout）
+    # 搜索最后一个 JSON 对象起始位置
+    # 策略：从后向前找 \n{ 或 completed...{" 模式
+    patterns = [
+        r'completed\.\.\.\s*(\{[\s\S]*)',
+        r'\n(\{[\s\S]*)',
+        r'(\{[\s\S]*)',
+    ]
+    for pat in patterns:
+        m = re.search(pat, text)
+        if m:
+            candidate = m.group(1)
             try:
-                return json.loads(text[idx:])
+                return json.loads(candidate)
             except:
                 pass
+    # fallback: 从最后一个 { 开始尝试
+    idx = text.rfind('{')
+    while idx >= 0:
+        try:
+            return json.loads(text[idx:])
+        except:
+            idx = text.rfind('{', 0, idx)
     return None
 
 
@@ -118,7 +136,7 @@ def run_test(func, params_str, desc):
             record = {
                 "_meta": {"function": func, "params": json.loads(params_str), "desc": desc, 
                          "duration": duration, "status": status, "command": cmd_str},
-                "raw_stdout": stdout[-500:] if len(stdout) > 500 else stdout,
+                "raw_stdout": stdout[-2000:] if len(stdout) > 2000 else stdout,
                 "stderr": stderr[-300:] if len(stderr) > 300 else stderr
             }
         elif "error" in data:

@@ -199,112 +199,114 @@ export class VolcengineClient {
       await page.goto(ARK_BASE + '/experience/chat', { waitUntil: 'networkidle', timeout: 30000 });
       await page.waitForTimeout(2000);
 
-      // 新的 API 请求格式
-      const body = {
-        ConversationId: conversationId || this.sessionId || '',
-        SessionId: this.sessionId || '',
-        ContextId: 0,
-        Rebuild: false,
-        ModelInfo: {
-          Id: model.replace('-260215', ''),
-          Type: 'Foundation',
-          EntityName: model.replace('-260215', ''),
-          Version: '260215',
-          Vendor: '字节跳动'
-        },
-        MessageList: [
-          {
-            ContentType: 'text',
-            ErrorCode: '',
-            SessionId: this.sessionId || '',
-            ParentMessageId: '',
-            Sid: 'msg-' + Date.now(),
-            Content: message,
-            AuthorRole: 'user',
-            MediaAttachments: {
-              TosVideo: [],
-              TosImage: [],
-              TosAudio: [],
-              TosDocument: [],
-              Link: []
-            },
-            ChildMessageIds: []
+      // 使用浏览器自动化发送消息，绕过 CSRF
+      console.log('[DEBUG] Using browser automation to send message...');
+
+      const inputSelectors = [
+        'textarea',
+        '[contenteditable="true"]',
+        'input[type="text"]',
+        'input[placeholder*="输入"]',
+        'input[placeholder*="请输入"]',
+        '[class*="input"]',
+        '[class*="textarea"]'
+      ];
+
+      let inputElement = null;
+      for (const selector of inputSelectors) {
+        try {
+          inputElement = await page.waitForSelector(selector, { timeout: 5000, state: 'visible' });
+          if (inputElement) {
+            console.log(`[DEBUG] Found input: ${selector}`);
+            break;
           }
-        ],
-        UserSetting: [],
-        ChatFeature: {
-          Mode: 'completion',
-          Router: {
-            Enable: false,
-            IsValid: false
-          },
-          Mcp: {
-            Enable: false,
-            Items: [],
-            ItemsForChat: false
-          },
-          Search: {
-            Enable: false
-          },
-          Knowledge: {
-            Enable: false,
-            Resource_Id: '',
-            Doc_Id: []
-          },
-          Image: {
-            Enable: false
-          },
-          Canvas: {
-            Enable: false,
-            Canvas: null
-          },
-          File: {
-            Enable: false
-          }
-        },
-        IsByteplus: false,
-        IsVlm: true,
-        ProjectName: 'default',
-        Prompt: message
-      };
-
-      // 在浏览器上下文中执行 API 请求
-      const responseData = await page.evaluate(async ({ url, requestBody }) => {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify(requestBody)
-        });
-
-        const text = await response.text();
-        return {
-          status: response.status,
-          text: text.substring(0, 10000) // 限制大小
-        };
-      }, { url: CHAT_API_BASE + '/experience/chat', requestBody: body });
-
-      console.log(`[DEBUG] API response status: ${responseData.status}`);
-      console.log(`[DEBUG] Response length: ${responseData.text.length}`);
-      console.log(`[DEBUG] Response (first 500 chars):`, responseData.text.substring(0, 500));
-
-      if (responseData.status !== 200) {
-        throw new Error(`HTTP ${responseData.status}: ${responseData.text.substring(0, 200)}`);
+        } catch { }
       }
 
-      // 解析 SSE 响应
-      const lines = responseData.text.split('\n');
-      let content = '';
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6).trim();
-        if (data === '[DONE]') continue;
+      if (!inputElement) {
+        throw new Error('Input element not found on chat page');
+      }
+
+      await inputElement.click();
+      await page.waitForTimeout(300);
+      await inputElement.focus();
+
+      const isContentEditable = await inputElement.getAttribute('contenteditable');
+      if (isContentEditable === 'true') {
+        await page.keyboard.type(message, { delay: 10 });
+      } else {
+        await inputElement.fill(message);
+      }
+
+      await page.waitForTimeout(500);
+
+      // Try clicking send button, fallback to Enter
+      const sendSelectors = [
+        'button[type="submit"]',
+        'button:has-text("发送")',
+        'button:has-text("Submit")',
+        '[class*="send"]',
+        '[class*="submit"]'
+      ];
+
+      let sent = false;
+      for (const selector of sendSelectors) {
         try {
-          const obj = JSON.parse(data);
-          const textContent = obj.choices?.[0]?.delta?.content || obj.choices?.[0]?.delta?.reasoning_content || '';
-          if (textContent) content += textContent;
-        } catch (e) { }
+          const btn = await page.locator(selector).first();
+          if (await btn.isVisible({ timeout: 1000 }).catch(() => false)) {
+            await btn.click();
+            sent = true;
+            console.log(`[DEBUG] Clicked send: ${selector}`);
+            break;
+          }
+        } catch { }
+      }
+      if (!sent) {
+        await page.keyboard.press('Enter');
+        console.log('[DEBUG] Pressed Enter to send');
+      }
+
+      // Wait for response
+      console.log('[DEBUG] Waiting for response...');
+      await page.waitForTimeout(3000);
+
+      // Wait for stop button to disappear (indicates response done)
+      try {
+        await page.waitForSelector('[class*="stop"]', { timeout: 120000, state: 'hidden' });
+      } catch { }
+      await page.waitForTimeout(2000);
+
+      // Extract response text from DOM
+      let content = '';
+      const responseSelectors = [
+        '[class*="message"]',
+        '[class*="response"]',
+        '[class*="content"]',
+        'div[class*="markdown"]',
+        'pre',
+        '[class*="bubble"]'
+      ];
+
+      for (const selector of responseSelectors) {
+        const elements = await page.locator(selector).all();
+        for (const el of elements) {
+          try {
+            const text = await el.innerText();
+            if (text && text.length > 10 && !text.includes(message.substring(0, 30))) {
+              content = text;
+              break;
+            }
+          } catch { }
+        }
+        if (content) break;
+      }
+
+      if (!content) {
+        const html = await page.content();
+        const preMatch = html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
+        if (preMatch) {
+          content = preMatch[1].replace(/<[^>]+>/g, '').trim();
+        }
       }
 
       console.log(`[DEBUG] Extracted content length: ${content.length}`);

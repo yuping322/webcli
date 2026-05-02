@@ -150,9 +150,8 @@ def get_stock_minute(symbol: str, start_date: str = None, end_date: str = None,
 def get_call_auction(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
     try:
         symbol = _normalize_symbol(symbol)
-        if _HAS_RQDATAC:
-            df = rqdatac.get_price(symbol, start_date, end_date, "1m",
-                                   fields=["open", "close", "high", "low", "volume", "total_turnover"])
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_open_auction_info'):
+            df = rqdatac.get_open_auction_info(symbol, start_date=start_date, end_date=end_date)
             if df is not None and not df.empty:
                 return _to_dict(df)
         return {"error": "RiceQuant 不支持集合竞价数据", "function": "get_call_auction"}
@@ -412,14 +411,26 @@ def get_bond_yield(date: str = None) -> Dict:
         return {"error": str(e), "function": "get_bond_yield"}
 
 
-def get_money_flow(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持资金流向", "function": "get_money_flow"}
+def get_money_flow(symbol: str, start_date: str = None, end_date: str = None, frequency: str = "1d") -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_capital_flow'):
+            df = rqdatac.get_capital_flow(symbol, start_date=start_date, end_date=end_date, frequency=frequency)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持资金流向", "function": "get_money_flow"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_money_flow"}
 
 
-def get_north_money(start_date: str = None, end_date: str = None) -> Dict:
+def get_north_money(symbols = None, start_date: str = None, end_date: str = None) -> Dict:
     try:
         if _HAS_RQDATAC and hasattr(rqdatac, 'get_stock_connect'):
-            df = rqdatac.get_stock_connect(start_date=start_date, end_date=end_date)
+            if symbols is None:
+                symbols = 'shanghai_connect'
+            if isinstance(symbols, str):
+                symbols = [symbols]
+            df = rqdatac.get_stock_connect(symbols, start_date=start_date, end_date=end_date, expect_df=True)
             if df is not None and not df.empty:
                 return _to_dict(df)
         return {"error": "RiceQuant 不支持北向资金", "function": "get_north_money"}
@@ -431,8 +442,7 @@ def get_north_money_holdings(symbol: str, start_date: str = None, end_date: str 
     try:
         symbol = _normalize_symbol(symbol)
         if _HAS_RQDATAC and hasattr(rqdatac, 'get_stock_connect'):
-            df = rqdatac.get_stock_connect(order_book_ids=symbol,
-                                           start_date=start_date, end_date=end_date)
+            df = rqdatac.get_stock_connect(symbol, start_date=start_date, end_date=end_date, expect_df=True)
             if df is not None and not df.empty:
                 return _to_dict(df)
         return {"error": "RiceQuant 不支持北向资金持仓", "function": "get_north_money_holdings"}
@@ -440,12 +450,12 @@ def get_north_money_holdings(symbol: str, start_date: str = None, end_date: str 
         return {"error": str(e), "function": "get_north_money_holdings"}
 
 
-def get_margin_trading(start_date: str = None, end_date: str = None) -> Dict:
+def get_margin_trading(symbol: str = None, start_date: str = None, end_date: str = None, fields: List[str] = None) -> Dict:
     try:
-        if _HAS_RQDATAC and hasattr(rqdatac, 'get_margin_stocks'):
-            stocks = rqdatac.get_margin_stocks(date=start_date or end_date)
-            if stocks:
-                return {"data": stocks, "count": len(stocks)}
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_securities_margin'):
+            df = rqdatac.get_securities_margin(symbol, start_date=start_date, end_date=end_date, fields=fields, expect_df=True)
+            if df is not None and not df.empty:
+                return _to_dict(df)
         return {"error": "RiceQuant 不支持融资融券", "function": "get_margin_trading"}
     except Exception as e:
         return {"error": str(e), "function": "get_margin_trading"}
@@ -485,7 +495,15 @@ def get_analyst_forecast(symbol: str, start_date: str = None, end_date: str = No
 
 
 def get_shareholder_data(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持股东人数数据", "function": "get_shareholder_data"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_holder_number'):
+            df = rqdatac.get_holder_number(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持股东人数数据", "function": "get_shareholder_data"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_shareholder_data"}
 
 
 # ============================================================================
@@ -583,12 +601,27 @@ def get_ah_premium(symbol: str, start_date: str = None, end_date: str = None) ->
 # 第七类：交易事件
 # ============================================================================
 
-def get_dragon_tiger_list(date: str) -> Dict:
-    return {"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_list"}
+def get_dragon_tiger_list(date: str, types: List[str] = None) -> Dict:
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_abnormal_stocks'):
+            df = rqdatac.get_abnormal_stocks(date, date, types=types)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_list"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_dragon_tiger_list"}
 
 
-def get_dragon_tiger_summary(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_summary"}
+def get_dragon_tiger_summary(symbol: str, start_date: str = None, end_date: str = None, sides: List[str] = None, types: List[str] = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_abnormal_stocks_detail'):
+            df = rqdatac.get_abnormal_stocks_detail(symbol, start_date=start_date, end_date=end_date, sides=sides, types=types)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持龙虎榜", "function": "get_dragon_tiger_summary"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_dragon_tiger_summary"}
 
 
 def _calc_limit_pool(date: str, direction: str = "up") -> Dict:
@@ -643,11 +676,31 @@ def get_limit_list(symbol: str, start_date: str = None, end_date: str = None) ->
 
 
 def get_block_deal(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持大宗交易", "function": "get_block_deal"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_block_trade'):
+            df = rqdatac.get_block_trade(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持大宗交易", "function": "get_block_deal"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_block_deal"}
 
 
-def get_block_deal_summary(date: str) -> Dict:
-    return {"error": "RiceQuant 不支持大宗交易汇总", "function": "get_block_deal_summary"}
+def get_block_deal_summary(date: str = None, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_block_trade'):
+            df = rqdatac.get_block_trade(start_date=start_date or date, end_date=end_date or date)
+            if df is not None and not df.empty:
+                summary = df.groupby('symbol').agg({
+                    'volume': 'sum',
+                    'total_turnover': 'sum',
+                    'price': 'mean'
+                }).reset_index()
+                return _to_dict(summary)
+        return {"error": "RiceQuant 不支持大宗交易汇总", "function": "get_block_deal_summary"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_block_deal_summary"}
 
 
 # ============================================================================
@@ -679,23 +732,63 @@ def get_performance_express(symbol: str, start_date: str = None, end_date: str =
 
 
 def get_equity_pledge(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持股权质押", "function": "get_equity_pledge"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_pledge'):
+            df = rqdatac.get_pledge(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持股权质押", "function": "get_equity_pledge"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_equity_pledge"}
 
 
-def get_restricted_release(start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持限售解禁", "function": "get_restricted_release"}
+def get_restricted_release(symbol: str = None, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol) if symbol else None
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_restricted_shares'):
+            df = rqdatac.get_restricted_shares(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持限售解禁", "function": "get_restricted_release"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_restricted_release"}
 
 
 def get_goodwill_data(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持商誉数据", "function": "get_goodwill_data"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_goodwill'):
+            df = rqdatac.get_goodwill(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持商誉数据", "function": "get_goodwill_data"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_goodwill_data"}
 
 
 def get_repurchase_data(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持回购数据", "function": "get_repurchase_data"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_buy_back'):
+            df = rqdatac.get_buy_back(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持回购数据", "function": "get_repurchase_data"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_repurchase_data"}
 
 
 def get_institutional_research(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持机构调研", "function": "get_institutional_research"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_investor_ra'):
+            df = rqdatac.get_investor_ra(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持机构调研", "function": "get_institutional_research"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_institutional_research"}
 
 
 # ============================================================================
@@ -703,11 +796,25 @@ def get_institutional_research(symbol: str, start_date: str = None, end_date: st
 # ============================================================================
 
 def get_concept_list() -> Dict:
-    return {"error": "RiceQuant 不支持概念板块列表", "function": "get_concept_list"}
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_concept_list'):
+            concepts = rqdatac.get_concept_list()
+            if concepts:
+                return {"data": concepts, "count": len(concepts)}
+        return {"error": "RiceQuant 不支持概念板块列表", "function": "get_concept_list"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_concept_list"}
 
 
 def get_concept_constituents(concept_code: str) -> Dict:
-    return {"error": "RiceQuant 不支持概念板块成分股", "function": "get_concept_constituents"}
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_concept'):
+            stocks = rqdatac.get_concept(concept_code)
+            if stocks:
+                return {"data": stocks, "count": len(stocks)}
+        return {"error": "RiceQuant 不支持概念板块成分股", "function": "get_concept_constituents"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_concept_constituents"}
 
 
 def get_st_stocks() -> Dict:
@@ -727,7 +834,15 @@ def get_st_stocks() -> Dict:
 
 
 def get_name_history(symbol: str) -> Dict:
-    return {"error": "RiceQuant 不支持股票更名历史", "function": "get_name_history"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_name_change'):
+            df = rqdatac.get_name_change(symbol)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持股票更名历史", "function": "get_name_history"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_name_history"}
 
 
 # ============================================================================
@@ -924,11 +1039,27 @@ def get_top10_float_shareholders(symbol: str, top: int = 10) -> Dict:
 
 
 def get_institution_holdings(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持机构持仓", "function": "get_institution_holdings"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_institutional_holding'):
+            df = rqdatac.get_institutional_holding(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持机构持仓", "function": "get_institution_holdings"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_institution_holdings"}
 
 
 def get_shareholder_changes(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
-    return {"error": "RiceQuant 不支持股东增减持", "function": "get_shareholder_changes"}
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_leader_shares_change'):
+            df = rqdatac.get_leader_shares_change(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持股东增减持", "function": "get_shareholder_changes"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_shareholder_changes"}
 
 
 # ============================================================================
@@ -994,6 +1125,235 @@ def get_options_daily(symbol: str, start_date: str = None, end_date: str = None)
         return _to_dict(df)
     except Exception as e:
         return {"error": str(e), "function": "get_options_daily"}
+
+
+# ============================================================================
+# 新增函数：Tick与快照
+# ============================================================================
+
+def get_tick_data(symbol: str, start_date: str = None, end_date: str = None, count: int = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_tick_price'):
+            if count and not start_date:
+                dates = get_trading_dates(
+                    (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d'),
+                    datetime.today().strftime('%Y-%m-%d')
+                )
+                dates = sorted(list(dates))[-count:]
+                start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0], 'strftime') else str(dates[0])[:10]
+            df = rqdatac.get_tick_price(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持Tick数据", "function": "get_tick_data"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_tick_data"}
+
+
+def get_current_snapshot(symbols: List[str]) -> Dict:
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'current_snapshot'):
+            norm_symbols = [_normalize_symbol(s) for s in symbols]
+            df = rqdatac.current_snapshot(norm_symbols)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持实时快照", "function": "get_current_snapshot"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_current_snapshot"}
+
+
+# ============================================================================
+# 新增函数：换手率与停牌
+# ============================================================================
+
+def get_turnover_rate(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_turnover_rate'):
+            df = rqdatac.get_turnover_rate(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持换手率数据", "function": "get_turnover_rate"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_turnover_rate"}
+
+
+def is_suspended(symbols: List[str], date: str = None) -> Dict:
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'is_suspended'):
+            norm_symbols = [_normalize_symbol(s) for s in symbols]
+            result = rqdatac.is_suspended(norm_symbols, date)
+            if result is not None:
+                return {"data": result}
+        return {"error": "RiceQuant 不支持停牌查询", "function": "is_suspended"}
+    except Exception as e:
+        return {"error": str(e), "function": "is_suspended"}
+
+
+# ============================================================================
+# 新增函数：股本与除权除息
+# ============================================================================
+
+def get_shares(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_shares'):
+            df = rqdatac.get_shares(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持股本数据", "function": "get_shares"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_shares"}
+
+
+def get_share_transformation(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_share_transformation'):
+            df = rqdatac.get_share_transformation(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持股本变动", "function": "get_share_transformation"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_share_transformation"}
+
+
+def get_ex_factor(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_ex_factor'):
+            df = rqdatac.get_ex_factor(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持复权因子", "function": "get_ex_factor"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_ex_factor"}
+
+
+# ============================================================================
+# 新增函数：ST信息与板块概念
+# ============================================================================
+
+def get_st_info(symbols: List[str] = None, date: str = None) -> Dict:
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'is_st_stock'):
+            if symbols:
+                norm_symbols = [_normalize_symbol(s) for s in symbols]
+                result = rqdatac.is_st_stock(norm_symbols, date)
+            else:
+                stocks = all_instruments(type='Stock')
+                stock_ids = stocks['order_book_id'].tolist()
+                result = rqdatac.is_st_stock(stock_ids, date)
+            if result is not None:
+                return {"data": result}
+        return {"error": "RiceQuant 不支持ST信息查询", "function": "get_st_info"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_st_info"}
+
+
+def get_stock_concept(symbol: str) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_instrument_industry'):
+            concepts = rqdatac.get_instrument_industry(symbol)
+            if concepts:
+                return {"data": concepts}
+        return {"error": "RiceQuant 不支持个股概念", "function": "get_stock_concept"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_stock_concept"}
+
+
+def get_sector_stocks(sector: str, date: str = None) -> Dict:
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_industry'):
+            industries = rqdatac.get_industry()
+            if sector in industries:
+                index_code = industries[sector]
+                stocks = index_components(index_code, date)
+                return {"data": stocks, "count": len(stocks)}
+        return {"error": "RiceQuant 不支持板块成分股", "function": "get_sector_stocks"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_sector_stocks"}
+
+
+# ============================================================================
+# 新增函数：融资标的与保证金
+# ============================================================================
+
+def get_margin_stocks_list(date: str = None) -> Dict:
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_margin_stocks'):
+            stocks = rqdatac.get_margin_stocks(date=date)
+            if stocks:
+                return {"data": stocks, "count": len(stocks)}
+        return {"error": "RiceQuant 不支持融资标的", "function": "get_margin_stocks_list"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_margin_stocks_list"}
+
+
+# ============================================================================
+# 新增函数：宏观数据补充
+# ============================================================================
+
+def get_reserve_ratio(start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_reserve_rate'):
+            df = rqdatac.get_reserve_rate(start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持存款准备金率", "function": "get_reserve_ratio"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_reserve_ratio"}
+
+
+def get_macro_factors(indicators: List[str], start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        results = {}
+        for ind in indicators:
+            results[ind] = get_macro_indicator(ind, start_date, end_date)
+        return results
+    except Exception as e:
+        return {"error": str(e), "function": "get_macro_factors"}
+
+
+# ============================================================================
+# 新增函数：公司事件补充
+# ============================================================================
+
+def get_private_placement(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_private_placement'):
+            df = rqdatac.get_private_placement(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持定向增发", "function": "get_private_placement"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_private_placement"}
+
+
+def get_allotment(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_allotment'):
+            df = rqdatac.get_allotment(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持配股数据", "function": "get_allotment"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_allotment"}
+
+
+def get_split(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if _HAS_RQDATAC and hasattr(rqdatac, 'get_split'):
+            df = rqdatac.get_split(symbol, start_date=start_date, end_date=end_date)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        return {"error": "RiceQuant 不支持拆股数据", "function": "get_split"}
+    except Exception as e:
+        return {"error": str(e), "function": "get_split"}
 
 
 # ============================================================================
@@ -1119,6 +1479,29 @@ FUNCTION_MAP = {
     # 期权 (2)
     "get_options_list": get_options_list,
     "get_options_daily": get_options_daily,
+    # Tick与快照 (2)
+    "get_tick_data": get_tick_data,
+    "get_current_snapshot": get_current_snapshot,
+    # 换手率与停牌 (2)
+    "get_turnover_rate": get_turnover_rate,
+    "is_suspended": is_suspended,
+    # 股本与除权除息 (3)
+    "get_shares": get_shares,
+    "get_share_transformation": get_share_transformation,
+    "get_ex_factor": get_ex_factor,
+    # ST信息与板块概念 (3)
+    "get_st_info": get_st_info,
+    "get_stock_concept": get_stock_concept,
+    "get_sector_stocks": get_sector_stocks,
+    # 融资标的 (1)
+    "get_margin_stocks_list": get_margin_stocks_list,
+    # 宏观数据补充 (2)
+    "get_reserve_ratio": get_reserve_ratio,
+    "get_macro_factors": get_macro_factors,
+    # 公司事件补充 (3)
+    "get_private_placement": get_private_placement,
+    "get_allotment": get_allotment,
+    "get_split": get_split,
 }
 
 

@@ -4,8 +4,8 @@ import http from 'http';
 import { ensureKimiSession } from '../request/ensure-session.js';
 import { KimiClient } from '../request/kimi-client.js';
 
-const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.API_KEY || 'sk-kimi-proxy';
+const PORT = process.env.KIMI_PORT || process.env.PORT || 3000;
+const API_KEY = process.env.KIMI_API_KEY || process.env.API_KEY || 'sk-kimi-proxy';
 
 let client = null;
 

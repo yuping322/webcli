@@ -18,7 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // ==================== 配置 ====================
 const CONFIG = {
-  defaultModel: process.env.DEFAULT_MODEL || 'glm-5.1',
+  defaultModel: process.env.CHATGLM_DEFAULT_MODEL || process.env.DEFAULT_MODEL || 'glm-5.1',
   maxRetries: parseInt(process.env.MAX_RETRIES) || 3,
   retryDelay: parseInt(process.env.RETRY_DELAY) || 2000,
   requestDelay: parseInt(process.env.REQUEST_DELAY) || 1000,

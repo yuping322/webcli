@@ -105,7 +105,7 @@ export class ZhipuApiClient {
     
     return {
       status: 'info',
-      message: '智谱AI对话历史请前往 https://chatglm.cn/ 查看',
+      message: '智谱AI对话历史请前往 https://bigmodel.cn/ 查看',
       limit,
       offset,
       search,
@@ -119,7 +119,7 @@ export class ZhipuApiClient {
   async getConversation(id) {
     return {
       status: 'info',
-      message: '智谱AI暂不支持远程查看对话详情，请访问 https://chatglm.cn/',
+      message: '智谱AI暂不支持远程查看对话详情，请访问 https://bigmodel.cn/',
       id
     };
   }
@@ -130,7 +130,7 @@ export class ZhipuApiClient {
   async deleteConversation(id) {
     return {
       status: 'info',
-      message: '智谱AI暂不支持远程删除对话，请访问 https://chatglm.cn/',
+      message: '智谱AI暂不支持远程删除对话，请访问 https://bigmodel.cn/',
       id
     };
   }
@@ -141,7 +141,7 @@ export class ZhipuApiClient {
   async renameConversation(id, title) {
     return {
       status: 'info',
-      message: '智谱AI暂不支持重命名对话，请访问 https://chatglm.cn/',
+      message: '智谱AI暂不支持重命名对话，请访问 https://bigmodel.cn/',
       id,
       title
     };

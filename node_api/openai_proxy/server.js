@@ -19,9 +19,9 @@ import { ensureAuth, loadAuth } from '../common_auth/auto-login.js';
 import { ChatGPTClient } from '../chatgpt_api/request/chatgpt-client.js';
 import { GeminiClient } from '../gemini_api/request/gemini-client.js';
 
-const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.API_KEY || 'sk-proxy';
-const PROVIDER = (process.env.PROVIDER || 'chatgpt').toLowerCase();
+const PORT = process.env.OPENAI_PROXY_PORT || process.env.PORT || 3000;
+const API_KEY = process.env.OPENAI_PROXY_API_KEY || process.env.API_KEY || 'sk-proxy';
+const PROVIDER = (process.env.OPENAI_PROXY_PROVIDER || process.env.PROVIDER || 'chatgpt').toLowerCase();
 
 let client = null;
 let userAgent = null;

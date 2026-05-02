@@ -40,11 +40,23 @@ export class ChatGLMClient {
             throw new Error('未发现 ChatGLM 浏览器会话。请先运行 node common_auth/login.js chatglm 登录');
         }
 
-        if (this.useBrowser && !this.browserClient) {
+        // 检查现有 browserClient 是否仍然存活
+        if (this.browserClient) {
+            try {
+                await this.browserClient._ensurePageOpen();
+                return; // 浏览器仍然存活，无需重新创建
+            } catch {
+                console.log('[ChatGLM] 浏览器实例已失效，重新创建...');
+                await this.browserClient.close().catch(() => {});
+                this.browserClient = null;
+            }
+        }
+
+        if (this.useBrowser) {
             this.browserClient = new ChatGLMBrowserClient({
                 headless: this.headless,
                 cookies: auth.cookies,
-                model: process.env.CHATGLM_DEFAULT_MODEL || process.env.DEFAULT_MODEL || 'glm-5.1'
+                model: process.env.CHATGLM_DEFAULT_MODEL || 'glm-5.1'
             });
             await this.browserClient.launch();
         }

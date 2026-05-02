@@ -61,7 +61,7 @@ export default {
       const resp = await fetch('https://www.kimi.com/api/user', {
         headers: {
           'Authorization': `Bearer ${accessToken}`,
-          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
+          'User-Agent': sessionData.userAgent || 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
           'Accept': 'application/json',
           'Referer': 'https://www.kimi.com/',
         },

@@ -1,9 +1,9 @@
 export default {
   id: 'zhipu',
   name: '智谱AI',
-  domain: 'chatglm.cn',
-  loginUrl: 'https://chatglm.cn/',
-  dashboardUrl: 'https://chatglm.cn/main/detail',
+  domain: 'bigmodel.cn',
+  loginUrl: 'https://bigmodel.cn/',
+  dashboardUrl: 'https://bigmodel.cn/console/overview',
   sessionFileName: 'zhipu.json',
 
   async verifySession(cookies) {
@@ -14,7 +14,7 @@ export default {
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
 
     try {
-      const resp = await fetch('https://chatglm.cn/', {
+      const resp = await fetch('https://bigmodel.cn/', {
         headers: {
           'Cookie': cookieHeader,
           'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'

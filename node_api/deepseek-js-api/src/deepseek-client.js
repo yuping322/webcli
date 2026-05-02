@@ -144,38 +144,92 @@ export class DeepSeekClient {
 
         const res = await axios.post(BASE + '/api/v0/chat/completion', body, {
             headers: hdrs,
-            timeout: 120000,
-            responseType: 'stream'
+            timeout: 120000
         });
 
-        return new Promise((resolve, reject) => {
+        // Handle JSON response directly
+        if (res.data && typeof res.data === 'object') {
+            const data = res.data.data?.biz_data || res.data.data || res.data;
+            // Try multiple response formats
             let content = '';
             let thinkingContent = '';
-            res.data.on('data', (chunk) => {
-                const lines = chunk.toString().split('\n');
-                lines.forEach((line) => {
-                    if (!line.startsWith('data: ')) return;
-                    const data = line.slice(6).trim();
-                    if (data === '[DONE]') return;
-                    try {
-                        const obj = JSON.parse(data);
-                        const v = obj.v || '';
-                        const p = obj.p || '';
-                        if (v) {
-                            if (p.indexOf('thinking') !== -1 || p.indexOf('thought') !== -1) {
-                                thinkingContent += v;
-                            } else {
-                                content += v;
+
+            if (typeof data === 'string') {
+                content = data;
+            } else if (data && data.completion) {
+                content = data.completion;
+            } else if (data && data.response) {
+                content = data.response;
+            } else if (data && data.content) {
+                content = data.content;
+            } else if (data && data.choices && data.choices[0]) {
+                const choice = data.choices[0];
+                if (choice.message) {
+                    content = choice.message.content || '';
+                    thinkingContent = choice.message.reasoning_content || '';
+                } else if (choice.delta) {
+                    content = choice.delta.content || '';
+                } else if (choice.text) {
+                    content = choice.text;
+                }
+            } else if (data && data.messages && data.messages.length > 0) {
+                const lastMsg = data.messages[data.messages.length - 1];
+                content = lastMsg.content || '';
+                thinkingContent = lastMsg.reasoning_content || '';
+            }
+
+            if (!content && !thinkingContent) {
+                console.warn('[DeepSeek] Warning: Could not extract content from JSON response, raw keys:', Object.keys(data || {}));
+            }
+
+            return { content, thinkingContent, messageId: 'msg-' + Date.now() };
+        }
+
+        // Fallback: handle SSE stream even for non-stream requests if server returns it
+        if (res.data && typeof res.data.on === 'function') {
+            return new Promise((resolve, reject) => {
+                let content = '';
+                let thinkingContent = '';
+                let rawChunks = [];
+                res.data.on('data', (chunk) => {
+                    const lines = chunk.toString().split('\n');
+                    lines.forEach((line) => {
+                        rawChunks.push(line);
+                        if (!line.startsWith('data: ')) return;
+                        const data = line.slice(6).trim();
+                        if (data === '[DONE]') return;
+                        try {
+                            const obj = JSON.parse(data);
+                            const v = obj.v || '';
+                            const p = obj.p || '';
+                            if (v) {
+                                if (p.indexOf('thinking') !== -1 || p.indexOf('thought') !== -1) {
+                                    thinkingContent += v;
+                                } else {
+                                    content += v;
+                                }
                             }
-                        }
-                    } catch (e) {}
+                            // Also try OpenAI-like format
+                            if (!v && obj.choices && obj.choices[0]) {
+                                const delta = obj.choices[0].delta || obj.choices[0].message || {};
+                                if (delta.content) content += delta.content;
+                                if (delta.reasoning_content) thinkingContent += delta.reasoning_content;
+                            }
+                        } catch (e) {}
+                    });
                 });
+                res.data.on('end', () => {
+                    if (!content && !thinkingContent) {
+                        console.warn('[DeepSeek] Warning: No content extracted from SSE. Raw chunks:', rawChunks.slice(0, 5));
+                    }
+                    resolve({ content, thinkingContent, messageId: 'msg-' + Date.now() });
+                });
+                res.data.on('error', reject);
             });
-            res.data.on('end', () => {
-                resolve({ content, thinkingContent, messageId: 'msg-' + Date.now() });
-            });
-            res.data.on('error', reject);
-        });
+        }
+
+        console.warn('[DeepSeek] Warning: Unexpected response type:', typeof res.data);
+        return { content: '', thinkingContent: '', messageId: 'msg-' + Date.now() };
     }
 
     // ==================== Conversation API (inferred endpoints - verify via browser) ====================

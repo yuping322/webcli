@@ -38,7 +38,7 @@ export class ZhipuBrowserClient {
 
     this.page = await this.context.newPage();
 
-    await this.page.goto('https://chatglm.cn/chat', {
+    await this.page.goto('https://bigmodel.cn/console/overview', {
       waitUntil: 'networkidle',
       timeout: 120000
     });

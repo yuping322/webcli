@@ -329,32 +329,50 @@ export class ChatGLMBrowserClient {
     try {
       await this.page.waitForTimeout(2000);
 
-      const generatingIndicators = [
-        'button:has-text("停止")',
-        'button:has-text("Stop")',
-        '[class*="stop"]',
-        '[class*="generating"]',
-        '[class*="loading"]',
-      ];
+      console.log('   ⏳ 等待生成完成...');
 
-      let isGenerating = false;
-      for (const selector of generatingIndicators) {
-        try {
-          const el = await this.page.locator(selector).first();
-          isGenerating = await el.isVisible({ timeout: 3000 }).catch(() => false);
-          if (isGenerating) break;
-        } catch { }
+      // 策略1：等待"停止"按钮消失（说明生成完成）
+      try {
+        await this.page.waitForFunction(() => {
+          const stopBtn = document.querySelector('[class*="stop"], button:has-text("停止"), button:has-text("Stop")');
+          return !stopBtn || stopBtn.offsetParent === null;
+        }, { timeout: 30000 });
+      } catch {
+        // 未检测到"停止"按钮，继续
       }
 
-      if (isGenerating) {
-        console.log('   ⏳ 等待生成完成...');
-        await this.page.waitForFunction(() => {
-          const stopBtn = document.querySelector('[class*="stop"], button:has-text("停止")');
-          return !stopBtn || stopBtn.offsetParent === null;
-        }, { timeout }).catch(() => {});
-        await this.page.waitForTimeout(2000);
-      } else {
-        await this.page.waitForTimeout(8000);
+      // 策略2：智能轮询——等待响应文本出现并稳定
+      const startTime = Date.now();
+      let lastResponse = '';
+      let stableCount = 0;
+
+      while (Date.now() - startTime < timeout) {
+        await this.page.waitForTimeout(1500);
+        const currentResponse = await this._extractResponseText();
+
+        if (currentResponse && currentResponse.length > 10) {
+          if (currentResponse === lastResponse) {
+            stableCount++;
+            if (stableCount >= 2) {
+              console.log('   ✅ 响应内容已稳定');
+              break;
+            }
+          } else {
+            stableCount = 0;
+            lastResponse = currentResponse;
+          }
+        }
+
+        // 检查是否还在生成中
+        const stillGenerating = await this.page.evaluate(() => {
+          const stopBtn = document.querySelector('[class*="stop"], button:has-text("停止"), button:has-text("Stop"), [class*="generating"]');
+          return stopBtn && stopBtn.offsetParent !== null;
+        }).catch(() => false);
+
+        if (!stillGenerating && lastResponse.length > 10) {
+          stableCount++;
+          if (stableCount >= 1) break;
+        }
       }
 
       let responseText = await this._extractResponseText();
@@ -399,52 +417,76 @@ export class ChatGLMBrowserClient {
 
   async _extractResponseText() {
     const extractStrategies = [
-      // 策略1：通用的 AI/助手消息容器
+      // 策略1：ChatGLM 专用 AI 回复容器
       async () => {
-        const allAssistant = await this.page.locator('[class*="assistant"], [data-role="assistant"], [class*="ai-message"], [class*="bot-message"], [class*="model-response"]').all();
-        if (allAssistant.length > 0) {
-          const last = allAssistant[allAssistant.length - 1];
-          const text = await last.innerText().catch(() => '');
-          return text.length > 5 ? text : '';
+        const selectors = [
+          '[class*="answer"]', '[class*="reply"]', '[class*="response"]',
+          '[class*="assistant"]', '[data-role="assistant"]', '[class*="ai-message"]',
+          '[class*="bot-message"]', '[class*="model-response"]', '[class*="chat-item"]'
+        ];
+        for (const sel of selectors) {
+          const els = await this.page.locator(sel).all();
+          if (els.length > 0) {
+            const last = els[els.length - 1];
+            const text = await last.innerText().catch(() => '');
+            if (text.length > 10) return text;
+          }
         }
         return '';
       },
       // 策略2：Markdown / 富文本内容
       async () => {
-        const markdownEls = await this.page.locator('.markdown, [class*="markdown-body"], [class*="md-body"], [class*="rich-text"], [class*="content-body"]').all();
-        if (markdownEls.length > 0) {
-          const last = markdownEls[markdownEls.length - 1];
-          const text = await last.innerText().catch(() => '');
-          return text.length > 5 ? text : '';
+        const selectors = [
+          '.markdown', '[class*="markdown-body"]', '[class*="md-body"]',
+          '[class*="rich-text"]', '[class*="content-body"]', '[class*="message-content"]'
+        ];
+        for (const sel of selectors) {
+          const els = await this.page.locator(sel).all();
+          if (els.length > 0) {
+            const last = els[els.length - 1];
+            const text = await last.innerText().catch(() => '');
+            if (text.length > 10) return text;
+          }
         }
         return '';
       },
-      // 策略3：通过 document 获取最后的消息内容（最通用）
+      // 策略3：通过 document 获取最后的消息内容
       async () => {
         return await this.page.evaluate(() => {
-          // 尝试找聊天容器
-          const chatContainer = document.querySelector('[class*="chat-list"], [class*="conversation"], [class*="dialogue"], [class*="message-list"]');
-          if (chatContainer) {
-            const messages = chatContainer.querySelectorAll('[class*="message"], [class*="content"], [class*="bubble"]');
+          // 先尝试找聊天容器内的消息
+          const chatContainers = document.querySelectorAll(
+            '[class*="chat-list"], [class*="conversation"], [class*="dialogue"], [class*="message-list"], [class*="chat-box"], [class*="session"]'
+          );
+          for (const container of chatContainers) {
+            const messages = container.querySelectorAll(
+              '[class*="message"], [class*="content"], [class*="bubble"], [class*="answer"], [class*="reply"]'
+            );
             if (messages.length > 0) {
               const lastMsg = messages[messages.length - 1];
               const text = lastMsg.innerText?.trim();
-              if (text && text.length > 5) return text;
+              if (text && text.length > 10) return text;
             }
           }
 
-          // 兜底：获取页面上最长的文本块（排除导航/页脚）
-          const allTextBlocks = document.querySelectorAll('div, article, section, p');
+          // 兜底：获取页面上最长的非品牌、非导航文本块
+          const allDivs = document.querySelectorAll('div, article, section');
           let best = '';
-          for (const el of allTextBlocks) {
+          for (const el of allDivs) {
             const text = el.innerText?.trim();
-            // 排除短文本、导航类文本、包含特定关键词的容器
-            if (!text || text.length < 20 || text.length > 50000) continue;
-            if (text.includes('ChatGLM') && text.length < 50) continue; // 排除纯品牌名
-            if (el.closest('nav, header, footer, [class*="nav"], [class*="header"], [class*="footer"]')) continue;
+            if (!text || text.length < 30 || text.length > 50000) continue;
 
-            // 优先选择段落多的文本
-            const paragraphs = el.querySelectorAll('p, li, h1, h2, h3, h4');
+            // 排除品牌名和导航类
+            const lower = text.toLowerCase();
+            if ((text === 'ChatGLM' || text === '智谱清言') && text.length < 20) continue;
+            if (el.closest('nav, header, footer, [class*="nav"], [class*="header"], [class*="footer"], [class*="sidebar"]')) continue;
+
+            // 排除包含常见 UI 文本的容器
+            if (text.includes('登录') && text.length < 50) continue;
+            if (text.includes('发送') && text.length < 50) continue;
+            if (text.includes('停止') && text.length < 50) continue;
+
+            // 优先选择段落多、长度适中的文本
+            const paragraphs = el.querySelectorAll('p, li, h1, h2, h3, h4, pre, code');
             if (paragraphs.length > 0 && text.length > best.length) {
               best = text;
             }
@@ -454,14 +496,16 @@ export class ChatGLMBrowserClient {
       },
     ];
 
-    for (const strategy of extractStrategies) {
+    for (let i = 0; i < extractStrategies.length; i++) {
       try {
         await this._ensurePageOpen();
-        const text = await strategy();
-        if (text && text.trim().length > 5) {
+        const text = await extractStrategies[i]();
+        if (text && text.trim().length > 10) {
           return text.trim();
         }
-      } catch { }
+      } catch (e) {
+        // 策略失败，继续下一个
+      }
     }
 
     return '';

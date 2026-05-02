@@ -110,7 +110,7 @@ async function handleChat(args) {
   const options = {
     model: args.model || process.env.DEFAULT_MODEL || 'deepseek-default',
     thinking: args.thinking || false,
-    stream: args.stream !== undefined ? args.stream : true,
+    stream: args.noStream ? false : (args.stream !== undefined ? args.stream : false),
     temperature: args.temperature ? parseFloat(args.temperature) : undefined,
     maxTokens: args.maxTokens ? parseInt(args.maxTokens) : undefined,
     conversationId: args.conversation
