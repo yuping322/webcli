@@ -231,6 +231,9 @@ const loggedIn = await this.site.checkLoggedIn(page);
         if (success) return cookies;
       }
     } catch (e) {
+      if (e.message?.includes('未发现') || e.message?.includes('credential') || e.message?.includes('账号')) {
+        throw new Error(`[${this.site.id}] 缺少登录凭证: ${e.message}`);
+      }
       console.warn(`⚠️ [${this.site.id}] 浏览器登录失败: ${e.message}`);
       if (e.message?.includes('Timeout') || e.message?.includes('ERR_CONNECTION') || e.message?.includes('NS_ERROR_CONNECTION') || e.message?.includes('net::ERR')) {
         console.warn(`💡 提示: 无法连接 ${this.site.domain}，请尝试设置 HTTPS_PROXY 环境变量`);

@@ -498,6 +498,7 @@ async function main() {
         if (m.title) console.log(`   名称: ${m.title}`);
         console.log('');
       });
+      await client.close();
       return;
     }
 
@@ -512,6 +513,7 @@ async function main() {
       console.log('\n👤 账户信息:');
       console.log(`用户: ${account.user}`);
       console.log(`Cookies: ${account.cookies} 个`);
+      await client.close();
       return;
     }
 

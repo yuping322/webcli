@@ -213,9 +213,6 @@ class JoinQuantDataExecutor:
         )
         return df
 
-    def get_analyst_forecast(self, symbol, start_date=None, end_date=None):
-        return pd.DataFrame()
-
     def get_shareholder_data(self, symbol, start_date=None, end_date=None):
         q = query(finance.STK_HOLDER_NUM).filter(finance.STK_HOLDER_NUM.code == symbol)
         if start_date:
@@ -967,7 +964,7 @@ class JoinQuantDataExecutor:
         dates = get_all_trade_days()
         return dates
 
-    def normalize_code(self, code):
+    def get_normalize_code(self, code):
         return normalize_code(code)
 
     def get_extras(self, symbol, start_date=None, end_date=None, count=None):

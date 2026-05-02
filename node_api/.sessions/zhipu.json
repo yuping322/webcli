@@ -1,74 +1,123 @@
 {
   "cookies": [
     {
-      "name": "ssxmod_itna",
-      "value": "1-YqGh0KAKGKMFi7G7DgDYqWK7KDtd075DyiDBP017D_xQvP08D6QDB_K6evaEmAXAm48K0hb4zWe2qDsbt4iNDAPq0iDCfWjPCQoOehetpnCGY3bBrm0brPYs7144_FfOZSGCK091iBdNGApULmx3xGIGBqDb4DyDGtQDG=zQxGGj4GwDGoD34DiDDPdxDtbpeqD7gTQgenq2BrYmlTDm4wKuDDg0iHDnhaTrZuqH7aDffrFYPwNDY=DQuOQjBTDjfHFCKGy8eGWF3u6yKGuK92NArnbNPqXdChpK7hbQhAbbAo=Rh_KnBhbjGxnqoeerD0xQN4ihR75=0wbliT74DDapiwhQ24lboeHgtHwbHoBioz0GtohnikGT4tD5QT8tbN/hHFDPBbx25PA0q8T4R7hAioi4PfT434Hl0Y84/GAoe8QiuePD",
-      "domain": ".chatglm.cn",
+      "name": "HMACCOUNT",
+      "value": "6ED4D81D7B6628D8",
+      "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1777718298,
+      "expires": null,
+      "secure": false
+    },
+    {
+      "name": "Hm_lpvt_a1b1a5545a8f11fdd72d54f10971c4ea",
+      "value": "1777712237",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": null,
+      "secure": false
+    },
+    {
+      "name": "Hm_lvt_a1b1a5545a8f11fdd72d54f10971c4ea",
+      "value": "1777616101,1777712222",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1809248237,
+      "secure": false
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.677824877.1777712223",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812272237,
+      "secure": false
+    },
+    {
+      "name": "_ga_SF8X67RPF9",
+      "value": "GS2.1.s1777724548$o2$g0$t1777724548$j60$l0$h0",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812284548,
+      "secure": false
+    },
+    {
+      "name": "bigmodel_token_production",
+      "value": "eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX3R5cGUiOiJQRVJTT05BTCIsInVzZXJfY2hhbm5lbCI6IldFQ0hBVF9PUEVOIiwidXNlcl9pZCI6NzA5NTQ4MiwidXNlcl9rZXkiOiI5ZWU3ODliYi1hOTk2LTQ4MzktYTc5OC01MDU3MDdmMmQ2ZGMiLCJjdXN0b21lcl9pZCI6IjE1ODYxNzczNjQzNzExNDU1IiwidXNlcm5hbWUiOiJrb2t3bmg1NiJ9.hrqGWKRBkYpljrfrnAWnjhP1nd2T905TGb6NdzaY72-HwoCXRw9xpCk1R5q379Bpuv8U98LUj0tOTlhYBwmZbg",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1778317037,
+      "secure": true
+    },
+    {
+      "name": "sajssdk_2015_cross_new_user",
+      "value": "1",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1777737599,
+      "secure": false
+    },
+    {
+      "name": "sensorsdata2015jssdkchannel",
+      "value": "%7B%22prop%22%3A%7B%22_sa_channel_landing_url%22%3A%22%22%7D%7D",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812272237,
+      "secure": false
+    },
+    {
+      "name": "sensorsdata2015jssdkcross",
+      "value": "%7B%22distinct_id%22%3A%2215861773643711455%22%2C%22first_id%22%3A%2219de7e7cfa2e47-0216f75c7f4336a-18525631-921600-19de7e7cfa3236e%22%2C%22props%22%3A%7B%22%24latest_traffic_source_type%22%3A%22%E7%9B%B4%E6%8E%A5%E6%B5%81%E9%87%8F%22%2C%22%24latest_search_keyword%22%3A%22%E6%9C%AA%E5%8F%96%E5%88%B0%E5%80%BC_%E7%9B%B4%E6%8E%A5%E6%89%93%E5%BC%80%22%2C%22%24latest_referrer%22%3A%22%22%7D%2C%22identities%22%3A%22eyIkaWRlbnRpdHlfY29va2llX2lkIjoiMTlkZTdlN2NmYTJlNDctMDIxNmY3NWM3ZjQzMzZhLTE4NTI1NjMxLTkyMTYwMC0xOWRlN2U3Y2ZhMzIzNmUiLCIkaWRlbnRpdHlfbG9naW5faWQiOiIxNTg2MTc3MzY0MzcxMTQ1NSJ9%22%2C%22history_login_id%22%3A%7B%22name%22%3A%22%24identity_login_id%22%2C%22value%22%3A%2215861773643711455%22%7D%7D",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1808816237,
+      "secure": false
+    },
+    {
+      "name": "sensorsdata2015jssdksession",
+      "value": "%7B%22session_id%22%3A%2219de8f25b6367501258ea4c45f3c81852563192160019de8f25b64372%22%2C%22first_session_time%22%3A1777729690465%2C%22latest_session_time%22%3A1777729693188%7D",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1812289693,
+      "secure": false
+    },
+    {
+      "name": "ssxmod_itna",
+      "value": "1-eqIxyiitGQDtexiqYjr4iKAjcStIDI=DBP01OD_xQyP08D6jDB4hliucBGxX2Dy_krDWuAq=8AqDsq34iNDAZ40iDC8nLY=DDwtD977M0Iq7U0i4bVBfn0_6IONljb40hXzrMy2hMaLbyOnYDnneDQKDoxGkDiHKD0It1xiiax0rD0eDPxDYDG4pDDvAiIxDjnEp8SohOnBei9oDbp2_8DGCOGdDSA3EI9ohrm3Da6A3_I2hDmKYQv2P14GaMf4uDl9_Dm_bH_=9DCF0QzAQGt8EOjZYdehbUNbHtQRiQr0=oe2FelyYreeslqqBNtjNKGD/Ewxr_UDDAIeoFGtYreKGHK2ye5gFmgKrbU7GGvYMRxFGHewH8D8Q_HK4KyrNjTebi7QirKb4b0sCuCmHMb0YnhtLui8i4Bbq_D77bZF7H4Sd8AleD",
+      "domain": ".bigmodel.cn",
+      "path": "/",
+      "expires": 1777732297,
       "secure": false
     },
     {
       "name": "ssxmod_itna2",
-      "value": "1-YqGh0KAKGKMFi7G7DgDYqWK7KDtd075DyiDBP017D_xQvP08D6QDB_K6evaEmAXAm48K0hb4zWea4DWpb32gGqDFo7_f3FDGN_TwEOfK=8ciZkB6pZbaQyxLqNU_yL65C=K5nCpBpbCUYDU9RhUZmi07exieZ8r=98rPqkDUlS=Y6lj9DdIP9TR55dnZ/nTDwENxTBGqnSdxpAXQaWN=fkjlejwZlC2U8kI/SxaoAb_NEPRf0jbNVu96/SN9Ra_L9a8uDd7OZ3OEX/M_2qlHotKCs1GV9QHKl89Cg72jNvBfs1hPTB3bUdHq777_4SM=dBNo08GODowDXSNP8Yvk3N8dZ2CWh=aS3jg_S27MODdb_RxQVEk2k3d0OXoKWhqw2pIuWgLTOj3Dfdhj=DoQfqh7xilfrO8DGr1kLHIoOgbbs_pSMbPudCTIT=TI4Tw2FSl7ACdP735PiGnfFRCuYvTWHToFoi4Lu6D3rCkdIr1So1SWpK1jD_3Al1283W7ewBa3Yzzd7o0pWAEvL1d0w8or98Q48LFS=YfGeqAaPaUWqFlalf6xdot3s27czRCzYz2beoGQP/vXS3RTUE3Q_idBZyp7Djq3=3YeGhWEBWYUzdgdX03EeI0SlBtlB5DgxWGqeiFaHl5XS4D",
-      "domain": ".chatglm.cn",
+      "value": "1-eqIxyiitGQDtexiqYjr4iKAjcStIDI=DBP01OD_xQyP08D6jDB4hliucBGxX2Dy_krDWuAq=8Q4DWwKtmG2PqxjR4_TyPo2iDlPk3D7I32kmEXKQzhHdvEb/PxD9CU274zo7Vp1BnVtD7=BpxTaBCjr07oQK7jpIzwPrzTZ9m_oFeLh9OdAIHz/_pp1FGbbSd5UOAIx5Ly2p7Xi5OIZ4wi0p_Axgm9t0kL6MNv3LEUFf7ejIjn_5a2135vE7UleKjRhEnQROUrAARTtieEgQHoW7LBxt9m=D13VQF0bpBC6wMBEG/S/MEiuTgSP9SCESQ54NloOv_HvO1GbQZSrwxFkTTGfW=QWn8=h_DTjDUxbBE=_3hgosDqddGDGOd8wdnOx3TtBwzqODSfs94_VE8ML_mhrxxFdqdGrGjTrPGFTR3ToxvuQt0A7omnTdCoW4lE8QHz_mC2Qw3=AQ=gqj=fh=Gt9OxkxzKG=1d4AWWR3xB8b2gNRENL3=elz__hddFaxdgCvzLmKFhughTmNMg80o1NnEe3GDKWMg7H_80b0vTF1FF6fd4FEyj2Qtmh37wZuakburzAcDGriBdjbEhLQtoiQtitbr5=DQRr5ORRXedoyIqY=9ZiNXxdi5GWgBMKtS5TXySEMdzSo5sKAxSnlLNYssSuc4OsSwDQcyYROYds5Z0p8ryKir7s95oi4GhDD",
+      "domain": ".bigmodel.cn",
       "path": "/",
-      "expires": 1777718298,
+      "expires": 1777732297,
       "secure": false
     },
     {
-      "name": "acw_tc",
-      "value": "2760778317777120328567448e705db11156369dc3ffc5c8da9b50e424fdb8",
-      "domain": "chatglm.cn",
-      "path": "/",
-      "expires": 1777713832,
+      "name": "605ea18895037d16",
+      "value": "r0%2F7DfParaKW6iP%2F1Ld3k8WVdpRpBgsu4dsgYvCufgrUPRIa3XV%2FiJDjr5H0vbdBTXmnzvLZ1%2FypQY9O%2FO483EADFnDopNRz0Ru0CySI0lyfuRpx%2Fdrx6XvujUBvcImN4tBHVSysi1iO6FdlIJGq11FG4OKO7BtHP%2BM1NgIZalfjnb8rqF9FaHDV0sTHcZxiinB6n2F1juj%2BWSOOO67y5D8DIV5JaWdXPvfwYC9do4YhJq3WUUj8H8q0Bdfw7kchwkmekOT%2Ffm52lBQGu90pWl9Quw%2BGtahV3OPoOUFq%2F%2BZ7yTfzE3JOuA%3D%3D",
+      "domain": "bigmodel.cn",
+      "path": "/console",
+      "expires": null,
       "secure": false
     },
     {
-      "name": "cdn_sec_tc",
-      "value": "6f0d6e1317777120327293115eb1fbcd8ae30fe7fa4840581118a08158",
-      "domain": "chatglm.cn",
-      "path": "/",
-      "expires": 1777715632,
+      "name": "_TDID_CK",
+      "value": "1777712237051",
+      "domain": "bigmodel.cn",
+      "path": "/console",
+      "expires": null,
       "secure": false
-    },
-    {
-      "name": "chatglm_refresh_token",
-      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJqaW1teSIsImV4cCI6MTc5MzI2NDEwNiwibmJmIjoxNzc3NzEyMTA2LCJpYXQiOjE3Nzc3MTIxMDYsImp0aSI6IjVkMTNhYWRkMDkwZDRkYWY5MTY4OGFhYWNkNmViYWEzIiwidWlkIjoiNjlmNDljZGYyNGYwNDlhOTI0NGU1NWUyIiwiZGV2aWNlX2lkIjoiODE3MTFlZTMyMTg2NDU2ZmI2ZGFmZjIzZjA2NzNmYTAiLCJ0eXBlIjoicmVmcmVzaCJ9.YqpohQ7cJ2KPTqqqdzi9v910V_JtoZw7-BQMCLPVD6U",
-      "domain": "chatglm.cn",
-      "path": "/",
-      "expires": 1793264106,
-      "secure": true
-    },
-    {
-      "name": "chatglm_token",
-      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJqaW1teSIsImV4cCI6MTc3Nzc5ODUwNiwibmJmIjoxNzc3NzEyMTA2LCJpYXQiOjE3Nzc3MTIxMDYsImp0aSI6IjNiODI5N2UwNWZmYTRjYTZhNzM5ZmNhYjViNzgxMjNkIiwidWlkIjoiNjlmNDljZGYyNGYwNDlhOTI0NGU1NWUyIiwiZGV2aWNlX2lkIjoiODE3MTFlZTMyMTg2NDU2ZmI2ZGFmZjIzZjA2NzNmYTAiLCJ0eXBlIjoiYWNjZXNzIn0.st5KS0oqVn-VMYFXyW-V57itxZcTSx_HOvC-odDTOyM",
-      "domain": "chatglm.cn",
-      "path": "/",
-      "expires": 1780304106,
-      "secure": true
-    },
-    {
-      "name": "chatglm_token_expires",
-      "value": "2026-05-02%2018:55:06",
-      "domain": "chatglm.cn",
-      "path": "/",
-      "expires": 1780304106,
-      "secure": true
-    },
-    {
-      "name": "chatglm_user_id",
-      "value": "69f49cdf24f049a9244e55e2",
-      "domain": "chatglm.cn",
-      "path": "/",
-      "expires": 1780304106,
-      "secure": true
     }
   ],
-  "timestamp": 1777716524568,
-  "capturedAt": "2026-05-02T10:08:44.568Z",
-  "url": "https://chatglm.cn/",
+  "timestamp": 1777730506460,
+  "capturedAt": "2026-05-02T14:01:46.460Z",
+  "url": "https://bigmodel.cn/",
   "user": "chatglm-user",
+  "token": null,
   "login": {
     "loggedIn": true,
     "mode": "auth-manager",

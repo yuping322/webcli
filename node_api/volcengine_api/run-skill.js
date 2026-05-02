@@ -661,8 +661,8 @@ async function main() {
       }
     } catch (error) {
       console.error(`\n❌ 失败: ${error.message}\n`);
-      if (error.message.includes('Authentication failed') || error.message.includes('Cookie')) {
-        console.log('💡 请运行: node run-skill.js login');
+      if (error.message.includes('Authentication failed') || error.message.includes('Cookie') || error.message.includes('Session expired') || error.message.includes('login')) {
+        console.log('💡 请运行: node run-skill.js login --force');
       }
       process.exit(1);
     }
@@ -735,8 +735,8 @@ async function main() {
     }
   } catch (error) {
     console.error(`\n❌ 失败: ${error.message}\n`);
-    if (error.message.includes('Authentication failed') || error.message.includes('Cookie')) {
-      console.log('💡 请运行: node run-skill.js login');
+    if (error.message.includes('Authentication failed') || error.message.includes('Cookie') || error.message.includes('Session expired') || error.message.includes('login')) {
+      console.log('💡 请运行: node run-skill.js login --force');
     }
     process.exit(1);
   }

@@ -29,6 +29,12 @@ const ALL_FUNCTIONS = [
   'get_future_list', 'get_future_daily',
   'get_option_daily',
   'get_index_list',
+  'get_stock_real_bar1d', 'get_stock_bar1m', 'get_stock_weekly', 'get_stock_monthly',
+  'get_stock_status', 'get_index_weights',
+  'get_income_sheet', 'get_balance_sheet', 'get_cash_flow_sheet',
+  'get_stock_announcement', 'get_stock_rights_issue', 'get_stock_split', 'get_stock_repurchase',
+  'get_macro_national_economy', 'get_macro_cpi', 'get_macro_ppi', 'get_macro_pmi',
+  'get_hk_stock_daily', 'get_us_stock_daily', 'get_bond_daily',
   'probe_tables', 'probe_instruments',
 ];
 
@@ -81,6 +87,26 @@ const METHODS = {
   get_pe_ranking: { desc: '获取PE排名', params: { date: '日期(可选)', count: '获取数量(可选)', min_pe: '最小PE(可选)', max_pe: '最大PE(可选)' } },
   get_pb_ranking: { desc: '获取PB排名', params: { date: '日期(可选)', count: '获取数量(可选)', min_pb: '最小PB(可选)', max_pb: '最大PB(可选)' } },
   get_turnover_ranking: { desc: '获取换手率排名', params: { date: '日期(可选)', count: '获取数量(可选)' } },
+  get_stock_real_bar1d: { desc: '获取未复权日线', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_stock_bar1m: { desc: '获取1分钟行情', params: { symbol: '股票代码', date: '交易日期', count: '获取数量(可选)' } },
+  get_stock_weekly: { desc: '获取周线行情', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_stock_monthly: { desc: '获取月线行情', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_stock_status: { desc: '获取股票状态', params: { symbol: '股票代码', date: '日期(可选)' } },
+  get_index_weights: { desc: '获取指数权重', params: { index_symbol: '指数代码', date: '日期(可选)' } },
+  get_income_sheet: { desc: '获取利润表', params: { symbol: '股票代码', start: '开始日期(可选)', end: '结束日期(可选)' } },
+  get_balance_sheet: { desc: '获取资产负债表', params: { symbol: '股票代码', start: '开始日期(可选)', end: '结束日期(可选)' } },
+  get_cash_flow_sheet: { desc: '获取现金流量表', params: { symbol: '股票代码', start: '开始日期(可选)', end: '结束日期(可选)' } },
+  get_stock_announcement: { desc: '获取公告数据', params: { symbol: '股票代码', start: '开始日期(可选)', end: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_stock_rights_issue: { desc: '获取配股数据', params: { symbol: '股票代码', count: '获取数量(可选)' } },
+  get_stock_split: { desc: '获取拆股数据', params: { symbol: '股票代码', count: '获取数量(可选)' } },
+  get_stock_repurchase: { desc: '获取回购数据', params: { symbol: '股票代码', count: '获取数量(可选)' } },
+  get_macro_national_economy: { desc: '获取国民经济数据', params: { indicator: '指标(可选)', count: '获取数量(可选)' } },
+  get_macro_cpi: { desc: '获取CPI数据', params: { count: '获取数量(可选)' } },
+  get_macro_ppi: { desc: '获取PPI数据', params: { count: '获取数量(可选)' } },
+  get_macro_pmi: { desc: '获取PMI数据', params: { count: '获取数量(可选)' } },
+  get_hk_stock_daily: { desc: '获取港股日线', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_us_stock_daily: { desc: '获取美股日线', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_bond_daily: { desc: '获取债券行情', params: { symbol: '债券代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
   probe_tables: { desc: '探测数据表', params: {} },
   probe_instruments: { desc: '探测instruments表', params: {} },
 };
@@ -236,7 +262,31 @@ main()
 
   let session;
   if (fs.existsSync(SESSION_FILE)) {
-    session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
+    const cachedSession = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
+    try {
+      // 在线验证缓存 session 有效性
+      const { verifySession } = await import('../../node_api/common_auth/sites/bigquant.js');
+      const relevantCookies = (cachedSession.cookies || []).filter(c => c.domain && c.domain.includes('bigquant.com'));
+      const verifyResult = await verifySession(relevantCookies);
+      if (verifyResult.success) {
+        session = cachedSession;
+        console.error(`[Session] 使用缓存 session（用户: ${verifyResult.user}）`);
+      } else {
+        throw new Error(`缓存 session 已失效: ${verifyResult.message}`);
+      }
+    } catch (verifyErr) {
+      console.error(`[Session] 缓存验证失败: ${verifyErr.message}`);
+      console.error('尝试自动登录...');
+      try {
+        const auth = await ensureBigQuantSession();
+        session = auth.session || auth;
+        console.error('自动登录成功');
+      } catch (e) {
+        console.error(`自动登录失败: ${e.message}`);
+        console.error('请先手动运行: node login.js bigquant');
+        process.exit(1);
+      }
+    }
   } else {
     console.error('Session 文件不存在，尝试自动登录...');
     try {

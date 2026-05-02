@@ -500,20 +500,6 @@ node data_source/joinquant/joinquant_data_cli.js --function get_money_flow_pro -
 
 ---
 
-### 22. get_analyst_forecast
-
-**描述**: 获取分析师盈利预测数据
-
-**参数**:
-- `symbol`: 股票代码
-- `start_date`: 开始日期 (可选)
-- `end_date`: 结束日期 (可选)
-
-**命令**:
-```bash
-JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function get_analyst_forecast --params '{"symbol":"000001.XSHE"}'
-```
 
 ---
 
@@ -1580,7 +1566,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_all_trade_days -
 
 ---
 
-### 74. normalize_code
+### 74. get_normalize_code
 
 **描述**: 标准化股票代码
 
@@ -1590,7 +1576,7 @@ node data_source/joinquant/joinquant_data_cli.js --function get_all_trade_days -
 **命令**:
 ```bash
 JOINQUANT_SESSION_FILE=/path/to/.sessions/joinquant.json \
-node data_source/joinquant/joinquant_data_cli.js --function normalize_code --params '{"code":"000001"}'
+node data_source/joinquant/joinquant_data_cli.js --function get_normalize_code --params '{"code":"000001"}'
 ```
 
 ---
@@ -1636,7 +1622,7 @@ get_financial, get_finance_indicators, get_dividend
 get_index_daily, get_index_components, get_index_list, get_industry_daily, get_industry_list, get_industry_classification, get_industry_stocks
 
 # 宏观与情绪
-get_market_spot, get_money_flow, get_money_flow_pro, get_analyst_forecast, get_shareholder_data
+get_market_spot, get_money_flow, get_money_flow_pro, get_shareholder_data
 
 # 辅助数据
 get_trading_calendar, get_stock_info, get_security_info, get_extras
@@ -1663,7 +1649,7 @@ get_all_factors, get_factor_kanban_values
 get_performance_forecast, get_performance_express, get_equity_pledge, get_name_history, get_top_shareholders, get_top10_float_shareholders, get_shareholder_changes, get_block_deal, get_goodwill_data, get_repurchase_data, get_capital_change, get_employee_info, get_restricted_release, get_restricted_release_detail
 
 # 其他常用API
-get_all_securities, get_trade_days, get_all_trade_days, normalize_code, get_history_industry
+get_all_securities, get_trade_days, get_all_trade_days, get_normalize_code, get_history_industry
 ```
 
 ---

@@ -39,8 +39,13 @@ async function fetchXsrfCookie(notebookUrl, existingCookies) {
     await page.waitForTimeout(3000);
     console.warn('   页面 URL:', page.url());
     console.warn('   页面 title:', await page.title());
-    
-    if (page.url().includes('/hub/login') || page.url().includes('/hub/api/oauth2/authorize')) {
+
+    const currentUrl = page.url();
+    if (currentUrl.includes('/user/login') || currentUrl.includes('/user/login/index')) {
+      throw new Error('Notebook 页面重定向到登录页，当前 session 对 research 域无效，请先在浏览器中访问研究页面并登录');
+    }
+
+    if (currentUrl.includes('/hub/login') || currentUrl.includes('/hub/api/oauth2/authorize')) {
       console.warn('🔐 检测到 OAuth 授权页面，正在自动授权...');
       await page.waitForTimeout(1000);
       const authorizeBtn = page.locator('button:has-text("Authorize"), button:has-text("授权"), input:has-text("Authorize")');
@@ -124,15 +129,37 @@ export async function ensureJoinQuantSession(options = {}) {
   }
 
   console.warn('🔍 访问 notebook 页面获取 _xsrf cookie...');
-  const updatedCookies = await fetchXsrfCookie(notebookUrl, auth.cookies);
-  const hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
-  if (hasXsrf) {
-    const session = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
-    session.cookies = updatedCookies;
-    session.timestamp = Date.now();
-    fs.writeFileSync(sessionFile, JSON.stringify(session, null, 2));
-    console.warn('✅ _xsrf cookie 已获取并更新');
+  let updatedCookies;
+  let hasXsrf = false;
+
+  try {
+    updatedCookies = await fetchXsrfCookie(notebookUrl, auth.cookies);
+    hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
+  } catch (e) {
+    if (String(e.message).includes('重定向到登录页')) {
+      console.warn('⚠️ 本地 session 对 research 页面无效，尝试自动化登录...');
+    } else {
+      throw e;
+    }
   }
+
+  if (!hasXsrf) {
+    const automatedAuth = await ensureAuth('joinquant', {
+      forceRefresh: true,
+      method: 'auto',
+    });
+    updatedCookies = await fetchXsrfCookie(notebookUrl, automatedAuth.cookies);
+    hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
+    if (!hasXsrf) {
+      throw new Error('自动化登录后仍未能获取 `_xsrf` cookie，请检查账号密码或 JoinQuant 页面结构是否变更');
+    }
+  }
+
+  const session = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+  session.cookies = updatedCookies;
+  session.timestamp = Date.now();
+  fs.writeFileSync(sessionFile, JSON.stringify(session, null, 2));
+  console.warn('✅ _xsrf cookie 已获取并更新');
 
   return {
     sessionFile: auth.sessionFile,

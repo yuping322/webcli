@@ -18,8 +18,8 @@ const HEADERS = {
 export class DeepSeekClient {
     constructor(options = {}) {
         this._auth = null;
-        this.token = options.token || process.env.DEEPSEEK_TOKEN;
-        this.sessionId = options.sessionId || process.env.DEEPSEEK_SESSION_ID;
+        this.token = options.token || process.env.DEEPSEEK_TOKEN || undefined;
+        this.sessionId = options.sessionId || process.env.DEEPSEEK_SESSION_ID || undefined;
     }
 
     async _ensureAuth() {

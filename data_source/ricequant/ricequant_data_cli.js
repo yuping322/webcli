@@ -1,50 +1,28 @@
 #!/usr/bin/env node
 /**
- * RiceQuant 数据接口 CLI
+ * RiceQuant 数据接口 CLI (thin CLI pattern)
  *
  * 通过 CLI 调用 RiceQuant Notebook 执行数据获取操作。
+ * 读取外部 executor 文件，使用 --function/--params 参数风格。
  *
- * 使用方式:
- *   node ricequant_data_cli.js <function> [json_args]
+ * Usage:
+ *   node ricequant_data_cli.js --function <name> --params '<json>'
+ *   node ricequant_data_cli.js --list
+ *   node ricequant_data_cli.js --test
  *
- * 示例:
- *   node ricequant_data_cli.js get_index_components '{"index_symbol":"000300.XSHG"}'
- *   node ricequant_data_cli.js get_trading_calendar '{"count":10}'
- *   node ricequant_data_cli.js get_stock_daily '{"symbol":"000001.XSHE","count":30}'
- *
- * 环境变量:
- *   RICEQUANT_NOTEBOOK_URL - Notebook 服务地址
- *   RICEQUANT_SESSION_FILE - Session 文件路径
+ * Environment:
+ *   RICEQUANT_SESSION_FILE - Session file path
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'url';
+import { parseArgs, outputJSON, exitError } from '../../node_api/common/skill-cli.js';
 import { runNotebookTest } from '../../node_api/ricequant_strategy/request/test-ricequant-notebook.js';
 import { SESSION_FILE } from '../../node_api/ricequant_strategy/paths.js';
-import fs from 'fs';
 
-const PREFIX = `import json, pandas as pd, numpy as np
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional
-
-def _normalize_symbol(symbol):
-    if not symbol: return symbol
-    symbol = str(symbol).strip()
-    if '.' not in symbol:
-        if symbol.startswith('6'): symbol = symbol + '.XSHG'
-        elif symbol.startswith(('0', '3')): symbol = symbol + '.XSHE'
-    return symbol
-
-def _to_dict(df):
-    if df is None or df.empty: return {"data": [], "columns": [], "shape": [0, 0]}
-    df = df.copy()
-    if 'date' in df.columns:
-        df['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')
-    elif isinstance(df.index, pd.DatetimeIndex):
-        df = df.reset_index().rename(columns={'index': 'date'})
-        df['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')
-    return {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-
-_RQFIELDS = ["open", "close", "high", "low", "volume", "total_turnover"]
-`;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const EXECUTOR_FILE = path.join(__dirname, 'ricequant_data_executor.py');
 
 const codeMap = {
     // ===== 行情数据 =====
@@ -52,11 +30,17 @@ const codeMap = {
 symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
 start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
 count = kwargs.get('count')
+adjust = kwargs.get('adjust', 'qfq')
+fq_map = {"qfq": "pre", "hfq": "post", "none": "none"}
+fq = fq_map.get(adjust, "pre")
 if count and not start_date:
     dates = get_trading_dates((datetime.today() - timedelta(days=count*2)).strftime('%Y-%m-%d'), datetime.today().strftime('%Y-%m-%d'))
     dates = sorted(list(dates))[-count:]
     start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0],'strftime') else str(dates[0])[:10]
-df = get_price(symbol, start_date, end_date, "1d", fields=_RQFIELDS + ["limit_up", "limit_down"])
+fields = list(_RQFIELDS)
+if adjust == "none":
+    fields += ["high_limit", "low_limit"]
+df = get_price(symbol, start_date, end_date, "1d", fields=fields, fq=fq)
 _result = _to_dict(df)
 `,
 
@@ -64,6 +48,9 @@ _result = _to_dict(df)
 symbols = kwargs.get('symbols', ['000001.XSHE', '000002.XSHE'])
 start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
 count = kwargs.get('count')
+adjust = kwargs.get('adjust', 'qfq')
+fq_map = {"qfq": "pre", "hfq": "post", "none": "none"}
+fq = fq_map.get(adjust, "pre")
 results = {}
 for sym in symbols:
     try:
@@ -74,7 +61,10 @@ for sym in symbols:
             sd = dts[0].strftime('%Y-%m-%d') if hasattr(dts[0],'strftime') else str(dts[0])[:10]
         else:
             sd = start_date
-        df = get_price(s, sd, end_date, "1d", fields=_RQFIELDS + ["limit_up", "limit_down"])
+        fields = list(_RQFIELDS)
+        if adjust == "none":
+            fields += ["high_limit", "low_limit"]
+        df = get_price(s, sd, end_date, "1d", fields=fields, fq=fq)
         results[sym] = _to_dict(df)
     except Exception as e:
         results[sym] = {"error": str(e)}
@@ -423,12 +413,28 @@ except:
 
     get_all_securities: `
 types = kwargs.get('types', None); date = kwargs.get('date')
-tm = {'stock':'Stock','etf':'ETF','index':'Index','convertible_bond':'Convertible','fund':'Fund','future':'Future','option':'Option'}
+tm = {'stock':'Stock','etf':'ETF','index':'Index','convertible_bond':'ConvertibleBond','fund':'Fund','future':'Future','option':'Option'}
 if types and len(types) == 1:
     rq_type = tm.get(types[0], types[0])
     df = all_instruments(type=rq_type)
 else: df = all_instruments()
 _result = _to_dict(df)
+`,
+
+    get_previous_trading_date: `
+try:
+    import rqdatac
+    result = rqdatac.get_previous_trading_date(kwargs.get('date'))
+    _result = {"data": str(result)[:10]}
+except: _result = {"error": "RiceQuant 不支持前一交易日查询", "function": "get_previous_trading_date"}
+`,
+
+    get_next_trading_date: `
+try:
+    import rqdatac
+    result = rqdatac.get_next_trading_date(kwargs.get('date'))
+    _result = {"data": str(result)[:10]}
+except: _result = {"error": "RiceQuant 不支持下一交易日查询", "function": "get_next_trading_date"}
 `,
 
     get_ah_premium: `_result = {"error": "RiceQuant 不支持AH股溢价", "function": "get_ah_premium"}`,
@@ -457,20 +463,20 @@ except: _result = {"error": "RiceQuant 不支持龙虎榜", "function": "get_dra
     get_limit_up_pool: `
 date = kwargs.get('date')
 stocks = all_instruments(type='Stock'); stock_list = stocks['order_book_id'].head(500).tolist()
-prices = get_price(stock_list, date, date, "1d", fields=["close","limit_up","limit_down"])
+prices = get_price(stock_list, date, date, "1d", fields=["close","high_limit","low_limit"])
 if prices is None or prices.empty: _result = {"data": [], "columns": [], "shape": [0, 0]}
 else:
-    limit_stocks = prices[prices["close"] >= prices["limit_up"] * 0.999]
+    limit_stocks = prices[prices["close"] >= prices["high_limit"] * 0.999]
     _result = _to_dict(limit_stocks)
 `,
 
     get_limit_down_pool: `
 date = kwargs.get('date')
 stocks = all_instruments(type='Stock'); stock_list = stocks['order_book_id'].head(500).tolist()
-prices = get_price(stock_list, date, date, "1d", fields=["close","limit_up","limit_down"])
+prices = get_price(stock_list, date, date, "1d", fields=["close","high_limit","low_limit"])
 if prices is None or prices.empty: _result = {"data": [], "columns": [], "shape": [0, 0]}
 else:
-    limit_stocks = prices[prices["close"] <= prices["limit_down"] * 1.001]
+    limit_stocks = prices[prices["close"] <= prices["low_limit"] * 1.001]
     _result = _to_dict(limit_stocks)
 `,
 
@@ -481,11 +487,11 @@ symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
 start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
 if not start_date: start_date = (datetime.today()-timedelta(days=365)).strftime('%Y-%m-%d')
 if not end_date: end_date = datetime.today().strftime('%Y-%m-%d')
-df = get_price(symbol, start_date, end_date, "1d", fields=["close","limit_up","limit_down"])
+df = get_price(symbol, start_date, end_date, "1d", fields=["close","high_limit","low_limit"])
 if df is None or df.empty: _result = {"data": [], "columns": [], "shape": [0, 0]}
 else:
-    df_up = df[df["close"] >= df["limit_up"] * 0.999].copy(); df_up["limit_type"] = "涨停"
-    df_down = df[df["close"] <= df["limit_down"] * 1.001].copy(); df_down["limit_type"] = "跌停"
+    df_up = df[df["close"] >= df["high_limit"] * 0.999].copy(); df_up["limit_type"] = "涨停"
+    df_down = df[df["close"] <= df["low_limit"] * 1.001].copy(); df_down["limit_type"] = "跌停"
     result = pd.concat([df_up, df_down]).sort_index()
     _result = _to_dict(result) if not result.empty else {"data": [], "columns": [], "shape": [0, 0]}
 `,
@@ -641,7 +647,7 @@ _result = _to_dict(df)
 `,
 
     get_convert_bond_list: `
-df = all_instruments(type='Convertible')
+df = all_instruments(type='ConvertibleBond')
 _result = _to_dict(df)
 `,
 
@@ -657,7 +663,23 @@ _result = _to_dict(df)
 `,
 
     get_fund_portfolio: `_result = {"error": "RiceQuant 不支持基金持仓", "function": "get_fund_portfolio"}`,
-    get_lof_list: `_result = {"error": "RiceQuant 不支持LOF列表", "function": "get_lof_list"}`,
+    get_lof_list: `
+try:
+    df = all_instruments(type='Fund')
+    if df is not None and not df.empty:
+        if 'symbol' in df.columns:
+            lof = df[df['symbol'].str.contains('LOF', na=False)]
+        else:
+            lof = df[df.index.str.contains('LOF|lof', na=False)]
+        if not lof.empty:
+            _result = _to_dict(lof)
+        else:
+            _result = {"data": [], "columns": [], "shape": [0, 0], "note": "No LOF funds found"}
+    else:
+        _result = {"error": "RiceQuant 不支持LOF列表", "function": "get_lof_list"}
+except Exception as e:
+    _result = {"error": str(e), "function": "get_lof_list"}
+`,
 
     // ===== 宏观扩展 =====
     get_cpi_data: `
@@ -1227,7 +1249,7 @@ async function main() {
             '财务': ['get_financial','get_finance_indicators','get_dividend'],
             '指数与行业': ['get_index_daily','get_index_components','get_index_weights','get_industry_daily','get_industry_list','get_industry_classification','get_stock_industry','get_sector_stocks'],
             '宏观与情绪': ['get_bond_yield','get_market_spot','get_money_flow','get_north_money','get_north_money_holdings','get_analyst_forecast','get_shareholder_data','get_macro_indicator','get_margin_trading','get_reserve_ratio','get_macro_factors'],
-            '辅助数据': ['get_trading_calendar','get_trade_days','get_all_securities','get_stock_info','get_ah_premium'],
+            '辅助数据': ['get_trading_calendar','get_trade_days','get_all_securities','get_stock_info','get_ah_premium','get_previous_trading_date','get_next_trading_date'],
             '交易事件': ['get_dragon_tiger_list','get_dragon_tiger_summary','get_limit_up_pool','get_limit_down_pool','get_limit_stats','get_limit_list','get_block_deal','get_block_deal_summary'],
             '公司事件': ['get_equity_pledge','get_restricted_release','get_goodwill_data','get_repurchase_data','get_performance_forecast','get_performance_express','get_institutional_research','get_private_placement','get_allotment','get_split'],
             '板块与概念': ['get_concept_list','get_concept_constituents','get_st_stocks','get_name_history','get_stock_concept'],

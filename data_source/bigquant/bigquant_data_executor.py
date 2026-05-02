@@ -18,6 +18,68 @@ from typing import Dict, List, Optional, Any
 import dai
 
 
+# ── 参数校验与 SQL 安全 ──────────────────────────────────────────
+
+def validate_symbol(symbol: str) -> str:
+    """校验股票代码格式，仅允许字母、数字、点号，防止 SQL 注入"""
+    if not isinstance(symbol, str):
+        raise ValueError(f"symbol 必须是字符串，当前类型: {type(symbol)}")
+    cleaned = symbol.strip()
+    if not cleaned:
+        raise ValueError("symbol 不能为空")
+    # 只允许 A-Z, a-z, 0-9, 点号, 下划线, 连字符
+    if not all(c.isalnum() or c in '._-' for c in cleaned):
+        raise ValueError(f"symbol 包含非法字符: {repr(cleaned)}")
+    return cleaned
+
+
+def validate_date(date_str: str) -> str:
+    """校验日期格式 YYYY-MM-DD"""
+    if not isinstance(date_str, str):
+        raise ValueError(f"日期必须是字符串，当前类型: {type(date_str)}")
+    cleaned = date_str.strip()
+    if not cleaned:
+        raise ValueError("日期不能为空")
+    import re
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', cleaned):
+        raise ValueError(f"日期格式必须为 YYYY-MM-DD，当前: {cleaned}")
+    return cleaned
+
+
+def escape_sql(value) -> str:
+    """对字符串值进行 SQL 单引号转义，防止注入"""
+    if isinstance(value, str):
+        safe = value.strip()
+        if "'" in safe or ";" in safe or "--" in safe or "/*" in safe:
+            raise ValueError(f"SQL 参数包含非法字符: {repr(safe)}")
+        return safe
+    elif isinstance(value, (int, float)):
+        return str(value)
+    elif value is None:
+        return 'NULL'
+    else:
+        raise ValueError(f"不支持的 SQL 参数类型: {type(value)}")
+
+
+def build_in_clause(items: List[str]) -> str:
+    """构建安全的 IN (...) 子句，过滤非法字符"""
+    if not items:
+        return "''"
+    cleaned = []
+    for item in items:
+        if not isinstance(item, str):
+            continue
+        safe = item.strip()
+        if not safe:
+            continue
+        if "'" in safe or ";" in safe or "--" in safe:
+            raise ValueError(f"IN 子句参数包含非法字符: {repr(safe)}")
+        cleaned.append(safe)
+    if not cleaned:
+        return "''"
+    return "','".join(cleaned)
+
+
 def _to_dict(df: pd.DataFrame) -> Dict:
     """统一的 DataFrame 转换函数"""
     if df is None or df.empty:
@@ -59,11 +121,21 @@ class BigQuantDataExecutor:
     def get_stock_daily(self, symbol: str = '000001.SZ', start_date: Optional[str] = None,
                         end_date: Optional[str] = None, count: int = 30) -> Dict:
         """获取股票日线行情"""
-        if not end_date:
-            end_date = datetime.today().strftime('%Y-%m-%d')
-        if not start_date:
-            start_date = (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
-        
+        try:
+            symbol = validate_symbol(symbol)
+            if not end_date:
+                end_date = datetime.today().strftime('%Y-%m-%d')
+            else:
+                end_date = validate_date(end_date)
+            if not start_date:
+                start_date = (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
+            else:
+                start_date = validate_date(start_date)
+            if not isinstance(count, int) or count <= 0 or count > 10000:
+                raise ValueError("count 必须是 1-10000 的整数")
+        except ValueError as e:
+            return {"error": str(e), "function": "get_stock_daily"}
+
         q = f"""
         SELECT date, instrument, open, high, low, close, volume, amount, pre_close, change_ratio, turn, upper_limit, lower_limit, deal_number
         FROM cn_stock_bar1d
@@ -71,44 +143,65 @@ class BigQuantDataExecutor:
         ORDER BY date DESC
         LIMIT {count}
         """
-        
-        df = dai.query(q).df()
-        if df is not None and not df.empty:
-            df = df.sort_values('date').reset_index(drop=True)
-            return _to_dict(df)
-        return {"data": [], "columns": [], "shape": [0, 0]}
+        try:
+            df = dai.query(q).df()
+            if df is not None and not df.empty:
+                df = df.sort_values('date').reset_index(drop=True)
+                return _to_dict(df)
+            return {"data": [], "columns": [], "shape": [0, 0]}
+        except Exception as e:
+            return {"error": str(e), "function": "get_stock_daily"}
 
     def get_stock_daily_batch(self, symbols: List[str] = None, start_date: Optional[str] = None,
                               end_date: Optional[str] = None, count: int = 5) -> Dict:
         """批量获取股票日线行情"""
-        if symbols is None:
-            symbols = ['000001.SZ', '000002.SZ']
-        if not end_date:
-            end_date = datetime.today().strftime('%Y-%m-%d')
-        if not start_date:
-            start_date = (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
-        
-        inst_str = "','".join(symbols)
+        try:
+            if symbols is None:
+                symbols = ['000001.SZ', '000002.SZ']
+            if not isinstance(symbols, (list, tuple)):
+                raise ValueError("symbols 必须是列表")
+            symbols = [validate_symbol(s) for s in symbols]
+            if not end_date:
+                end_date = datetime.today().strftime('%Y-%m-%d')
+            else:
+                end_date = validate_date(end_date)
+            if not start_date:
+                start_date = (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
+            else:
+                start_date = validate_date(start_date)
+        except ValueError as e:
+            return {"error": str(e), "function": "get_stock_daily_batch"}
+
+        inst_str = build_in_clause(symbols)
+        limit = min(count * len(symbols), 50000)
         q = f"""
         SELECT date, instrument, open, high, low, close, volume, amount
         FROM cn_stock_bar1d
         WHERE instrument IN ('{inst_str}') AND date >= '{start_date}' AND date <= '{end_date}'
         ORDER BY date, instrument
-        LIMIT {count * len(symbols)}
+        LIMIT {limit}
         """
-        
-        df = dai.query(q).df()
-        if df is not None and not df.empty:
-            df = df.sort_values(['instrument', 'date']).reset_index(drop=True)
-            return _to_dict(df)
-        return {"data": [], "columns": [], "shape": [0, 0]}
+        try:
+            df = dai.query(q).df()
+            if df is not None and not df.empty:
+                df = df.sort_values(['instrument', 'date']).reset_index(drop=True)
+                return _to_dict(df)
+            return {"data": [], "columns": [], "shape": [0, 0]}
+        except Exception as e:
+            return {"error": str(e), "function": "get_stock_daily_batch"}
 
     def get_stock_minute(self, symbol: str = '000001.SZ', date: Optional[str] = None,
                         count: int = 100) -> Dict:
         """获取股票分时行情"""
-        if not date:
-            date = datetime.today().strftime('%Y-%m-%d')
-        
+        try:
+            symbol = validate_symbol(symbol)
+            if not date:
+                date = datetime.today().strftime('%Y-%m-%d')
+            else:
+                date = validate_date(date)
+        except ValueError as e:
+            return {"error": str(e), "function": "get_stock_minute"}
+
         try:
             q = f"""
             SELECT date, time, instrument, open, high, low, close, volume, amount
@@ -138,21 +231,43 @@ class BigQuantDataExecutor:
     # ===== 估值数据 =====
     
     def get_valuation(self, symbol: str = '000001.SZ', start_date: Optional[str] = None,
-                      end_date: str = '2024-01-02') -> Dict:
+                      end_date: Optional[str] = None) -> Dict:
         """获取股票估值数据"""
-        if start_date:
-            q = f"SELECT date, instrument, total_market_cap, float_market_cap, pe_ttm, pe_leading, pe_trailing, pb, ps_ttm, pcf_net_ttm, pcf_op_ttm, dividend_yield_ratio FROM cn_stock_valuation WHERE instrument = '{symbol}' AND date >= '{start_date}' AND date <= '{end_date}' ORDER BY date"
-        else:
-            q = f"SELECT date, instrument, total_market_cap, float_market_cap, pe_ttm, pe_leading, pe_trailing, pb, ps_ttm, pcf_net_ttm, pcf_op_ttm, dividend_yield_ratio FROM cn_stock_valuation WHERE instrument = '{symbol}' AND date = '{end_date}'"
-        
-        df = dai.query(q).df()
+        try:
+            symbol = validate_symbol(symbol)
+            if not end_date:
+                end_date = datetime.today().strftime('%Y-%m-%d')
+            else:
+                end_date = validate_date(end_date)
+            if start_date:
+                start_date = validate_date(start_date)
+        except ValueError as e:
+            return {"error": str(e), "function": "get_valuation"}
+
+        try:
+            if start_date:
+                q = f"SELECT date, instrument, total_market_cap, float_market_cap, pe_ttm, pe_leading, pe_trailing, pb, ps_ttm, pcf_net_ttm, pcf_op_ttm, dividend_yield_ratio FROM cn_stock_valuation WHERE instrument = '{symbol}' AND date >= '{start_date}' AND date <= '{end_date}' ORDER BY date"
+            else:
+                q = f"SELECT date, instrument, total_market_cap, float_market_cap, pe_ttm, pe_leading, pe_trailing, pb, ps_ttm, pcf_net_ttm, pcf_op_ttm, dividend_yield_ratio FROM cn_stock_valuation WHERE instrument = '{symbol}' AND date = '{end_date}'"
+            df = dai.query(q).df()
+        except Exception as e:
+            return {"error": str(e), "function": "get_valuation"}
         if df is not None and not df.empty:
             return _to_dict(df)
         return {"data": [], "columns": [], "shape": [0, 0]}
 
     def get_index_valuation(self, index_symbol: str = '000300.SH',
-                            end_date: str = '2024-01-02') -> Dict:
+                            end_date: Optional[str] = None) -> Dict:
         """获取指数估值数据"""
+        try:
+            index_symbol = validate_symbol(index_symbol)
+            if not end_date:
+                end_date = datetime.today().strftime('%Y-%m-%d')
+            else:
+                end_date = validate_date(end_date)
+        except ValueError as e:
+            return {"error": str(e), "function": "get_index_valuation"}
+
         try:
             q = f"""
             SELECT date, instrument, pe_ttm, pb, total_market_cap, float_market_cap
@@ -162,8 +277,8 @@ class BigQuantDataExecutor:
             )
             """
             df = dai.query(q).df()
-        except Exception:
-            df = None
+        except Exception as e:
+            return {"error": str(e), "function": "get_index_valuation"}
         
         if df is not None and not df.empty:
             return _to_dict(df)
@@ -174,11 +289,19 @@ class BigQuantDataExecutor:
     def get_index_daily(self, symbol: str = '000300.SH', start_date: Optional[str] = None,
                         end_date: Optional[str] = None, count: int = 30) -> Dict:
         """获取指数日线行情"""
-        if not end_date:
-            end_date = datetime.today().strftime('%Y-%m-%d')
-        if not start_date:
-            start_date = (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
-        
+        try:
+            symbol = validate_symbol(symbol)
+            if not end_date:
+                end_date = datetime.today().strftime('%Y-%m-%d')
+            else:
+                end_date = validate_date(end_date)
+            if not start_date:
+                start_date = (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
+            else:
+                start_date = validate_date(start_date)
+        except ValueError as e:
+            return {"error": str(e), "function": "get_index_daily"}
+
         try:
             q = f"""
             SELECT date, instrument, open, high, low, close, volume, amount
@@ -188,8 +311,8 @@ class BigQuantDataExecutor:
             LIMIT {count}
             """
             df = dai.query(q).df()
-        except Exception:
-            df = None
+        except Exception as e:
+            return {"error": str(e), "function": "get_index_daily"}
         
         if df is not None and not df.empty:
             df = df.sort_values('date').reset_index(drop=True)
@@ -199,6 +322,11 @@ class BigQuantDataExecutor:
     def get_index_components(self, index_symbol: str = '000300.SH') -> Dict:
         """获取指数成分股"""
         try:
+            index_symbol = validate_symbol(index_symbol)
+        except ValueError as e:
+            return {"error": str(e), "function": "get_index_components"}
+
+        try:
             q = f"SELECT instrument FROM cn_index_components WHERE index_code = '{index_symbol}'"
             df = dai.query(q, full_db_scan=True).df()
         except Exception:
@@ -206,11 +334,12 @@ class BigQuantDataExecutor:
                 q = f"SELECT instrument FROM index_components WHERE index_code = '{index_symbol}'"
                 df = dai.query(q, full_db_scan=True).df()
             except Exception:
-                q = "SELECT DISTINCT instrument FROM cn_stock_valuation ORDER BY instrument"
-                df = dai.query(q, full_db_scan=True).df()
+                df = None
         
-        stocks = df['instrument'].dropna().unique().tolist()
-        return {"data": stocks, "count": len(stocks)}
+        if df is not None and not df.empty:
+            stocks = df['instrument'].dropna().unique().tolist()
+            return {"data": stocks, "count": len(stocks)}
+        return {"data": [], "count": 0, "error": "无法获取指数成分股"}
 
     def get_index_list(self) -> Dict:
         """获取指数列表"""
@@ -252,36 +381,41 @@ class BigQuantDataExecutor:
     
     def get_stock_info(self, symbol: str = '000001.SZ') -> Dict:
         """获取股票基本信息"""
-        df = dai.query(f"SELECT date, instrument, name, type FROM cn_stock_instruments WHERE instrument = '{symbol}'", filters={"date": ["2024-01-02"]}).df()
+        try:
+            symbol = validate_symbol(symbol)
+        except ValueError as e:
+            return {"error": str(e), "function": "get_stock_info"}
+
+        try:
+            q = f"SELECT date, instrument, name, type FROM cn_stock_instruments WHERE instrument = '{symbol}'"
+            df = dai.query(q, full_db_scan=True).df()
+        except Exception as e:
+            return {"error": str(e), "function": "get_stock_info"}
         if df is not None and not df.empty:
             info = df.iloc[0].to_dict()
             return {"data": info}
         else:
-            df2 = dai.query(f"SELECT * FROM cn_stock_instruments WHERE instrument = '{symbol}'", full_db_scan=True).df()
-            if df2 is not None and not df2.empty:
-                info = df2.iloc[0].to_dict()
-                return {"data": info}
-            else:
-                return {"data": {}}
+            return {"data": {}, "message": f"未找到股票: {symbol}"}
 
     def get_all_securities(self, types: List[str] = None, count: int = 500) -> Dict:
         """获取所有证券列表"""
-        if types is None:
-            types = ['stock']
-        type_filter = "','".join(types)
-        
+        try:
+            if types is None:
+                types = ['stock']
+            if not isinstance(types, (list, tuple)):
+                raise ValueError("types 必须是列表")
+            safe_types = [escape_sql(t) for t in types]
+            type_filter = "','".join(safe_types)
+            if not isinstance(count, int) or count <= 0 or count > 10000:
+                raise ValueError("count 必须是 1-10000 的整数")
+        except ValueError as e:
+            return {"error": str(e), "function": "get_all_securities"}
+
         try:
             q = f"SELECT date, instrument, name, type FROM cn_stock_instruments WHERE type IN ('{type_filter}') LIMIT {count}"
-            df = dai.query(q, filters={"date": ["2024-01-01", "2024-12-31"]}).df()
-        except Exception:
-            df = None
-        
-        if df is None or df.empty:
-            try:
-                q = f"SELECT date, instrument, name, type FROM cn_stock_instruments WHERE type IN ('{type_filter}') LIMIT {count}"
-                df = dai.query(q, full_db_scan=True).df()
-            except Exception:
-                df = None
+            df = dai.query(q, full_db_scan=True).df()
+        except Exception as e:
+            return {"error": str(e), "function": "get_all_securities"}
         
         if df is not None and not df.empty:
             result = _to_dict(df)
@@ -292,10 +426,18 @@ class BigQuantDataExecutor:
     def get_stock_list(self, page: int = 1, page_size: int = 100) -> Dict:
         """分页获取股票列表"""
         try:
+            if not isinstance(page, int) or page <= 0:
+                raise ValueError("page 必须是正整数")
+            if not isinstance(page_size, int) or page_size <= 0 or page_size > 10000:
+                raise ValueError("page_size 必须是 1-10000 的整数")
+        except ValueError as e:
+            return {"error": str(e), "function": "get_stock_list"}
+
+        try:
             q = f"SELECT date, instrument, name, type FROM cn_stock_instruments LIMIT {page_size} OFFSET {(page-1)*page_size}"
-            df = dai.query(q, filters={"date": ["2024-01-01", "2024-12-31"]}).df()
-        except Exception:
-            df = None
+            df = dai.query(q, full_db_scan=True).df()
+        except Exception as e:
+            return {"error": str(e), "function": "get_stock_list"}
         
         if df is not None and not df.empty:
             result = _to_dict(df)
@@ -499,7 +641,9 @@ class BigQuantDataExecutor:
         try:
             q = f"SELECT COUNT(*) as total_count, SUM(CASE WHEN close = upper_limit AND close > pre_close THEN 1 ELSE 0 END) as limit_up_count, SUM(CASE WHEN close >= pre_close * 1.07 AND close < upper_limit THEN 1 ELSE 0 END) as near_limit_up_count FROM cn_stock_bar1d WHERE date = '{date}' AND upper_limit > 0"
             df = dai.query(q).df()
-        except Exception:
+        except Exception as e:
+            import sys
+            sys.stderr.write(f"[WARN] get_limit_up query failed: {e}\n")
             df = None
         
         if df is not None and not df.empty:
@@ -514,7 +658,9 @@ class BigQuantDataExecutor:
         try:
             q = f"SELECT COUNT(*) as total_count, SUM(CASE WHEN close = lower_limit AND close < pre_close THEN 1 ELSE 0 END) as limit_down_count, SUM(CASE WHEN close <= pre_close * 0.93 AND close > lower_limit THEN 1 ELSE 0 END) as near_limit_down_count FROM cn_stock_bar1d WHERE date = '{date}' AND lower_limit > 0"
             df = dai.query(q).df()
-        except Exception:
+        except Exception as e:
+            import sys
+            sys.stderr.write(f"[WARN] get_limit_down query failed: {e}\n")
             df = None
         
         if df is not None and not df.empty:
@@ -540,12 +686,59 @@ class BigQuantDataExecutor:
             WHERE date = '{date}'
             """
             df = dai.query(q).df()
-        except Exception:
+        except Exception as e:
+            import sys
+            sys.stderr.write(f"[WARN] get_daily_market_summary query failed: {e}\n")
             df = None
         
         if df is not None and not df.empty:
             return {"data": df.to_dict('records')[0], "columns": list(df.columns), "shape": list(df.shape)}
         return {"data": {}, "columns": [], "shape": [0, 0]}
+
+    def get_moneyflow_ranking(self, date: Optional[str] = None) -> Dict:
+        """获取资金流向排名"""
+        if not date:
+            date = pd.Timestamp.today().strftime('%Y-%m-%d')
+        
+        try:
+            q = f"""
+            SELECT instrument, moneyflow_amount, moneyflow_in_amount, moneyflow_out_amount
+            FROM cn_stock_moneyflow_rank
+            WHERE date = '{date}'
+            """
+            df = dai.query(q).df()
+        except Exception as e:
+            import sys
+            sys.stderr.write(f"[WARN] get_moneyflow_ranking query failed: {e}\n")
+            df = None
+        
+        if df is not None and not df.empty:
+            return {"data": df.to_dict('records')[0], "columns": list(df.columns), "shape": list(df.shape)}
+        return {"data": {}, "columns": [], "shape": [0, 0]}
+
+    def get_valuation_range(self, symbol: str = '000001.SZ', start_date: Optional[str] = None,
+                            end_date: Optional[str] = None) -> Dict:
+        """获取估值范围"""
+        if not start_date:
+            end_date = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
+            start_date = (pd.Timestamp(end_date) - pd.Timedelta(days=30)).strftime('%Y-%m-%d')
+        
+        try:
+            q = f"""
+            SELECT date, instrument, pe_ttm, pb, ps_ttm
+            FROM cn_stock_valuation
+            WHERE instrument = '{symbol}' AND date >= '{start_date}' AND date <= '{end_date}'
+            ORDER BY date
+            """
+            df = dai.query(q).df()
+        except Exception as e:
+            import sys
+            sys.stderr.write(f"[WARN] get_valuation_range query failed: {e}\n")
+            df = None
+        
+        if df is not None and not df.empty:
+            return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0, 0]}
 
     # ===== 融资融券 =====
     
@@ -900,6 +1093,215 @@ class BigQuantDataExecutor:
         if df is not None and not df.empty:
             return _to_dict(df)
         return {"data": [], "columns": [], "shape": [0, 0]}
+
+    def get_stock_real_bar1d(self, symbol='000001.SZ', start_date=None, end_date=None, count=30):
+        if not end_date: end_date = pd.Timestamp.today().strftime('%Y-%m-%d')
+        if not start_date: start_date = (pd.Timestamp(end_date) - pd.Timedelta(days=count*3)).strftime('%Y-%m-%d')
+        try:
+            q = f"SELECT date, instrument, open, high, low, close, volume, amount, pre_close, change_ratio, turn, deal_number, upper_limit, lower_limit FROM cn_stock_real_bar1d WHERE instrument='{symbol}' AND date>='{start_date}' AND date<='{end_date}' ORDER BY date DESC LIMIT {count}"
+            df = dai.query(q).df()
+        except Exception: df = None
+        if df is not None and not df.empty: return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0,0], "note": "cn_stock_real_bar1d may require permissions"}
+
+    def get_stock_bar1m(self, symbol='000001.SZ', date=None, count=100):
+        if not date: date = pd.Timestamp.today().strftime('%Y-%m-%d')
+        try:
+            q = f"SELECT date, time, instrument, open, high, low, close, volume, amount FROM cn_stock_bar1m WHERE instrument='{symbol}' AND date='{date}' ORDER BY time LIMIT {count}"
+            df = dai.query(q).df()
+        except Exception: df = None
+        if df is not None and not df.empty: return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0,0], "note": "cn_stock_bar1m requires standard membership"}
+
+    def get_stock_weekly(self, symbol='000001.SZ', start_date=None, end_date=None, count=30):
+        if not end_date: end_date = pd.Timestamp.today().strftime('%Y-%m-%d')
+        if not start_date: start_date = (pd.Timestamp(end_date) - pd.Timedelta(weeks=count*3)).strftime('%Y-%m-%d')
+        try:
+            q = f"SELECT date, instrument, open, high, low, close, volume, amount, pre_close, change_ratio FROM cn_stock_bar1d WHERE instrument='{symbol}' AND date>='{start_date}' AND date<='{end_date}' ORDER BY date"
+            df = dai.query(q).df()
+            if df is not None and not df.empty:
+                df['date'] = pd.to_datetime(df['date'])
+                df = df.set_index('date').sort_index()
+                weekly = df.resample('W-FRI').agg({
+                    'instrument': 'last',
+                    'open': 'first',
+                    'high': 'max',
+                    'low': 'min',
+                    'close': 'last',
+                    'volume': 'sum',
+                    'amount': 'sum',
+                    'pre_close': 'first'
+                }).dropna()
+                weekly['change_ratio'] = (weekly['close'] / weekly['pre_close'] - 1)
+                weekly = weekly.reset_index()
+                weekly = weekly.sort_values('date', ascending=False).head(count)
+                return _to_dict(weekly)
+        except Exception: df = None
+        return {"data": [], "columns": [], "shape": [0,0], "note": "weekly resampled from daily"}
+
+    def get_stock_monthly(self, symbol='000001.SZ', start_date=None, end_date=None, count=30):
+        if not end_date: end_date = pd.Timestamp.today().strftime('%Y-%m-%d')
+        if not start_date: start_date = (pd.Timestamp(end_date) - pd.Timedelta(days=count*90)).strftime('%Y-%m-%d')
+        try:
+            q = f"SELECT date, instrument, open, high, low, close, volume, amount, pre_close, change_ratio FROM cn_stock_bar1d WHERE instrument='{symbol}' AND date>='{start_date}' AND date<='{end_date}' ORDER BY date"
+            df = dai.query(q).df()
+            if df is not None and not df.empty:
+                df['date'] = pd.to_datetime(df['date'])
+                df = df.set_index('date').sort_index()
+                monthly = df.resample('ME').agg({
+                    'instrument': 'last',
+                    'open': 'first',
+                    'high': 'max',
+                    'low': 'min',
+                    'close': 'last',
+                    'volume': 'sum',
+                    'amount': 'sum',
+                    'pre_close': 'first'
+                }).dropna()
+                monthly['change_ratio'] = (monthly['close'] / monthly['pre_close'] - 1)
+                monthly = monthly.reset_index()
+                monthly = monthly.sort_values('date', ascending=False).head(count)
+                return _to_dict(monthly)
+        except Exception: df = None
+        return {"data": [], "columns": [], "shape": [0,0], "note": "monthly resampled from daily"}
+
+    def get_stock_status(self, symbol='000001.SZ', date=None):
+        if not date: date = pd.Timestamp.today().strftime('%Y-%m-%d')
+        try:
+            q = f"SELECT * FROM cn_stock_status WHERE instrument='{symbol}' AND date='{date}'"
+            df = dai.query(q).df()
+        except Exception: df = None
+        if df is not None and not df.empty: return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0,0], "note": "cn_stock_status may require permissions"}
+
+    def get_index_weights(self, index_symbol='000300.SH', date=None):
+        if not date: date = pd.Timestamp.today().strftime('%Y-%m-%d')
+        try:
+            q = f"SELECT date, index_code, instrument, weight FROM cn_index_weights WHERE index_code='{index_symbol}' AND date='{date}' ORDER BY weight DESC"
+            df = dai.query(q).df()
+        except Exception: df = None
+        if df is not None and not df.empty: return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0,0], "note": "cn_index_weights requires standard membership"}
+
+    def get_income_sheet(self,symbol='000001.SZ',start='2020-01-01',end='2024-12-31'):
+        try:
+            q=f"SELECT * FROM cn_stock_income_statement WHERE instrument='{symbol}' AND date>='{start}' AND date<='{end}' ORDER BY date DESC LIMIT 50"
+            df=dai.query(q,filters={"date":[start,end]}).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_stock_income_statement may require permissions"}
+
+    def get_balance_sheet(self,symbol='000001.SZ',start='2020-01-01',end='2024-12-31'):
+        try:
+            q=f"SELECT * FROM cn_stock_balance_sheet WHERE instrument='{symbol}' AND date>='{start}' AND date<='{end}' ORDER BY date DESC LIMIT 50"
+            df=dai.query(q,filters={"date":[start,end]}).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_stock_balance_sheet may require permissions"}
+
+    def get_cash_flow_sheet(self,symbol='000001.SZ',start='2020-01-01',end='2024-12-31'):
+        try:
+            q=f"SELECT * FROM cn_stock_cash_flow WHERE instrument='{symbol}' AND date>='{start}' AND date<='{end}' ORDER BY date DESC LIMIT 50"
+            df=dai.query(q,filters={"date":[start,end]}).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_stock_cash_flow may require permissions"}
+
+    def get_stock_announcement(self,symbol='000001.SZ',start=None,end=None,count=20):
+        if not end:end=pd.Timestamp.today().strftime('%Y-%m-%d')
+        if not start:start=(pd.Timestamp(end)-pd.Timedelta(days=90)).strftime('%Y-%m-%d')
+        try:
+            q=f"SELECT * FROM cn_stock_announcement WHERE instrument='{symbol}' AND date>='{start}' AND date<='{end}' ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_stock_announcement may require permissions"}
+
+    def get_stock_rights_issue(self,symbol='000001.SZ',count=20):
+        try:
+            q=f"SELECT * FROM cn_stock_rights_issue WHERE instrument='{symbol}' ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_stock_rights_issue may require permissions"}
+
+    def get_stock_split(self,symbol='000001.SZ',count=20):
+        try:
+            q=f"SELECT * FROM cn_stock_split WHERE instrument='{symbol}' ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_stock_split may require permissions"}
+
+    def get_stock_repurchase(self,symbol='000001.SZ',count=20):
+        try:
+            q=f"SELECT * FROM cn_stock_repurchase WHERE instrument='{symbol}' ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_stock_repurchase may require permissions"}
+
+    def get_macro_national_economy(self,indicator='GDP',count=20):
+        try:
+            q=f"SELECT * FROM cn_macro_national_economy WHERE indicator='{indicator}' ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_macro_national_economy may require permissions"}
+
+    def get_macro_cpi(self,count=20):
+        try:
+            q=f"SELECT * FROM cn_macro_cpi ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_macro_cpi may require permissions"}
+
+    def get_macro_ppi(self,count=20):
+        try:
+            q=f"SELECT * FROM cn_macro_ppi ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_macro_ppi may require permissions"}
+
+    def get_macro_pmi(self,count=20):
+        try:
+            q=f"SELECT * FROM cn_macro_pmi ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_macro_pmi may require permissions"}
+
+    def get_hk_stock_daily(self,symbol='00700.HK',start=None,end=None,count=30):
+        if not end:end=pd.Timestamp.today().strftime('%Y-%m-%d')
+        if not start:start=(pd.Timestamp(end)-pd.Timedelta(days=count*3)).strftime('%Y-%m-%d')
+        try:
+            q=f"SELECT date,instrument,open,high,low,close,volume,amount FROM hk_stock_bar1d WHERE instrument='{symbol}' AND date>='{start}' AND date<='{end}' ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"hk_stock_bar1d may require permissions"}
+
+    def get_us_stock_daily(self,symbol='AAPL.US',start=None,end=None,count=30):
+        if not end:end=pd.Timestamp.today().strftime('%Y-%m-%d')
+        if not start:start=(pd.Timestamp(end)-pd.Timedelta(days=count*3)).strftime('%Y-%m-%d')
+        try:
+            q=f"SELECT date,instrument,open,high,low,close,volume,amount FROM us_stock_bar1d WHERE instrument='{symbol}' AND date>='{start}' AND date<='{end}' ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"us_stock_bar1d may require permissions"}
+
+    def get_bond_daily(self,symbol='110044.SH',start=None,end=None,count=30):
+        if not end:end=pd.Timestamp.today().strftime('%Y-%m-%d')
+        if not start:start=(pd.Timestamp(end)-pd.Timedelta(days=count*3)).strftime('%Y-%m-%d')
+        try:
+            q=f"SELECT date,instrument,open,high,low,close,volume,amount,accrued_interest,duration FROM cn_bond_bar1d WHERE instrument='{symbol}' AND date>='{start}' AND date<='{end}' ORDER BY date DESC LIMIT {count}"
+            df=dai.query(q).df()
+        except:df=None
+        if df is not None and not df.empty:return _to_dict(df)
+        return{"data":[],"columns":[],"shape":[0,0],"note":"cn_bond_bar1d may require permissions"}
 
     # ===== 探测接口 =====
     

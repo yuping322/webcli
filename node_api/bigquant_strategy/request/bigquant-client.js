@@ -44,20 +44,22 @@ function toOutputText(output) {
 export class BigQuantClient {
   constructor(session, options = {}) {
     this.session = session;
+    if (!session || !session.cookies) {
+      throw new Error('无效的 session：缺少 cookies');
+    }
     this.cookieHeader = session.cookies
-      .filter(c => c.domain.includes('bigquant.com'))
+      .filter(c => c.domain && c.domain.includes('bigquant.com'))
       .map(c => `${c.name}=${c.value}`)
       .join('; ');
-    this.userId = session.userId || session.user || (() => {
-      const jwt = session.cookies?.find(c => c.name === 'bigjwt')?.value;
-      if (jwt) {
-        try {
-          const payload = JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString());
-          return payload.user?.id || payload.sub;
-        } catch { return null; }
-      }
-      return session.cookies?.find(c => c.name === 'biguid')?.value || null;
-    })();
+    if (!this.cookieHeader) {
+      console.warn('[BigQuantClient] 警告：未找到 bigquant.com 域名的 cookie');
+    }
+
+    // 增强 userId 提取：支持多种 cookie 名和 JWT 格式
+    this.userId = session.userId || session.user || this._extractUserIdFromCookies(session.cookies);
+    if (!this.userId) {
+      console.warn('[BigQuantClient] 警告：无法从 session 提取 userId，部分 API 可能不可用');
+    }
     this.studioId = options.studioId || process.env.BIGQUANT_STUDIO_ID || this.userId;
     this.outputRoot = options.outputRoot || OUTPUT_ROOT;
     this._resourceSpecId = options.resourceSpecId || process.env.BIGQUANT_RESOURCE_SPEC_ID || null;
@@ -257,21 +259,33 @@ export class BigQuantClient {
   async waitForCompletion(taskId, timeoutMs = 300000) {
     const start = Date.now();
     let attempts = 0;
+    const terminalStates = ['completed', 'success', 'succeeded', 'done', 'failed', 'error', 'cancelled'];
+    const successStates = ['completed', 'success', 'succeeded', 'done'];
+    const failureStates = ['failed', 'error', 'cancelled'];
 
     while (Date.now() - start < timeoutMs) {
       await this.sleep(3000);
       attempts++;
 
-      const task = await this.getTask(taskId);
-      const state = task.data?.last_run?.state;
+      let state;
+      try {
+        const task = await this.getTask(taskId);
+        state = task.data?.last_run?.state || task.data?.state;
+      } catch (e) {
+        state = `fetch-error: ${e.message?.slice(0, 30) || 'unknown'}`;
+      }
       process.stdout.write(`\r    [${attempts}] 状态: ${state || 'unknown'}...`);
 
-      if (state === 'completed' || state === 'success') {
+      if (successStates.includes(state)) {
         console.warn('\n    ✓ 执行成功!');
         return { success: true, state };
       }
-      if (state === 'failed' || state === 'error') {
+      if (failureStates.includes(state)) {
         console.warn(`\n    ✗ 执行失败: ${state}`);
+        return { success: false, state };
+      }
+      if (terminalStates.includes(state)) {
+        console.warn(`\n    ✗ 执行终止: ${state}`);
         return { success: false, state };
       }
     }
@@ -298,6 +312,33 @@ export class BigQuantClient {
         source: code.split('\n').map((l, i, a) => i < a.length - 1 ? l + '\n' : l)
       }]
     };
+  }
+
+  // ── 内部工具 ────────────────────────────────────────────────────
+
+  _extractUserIdFromCookies(cookies) {
+    if (!cookies || !Array.isArray(cookies)) return null;
+
+    // 尝试多种可能的 JWT / user ID cookie
+    const candidates = ['bigjwt', 'jwt', 'user_id', 'biguid', 'uid', 'userId'];
+    for (const name of candidates) {
+      const cookie = cookies.find(c => c.name === name);
+      if (cookie && cookie.value) {
+        // 如果是 JWT 格式
+        if (cookie.value.includes('.')) {
+          try {
+            const parts = cookie.value.split('.');
+            if (parts.length === 3) {
+              const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString());
+              const uid = payload.user?.id || payload.sub || payload.userId || payload.id;
+              if (uid) return String(uid);
+            }
+          } catch { /* not JWT */ }
+        }
+        return cookie.value;
+      }
+    }
+    return null;
   }
 
   // ── 工具 ─────────────────────────────────────────────────────────

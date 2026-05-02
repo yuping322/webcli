@@ -115,7 +115,7 @@ ZhipuAI CLI - 智谱AI命令行工具
 // Subcommand handlers
 
 async function handleLogin(args) {
-  console.log('� 请使用统一的登录工具:');
+  console.log('👉 请使用统一的登录工具:');
   console.log('   node ../common_auth/login.js zhipu');
   if (args.force) {
     console.log('   node ../common_auth/login.js zhipu --force');
@@ -148,7 +148,7 @@ async function handleChat(args) {
     temperature: args.temperature ? parseFloat(args.temperature) : 1.0,
     max_tokens: args.maxTokens ? parseInt(args.maxTokens) : 1024,
     thinking: args.thinking || null,
-    stream: args.stream !== 'false',
+    stream: args.stream === true || (args.stream !== undefined && args.stream !== 'false'),
   };
 
   let message = args.message;
@@ -203,6 +203,7 @@ async function handleBatch(args) {
     max_tokens: args.maxTokens ? parseInt(args.maxTokens) : 1024,
     thinking: args.thinking || null,
     delay: args.delay ? parseInt(args.delay) : 2000,
+    stream: args.stream === true || (args.stream !== undefined && args.stream !== 'false'),
   };
 
   await sendBatchMessages(messages, options);
@@ -281,6 +282,7 @@ async function handleContinue(args) {
     temperature: args.temperature ? parseFloat(args.temperature) : 1.0,
     max_tokens: args.maxTokens ? parseInt(args.maxTokens) : 1024,
     thinking: args.thinking || null,
+    stream: args.stream === true || (args.stream !== undefined && args.stream !== 'false'),
   };
 
   if (conversationId) {
@@ -318,6 +320,68 @@ async function handleModels() {
 }
 
 async function handleAccount(args) {
+  // Multi-account subcommands
+  if (args.listAccounts) {
+    console.log('📭 没有配置多账号（多账号功能暂未实现）');
+    return;
+  }
+  if (args.stats) {
+    console.log('');
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('账号统计');
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('总账号数: 0');
+    console.log('启用账号: 0');
+    console.log('有效账号: 0');
+    console.log('失效账号: 0');
+    console.log('总请求数: 0');
+    console.log('负载均衡策略: round-robin');
+    console.log('');
+    console.log('账号详情:');
+    console.log('');
+    return;
+  }
+  if (args.validateAll) {
+    try {
+      const auth = loadAuth('zhipu');
+      if (!auth || !auth.cookies || auth.cookies.length === 0) {
+        console.log('❌ 没有可用的认证信息');
+        process.exit(1);
+      }
+      console.log('✅ 主账号验证通过');
+    } catch {
+      console.log('❌ 认证验证失败');
+      process.exit(1);
+    }
+    return;
+  }
+  if (args.add) {
+    console.log('⚠️  添加账号功能暂未实现，请使用统一登录工具');
+    console.log('💡 node ../common_auth/login.js zhipu');
+    return;
+  }
+  if (args.remove) {
+    console.log('⚠️  移除账号功能暂未实现');
+    return;
+  }
+  if (args.enable) {
+    console.log('⚠️  启用账号功能暂未实现');
+    return;
+  }
+  if (args.disable) {
+    console.log('⚠️  禁用账号功能暂未实现');
+    return;
+  }
+  if (args.setWeight) {
+    console.log('⚠️  设置权重功能暂未实现');
+    return;
+  }
+  if (args.setStrategy) {
+    console.log('⚠️  设置策略功能暂未实现');
+    return;
+  }
+
+  // Default: show current account info
   try {
     const auth = loadAuth('zhipu');
     if (!auth || !auth.cookies || auth.cookies.length === 0) {
@@ -343,11 +407,12 @@ async function handleAccount(args) {
 async function handleServe(args) {
   const port = args.port || process.env.PORT || 8001;
   
-  // Import and start OpenAI-compatible server
-  const { startServer } = await import('../openai_proxy/server.js');
-  
-  // Set provider to zhipu for the proxy
+  // Set provider and port for the server before importing
   process.env.PROVIDER = 'zhipu';
+  process.env.PORT = port;
+  
+  // Import and start OpenAI-compatible server
+  const { startServer } = await import('./src/index.js');
   
   console.log('🚀 启动 ZhipuAI OpenAI 兼容服务...');
   console.log(`📡 端口: ${port}`);

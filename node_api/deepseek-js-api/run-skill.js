@@ -36,6 +36,10 @@ DeepSeek CLI - 完整的 DeepSeek 命令行工具
   # 模型
   models                  列出可用模型
 
+  # 账户管理
+  login                   登录 DeepSeek
+  account                 显示当前账户信息
+
   # 服务
   serve                   启动 OpenAI 兼容 HTTP 服务器
 
@@ -66,6 +70,9 @@ DeepSeek CLI - 完整的 DeepSeek 命令行工具
   --port <n>              服务器端口 (默认 8000)
 
 示例:
+  # 登录
+  deepseek login
+
   # 发送消息
   deepseek chat "解释一下 JavaScript 的闭包" --model deepseek-reasoner
 
@@ -84,6 +91,9 @@ DeepSeek CLI - 完整的 DeepSeek 命令行工具
 
   # 继续对话
   deepseek continue "继续刚才的话题" --conversation conv-123456
+
+  # 查看账户
+  deepseek account
 
   # 启动服务器
   deepseek serve --port 8000
@@ -326,6 +336,43 @@ async function handleContinue(args) {
   }
 }
 
+async function handleLogin() {
+  try {
+    const { ensureAuth } = await import('../common_auth/auto-login.js');
+    const auth = await ensureAuth('deepseek');
+    return {
+      status: 'success',
+      message: '登录成功',
+      user: auth.user || 'deepseek-user',
+      token: auth.token ? '已获取' : '未获取',
+      cookiesCount: auth.cookies?.length || 0
+    };
+  } catch (error) {
+    return { status: 'error', message: error.message };
+  }
+}
+
+async function handleAccount() {
+  try {
+    const { loadAuth } = await import('../common_auth/auto-login.js');
+    const auth = loadAuth('deepseek');
+    if (!auth || !auth.cookies || auth.cookies.length === 0) {
+      return { status: 'error', message: '未找到有效 session，请先运行: deepseek login' };
+    }
+    return {
+      status: 'success',
+      account: {
+        user: auth.user || 'deepseek-user',
+        token: auth.token || null,
+        cookiesCount: auth.cookies.length,
+        sessionFile: auth.sessionFile
+      }
+    };
+  } catch (error) {
+    return { status: 'error', message: error.message };
+  }
+}
+
 async function handleModels() {
   const { DeepSeekClient } = await import('./src/deepseek-client.js');
   const client = new DeepSeekClient();
@@ -428,6 +475,12 @@ async function main() {
       case 'models':
         result = await handleModels();
         break;
+      case 'login':
+        result = await handleLogin();
+        break;
+      case 'account':
+        result = await handleAccount();
+        break;
       case 'serve':
         result = await handleServe(args);
         break;
@@ -501,6 +554,17 @@ function formatOutput(result) {
     if (result.conversationId) {
       output += `\n\n📝 对话 ID: ${result.conversationId}`;
     }
+    return output;
+  }
+
+  if (result.account) {
+    const a = result.account;
+    let output = '👤 账户信息\n';
+    output += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+    output += `用户: ${a.user}\n`;
+    output += `Token: ${a.token || '未设置'}\n`;
+    output += `Cookies: ${a.cookiesCount}\n`;
+    if (a.sessionFile) output += `Session: ${a.sessionFile}\n`;
     return output;
   }
 

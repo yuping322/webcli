@@ -184,29 +184,26 @@ def get_valuation_batch(symbols: List[str], start_date: str = None, end_date: st
 
 def get_index_valuation(index_symbol: str, start_date: str = None, end_date: str = None) -> Dict:
     try:
-        if _HAS_RQDATAC and hasattr(rqdatac, 'get_fundamentals') and hasattr(rqdatac, 'fundamentals'):
-            from rqdatac.fundamentals import eod_derivative_indicator
-            q = query(eod_derivative_indicator.pe_ratio,
-                      eod_derivative_indicator.pb_ratio)
-            df = rqdatac.get_fundamentals(q, end_date or start_date)
-            if df is not None and not df.empty:
-                return _to_dict(df)
-        try:
-            from rqdatac.fundamentals import eod_derivative_indicator
-            q = rqdatac.query(eod_derivative_indicator.pe_ratio,
-                              eod_derivative_indicator.pb_ratio)
-            df = rqdatac.get_fundamentals(q, end_date or start_date)
-        except ImportError:
-            from fundamentals import eod_derivative_indicator
-            q = query(eod_derivative_indicator.pe_ratio,
-                      eod_derivative_indicator.pb_ratio)
-            df = get_fundamentals(q, end_date or start_date)
-
+        # Primary: try rqdatac fundamentals if available
+        if _HAS_RQDATAC:
+            try:
+                from rqdatac.fundamentals import eod_derivative_indicator
+                q = query(eod_derivative_indicator.pe_ratio,
+                          eod_derivative_indicator.pb_ratio)
+                df = rqdatac.get_fundamentals(q, end_date or start_date)
+                if df is not None and not df.empty:
+                    return _to_dict(df)
+            except (ImportError, NameError, Exception):
+                pass
+        # Fallback: use get_factor for common valuation metrics
+        factors = ["pe_ratio", "pb_ratio", "ps_ratio", "pcf_ratio", "market_cap", "circulating_market_cap"]
+        df = get_factor([index_symbol], factors, start_date=start_date, end_date=end_date or start_date)
         if df is None or df.empty:
-            return {"data": [], "columns": [], "shape": [0, 0]}
+            return {"data": [], "columns": [], "shape": [0, 0], "note": "No valuation data via get_factor fallback"}
         return _to_dict(df)
     except Exception as e:
-        return {"error": str(e), "function": "get_index_valuation"}
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_index_valuation"}
 
 
 # ============================================================================
@@ -216,59 +213,80 @@ def get_index_valuation(index_symbol: str, start_date: str = None, end_date: str
 def get_financial(symbol: str, table: str = "income", period: str = "quarterly") -> Dict:
     try:
         symbol = _normalize_symbol(symbol)
+        # Primary: try rqdatac fundamentals if available
         try:
             from rqdatac import fundamentals
-        except ImportError:
-            import fundamentals
-
-        if table == "income":
-            from rqdatac.fundamentals import income_statement
-            q = query(income_statement)
-        elif table == "balance":
-            from rqdatac.fundamentals import balance_sheet
-            q = query(balance_sheet)
-        elif table == "cashflow":
-            from rqdatac.fundamentals import cash_flow_statement
-            q = query(cash_flow_statement)
-        else:
-            return {"error": f"Unknown table type: {table}", "function": "get_financial"}
-
-        df = get_fundamentals(q.filter(fundamentals.stockcode == symbol), period=period)
+            if table == "income":
+                from rqdatac.fundamentals import income_statement
+                q = query(income_statement)
+            elif table == "balance":
+                from rqdatac.fundamentals import balance_sheet
+                q = query(balance_sheet)
+            elif table == "cashflow":
+                from rqdatac.fundamentals import cash_flow_statement
+                q = query(cash_flow_statement)
+            else:
+                return {"error": f"Unknown table type: {table}", "function": "get_financial"}
+            df = get_fundamentals(q.filter(fundamentals.stockcode == symbol), period=period)
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        except (ImportError, NameError, Exception):
+            pass
+        # Fallback: use get_factor with financial factors
+        factor_map = {
+            'income': ['net_profit', 'total_operating_revenue', 'operating_profit', 'total_profit'],
+            'balance': ['total_assets', 'total_liabilities', 'equity'],
+            'cashflow': ['net_cash_flow', 'net_operate_cash_flow', 'net_invest_cash_flow']
+        }
+        factors = factor_map.get(table, ['net_profit', 'total_assets'])
+        start_date = (datetime.today() - timedelta(days=365)).strftime('%Y-%m-%d')
+        end_date = datetime.today().strftime('%Y-%m-%d')
+        df = get_factor([symbol], factors, start_date=start_date, end_date=end_date)
         if df is None or df.empty:
-            return {"data": [], "columns": [], "shape": [0, 0]}
+            return {"data": [], "columns": [], "shape": [0, 0], "note": f"No financial data via get_factor fallback for table={table}"}
         return _to_dict(df)
     except Exception as e:
-        return {"error": str(e), "function": "get_financial"}
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_financial"}
 
 
 def get_finance_indicators(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
     try:
         symbol = _normalize_symbol(symbol)
+        # Try rqdatac.fundamentals first, fallback to get_factor
         try:
             from rqdatac.fundamentals import financial_indicator
-        except ImportError:
-            from rqdatac.fundamentals import financial_indicator
-
-        q = query(financial_indicator.roe,
-                  financial_indicator.roa,
-                  financial_indicator.gross_profit_margin,
-                  financial_indicator.net_profit_margin,
-                  financial_indicator.debt_to_asset,
-                  financial_indicator.current_ratio,
-                  financial_indicator.quick_ratio,
-                  financial_indicator.asset_turnover,
-                  financial_indicator.inventory_turnover,
-                  financial_indicator.receivables_turnover)
-
-        df = get_fundamentals(
-            q.filter(financial_indicator.stockcode == symbol),
-            end_date or start_date
-        )
+            q = query(financial_indicator.roe,
+                      financial_indicator.roa,
+                      financial_indicator.gross_profit_margin,
+                      financial_indicator.net_profit_margin,
+                      financial_indicator.debt_to_asset,
+                      financial_indicator.current_ratio,
+                      financial_indicator.quick_ratio,
+                      financial_indicator.asset_turnover,
+                      financial_indicator.inventory_turnover,
+                      financial_indicator.receivables_turnover)
+            df = get_fundamentals(
+                q.filter(financial_indicator.stockcode == symbol),
+                end_date or start_date
+            )
+            if df is not None and not df.empty:
+                return _to_dict(df)
+        except (ImportError, NameError, Exception):
+            pass
+        # Fallback: use get_factor with common financial factors
+        factors = [
+            'roe', 'roa', 'gross_profit_margin', 'net_profit_margin',
+            'debt_to_asset', 'current_ratio', 'quick_ratio',
+            'asset_turnover', 'inventory_turnover', 'receivables_turnover'
+        ]
+        df = get_factor([symbol], factors, start_date=start_date, end_date=end_date)
         if df is None or df.empty:
-            return {"data": [], "columns": [], "shape": [0, 0]}
+            return {"data": [], "columns": [], "shape": [0, 0], "note": "No financial indicator data via get_factor fallback"}
         return _to_dict(df)
     except Exception as e:
-        return {"error": str(e), "function": "get_finance_indicators"}
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_finance_indicators"}
 
 
 def get_dividend(symbol: str, start_date: str = None, end_date: str = None) -> Dict:
@@ -823,14 +841,22 @@ def get_st_stocks() -> Dict:
             stocks = all_instruments(type='Stock')
             stock_ids = stocks['order_book_id'].tolist()
             st_flags = rqdatac.is_st_stock(stock_ids)
-            st_list = [sid for sid, flag in zip(stock_ids, st_flags) if flag]
-            return {"data": st_list, "count": len(st_list)}
+            # Handle st_flags as list, Series, or dict
+            if hasattr(st_flags, 'tolist'):
+                st_flags = st_flags.tolist()
+            elif isinstance(st_flags, dict):
+                st_flags = list(st_flags.values())
+            if isinstance(st_flags, list) and len(st_flags) == len(stock_ids):
+                st_list = [sid for sid, flag in zip(stock_ids, st_flags) if flag]
+                return {"data": st_list, "count": len(st_list)}
+        # Fallback: name-based matching
         all_stocks = all_instruments(type='Stock')
-        st_stocks = all_stocks[all_stocks['symbol'].str.contains('ST|\\*ST', na=False)]
+        st_stocks = all_stocks[all_stocks['symbol'].str.contains(r'ST|\*ST', na=False, regex=True)]
         result = st_stocks['order_book_id'].tolist()
         return {"data": result, "count": len(result)}
     except Exception as e:
-        return {"error": str(e), "function": "get_st_stocks"}
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_st_stocks"}
 
 
 def get_name_history(symbol: str) -> Dict:
@@ -1381,6 +1407,228 @@ def get_next_trading_date(date: str = None) -> Dict:
 
 
 # ============================================================================
+# 新增函数：技术指标
+# ============================================================================
+
+def get_ma(symbol: str, start_date: str = None, end_date: str = None,
+           count: int = None, window: int = 20, field: str = "close") -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if count and not start_date:
+            dates = get_trading_dates(
+                (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d'),
+                datetime.today().strftime('%Y-%m-%d')
+            )
+            dates = sorted(list(dates))[-count:]
+            start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0], 'strftime') else str(dates[0])[:10]
+            end_date = datetime.today().strftime('%Y-%m-%d')
+        df = get_price(symbol, start_date, end_date, "1d", fields=[field])
+        if df is not None and not df.empty:
+            df[f'MA{window}'] = df[field].rolling(window=window).mean()
+            df = df.dropna()
+            return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0, 0]}
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_ma"}
+
+
+def get_macd(symbol: str, start_date: str = None, end_date: str = None,
+             count: int = None, fast: int = 12, slow: int = 26, signal: int = 9) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if count and not start_date:
+            dates = get_trading_dates(
+                (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d'),
+                datetime.today().strftime('%Y-%m-%d')
+            )
+            dates = sorted(list(dates))[-count:]
+            start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0], 'strftime') else str(dates[0])[:10]
+            end_date = datetime.today().strftime('%Y-%m-%d')
+        df = get_price(symbol, start_date, end_date, "1d", fields=["close"])
+        if df is not None and not df.empty:
+            exp1 = df['close'].ewm(span=fast, adjust=False).mean()
+            exp2 = df['close'].ewm(span=slow, adjust=False).mean()
+            df['MACD'] = exp1 - exp2
+            df['Signal'] = df['MACD'].ewm(span=signal, adjust=False).mean()
+            df['Histogram'] = df['MACD'] - df['Signal']
+            df = df.dropna()
+            return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0, 0]}
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_macd"}
+
+
+def get_rsi(symbol: str, start_date: str = None, end_date: str = None,
+            count: int = None, window: int = 14) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if count and not start_date:
+            dates = get_trading_dates(
+                (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d'),
+                datetime.today().strftime('%Y-%m-%d')
+            )
+            dates = sorted(list(dates))[-count:]
+            start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0], 'strftime') else str(dates[0])[:10]
+            end_date = datetime.today().strftime('%Y-%m-%d')
+        df = get_price(symbol, start_date, end_date, "1d", fields=["close"])
+        if df is not None and not df.empty:
+            delta = df['close'].diff()
+            gain = delta.where(delta > 0, 0)
+            loss = -delta.where(delta < 0, 0)
+            avg_gain = gain.rolling(window=window).mean()
+            avg_loss = loss.rolling(window=window).mean()
+            rs = avg_gain / avg_loss
+            df[f'RSI{window}'] = 100 - (100 / (1 + rs))
+            df = df.dropna()
+            return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0, 0]}
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_rsi"}
+
+
+def get_bollinger(symbol: str, start_date: str = None, end_date: str = None,
+                  count: int = None, window: int = 20, num_std: int = 2) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if count and not start_date:
+            dates = get_trading_dates(
+                (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d'),
+                datetime.today().strftime('%Y-%m-%d')
+            )
+            dates = sorted(list(dates))[-count:]
+            start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0], 'strftime') else str(dates[0])[:10]
+            end_date = datetime.today().strftime('%Y-%m-%d')
+        df = get_price(symbol, start_date, end_date, "1d", fields=["close"])
+        if df is not None and not df.empty:
+            df[f'MA{window}'] = df['close'].rolling(window=window).mean()
+            df[f'STD{window}'] = df['close'].rolling(window=window).std()
+            df['Upper'] = df[f'MA{window}'] + (df[f'STD{window}'] * num_std)
+            df['Lower'] = df[f'MA{window}'] - (df[f'STD{window}'] * num_std)
+            df = df.dropna()
+            return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0, 0]}
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_bollinger"}
+
+
+def get_kdj(symbol: str, start_date: str = None, end_date: str = None,
+            count: int = None, n: int = 9, m1: int = 3, m2: int = 3) -> Dict:
+    try:
+        symbol = _normalize_symbol(symbol)
+        if count and not start_date:
+            dates = get_trading_dates(
+                (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d'),
+                datetime.today().strftime('%Y-%m-%d')
+            )
+            dates = sorted(list(dates))[-count:]
+            start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0], 'strftime') else str(dates[0])[:10]
+            end_date = datetime.today().strftime('%Y-%m-%d')
+        df = get_price(symbol, start_date, end_date, "1d", fields=["high", "low", "close"])
+        if df is not None and not df.empty:
+            low_list = df['low'].rolling(window=n, min_periods=n).min()
+            high_list = df['high'].rolling(window=n, min_periods=n).max()
+            rsv = (df['close'] - low_list) / (high_list - low_list) * 100
+            df['K'] = rsv.ewm(com=m1 - 1, adjust=False).mean()
+            df['D'] = df['K'].ewm(com=m2 - 1, adjust=False).mean()
+            df['J'] = 3 * df['K'] - 2 * df['D']
+            df = df.dropna()
+            return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0, 0]}
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_kdj"}
+
+
+# ============================================================================
+# 新增函数：基本面筛选
+# ============================================================================
+
+def get_stock_screener(filters: Dict = None, date: str = None, limit: int = 100) -> Dict:
+    try:
+        filters = filters or {}
+        date = date or datetime.today().strftime('%Y-%m-%d')
+        all_stocks = all_instruments(type='Stock')
+        stock_list = all_stocks['order_book_id'].tolist()[:500]
+        factors = ['market_cap', 'pe_ratio', 'pb_ratio']
+        df_factors = get_factor(stock_list, factors, start_date=date, end_date=date)
+        if df_factors is None or df_factors.empty:
+            return {"data": [], "columns": [], "shape": [0, 0], "note": "No factor data"}
+        filtered = df_factors.copy()
+        if 'min_market_cap' in filters:
+            filtered = filtered[filtered['market_cap'] >= filters['min_market_cap']]
+        if 'max_pe' in filters:
+            filtered = filtered[filtered['pe_ratio'] <= filters['max_pe']]
+        if 'min_pb' in filters:
+            filtered = filtered[filtered['pb_ratio'] >= filters['min_pb']]
+        filtered = filtered.head(limit)
+        return _to_dict(filtered)
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_stock_screener"}
+
+
+def get_factor_exposure(symbols: List[str] = None, factors: List[str] = None,
+                        date: str = None) -> Dict:
+    try:
+        symbols = symbols or ['000001.XSHE']
+        factors = factors or ['market_cap', 'pe_ratio', 'pb_ratio', 'roe']
+        date = date or datetime.today().strftime('%Y-%m-%d')
+        norm_symbols = [_normalize_symbol(s) for s in symbols]
+        df = get_factor(norm_symbols, factors, start_date=date, end_date=date)
+        if df is not None and not df.empty:
+            return _to_dict(df)
+        return {"data": [], "columns": [], "shape": [0, 0], "note": "No factor exposure data"}
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_factor_exposure"}
+
+
+# ============================================================================
+# 新增函数：期货与期权增强
+# ============================================================================
+
+def get_futures_continuation(underlying: str = "IF", start_date: str = None,
+                             end_date: str = None, count: int = None) -> Dict:
+    try:
+        if count and not start_date:
+            dates = get_trading_dates(
+                (datetime.today() - timedelta(days=count * 2)).strftime('%Y-%m-%d'),
+                datetime.today().strftime('%Y-%m-%d')
+            )
+            dates = sorted(list(dates))[-count:]
+            start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0], 'strftime') else str(dates[0])[:10]
+            end_date = datetime.today().strftime('%Y-%m-%d')
+        symbol = f'{underlying}88'
+        fields = _RICEQUANT_FIELDS + ["open_interest"]
+        df = get_price(symbol, start_date, end_date, "1d", fields=fields)
+        if df is not None and not df.empty:
+            return _to_dict(df)
+        return {"data": [], "note": "No price data for continuation contract", "symbol": symbol}
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_futures_continuation"}
+
+
+def get_options_chain(underlying: str = "510050", option_type: str = "all",
+                      date: str = None) -> Dict:
+    try:
+        date = date or datetime.today().strftime('%Y-%m-%d')
+        all_options = all_instruments(type='Option')
+        filtered = all_options[all_options['underlying_symbol'] == str(underlying)]
+        if option_type != 'all':
+            type_code = 'C' if option_type == 'call' else 'P'
+            filtered = filtered[filtered['option_type'] == type_code]
+        return _to_dict(filtered)
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_options_chain"}
+
+
+# ============================================================================
 # 主入口
 # ============================================================================
 
@@ -1502,6 +1750,19 @@ FUNCTION_MAP = {
     "get_private_placement": get_private_placement,
     "get_allotment": get_allotment,
     "get_split": get_split,
+    # 技术指标 (5)
+    "get_ma": get_ma,
+    "get_macd": get_macd,
+    "get_rsi": get_rsi,
+    "get_bollinger": get_bollinger,
+    "get_kdj": get_kdj,
+    # 基本面筛选 (2)
+    "get_stock_screener": get_stock_screener,
+    "get_factor_exposure": get_factor_exposure,
+    # 期货增强 (1)
+    "get_futures_continuation": get_futures_continuation,
+    # 期权增强 (1)
+    "get_options_chain": get_options_chain,
 }
 
 

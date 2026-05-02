@@ -134,8 +134,41 @@ export class ConversationManager {
     return this.listConversations({ search: query });
   }
 
-  async getConversationStats() {
-    const conversations = await this.listConversations({ limit: 1000 });
+  createConversation(title, model = 'deepseek-default') {
+    const local = this._loadLocal();
+    const conv = {
+      id: 'conv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      title: title || '未命名对话',
+      model,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      messageCount: 0,
+      messages: []
+    };
+    local.push(conv);
+    this._saveLocal(local);
+    return conv;
+  }
+
+  addMessage(conversationId, role, content) {
+    const local = this._loadLocal();
+    const conv = local.find(c => c.id === conversationId);
+    if (!conv) return null;
+    const msg = {
+      role,
+      content,
+      timestamp: new Date().toISOString()
+    };
+    if (!conv.messages) conv.messages = [];
+    conv.messages.push(msg);
+    conv.messageCount = conv.messages.length;
+    conv.updatedAt = new Date().toISOString();
+    this._saveLocal(local);
+    return msg;
+  }
+
+  getConversationStats() {
+    const conversations = this._loadLocal();
     const total = conversations.length;
     const totalMessages = conversations.reduce((sum, c) => sum + (c.messageCount || 0), 0);
     const modelStats = {};

@@ -23,19 +23,32 @@ export default {
         }
       );
 
-      if (resp.ok) {
-        return {
-          success: true,
-          user: 'volcengine-user',
-          message: 'Session 验证成功'
-        };
-      }
-
       if (resp.status === 401 || resp.status === 403) {
         return { success: false, message: 'Cookie 已失效' };
       }
 
-      return { success: false, message: `验证失败: ${resp.status}` };
+      if (!resp.ok) {
+        return { success: false, message: `验证失败: ${resp.status}` };
+      }
+
+      const text = await resp.text();
+      // If response is HTML shell, session is not truly valid for API calls
+      if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+        return { success: false, message: 'Session expired (returned HTML instead of API data)' };
+      }
+
+      // Try parse JSON; if it contains NotLogin, session is invalid
+      let data;
+      try { data = JSON.parse(text); } catch { data = null; }
+      if (data && data.ResponseMetadata?.Error?.Code === 'NotLogin') {
+        return { success: false, message: 'Cookie 已失效 (NotLogin)' };
+      }
+
+      return {
+        success: true,
+        user: 'volcengine-user',
+        message: 'Session 验证成功'
+      };
     } catch (e) {
       return { success: false, message: e.message };
     }

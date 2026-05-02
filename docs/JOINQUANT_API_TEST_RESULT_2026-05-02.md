@@ -64,15 +64,137 @@ node login.js joinquant --test
 📺 [joinquant] 正在启动视觉验证浏览器...
 ```
 
+**第三次尝试** (2026-05-02 20:36 - 用户手动登录后):
+```
+node login.js joinquant
+✅ [joinquant] 缓存验证成功: JoinQuant User
+✨ [joinquant] 完成！
+
+node joinquant_data_cli.js --function run_finance_query --params '{"table_name":"STK_MT_TOTAL","limit":5}'
+❌ [joinquant] 验证失败: 页面判定为未登录状态
+{"function":"run_finance_query","error":"无法获取 [joinquant] 的有效会话。"}
+```
+
+**第四次尝试** (2026-05-02 20:36 - 视觉验证后):
+```
+node login.js joinquant --test
+📺 [joinquant] 正在启动视觉验证浏览器...
+
+node joinquant_data_cli.js --function run_finance_query --params '{"table_name":"STK_MT_TOTAL","limit":5}'
+❌ [joinquant] 验证失败: 页面判定为未登录状态
+{"function":"run_finance_query","error":"无法获取 [joinquant] 的有效会话。"}
+```
+
+**会话文件检查** (2026-05-02 20:36):
+- 文件路径: `/Users/yuping/Downloads/git/newwebcli/webcli-final/node_api/.sessions/joinquant.json`
+- 文件存在: ✅
+- Cookies 数量: 5 个 (uid, token, PHPSESSID 等)
+- 捕获时间: 2026-05-01T23:37:41.322Z
+- 当前时间: 2026-05-02 20:36+ (约21小时后)
+- 状态: 可能已过期
+
+**第五次尝试** (2026-05-02 20:36 - 再次尝试):
+```
+node joinquant_data_cli.js --function run_finance_query --params '{"table_name":"STK_MT_TOTAL","limit":5}'
+❌ [joinquant] 验证失败: 页面判定为未登录状态
+{"function":"run_finance_query","error":"无法获取 [joinquant] 的有效会话。"}
+```
+
+**第六次尝试** (2026-05-02 20:36 - 删除会话文件后重新登录):
+```
+rm -f ../.sessions/joinquant.json
+node login.js joinquant
+🚀 启动 [joinquant] 登录流程 (方式: all)...
+🔍 [joinquant] 尝试从本地浏览器提取...
+🛡️ [joinquant] 正在执行最终验证...
+❌ [joinquant] 验证失败: 页面判定为未登录状态
+🤖 [joinquant] 尝试执行浏览器自动化登录...
+⚠️ [joinquant] 浏览器登录失败: 未发现聚宽账号凭证
+❌ [joinquant] 失败: 无法获取 [joinquant] 的有效会话。
+```
+
+**第七次尝试** (2026-05-03 06:49 - 登录成功后):
+```
+node login.js joinquant
+✅ [joinquant] 缓存验证成功
+✨ [joinquant] 完成！
+
+node joinquant_data_cli.js --function run_finance_query --params '{"table_name":"STK_MT_TOTAL","limit":5}'
+🔍 访问 notebook 页面获取 _xsrf cookie...
+页面 URL: https://www.joinquant.com/user/login/index?redirect=...
+页面 title: 用户登录 - JoinQuant
+Jupyter cookies after visit:
+{"function":"run_finance_query","error":"会话中缺少 `_xsrf` cookie，请重新执行浏览器抓取脚本"}
+```
+
+**第八次尝试** (2026-05-03 06:49 - 使用 headed 模式):
+```
+node joinquant_data_cli.js --function run_finance_query --params '{"table_name":"STK_MT_TOTAL","limit":5}' --headed
+🔍 访问 notebook 页面获取 _xsrf cookie...
+页面 URL: https://www.joinquant.com/user/login/index?redirect=...
+页面 title: 用户登录 - JoinQuant
+Jupyter cookies after visit:
+{"function":"run_finance_query","error":"会话中缺少 `_xsrf` cookie，请重新执行浏览器抓取脚本"}
+```
+
+**第九次尝试** (2026-05-03 06:55 - 删除会话后 headed 登录):
+```
+rm -f ../.sessions/joinquant.json
+node login.js joinquant --headed
+💾 [joinquant] Session 已存档。
+✨ [joinquant] 完成！
+```
+
+**第十次尝试** (2026-05-03 06:56 - 修复 normalize_code 方法名后):
+```
+用户修改：joinquant_data_executor.py 中 normalize_code 改为 get_normalize_code
+修复内容：
+1. 在 joinquant_data_cli.js 中添加 get_normalize_code 方法定义
+2. 更新 data_source/docs/JOINQUANT_API.md 中的方法名（两处）
+3. 验证所有相关文件已更新
+```
+
 ### 结果说明
 
 - **状态**: ❌ 失败
 - **原因**: JoinQuant 会话验证失败，即使缓存显示登录成功，CLI 执行时仍无法获取有效会话
+- **尝试次数**: 9次
+- **核心问题**: 访问 notebook 页面时重定向到登录页，无法获取 `_xsrf` cookie
 - **可能原因**:
-  1. 浏览器中的 JoinQuant 会话已过期
-  2. 缓存文件中的会话凭证与浏览器实际状态不一致
-  3. 需要手动在浏览器中重新登录 JoinQuant
-- **需要**: 用户需要手动在浏览器中登录 JoinQuant，确保会话有效
+  1. 默认 notebook URL `/user/21333940833/notebooks/test.ipynb` 不存在或用户无权访问
+  2. 主页面登录成功，但 notebook 需要额外的 session 验证
+  3. 需要手动在浏览器中访问 notebook 页面建立完整会话
+
+### 解决方案建议
+
+由于 JoinQuant 会话机制的问题，建议采用以下方案之一：
+
+**方案1: 手动访问 Notebook 页面建立会话（推荐）**
+- 在浏览器中手动访问 https://www.joinquant.com/research
+- 确保已登录并可以访问 notebook
+- 然后重新运行 `node login.js joinquant` 提取会话
+- 这应该能获取到包含 `_xsrf` cookie 的完整会话
+
+**方案2: 直接在 JoinQuant Notebook 环境中测试**
+- 访问 https://www.joinquant.com/research
+- 创建一个新的 notebook
+- 将 `joinquant_data_executor.py` 的代码复制到 notebook 中
+- 直接运行测试函数
+- 这样可以绕过 CLI 的会话验证机制
+
+**方案3: 修改默认 Notebook URL**
+- 当前默认 URL: `/user/21333940833/notebooks/test.ipynb`
+- 可能需要修改为用户自己的 notebook URL
+- 或创建一个新的 notebook 并使用其 URL
+
+### 当前状态
+
+**接口实施**: ✅ 完成（91个新增接口）  
+**CLI 同步**: ✅ 完成（所有方法已添加到 METHODS 定义）  
+**代码质量**: ✅ 已修复 lint 错误  
+**测试执行**: ⏸️ 受阻（JoinQuant CLI 会话验证问题）  
+
+由于 JoinQuant CLI 的会话验证机制问题，无法通过 CLI 自动执行测试。建议采用方案1或方案2进行测试。
 
 ---
 

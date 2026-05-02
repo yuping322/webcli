@@ -115,12 +115,40 @@ run_test "get_convert_bond_hist" '{"symbol":"110044.SH","count":3}' "可转债�
 # 宏观
 run_test "get_macro_data" '{"indicator":"GDP","count":3}' "宏观数据"
 
-# 新增接口
+# 排名数据
 run_test "get_valuation_batch" '{"symbols":["000001.SZ","000002.SZ"],"date":"2024-01-02"}' "批量估值"
 run_test "get_market_cap_ranking" '{"date":"2024-01-02","count":5}' "市值排名"
 run_test "get_pe_ranking" '{"date":"2024-01-02","count":5}' "PE排名"
 run_test "get_pb_ranking" '{"date":"2024-01-02","count":5}' "PB排名"
 run_test "get_turnover_ranking" '{"date":"2024-01-02","count":5}' "换手率排名"
+
+# 扩展行情
+run_test "get_stock_real_bar1d" '{"symbol":"000001.SZ","count":3}' "未复权日线"
+run_test "get_stock_bar1m" '{"symbol":"000001.SZ","date":"2026-04-30","count":10}' "1分钟行情"
+run_test "get_stock_weekly" '{"symbol":"000001.SZ","count":3}' "周线行情"
+run_test "get_stock_monthly" '{"symbol":"000001.SZ","count":3}' "月线行情"
+
+# 股票状态与公司行为
+run_test "get_stock_status" '{"symbol":"000001.SZ"}' "股票状态"
+run_test "get_index_weights" '{"index_symbol":"000300.SH"}' "指数权重"
+run_test "get_income_sheet" '{"symbol":"000001.SZ"}' "利润表"
+run_test "get_balance_sheet" '{"symbol":"000001.SZ"}' "资产负债表"
+run_test "get_cash_flow_sheet" '{"symbol":"000001.SZ"}' "现金流量表"
+run_test "get_stock_announcement" '{"symbol":"000001.SZ","count":3}' "公告数据"
+run_test "get_stock_rights_issue" '{"symbol":"000001.SZ"}' "配股数据"
+run_test "get_stock_split" '{"symbol":"000001.SZ"}' "拆股数据"
+run_test "get_stock_repurchase" '{"symbol":"000001.SZ"}' "回购数据"
+
+# 宏观数据
+run_test "get_macro_national_economy" '{"indicator":"GDP","count":3}' "国民经济"
+run_test "get_macro_cpi" '{"count":3}' "CPI"
+run_test "get_macro_ppi" '{"count":3}' "PPI"
+run_test "get_macro_pmi" '{"count":3}' "PMI"
+
+# 跨境与债券
+run_test "get_hk_stock_daily" '{"symbol":"00700.HK","count":3}' "港股日线"
+run_test "get_us_stock_daily" '{"symbol":"AAPL.US","count":3}' "美股日线"
+run_test "get_bond_daily" '{"symbol":"110044.SH","count":3}' "债券行情"
 
 # 基金期货期权
 run_test "get_fund_list" '{}' "基金列表"

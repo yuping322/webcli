@@ -2,6 +2,19 @@
 # 批量执行 JoinQuant API 测试
 set -e
 
+# macOS compatible timeout fallback
+if ! command -v timeout >/dev/null 2>&1; then
+  timeout() {
+    local duration=$1
+    shift
+    local pid
+    "$@" &
+    pid=$!
+    (sleep "$duration"; kill "$pid" 2>/dev/null) &
+    wait "$pid" 2>/dev/null
+  }
+fi
+
 CDIR="/Users/yuping/Downloads/git/newwebcli/webcli-final/data_source/joinquant"
 OUT="/Users/yuping/Downloads/git/newwebcli/webcli-final/data_source/joinquant/test_results.json"
 

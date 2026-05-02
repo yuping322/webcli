@@ -40,7 +40,6 @@ node data_source/joinquant/run-skill.js list-methods
     {"name": "get_market_spot", "desc": "获取全市场行情快照", "params": {"date": "交易日期"}},
     {"name": "get_money_flow", "desc": "获取资金流向", "params": {"symbol": "股票代码", "start_date": "开始日期(可选)", "end_date": "结束日期(可选)"}},
     {"name": "get_money_flow_pro", "desc": "获取资金流向(新版)", "params": {"symbol": "股票代码", "start_date": "开始日期(可选)", "end_date": "结束日期(可选)"}},
-    {"name": "get_analyst_forecast", "desc": "获取分析师预测", "params": {"symbol": "股票代码", "start_date": "开始日期(可选)", "end_date": "结束日期(可选)"}},
     {"name": "get_shareholder_data", "desc": "获取股东人数", "params": {"symbol": "股票代码", "start_date": "开始日期(可选)", "end_date": "结束日期(可选)"}},
     {"name": "get_trading_calendar", "desc": "获取交易日历", "params": {"start_date": "开始日期(可选)", "end_date": "结束日期(可选)"}},
     {"name": "get_stock_info", "desc": "获取股票基本信息", "params": {"symbol": "股票代码"}},
@@ -297,7 +296,6 @@ node data_source/joinquant/run-skill.js fetch-data --function get_etf_list --par
 18. get_market_spot
 19. get_money_flow
 20. get_money_flow_pro
-21. get_analyst_forecast
 22. get_shareholder_data
 23. get_trading_calendar
 24. get_stock_info

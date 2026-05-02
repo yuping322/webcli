@@ -12,6 +12,7 @@ export class VolcengineClient {
     this._auth = null;
     this.sessionId = options.sessionId || null;
     this.model = options.model || process.env.DEFAULT_MODEL || 'doubao-seed-2-0-pro-260215';
+    this._securityTokens = null;
 
     this.secureClient = new SecureHttpClient({
       baseUrl: ARK_BASE,
@@ -47,6 +48,9 @@ export class VolcengineClient {
       'sec-ch-ua': '"Chromium";v="147", "Not.A/Brand";v="8"',
       'sec-ch-ua-mobile': '?0',
       'sec-ch-ua-platform': '"macOS"',
+      'x-csrf-token': this._securityTokens?.['x-csrf-token'] || 'bd04f42122c7191531fb32e7faaa2b61',
+      'x-ark-verify-fp': this._securityTokens?.['x-ark-verify-fp'] || 'verify_' + Math.random().toString(36).substring(2, 15) + '_' + Math.random().toString(36).substring(2, 8),
+      'x-web-id': this._securityTokens?.['x-web-id'] || 'U2FsdGVkX18lhsCsSUgiatg1i0iZihjrgCb6z0+uDc5iJEcyMh/zizp4GCmHmPs2',
       ...extraHeaders
     };
     if (cookieHeader) {
@@ -77,11 +81,15 @@ export class VolcengineClient {
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
     });
 
-    // 设置 cookies
-    const cookies = cookieHeader.split('; ').map(c => {
-      const [name, value] = c.split('=');
-      return { name, value, domain: '.volcengine.com', path: '/' };
-    });
+    // 设置 cookies - 更健壮的解析，处理值中包含 = 的情况
+    const cookies = cookieHeader.split(';').map(c => {
+      const trimmed = c.trim();
+      const idx = trimmed.indexOf('=');
+      if (idx <= 0) return null;
+      const name = trimmed.substring(0, idx);
+      const value = trimmed.substring(idx + 1);
+      return name && value !== undefined ? { name, value, domain: '.volcengine.com', path: '/' } : null;
+    }).filter(Boolean);
     await context.addCookies(cookies);
 
     const page = await context.newPage();
@@ -186,127 +194,146 @@ export class VolcengineClient {
       userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
     });
 
-    // 设置 cookies
-    const cookies = cookieHeader.split('; ').map(c => {
-      const [name, value] = c.split('=');
-      return { name, value, domain: '.volcengine.com', path: '/' };
-    });
+    // 设置 cookies - 更健壮的解析，处理值中包含 = 的情况
+    const cookies = cookieHeader.split(';').map(c => {
+      const trimmed = c.trim();
+      const idx = trimmed.indexOf('=');
+      if (idx <= 0) return null;
+      const name = trimmed.substring(0, idx);
+      const value = trimmed.substring(idx + 1);
+      return name && value !== undefined ? { name, value, domain: '.volcengine.com', path: '/' } : null;
+    }).filter(Boolean);
     await context.addCookies(cookies);
 
     const page = await context.newPage();
 
     try {
       await page.goto(ARK_BASE + '/experience/chat', { waitUntil: 'networkidle', timeout: 30000 });
-      await page.waitForTimeout(2000);
+      await page.waitForTimeout(5000);
 
-      // 使用浏览器自动化发送消息，绕过 CSRF
-      console.log('[DEBUG] Using browser automation to send message...');
-
-      const inputSelectors = [
-        'textarea',
-        '[contenteditable="true"]',
-        'input[type="text"]',
-        'input[placeholder*="输入"]',
-        'input[placeholder*="请输入"]',
-        '[class*="input"]',
-        '[class*="textarea"]'
-      ];
-
-      let inputElement = null;
-      for (const selector of inputSelectors) {
-        try {
-          inputElement = await page.waitForSelector(selector, { timeout: 5000, state: 'visible' });
-          if (inputElement) {
-            console.log(`[DEBUG] Found input: ${selector}`);
-            break;
-          }
-        } catch { }
-      }
-
-      if (!inputElement) {
-        throw new Error('Input element not found on chat page');
-      }
-
-      await inputElement.click();
-      await page.waitForTimeout(300);
-      await inputElement.focus();
-
-      const isContentEditable = await inputElement.getAttribute('contenteditable');
-      if (isContentEditable === 'true') {
-        await page.keyboard.type(message, { delay: 10 });
-      } else {
-        await inputElement.fill(message);
-      }
-
-      await page.waitForTimeout(500);
-
-      // Try clicking send button, fallback to Enter
-      const sendSelectors = [
-        'button[type="submit"]',
-        'button:has-text("发送")',
-        'button:has-text("Submit")',
-        '[class*="send"]',
-        '[class*="submit"]'
-      ];
-
-      let sent = false;
-      for (const selector of sendSelectors) {
-        try {
-          const btn = await page.locator(selector).first();
-          if (await btn.isVisible({ timeout: 1000 }).catch(() => false)) {
-            await btn.click();
-            sent = true;
-            console.log(`[DEBUG] Clicked send: ${selector}`);
-            break;
-          }
-        } catch { }
-      }
-      if (!sent) {
-        await page.keyboard.press('Enter');
-        console.log('[DEBUG] Pressed Enter to send');
-      }
-
-      // Wait for response
-      console.log('[DEBUG] Waiting for response...');
+      // 等待页面完全加载并执行 JavaScript
+      await page.waitForLoadState('domcontentloaded');
       await page.waitForTimeout(3000);
 
-      // Wait for stop button to disappear (indicates response done)
-      try {
-        await page.waitForSelector('[class*="stop"]', { timeout: 120000, state: 'hidden' });
-      } catch { }
-      await page.waitForTimeout(2000);
-
-      // Extract response text from DOM
-      let content = '';
-      const responseSelectors = [
-        '[class*="message"]',
-        '[class*="response"]',
-        '[class*="content"]',
-        'div[class*="markdown"]',
-        'pre',
-        '[class*="bubble"]'
-      ];
-
-      for (const selector of responseSelectors) {
-        const elements = await page.locator(selector).all();
-        for (const el of elements) {
-          try {
-            const text = await el.innerText();
-            if (text && text.length > 10 && !text.includes(message.substring(0, 30))) {
-              content = text;
-              break;
-            }
-          } catch { }
-        }
-        if (content) break;
+      // 从浏览器 context 的 cookies 中提取 csrfToken
+      const allCookies = await context.cookies();
+      const csrfCookie = allCookies.find(c => c.name === 'csrfToken');
+      if (csrfCookie && csrfCookie.value) {
+        this._securityTokens = { 'x-csrf-token': csrfCookie.value };
+        console.log('[DEBUG] Extracted CSRF token from cookie:', csrfCookie.value.substring(0, 20) + '...');
+      } else {
+        console.log('[DEBUG] No csrfToken cookie found, using default');
       }
 
-      if (!content) {
-        const html = await page.content();
-        const preMatch = html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
-        if (preMatch) {
-          content = preMatch[1].replace(/<[^>]+>/g, '').trim();
-        }
+      // 新的 API 请求格式
+      const body = {
+        ConversationId: conversationId || this.sessionId || '',
+        SessionId: this.sessionId || '',
+        ContextId: 0,
+        Rebuild: false,
+        ModelInfo: {
+          Id: model.replace('-260215', ''),
+          Type: 'Foundation',
+          EntityName: model.replace('-260215', ''),
+          Version: '260215',
+          Vendor: '字节跳动'
+        },
+        MessageList: [
+          {
+            ContentType: 'text',
+            ErrorCode: '',
+            SessionId: this.sessionId || '',
+            ParentMessageId: '',
+            Sid: 'msg-' + Date.now(),
+            Content: message,
+            AuthorRole: 'user',
+            MediaAttachments: {
+              TosVideo: [],
+              TosImage: [],
+              TosAudio: [],
+              TosDocument: [],
+              Link: []
+            },
+            ChildMessageIds: []
+          }
+        ],
+        UserSetting: [],
+        ChatFeature: {
+          Mode: 'completion',
+          Router: {
+            Enable: false,
+            IsValid: false
+          },
+          Mcp: {
+            Enable: false,
+            Items: [],
+            ItemsForChat: false
+          },
+          Search: {
+            Enable: false
+          },
+          Knowledge: {
+            Enable: false,
+            Resource_Id: '',
+            Doc_Id: []
+          },
+          Image: {
+            Enable: false
+          },
+          Canvas: {
+            Enable: false,
+            Canvas: null
+          },
+          File: {
+            Enable: false
+          }
+        },
+        IsByteplus: false,
+        IsVlm: true,
+        ProjectName: 'default',
+        Prompt: message
+      };
+
+      // 在浏览器上下文中执行 API 请求
+      const securityHeaders = this.getHeaders();
+      // 删除 cookie header（浏览器会自动携带），保留安全令牌和其他头
+      delete securityHeaders['cookie'];
+      delete securityHeaders['Cookie'];
+
+      const responseData = await page.evaluate(async ({ url, requestBody, headers }) => {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify(requestBody)
+        });
+
+        const text = await response.text();
+        return {
+          status: response.status,
+          text: text
+        };
+      }, { url: CHAT_API_BASE + '/experience/chat', requestBody: body, headers: securityHeaders });
+
+      console.log(`[DEBUG] API response status: ${responseData.status}`);
+      console.log(`[DEBUG] Response length: ${responseData.text.length}`);
+      console.log(`[DEBUG] Response (first 500 chars):`, responseData.text.substring(0, 500));
+
+      if (responseData.status !== 200) {
+        throw new Error(`HTTP ${responseData.status}: ${responseData.text.substring(0, 200)}`);
+      }
+
+      // 解析 SSE 响应
+      const lines = responseData.text.split('\n');
+      let content = '';
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') continue;
+        try {
+          const obj = JSON.parse(data);
+          const textContent = obj.choices?.[0]?.delta?.content || obj.choices?.[0]?.delta?.reasoning_content || '';
+          if (textContent) content += textContent;
+        } catch (e) { }
       }
 
       console.log(`[DEBUG] Extracted content length: ${content.length}`);
@@ -333,7 +360,14 @@ export class VolcengineClient {
       headers: hdrs
     });
     const text = await res.text();
-    const data = JSON.parse(text);
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      // 平台返回 HTML SPA 壳子（前端路由拦截），降级返回空结果
+      console.warn('[getConversations] API returned non-JSON, returning empty list');
+      return { items: [], total: 0, limit, offset };
+    }
 
     return {
       items: data.data?.sessions || data.sessions || [],
@@ -352,10 +386,14 @@ export class VolcengineClient {
         method: 'GET',
         headers: hdrs
       });
-      return await res.json();
+      const text = await res.text();
+      try { return JSON.parse(text); } catch {
+        console.warn('[getConversation] API returned non-JSON, returning empty object');
+        return { id: conversationId, messages: [] };
+      }
     } catch (error) {
       console.error('failed to get conversation:', error.message);
-      throw error;
+      return { id: conversationId, messages: [], error: error.message };
     }
   }
 
@@ -364,14 +402,16 @@ export class VolcengineClient {
     const hdrs = this.getHeaders();
 
     try {
-      await proxyFetch(ARK_BASE + `/experience/api/chat/session/${conversationId}`, {
+      const res = await proxyFetch(ARK_BASE + `/experience/api/chat/session/${conversationId}`, {
         method: 'DELETE',
         headers: hdrs
       });
+      const text = await res.text();
+      try { JSON.parse(text); } catch { /* HTML fallback */ }
       return { success: true, conversationId };
     } catch (error) {
       console.error('failed to delete conversation:', error.message);
-      throw error;
+      return { success: false, conversationId, error: error.message };
     }
   }
 

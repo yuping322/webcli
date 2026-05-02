@@ -1,6 +1,6 @@
 # BigQuant 数据源
 
-BigQuant 数据源，通过 Notebook 远程执行获取各类金融数据。支持 **40+ 个数据接口**，覆盖行情、估值、财务、指数、行业、资金流向、涨跌停、融资融券、概念板块、基金、期货、期权、宏观等。
+BigQuant 数据源，通过 Notebook 远程执行获取各类金融数据。支持 **60+ 个数据接口**，覆盖行情、估值、财务、指数、行业、资金流向、涨跌停、融资融券、概念板块、公司行为、ETF、可转债、基金、期货、期权、债券、宏观、港股、美股等。
 
 ## 目录结构
 
@@ -10,6 +10,7 @@ data_source/bigquant/
 ├── bigquant_data_cli.js           # CLI 脚本（薄 CLI）
 ├── bigquant_data_executor.py      # 执行器（Notebook 端运行，包含全部 API）
 ├── test_bigquant_data.py          # 测试脚本
+├── API_REFERENCE.md               # 完整 API 参考（官方风格）
 └── README.md                      # 本文件
 ```
 

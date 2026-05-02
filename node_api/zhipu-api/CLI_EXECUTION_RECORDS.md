@@ -294,7 +294,7 @@ node run-skill.js history --limit 10
 **输出:**
 ```
 ◇ injected env (0) from ../common_auth/.env // tip: ⌘ enable debugging { debug: true }
-📋 智谱AI对话历史请前往 https://chatglm.cn/ 查看
+📋 智谱AI对话历史请前往 https://bigmodel.cn/ 查看
 
 查询参数:
   limit: 10
@@ -316,7 +316,7 @@ node run-skill.js show conv-123
 ```
 ◇ injected env (0) from ../common_auth/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
 ⚠️  智谱AI暂不支持远程查看对话详情
-💡 请访问 https://chatglm.cn/ 查看对话 conv-123
+💡 请访问 https://bigmodel.cn/ 查看对话 conv-123
 
 Exit code: 0
 ```
@@ -334,7 +334,7 @@ node run-skill.js delete conv-123
 ```
 ◇ injected env (0) from ../common_auth/.env // tip: ◈ secrets for agents [www.dotenvx.com]
 ⚠️  智谱AI暂不支持远程删除对话
-💡 请访问 https://chatglm.cn/ 管理对话 conv-123
+💡 请访问 https://bigmodel.cn/ 管理对话 conv-123
 
 Exit code: 0
 ```
@@ -352,7 +352,7 @@ node run-skill.js rename conv-123 "新标题"
 ```
 ◇ injected env (0) from ../common_auth/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
 ⚠️  智谱AI暂不支持远程重命名对话
-💡 请访问 https://chatglm.cn/ 重命名对话 conv-123
+💡 请访问 https://bigmodel.cn/ 重命名对话 conv-123
 
 Exit code: 0
 ```
@@ -370,7 +370,7 @@ node run-skill.js clear
 ```
 ◇ injected env (0) from ../common_auth/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
 ⚠️  智谱AI暂不支持批量清除对话
-💡 请访问 https://chatglm.cn/ 管理对话
+💡 请访问 https://bigmodel.cn/ 管理对话
 
 Exit code: 0
 ```

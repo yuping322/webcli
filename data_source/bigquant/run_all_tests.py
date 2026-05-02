@@ -33,11 +33,11 @@ TESTS = [
     ("get_industry_list", '{}', "行业分类列表"),
     ("get_industry_classification", '{"symbols":["000001.SZ","000002.SZ"]}', "行业分类"),
     ("get_stock_industry", '{"symbol":"000001.SZ"}', "个股行业"),
-    ("get_financial", '{"symbol":"000001.SZ","table":"balance_sheet","count":3}', "财务报表"),
-    ("get_finance_indicators", '{"symbol":"000001.SZ","count":3}', "财务指标"),
+    ("get_financial", '{"symbol":"000001.SZ","table":"balance_sheet"}', "财务报表"),
+    ("get_finance_indicators", '{"symbol":"000001.SZ","start_date":"2023-01-01","end_date":"2024-01-02"}', "财务指标"),
     ("get_dividend", '{"symbol":"000001.SZ"}', "分红数据"),
     ("get_market_spot", '{"date":"2024-01-02","count":5}', "全市场行情快照"),
-    ("get_money_flow", '{"symbol":"000001.SZ","count":3}', "资金流向"),
+    ("get_money_flow", '{"symbol":"000001.SZ","start_date":"2024-01-01","end_date":"2024-01-02"}', "资金流向"),
     ("get_shareholder_data", '{"symbol":"000001.SZ"}', "股东数据"),
     ("get_suspend_data", '{"symbol":"000001.SZ"}', "停牌数据"),
     ("get_limit_up_pool", '{"date":"2024-01-02"}', "涨停股池"),
@@ -45,7 +45,7 @@ TESTS = [
     ("get_limit_up_stats", '{"date":"2024-01-02"}', "涨停统计"),
     ("get_limit_down_stats", '{"date":"2024-01-02"}', "跌停统计"),
     ("get_daily_market_summary", '{"date":"2024-01-02"}', "每日市场汇总"),
-    ("get_margin_trading", '{"symbol":"000001.SZ","count":3}', "融资融券"),
+    ("get_margin_trading", '{"symbol":"000001.SZ","start_date":"2024-01-01","end_date":"2024-01-02"}', "融资融券"),
     ("get_concept_list", '{}', "概念板块列表"),
     ("get_concept_constituents", '{"concept_code":"BK0001"}', "概念成分股"),
     ("get_st_stocks", '{}', "ST股票列表"),
@@ -60,11 +60,36 @@ TESTS = [
     ("get_pe_ranking", '{"date":"2024-01-02","count":5}', "PE排名"),
     ("get_pb_ranking", '{"date":"2024-01-02","count":5}', "PB排名"),
     ("get_turnover_ranking", '{"date":"2024-01-02","count":5}', "换手率排名"),
+    # 扩展行情
+    ("get_stock_real_bar1d", '{"symbol":"000001.SZ","count":3}', "未复权日线"),
+    ("get_stock_bar1m", '{"symbol":"000001.SZ","date":"2026-04-30","count":10}', "1分钟行情"),
+    ("get_stock_weekly", '{"symbol":"000001.SZ","count":3}', "周线行情"),
+    # 股票状态与公司行为
+    ("get_stock_status", '{"symbol":"000001.SZ"}', "股票状态"),
+    ("get_index_weights", '{"index_symbol":"000300.SH"}', "指数权重"),
+    ("get_income_sheet", '{"symbol":"000001.SZ"}', "利润表"),
+    ("get_balance_sheet", '{"symbol":"000001.SZ"}', "资产负债表"),
+    ("get_cash_flow_sheet", '{"symbol":"000001.SZ"}', "现金流量表"),
+    ("get_stock_announcement", '{"symbol":"000001.SZ","count":3}', "公告数据"),
+    ("get_stock_rights_issue", '{"symbol":"000001.SZ"}', "配股数据"),
+    ("get_stock_split", '{"symbol":"000001.SZ"}', "拆股数据"),
+    ("get_stock_repurchase", '{"symbol":"000001.SZ"}', "回购数据"),
+    # 宏观数据
+    ("get_macro_national_economy", '{"indicator":"GDP","count":3}', "国民经济"),
+    ("get_macro_cpi", '{"count":3}', "CPI"),
+    ("get_macro_ppi", '{"count":3}', "PPI"),
+    ("get_macro_pmi", '{"count":3}', "PMI"),
+    # 跨境与债券
+    ("get_hk_stock_daily", '{"symbol":"00700.HK","count":3}', "港股日线"),
+    ("get_us_stock_daily", '{"symbol":"AAPL.US","count":3}', "美股日线"),
+    ("get_bond_daily", '{"symbol":"110044.SH","count":3}', "债券行情"),
+    # 基金期货期权
     ("get_fund_list", '{}', "基金列表"),
     ("get_fund_daily", '{"symbol":"510050.SH","count":3}', "基金日线"),
     ("get_future_list", '{}', "期货列表"),
-    ("get_future_daily", '{"symbol":"CF0000.CZC","count":3}', "期货日线"),
+    ("get_future_daily", '{"symbol":"rb2501.SHF","count":3}', "期货日线"),
     ("get_option_daily", '{"symbol":"10000001.SH","count":3}', "期权日线"),
+    ("get_index_list", '{}', "指数列表"),
 ]
 
 
@@ -294,15 +319,29 @@ def generate_report():
 
 
 if __name__ == "__main__":
-    # 清空旧结果
-    open(OUT_JSONL, "w").close()
+    # 检查已有结果，支持断点续跑
+    completed = set()
+    if os.path.exists(OUT_JSONL) and os.path.getsize(OUT_JSONL) > 0:
+        with open(OUT_JSONL) as f:
+            for line in f:
+                try:
+                    d = json.loads(line)
+                    completed.add(d["_meta"]["function"])
+                except:
+                    pass
+        print(f"检测到 {len(completed)} 个已完成测试，将跳过这些接口...")
+    else:
+        # 清空旧结果
+        open(OUT_JSONL, "w").close()
     
     total = len(TESTS)
-    for i, (func, params, desc) in enumerate(TESTS, 1):
+    pending = [(i, func, params, desc) for i, (func, params, desc) in enumerate(TESTS, 1) if func not in completed]
+    
+    for idx, (i, func, params, desc) in enumerate(pending, 1):
         print(f"\n[{i}/{total}] ", end="")
         run_test(func, params, desc)
         # 每个测试之间稍微等待，避免 rate limit
-        if i < total:
+        if idx < len(pending):
             time.sleep(2)
     
     generate_report()

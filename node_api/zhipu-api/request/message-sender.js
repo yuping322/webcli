@@ -15,7 +15,7 @@ export class MessageSender {
       const response = await this.client.sendMessage({
         messages: [{ role: 'user', content: message }],
         model: options.model || process.env.DEFAULT_MODEL || 'glm-5.1',
-        stream: false,
+        stream: options.stream ?? false,
         temperature: options.temperature ?? 1.0,
         max_tokens: options.max_tokens ?? 1024,
         thinking: options.thinking || null,

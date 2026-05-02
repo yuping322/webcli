@@ -89,7 +89,6 @@ node run-strategy.js --strategy data_source/joinquant/test_joinquant_data.py --t
 | get_market_spot | 全市场行情快照 |
 | get_money_flow | 资金流向 |
 | get_money_flow_pro | 资金流向(新版) |
-| get_analyst_forecast | 分析师预测 |
 | get_shareholder_data | 股东人数 |
 
 ### 辅助数据

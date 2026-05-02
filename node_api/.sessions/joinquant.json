@@ -2,61 +2,86 @@
   "cookies": [
     {
       "name": "uid",
-      "value": "wKiXm2n1OR1YAAWXRftWAg==",
-      "domain": "www.joinquant.com",
-      "path": "/",
-      "expires": 1812238621.587579,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "token",
-      "value": "72a86744fae69226a2b9263827e390c1bc7be547",
-      "domain": "www.joinquant.com",
-      "path": "/",
-      "expires": -1,
-      "httpOnly": true,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "PHPSESSID",
-      "value": "031o47rhebnkishqialmgfgnu6",
-      "domain": "www.joinquant.com",
-      "path": "/",
-      "expires": -1,
-      "httpOnly": true,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "uid",
-      "value": "wKgyrWn1OUOASwW6YufjAg==",
+      "value": "wKgyrWn2f05+6wXDZ3zWAg==",
       "domain": "cdn.joinquant.com",
       "path": "/",
-      "expires": 1812238659.688789,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
+      "expires": 1812322126,
+      "secure": false
     },
     {
       "name": "finishExtInfo203164f4fb5e876ce07d8d750861522b",
       "value": "1",
       "domain": "www.joinquant.com",
       "path": "/",
-      "expires": 1777765059,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
+      "expires": 1775436575,
+      "secure": false
+    },
+    {
+      "name": "getStrategy",
+      "value": "1",
+      "domain": "www.joinquant.com",
+      "path": "/",
+      "expires": 1809910187,
+      "secure": false
+    },
+    {
+      "name": "uid",
+      "value": "wKiXm2nRsZdY+AWcKFhVAg==",
+      "domain": "www.joinquant.com",
+      "path": "/",
+      "expires": 1809910167,
+      "secure": false
+    },
+    {
+      "name": "isFirst",
+      "value": "0",
+      "domain": "www.joinquant.com",
+      "path": "/algorithm/index",
+      "expires": 1809910187,
+      "secure": false
+    },
+    {
+      "name": "PHPSESSID",
+      "value": "4d2knor6mtckutim8o2c7pek35",
+      "domain": "joinquant.com",
+      "path": "/",
+      "expires": null,
+      "secure": false
+    },
+    {
+      "name": "finishExtInfo203164f4fb5e876ce07d8d750861522b",
+      "value": "1",
+      "domain": "joinquant.com",
+      "path": "/",
+      "expires": 1777848526,
+      "secure": false
+    },
+    {
+      "name": "token",
+      "value": "2dff878bd4a897492c30eebe061c6ac120dca46a",
+      "domain": "joinquant.com",
+      "path": "/",
+      "expires": null,
+      "secure": false
+    },
+    {
+      "name": "uid",
+      "value": "wKiXm2n2f0lWogWARoofAg==",
+      "domain": "joinquant.com",
+      "path": "/",
+      "expires": 1812322121,
+      "secure": false
     }
   ],
-  "timestamp": 1777678661322,
-  "capturedAt": "2026-05-01T23:37:41.322Z",
-  "url": "https://www.joinquant.com/view/user/floor?type=mainFloor",
-  "user": "manual-login",
+  "timestamp": 1777763631310,
+  "capturedAt": "2026-05-02T23:13:51.310Z",
+  "url": "https://www.joinquant.com/user/login",
+  "user": "JoinQuant User",
+  "token": null,
   "login": {
     "loggedIn": true,
-    "mode": "manual"
+    "mode": "auth-manager",
+    "verified": true,
+    "message": ""
   }
 }
