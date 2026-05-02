@@ -119,6 +119,11 @@ export class SecureHttpClient {
           continue;
         }
 
+        // 4xx errors (except 429) are client errors - don't retry
+        if (response.status >= 400 && response.status < 500) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
@@ -129,6 +134,11 @@ export class SecureHttpClient {
       } catch (error) {
         if (error.name === 'AbortError') {
           throw new Error(`Request timed out after ${timeout}ms`);
+        }
+
+        // Don't retry 4xx client errors (they won't succeed on retry)
+        if (error.message.includes('HTTP 4') || error.message.includes('HTTP 400') || error.message.includes('HTTP 401') || error.message.includes('HTTP 403') || error.message.includes('HTTP 404')) {
+          throw error;
         }
 
         if (attempt === maxRetries - 1) {

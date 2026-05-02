@@ -24,16 +24,16 @@ vi.mock('../../common_auth/auto-login.js', () => ({
   })
 }));
 
-const { ensureZhipuSession, loadZhipuSession } = await import('../request/ensure-session.js');
+const { ensureChatGLMSession, loadChatGLMSession } = await import('../request/ensure-session.js');
 
 describe('ensure-session', () => {
-  it('should export ensureZhipuSession function', () => {
-    expect(ensureZhipuSession).toBeDefined();
-    expect(typeof ensureZhipuSession).toBe('function');
+  it('should export ensureChatGLMSession function', () => {
+    expect(ensureChatGLMSession).toBeDefined();
+    expect(typeof ensureChatGLMSession).toBe('function');
   });
 
-  it('should export loadZhipuSession function', () => {
-    expect(loadZhipuSession).toBeDefined();
-    expect(typeof loadZhipuSession).toBe('function');
+  it('should export loadChatGLMSession function', () => {
+    expect(loadChatGLMSession).toBeDefined();
+    expect(typeof loadChatGLMSession).toBe('function');
   });
 });

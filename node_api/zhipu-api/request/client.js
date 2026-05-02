@@ -1,9 +1,7 @@
 import { ZhipuClient } from '../src/zhipu-client.js';
-import { MultiAccountManager } from '../browser/multi-account-manager.js';
 
 /**
  * Core API client for ZhipuAI
- * Wraps ZhipuClient and adds multi-account support
  */
 export class ZhipuApiClient {
   constructor(options = {}) {
@@ -12,36 +10,21 @@ export class ZhipuApiClient {
       temperature: options.temperature ?? 1.0,
       max_tokens: options.max_tokens ?? 1024,
       thinking: options.thinking || null,
-      useMultiAccount: options.useMultiAccount !== false,
       ...options
     };
     
     this.client = null;
-    this.accountManager = null;
-    this.currentAccount = null;
   }
 
   /**
    * Initialize the client with authentication
    */
   async init() {
-    if (this.options.useMultiAccount) {
-      this.accountManager = new MultiAccountManager();
-      this.currentAccount = this.accountManager.getNextAccount();
-      
-      this.client = new ZhipuClient({
-        sessionPath: this.currentAccount?.sessionPath,
-        useBrowser: true,
-        headless: true,
-        ...this.options
-      });
-    } else {
-      this.client = new ZhipuClient({
-        useBrowser: true,
-        headless: true,
-        ...this.options
-      });
-    }
+    this.client = new ZhipuClient({
+      useBrowser: true,
+      headless: true,
+      ...this.options
+    });
 
     await this.client.ensureAuthenticated();
     return this;

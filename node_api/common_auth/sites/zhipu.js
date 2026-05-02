@@ -1,9 +1,9 @@
 export default {
   id: 'zhipu',
   name: '智谱AI',
-  domain: 'bigmodel.cn',
-  loginUrl: 'https://bigmodel.cn/',
-  dashboardUrl: 'https://bigmodel.cn/console/overview',
+  domain: 'chatglm.cn',
+  loginUrl: 'https://chatglm.cn/',
+  dashboardUrl: 'https://chatglm.cn/main/detail',
   sessionFileName: 'zhipu.json',
 
   async verifySession(cookies) {
@@ -14,7 +14,7 @@ export default {
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
 
     try {
-      const resp = await fetch('https://bigmodel.cn/console/overview', {
+      const resp = await fetch('https://chatglm.cn/', {
         headers: {
           'Cookie': cookieHeader,
           'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36'
@@ -30,7 +30,7 @@ export default {
       }
 
       if (resp.ok) {
-        return { success: true, user: 'bigmodel-user', message: 'Cookie 验证通过' };
+        return { success: true, user: 'chatglm-user', message: 'Cookie 验证通过' };
       }
 
       if (resp.status === 401 || resp.status === 403) {

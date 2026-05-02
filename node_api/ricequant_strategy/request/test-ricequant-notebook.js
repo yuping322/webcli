@@ -370,7 +370,7 @@ async function executeNotebookTest(options = {}) {
   const notebookSnapshotPath = client.writeArtifact(`${notebookBaseName}`, notebookContent, 'ipynb');
 
   let deleteNotebookResult = null;
-  if (newNotebookCreated) {
+  if (newNotebookCreated && options.autoShutdown !== false) {
     try {
       console.warn(`Deleting notebook: ${client.notebookPath}`);
       deleteNotebookResult = await client.deleteNotebook();

@@ -18,6 +18,7 @@
  */
 
 import { runNotebookTest } from '../../node_api/ricequant_strategy/request/test-ricequant-notebook.js';
+import { SESSION_FILE } from '../../node_api/ricequant_strategy/paths.js';
 import fs from 'fs';
 
 const PREFIX = `import json, pandas as pd, numpy as np
@@ -139,56 +140,45 @@ except:
     get_financial: `
 symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
 table = kwargs.get('table', 'income'); period = kwargs.get('period', 'quarterly')
+# RiceQuant 使用 get_factor 获取财务指标，而非 rqdatac.fundamentals
 try:
-    from rqdatac import fundamentals
-    if table == "income":
-        from rqdatac.fundamentals import income_statement
-        q = query(income_statement)
-    elif table == "balance":
-        from rqdatac.fundamentals import balance_sheet
-        q = query(balance_sheet)
-    elif table == "cashflow":
-        from rqdatac.fundamentals import cash_flow_statement
-        q = query(cash_flow_statement)
-    else:
-        _result = {"error": f"Unknown table type: {table}"}
-        raise StopIteration
-    df = get_fundamentals(q.filter(fundamentals.stockcode == symbol), period=period)
-    _result = _to_dict(df)
-except StopIteration:
-    pass
-except:
-    try:
-        import fundamentals
-        if table == "income":
-            from fundamentals import income_statement
-            q = query(income_statement)
-        elif table == "balance":
-            from fundamentals import balance_sheet
-            q = query(balance_sheet)
-        elif table == "cashflow":
-            from fundamentals import cash_flow_statement
-            q = query(cash_flow_statement)
-        df = get_fundamentals(q.filter(fundamentals.stockcode == symbol), period=period)
+    # 财务指标映射
+    factor_map = {
+        'income': ['net_profit', 'total_operating_revenue', 'operating_profit', 'total_profit'],
+        'balance': ['total_assets', 'total_liabilities', 'equity'],
+        'cashflow': ['net_cash_flow', 'net_operate_cash_flow', 'net_invest_cash_flow']
+    }
+    factors = factor_map.get(table, ['net_profit', 'total_assets'])
+    start_date = kwargs.get('start_date', (datetime.today()-timedelta(days=365)).strftime('%Y-%m-%d'))
+    end_date = kwargs.get('end_date', datetime.today().strftime('%Y-%m-%d'))
+    df = get_factor([symbol], factors, start_date=start_date, end_date=end_date)
+    if df is not None and not df.empty:
         _result = _to_dict(df)
-    except Exception as e:
-        _result = {"error": str(e), "function": "get_financial"}
+    else:
+        _result = {"data": [], "columns": [], "shape": [0, 0], "note": "No financial data available"}
+except Exception as e:
+    _result = {"error": str(e), "function": "get_financial", "note": "RiceQuant fundamentals via get_factor"}
 `,
 
     get_finance_indicators: `
 symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
-start_date = kwargs.get('start_date'); end_date = kwargs.get('end_date')
+start_date = kwargs.get('start_date', (datetime.today()-timedelta(days=365)).strftime('%Y-%m-%d'))
+end_date = kwargs.get('end_date', datetime.today().strftime('%Y-%m-%d'))
+# RiceQuant 使用 get_factor 获取财务指标
 try:
-    from rqdatac.fundamentals import financial_indicator
-    q = query(financial_indicator.roe, financial_indicator.roa, financial_indicator.gross_profit_margin,
-              financial_indicator.net_profit_margin, financial_indicator.debt_to_asset,
-              financial_indicator.current_ratio, financial_indicator.quick_ratio,
-              financial_indicator.asset_turnover, financial_indicator.inventory_turnover,
-              financial_indicator.receivables_turnover)
-    df = get_fundamentals(q.filter(financial_indicator.stockcode == symbol), end_date or start_date)
-    _result = _to_dict(df)
+    # 常用财务指标
+    financial_factors = [
+        'roe', 'roa', 'gross_profit_margin', 'net_profit_margin',
+        'debt_to_asset', 'current_ratio', 'quick_ratio',
+        'asset_turnover', 'inventory_turnover'
+    ]
+    df = get_factor([symbol], financial_factors, start_date=start_date, end_date=end_date)
+    if df is not None and not df.empty:
+        _result = _to_dict(df)
+    else:
+        _result = {"data": [], "columns": [], "shape": [0, 0], "note": "No financial indicator data"}
 except Exception as e:
-    _result = {"error": str(e), "function": "get_finance_indicators"}
+    _result = {"error": str(e), "function": "get_finance_indicators", "note": "RiceQuant via get_factor"}
 `,
 
     get_dividend: `
@@ -595,7 +585,242 @@ fields = _RQFIELDS + ["open_interest", "settlement", "prev_settlement"]
 df = get_price(symbol, start_date, end_date, "1d", fields=fields)
 _result = _to_dict(df)
 `,
+
+    // ===== 技术指标 =====
+    get_ma: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+window = kwargs.get('window', 20)
+field = kwargs.get('field', 'close')
+count = kwargs.get('count', 60)
+start_date = kwargs.get('start_date')
+if count and not start_date:
+    dates = get_trading_dates((datetime.today()-timedelta(days=count*2)).strftime('%Y-%m-%d'), datetime.today().strftime('%Y-%m-%d'))
+    dates = sorted(list(dates))[-count:]
+    start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0],'strftime') else str(dates[0])[:10]
+    end_date = datetime.today().strftime('%Y-%m-%d')
+df = get_price(symbol, start_date, end_date, "1d", fields=[field])
+if df is not None and not df.empty:
+    df[f'MA{window}'] = df[field].rolling(window=window).mean()
+    df = df.dropna()
+    _result = _to_dict(df)
+else:
+    _result = {"data": [], "columns": [], "shape": [0, 0]}
+`,
+
+    get_macd: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+fast = kwargs.get('fast', 12)
+slow = kwargs.get('slow', 26)
+signal = kwargs.get('signal', 9)
+count = kwargs.get('count', 100)
+start_date = kwargs.get('start_date')
+if count and not start_date:
+    dates = get_trading_dates((datetime.today()-timedelta(days=count*2)).strftime('%Y-%m-%d'), datetime.today().strftime('%Y-%m-%d'))
+    dates = sorted(list(dates))[-count:]
+    start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0],'strftime') else str(dates[0])[:10]
+    end_date = datetime.today().strftime('%Y-%m-%d')
+df = get_price(symbol, start_date, end_date, "1d", fields=["close"])
+if df is not None and not df.empty:
+    exp1 = df['close'].ewm(span=fast, adjust=False).mean()
+    exp2 = df['close'].ewm(span=slow, adjust=False).mean()
+    df['MACD'] = exp1 - exp2
+    df['Signal'] = df['MACD'].ewm(span=signal, adjust=False).mean()
+    df['Histogram'] = df['MACD'] - df['Signal']
+    df = df.dropna()
+    _result = _to_dict(df)
+else:
+    _result = {"data": [], "columns": [], "shape": [0, 0]}
+`,
+
+    get_rsi: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+window = kwargs.get('window', 14)
+count = kwargs.get('count', 100)
+start_date = kwargs.get('start_date')
+if count and not start_date:
+    dates = get_trading_dates((datetime.today()-timedelta(days=count*2)).strftime('%Y-%m-%d'), datetime.today().strftime('%Y-%m-%d'))
+    dates = sorted(list(dates))[-count:]
+    start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0],'strftime') else str(dates[0])[:10]
+    end_date = datetime.today().strftime('%Y-%m-%d')
+df = get_price(symbol, start_date, end_date, "1d", fields=["close"])
+if df is not None and not df.empty:
+    delta = df['close'].diff()
+    gain = delta.where(delta > 0, 0)
+    loss = -delta.where(delta < 0, 0)
+    avg_gain = gain.rolling(window=window).mean()
+    avg_loss = loss.rolling(window=window).mean()
+    rs = avg_gain / avg_loss
+    df[f'RSI{window}'] = 100 - (100 / (1 + rs))
+    df = df.dropna()
+    _result = _to_dict(df)
+else:
+    _result = {"data": [], "columns": [], "shape": [0, 0]}
+`,
+
+    get_bollinger: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+window = kwargs.get('window', 20)
+num_std = kwargs.get('num_std', 2)
+count = kwargs.get('count', 60)
+start_date = kwargs.get('start_date')
+if count and not start_date:
+    dates = get_trading_dates((datetime.today()-timedelta(days=count*2)).strftime('%Y-%m-%d'), datetime.today().strftime('%Y-%m-%d'))
+    dates = sorted(list(dates))[-count:]
+    start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0],'strftime') else str(dates[0])[:10]
+    end_date = datetime.today().strftime('%Y-%m-%d')
+df = get_price(symbol, start_date, end_date, "1d", fields=["close"])
+if df is not None and not df.empty:
+    df[f'MA{window}'] = df['close'].rolling(window=window).mean()
+    df[f'STD{window}'] = df['close'].rolling(window=window).std()
+    df[f'Upper'] = df[f'MA{window}'] + (df[f'STD{window}'] * num_std)
+    df[f'Lower'] = df[f'MA{window}'] - (df[f'STD{window}'] * num_std)
+    df = df.dropna()
+    _result = _to_dict(df)
+else:
+    _result = {"data": [], "columns": [], "shape": [0, 0]}
+`,
+
+    get_kdj: `
+symbol = _normalize_symbol(kwargs.get('symbol', '000001.XSHE'))
+n = kwargs.get('n', 9)
+m1 = kwargs.get('m1', 3)
+m2 = kwargs.get('m2', 3)
+count = kwargs.get('count', 100)
+start_date = kwargs.get('start_date')
+if count and not start_date:
+    dates = get_trading_dates((datetime.today()-timedelta(days=count*2)).strftime('%Y-%m-%d'), datetime.today().strftime('%Y-%m-%d'))
+    dates = sorted(list(dates))[-count:]
+    start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0],'strftime') else str(dates[0])[:10]
+    end_date = datetime.today().strftime('%Y-%m-%d')
+df = get_price(symbol, start_date, end_date, "1d", fields=["high", "low", "close"])
+if df is not None and not df.empty:
+    low_list = df['low'].rolling(window=n, min_periods=n).min()
+    high_list = df['high'].rolling(window=n, min_periods=n).max()
+    rsv = (df['close'] - low_list) / (high_list - low_list) * 100
+    df['K'] = rsv.ewm(com=m1-1, adjust=False).mean()
+    df['D'] = df['K'].ewm(com=m2-1, adjust=False).mean()
+    df['J'] = 3 * df['K'] - 2 * df['D']
+    df = df.dropna()
+    _result = _to_dict(df)
+else:
+    _result = {"data": [], "columns": [], "shape": [0, 0]}
+`,
+
+    // ===== 基本面筛选 =====
+    get_stock_screener: `
+# 股票筛选器 - 基于因子数据过滤
+try:
+    filters = kwargs.get('filters', {})
+    date = kwargs.get('date', datetime.today().strftime('%Y-%m-%d'))
+    limit = kwargs.get('limit', 100)
+    
+    # 获取全市场股票
+    all_stocks = all_instruments(type='Stock')
+    stock_list = all_stocks['order_book_id'].tolist()[:500]  # 限制数量
+    
+    # 获取基础因子
+    factors = ['market_cap', 'pe_ratio', 'pb_ratio']
+    df_factors = get_factor(stock_list, factors, start_date=date, end_date=date)
+    
+    if df_factors is None or df_factors.empty:
+        _result = {"data": [], "columns": [], "shape": [0, 0], "note": "No factor data"}
+    else:
+        # 应用筛选条件
+        filtered = df_factors.copy()
+        if 'min_market_cap' in filters:
+            filtered = filtered[filtered['market_cap'] >= filters['min_market_cap']]
+        if 'max_pe' in filters:
+            filtered = filtered[filtered['pe_ratio'] <= filters['max_pe']]
+        if 'min_pb' in filters:
+            filtered = filtered[filtered['pb_ratio'] >= filters['min_pb']]
+        
+        filtered = filtered.head(limit)
+        _result = _to_dict(filtered)
+except Exception as e:
+    _result = {"error": str(e), "function": "get_stock_screener"}
+`,
+
+    get_factor_exposure: `
+# 因子暴露分析
+try:
+    symbols = kwargs.get('symbols', ['000001.XSHE'])
+    factors = kwargs.get('factors', ['market_cap', 'pe_ratio', 'pb_ratio', 'roe'])
+    date = kwargs.get('date', datetime.today().strftime('%Y-%m-%d'))
+    
+    # 标准化 symbol
+    norm_symbols = [_normalize_symbol(s) for s in symbols]
+    
+    df = get_factor(norm_symbols, factors, start_date=date, end_date=date)
+    if df is not None and not df.empty:
+        _result = _to_dict(df)
+    else:
+        _result = {"data": [], "columns": [], "shape": [0, 0], "note": "No factor exposure data"}
+except Exception as e:
+    _result = {"error": str(e), "function": "get_factor_exposure"}
+`,
+
+    // ===== 期货增强 =====
+    get_futures_continuation: `
+# 期货连续合约 - 使用连续合约代码直接查询
+try:
+    underlying = kwargs.get('underlying', 'IF')  # 如 IF, IC, IH
+    count = kwargs.get('count', 30)
+    start_date = kwargs.get('start_date')
+    
+    if count and not start_date:
+        dates = get_trading_dates((datetime.today()-timedelta(days=count*2)).strftime('%Y-%m-%d'), datetime.today().strftime('%Y-%m-%d'))
+        dates = sorted(list(dates))[-count:]
+        start_date = dates[0].strftime('%Y-%m-%d') if hasattr(dates[0],'strftime') else str(dates[0])[:10]
+        end_date = datetime.today().strftime('%Y-%m-%d')
+    else:
+        end_date = kwargs.get('end_date', datetime.today().strftime('%Y-%m-%d'))
+    
+    # RiceQuant 连续合约代码格式: IF88, IC88, IH88
+    symbol = f'{underlying}88'
+    
+    df = get_price(symbol, start_date, end_date, "1d", fields=_RQFIELDS + ["open_interest"])
+    if df is not None and not df.empty:
+        _result = _to_dict(df)
+    else:
+        _result = {"data": [], "note": "No price data for continuation contract", "symbol": symbol}
+except Exception as e:
+    _result = {"error": str(e), "function": "get_futures_continuation"}
+`,
+
+    // ===== 期权增强 =====
+    get_options_chain: `
+# 期权链 - 获取某标的的所有期权合约
+try:
+    underlying = kwargs.get('underlying', '510050')  # 如 510050 (50ETF)
+    option_type = kwargs.get('option_type', 'all')  # 'call', 'put', 'all'
+    date = kwargs.get('date', datetime.today().strftime('%Y-%m-%d'))
+    
+    # 获取所有期权
+    all_options = all_instruments(type='Option')
+    
+    # 筛选指定标的的期权
+    underlying_pattern = str(underlying)
+    filtered = all_options[all_options['underlying_symbol'] == underlying_pattern]
+    
+    if option_type != 'all':
+        type_code = 'C' if option_type == 'call' else 'P'
+        filtered = filtered[filtered['option_type'] == type_code]
+    
+    _result = _to_dict(filtered)
+except Exception as e:
+    _result = {"error": str(e), "function": "get_options_chain"}
+`,
 };
+
+function getNotebookUrlFromSession(sessionFile) {
+    try {
+        if (fs.existsSync(sessionFile || SESSION_FILE)) {
+            const sessionData = JSON.parse(fs.readFileSync(sessionFile || SESSION_FILE, 'utf8'));
+            return sessionData.directNotebookUrl || sessionData.notebookUrl || null;
+        }
+    } catch {}
+    return null;
+}
 
 function parseArgs(argv) {
     const args = {};
@@ -638,6 +863,10 @@ async function main() {
             '股东深度': ['get_top_shareholders','get_top10_float_shareholders','get_institution_holdings','get_shareholder_changes'],
             '期货': ['get_futures_list','get_futures_daily','get_dominant_futures'],
             '期权': ['get_options_list','get_options_daily'],
+            '技术指标': ['get_ma','get_macd','get_rsi','get_bollinger','get_kdj'],
+            '基本面筛选': ['get_stock_screener','get_factor_exposure'],
+            '期货增强': ['get_futures_continuation'],
+            '期权增强': ['get_options_chain'],
         };
         for (const [cat, funcs] of Object.entries(categories)) {
             console.error(`  ${cat}:`);
@@ -685,15 +914,28 @@ else:
 
     const args = parseArgs(argv.slice(2));
 
+    // Determine notebook reuse options
+    const notebookId = args['notebook-id'] || null;
+    const createNew = notebookId ? false : true;
+    const autoShutdown = args['no-shutdown'] ? false : true;
+
+    const notebookUrl = process.env.RICEQUANT_NOTEBOOK_URL || getNotebookUrlFromSession(process.env.RICEQUANT_SESSION_FILE);
+
     try {
         const result = await runNotebookTest({
             sessionFile: process.env.RICEQUANT_SESSION_FILE,
-            notebookUrl: process.env.RICEQUANT_NOTEBOOK_URL,
+            notebookUrl,
             cellSource: fullCode,
             timeoutMs: Number(args['timeout-ms'] || 120000),
-            createNew: true,
-            autoShutdown: true,
+            createNew,
+            autoShutdown,
+            notebookId,
         });
+
+        if (createNew && result.notebookPath) {
+            // Print notebook path for reuse in batch mode (use stdout so parent can capture)
+            console.log(`NOTEBOOK_PATH:${result.notebookPath}`);
+        }
 
         const textOutput = result.executions?.[0]?.text_output;
         if (textOutput) {

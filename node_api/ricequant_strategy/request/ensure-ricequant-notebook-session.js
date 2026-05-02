@@ -101,7 +101,19 @@ async function fetchNotebookCookiesAndState(notebookUrl, existingCookies, sessio
 
 export async function ensureRiceQuantNotebookSession(options = {}) {
   const sessionFile = resolveSessionFile(options.sessionFile);
-  const notebookUrl = options.notebookUrl;
+  let notebookUrl = options.notebookUrl;
+
+  if (!notebookUrl) {
+    if (fs.existsSync(sessionFile)) {
+      try {
+        const sessionData = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
+        notebookUrl = sessionData.directNotebookUrl || sessionData.notebookUrl;
+        if (notebookUrl) {
+          console.warn(`从 session 文件读取 notebookUrl: ${notebookUrl}`);
+        }
+      } catch {}
+    }
+  }
 
   if (!notebookUrl) {
     throw new Error('ensureRiceQuantNotebookSession 缺少 notebookUrl');

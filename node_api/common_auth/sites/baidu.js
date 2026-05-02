@@ -4,18 +4,34 @@ export default {
   domain: 'baidu.com',
   loginUrl: 'https://ernie.baidu.com/',
   dashboardUrl: 'https://ernie.baidu.com/',
-  cookieDomains: ['https://baidu.com', 'https://ernie.baidu.com'],
+  cookieDomains: ['https://baidu.com', 'https://ernie.baidu.com', 'https://passport.baidu.com'],
 
   async verifySession(cookies) {
     if (!cookies || cookies.length === 0) {
       return { success: false, message: '无 Cookie' };
     }
 
-    const BDUSS = cookies.find(c => c.name === 'BDUSS');
-    const STOKEN = cookies.find(c => c.name === 'STOKEN' || c.name === 'STOKEN_BFESS');
+    const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
 
+    // 检测是否有扫码/免密登录态 Cookie（文心一言特有）
+    const hasScanLogin = cookies.some(c =>
+      (c.name === 'osfuid' && c.value?.length > 10) ||
+      (c.name === 'XFI' && c.value?.length > 5)
+    );
+
+    // 1. 扫码/免密登录：信任从浏览器直接提取的登录态 Cookie
+    if (hasScanLogin) {
+      return {
+        success: true,
+        user: 'baidu-scan-user',
+        message: '检测到扫码登录态 Cookie（osfuid/XFI）'
+      };
+    }
+
+    // 2. 传统密码登录：BDUSS + passport 验证
+    const BDUSS = cookies.find(c => c.name === 'BDUSS');
     if (!BDUSS || BDUSS.value?.length < 10) {
-      return { success: false, message: '无 BDUSS Cookie' };
+      return { success: false, message: '无有效登录态 Cookie（缺少 BDUSS 且非扫码登录）' };
     }
 
     const bdussExpires = BDUSS.expires ? BDUSS.expires * 1000 : 0;
@@ -23,61 +39,23 @@ export default {
       return { success: false, message: 'BDUSS Cookie 已过期' };
     }
 
-    const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
-
     try {
-      const resp = await fetch('https://ernie.baidu.com/api/v1/user/info', {
+      const passportResp = await fetch('https://passport.baidu.com/v2/api/check', {
         headers: {
           'Cookie': cookieHeader,
           'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
-          'Referer': 'https://ernie.baidu.com/'
         },
         signal: AbortSignal.timeout(10000)
       });
-
-      if (resp.ok) {
-        const text = await resp.text();
-        if (text.startsWith('{')) {
-          try {
-            const json = JSON.parse(text);
-            if (json.error_code === 0 || json.data) {
-              const userId = json.data?.biz_data?.user?.id;
-              const name = json.data?.biz_data?.user?.name || json.name || '';
-              return {
-                success: true,
-                user: name || `User-${userId}` || 'logged-in',
-                message: 'Cookie 验证成功'
-              };
-            }
-          } catch {}
+      if (passportResp.ok) {
+        const pt = await passportResp.text();
+        if (pt.includes('"loginStatus":1') || pt.includes('"userId"')) {
+          return { success: true, user: 'baidu-user', message: 'BDUSS Cookie 验证成功(passport)' };
         }
       }
+    } catch {}
 
-      if (resp.status === 401 || resp.status === 403) {
-        return { success: false, message: 'Cookie 已失效' };
-      }
-
-      try {
-        const passportResp = await fetch('https://passport.baidu.com/v2/api/check', {
-          headers: {
-            'Cookie': cookieHeader,
-            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/136.0.0.0 Safari/537.36',
-          },
-          signal: AbortSignal.timeout(10000)
-        });
-        if (passportResp.ok) {
-          const pt = await passportResp.text();
-          if (pt.includes('"loginStatus":1') || pt.includes('"userId"')) {
-            return { success: true, user: 'baidu-user', message: 'BDUSS Cookie 验证成功(passport)' };
-          }
-        }
-      } catch {}
-
-      console.warn(`⚠️ [baidu] API 验证失败 (HTTP ${resp.status})，BDUSS Cookie 存在但无法通过API确认`);
-      return { success: false, user: 'baidu-user', message: 'BDUSS 存在但 API 验证不可用，无法确认登录状态' };
-    } catch (e) {
-      return { success: false, message: `验证请求失败: ${e.message}` };
-    }
+    return { success: false, message: 'BDUSS 验证失败，Cookie 可能已失效' };
   },
 
   async checkLoggedIn(page) {
@@ -85,10 +63,22 @@ export default {
       const url = page.url();
       if (url.includes('/login') || url.includes('/signin')) return false;
 
-      const cookies = await page.context().cookies(['https://baidu.com', 'https://ernie.baidu.com']);
+      const cookies = await page.context().cookies(['https://baidu.com', 'https://ernie.baidu.com', 'https://passport.baidu.com']);
+
+      // 1. 传统密码登录：BDUSS
       const bduss = cookies.find(c => c.name === 'BDUSS');
       if (bduss && bduss.value?.length > 10) return true;
 
+      // 2. 扫码/免密登录：文心一言特有 Cookie
+      const hasScanLogin = cookies.some(c =>
+        (c.name === 'osfuid' && c.value?.length > 10) ||
+        (c.name === 'XFI' && c.value?.length > 5) ||
+        (c.name === 'XFCS' && c.value?.length > 5) ||
+        (c.name === 'XFT' && c.value?.length > 5)
+      );
+      if (hasScanLogin) return true;
+
+      // 3. 页面元素兜底
       const chatInput = await page.$('textarea[placeholder*="请输入"], textarea[placeholder*="发送"], .chat-input, [contenteditable="true"], [class*="input"]');
       return !!chatInput;
     } catch (e) {

@@ -96,11 +96,13 @@ export class BigQuantClient {
     const fullUrl = url.startsWith('http') ? url : `${ORIGIN}${url}`;
     
     // Use secure client for the request
+    // retryCount is extra retries, so maxRetries should be retryCount + 1 to allow at least 1 attempt
     const response = await this.secureClient.request(fullUrl, {
       method,
       headers: this.buildHeaders(),
       body: body !== null ? JSON.stringify(body) : undefined,
-      timeout: 30000
+      timeout: 30000,
+      maxRetries: Math.max(retryCount + 1, 1)
     });
 
     try { return JSON.parse(response); } catch { return response; }
@@ -145,11 +147,16 @@ export class BigQuantClient {
     try {
       const result = await this.request('POST', `/bigapis/aistudio/v1/studios/${this.studioId}/instances`, {
         aistudio_version: 300
-      });
+      }, 0); // No retries for studio activation
       const status = result?.data?.status;
       console.warn(`[Studio] 状态: ${status}`);
       return status;
     } catch (e) {
+      // HTTP 400 is expected - API may have changed, but tasks still work without activation
+      if (e.message.includes('HTTP 400')) {
+        console.warn('[Studio] 激活API返回400，跳过（任务仍可正常执行）');
+        return 'skipped';
+      }
       console.warn('[Studio] 激活失败（可能已激活）:', e.message.slice(0, 80));
     }
   }

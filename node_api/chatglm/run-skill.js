@@ -8,7 +8,7 @@
  */
 
 import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync, unlinkSync } from 'fs';
-import { ensureZhipuSession, loadZhipuSession } from './request/ensure-session.js';
+import { ensureChatGLMSession } from './request/ensure-session.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
 import { PATHS } from './paths.js';
 import { dirname, join } from 'path';
@@ -462,92 +462,10 @@ async function handleModels() {
 
 async function handleAccount(args) {
   const subCommand = args._commands[1];
-  
-  if (subCommand === 'add') {
-    const name = args._commands[2];
-    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-    const manager = new MultiAccountManager();
-    await manager.addAccount({ name });
-  } else if (subCommand === 'list') {
-    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-    const manager = new MultiAccountManager();
-    manager.listAccounts();
-  } else if (subCommand === 'remove') {
-    const id = args._commands[2];
-    if (!id) {
-      console.error('❌ 请指定账号 ID');
-      process.exit(1);
-    }
-    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-    const manager = new MultiAccountManager();
-    manager.removeAccount(id);
-  } else if (subCommand === 'enable') {
-    const id = args._commands[2];
-    if (!id) {
-      console.error('❌ 请指定账号 ID');
-      process.exit(1);
-    }
-    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-    const manager = new MultiAccountManager();
-    manager.setAccountEnabled(id, true);
-  } else if (subCommand === 'disable') {
-    const id = args._commands[2];
-    if (!id) {
-      console.error('❌ 请指定账号 ID');
-      process.exit(1);
-    }
-    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-    const manager = new MultiAccountManager();
-    manager.setAccountEnabled(id, false);
-  } else if (subCommand === 'set-weight') {
-    const id = args._commands[2];
-    const weight = parseInt(args._commands[3]);
-    if (!id || isNaN(weight)) {
-      console.error('❌ 用法: account set-weight <id> <weight>');
-      process.exit(1);
-    }
-    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-    const manager = new MultiAccountManager();
-    manager.setAccountWeight(id, weight);
-  } else if (subCommand === 'set-strategy') {
-    const strategy = args._commands[2];
-    if (!strategy) {
-      console.error('❌ 请指定策略 (round-robin, weighted, least-used, least-recent)');
-      process.exit(1);
-    }
-    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-    const manager = new MultiAccountManager();
-    manager.setStrategy(strategy);
-  } else if (subCommand === 'stats') {
-    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-    const manager = new MultiAccountManager();
-    const stats = manager.getStats();
 
-    console.log('');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('账号统计');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log(`总账号数: ${stats.total}`);
-    console.log(`启用账号: ${stats.enabled}`);
-    console.log(`有效账号: ${stats.active}`);
-    console.log(`失效账号: ${stats.expired}`);
-    console.log(`总请求数: ${stats.totalRequests}`);
-    console.log(`负载均衡策略: ${stats.strategy}`);
-    console.log('');
-
-    console.log('账号详情:');
-    stats.accounts.forEach((acc, i) => {
-      const status = acc.enabled ?
-        (acc.status === 'active' ? '✅' : '❌') : '⏸️';
-      console.log(`  ${i + 1}. ${status} ${acc.name}`);
-      console.log(`     请求数: ${acc.requestCount}`);
-      console.log(`     权重: ${acc.weight}`);
-      console.log(`     最后使用: ${acc.lastUsed}`);
-    });
-    console.log('');
-  } else {
+  if (subCommand === 'stats' || subCommand === 'info' || !subCommand) {
     try {
-      const auth = await ensureZhipuSession();
+      const auth = await ensureChatGLMSession();
       console.log('');
       console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       console.log('账户信息');
@@ -558,8 +476,10 @@ async function handleAccount(args) {
       console.log('');
     } catch {
       console.log('⚠️  无法获取账户信息，请先登录');
-      console.log('💡 请运行: chatglm login');
+      console.log('💡 请运行: node common_auth/login.js chatglm');
     }
+  } else {
+    console.log(`⚠️  account ${subCommand} 暂不支持，请使用 account 查看当前账户信息`);
   }
 }
 

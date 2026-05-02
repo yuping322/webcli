@@ -32,7 +32,7 @@
 | 8 | get_trading_calendar | ✅ | 交易日历 |
 | 9 | get_trade_days | ✅ | 交易日列表 |
 | 10 | get_stock_info | ✅ | 股票基本信息 |
-| 11 | get_all_securities | ⚠️ | 全部证券列表（查询超时） |
+| 11 | get_all_securities | ✅ | 全部证券列表（分页查询，默认500条） |
 | 12 | get_industry_list | ✅ | 行业分类体系列表 |
 | 13 | get_industry_classification | ⚠️ | 行业分类（无 instrument 字段） |
 | 14 | get_stock_industry | ⚠️ | 个股行业（数据为空） |
@@ -48,12 +48,28 @@
 | 24 | get_margin_trading | ⚠️ | 融资融券（表不存在） |
 | 25 | get_concept_list | ⚠️ | 概念板块（需付费） |
 | 26 | get_concept_constituents | ⚠️ | 概念成分股（需付费） |
-| 27 | get_st_stocks | ⚠️ | ST股票（查询超时） |
+| 27 | get_st_stocks | ✅ | ST股票（基于 cn_stock_st 表） |
 | 28 | get_etf_list | ✅ | ETF列表 |
 | 29 | get_etf_hist | ⚠️ | ETF历史行情（需ETF代码） |
 | 30 | get_convert_bond_list | ✅ | 可转债列表 |
 | 31 | get_convert_bond_hist | ⚠️ | 可转债历史行情（需可转债代码） |
 | 32 | get_macro_data | ⚠️ | 宏观数据（表结构问题） |
+| **33** | **get_stock_st_mark** | **✅** | **个股ST标记历史（新增）** |
+| **34** | **get_stock_list** | **✅** | **分页股票列表（新增）** |
+| **35** | **get_valuation_batch** | **✅** | **批量估值查询（新增）** |
+| **36** | **get_market_cap_ranking** | **✅** | **市值排名（新增）** |
+| **37** | **get_pe_ranking** | **✅** | **PE排名（新增）** |
+| **38** | **get_pb_ranking** | **✅** | **PB排名（新增）** |
+| **39** | **get_turnover_ranking** | **✅** | **换手率排名（新增）** |
+| **40** | **get_limit_up_stats** | **✅** | **涨停家数统计（新增）** |
+| **41** | **get_limit_down_stats** | **✅** | **跌停家数统计（新增）** |
+| **42** | **get_daily_market_summary** | **✅** | **日市场概况统计（新增）** |
+| **43** | **get_fund_list** | **✅** | **基金列表（新增）** |
+| **44** | **get_fund_daily** | **✅** | **基金日K行情（新增）** |
+| **45** | **get_future_list** | **✅** | **期货列表（新增）** |
+| **46** | **get_future_daily** | **✅** | **期货日K行情（新增）** |
+| **47** | **get_option_daily** | **✅** | **期权日K行情（新增）** |
+| **48** | **get_index_list** | **✅** | **申万行业指数列表（新增）** |
 
 ### 免费可用数据表（cn_stock_*）
 
@@ -65,19 +81,35 @@
 | cn_stock_dividend | ✅ | date, instrument, cash_before_tax, ex_date, register_date |
 | cn_stock_suspend | ✅ | date, instrument, suspend_period, suspend_reason |
 | cn_stock_balance_sheet | ✅ | date, instrument, fs_quarter_index, report_date, ... |
+| cn_stock_st | ✅ | instrument, special_treatment（ST标记历史） |
+| cn_index_components | ✅ | index_code, instrument（指数成分股） |
+| cn_fund_bar1d | ✅ | date, instrument, open, high, low, close, volume, amount, iopv |
+| cn_fund_instruments | ✅ | date, instrument, name |
+| cn_future_bar1d | ✅ | date, instrument, open, close, high, low, volume, amount, open_interest |
+| cn_future_instruments | ✅ | date, instrument, name, trading_code, product_code |
+| cn_option_bar1d | ✅ | date, instrument, open, high, low, close, settle, volume, amount |
+| cn_index_instruments | ✅ | date, instrument, name（申万行业指数） |
 
 ### 需付费/不可用的数据表
 
 | 表名 | 状态 |
 |------|------|
 | cn_stock_bar1m/5m/15m/30m/60m | ❌ 需付费 |
-| cn_index_bar1d | ❌ 需付费 |
-| cn_index_components | ❌ 需付费 |
+| cn_index_bar1d | ❌ 表不存在 |
+| cn_index_bar1w/bar1mo | ❌ 表不存在 |
+| cn_stock_bar1w/bar1mo/bar1q | ❌ 表不存在 |
 | cn_stock_financial_indicator | ❌ 表不存在 |
+| cn_stock_income_statement | ❌ 表不存在 |
+| cn_stock_cash_flow | ❌ 表不存在 |
 | cn_stock_moneyflow | ❌ 需付费 |
 | cn_stock_margin | ❌ 表不存在 |
 | cn_stock_concept | ❌ 需付费 |
 | cn_stock_holder | ❌ 表不存在 |
+| cn_stock_rights_issue | ❌ 表不存在 |
+| cn_stock_split | ❌ 表不存在 |
+| cn_stock_announcement | ❌ 表不存在 |
+| cn_stock_repurchase | ❌ 表不存在 |
+| cn_stock_pledge | ❌ 表不存在 |
 | cn_macro_* | ❌ 需付费 |
 
 ---
@@ -920,6 +952,397 @@ SELECT * FROM cn_macro_gdp LIMIT {count}
 
 ---
 
+## 33. get_stock_st_mark
+
+**描述**: 获取个股ST标记历史
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_stock_st_mark '{"symbol":"000004.SZ"}'
+```
+
+**参数**: symbol（股票代码）
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": [{"instrument": "000004.SZ", "special_treatment": "*ST:20060421;摘*:20070525;*ST:20090421;摘*:20100531;摘帽:20110608;ST:20220506;摘帽:20230628;*ST:20250430"}], "columns": ["instrument", "special_treatment"], "shape": [1, 2]}
+```
+
+**底层 SQL**:
+```sql
+SELECT instrument, special_treatment FROM cn_stock_st WHERE instrument = '{symbol}'
+```
+
+**备注**: ✅ 基于新发现的免费表 `cn_stock_st`
+
+---
+
+## 34. get_st_stocks
+
+**描述**: 获取全部ST股票列表（修复LIKE查询超时问题）
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_st_stocks '{}'
+```
+
+**参数**: 无
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": [{"instrument": "000004.SZ", "special_treatment": "*ST:..."}, ...], "shape": [500, 2]}
+```
+
+**底层 SQL**:
+```sql
+SELECT instrument, special_treatment FROM cn_stock_st WHERE special_treatment <> '' LIMIT 500
+```
+
+**备注**: ✅ 替代原先LIKE查询超时方案
+
+---
+
+## 35. get_stock_list
+
+**描述**: 分页获取股票列表（解决全表扫描超时）
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_stock_list '{"page":1,"page_size":100}'
+```
+
+**参数**: page（页码，默认1），page_size（每页数量，默认100）
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, name, type FROM cn_stock_instruments LIMIT {page_size} OFFSET {(page-1)*page_size}
+```
+
+**备注**: ✅ 使用 filters 参数避免超时
+
+---
+
+## 36. get_valuation_batch
+
+**描述**: 批量获取多只股票某日估值数据
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_valuation_batch '{"symbols":["000001.SZ","000002.SZ"],"date":"2024-01-02"}'
+```
+
+**参数**: symbols（股票代码数组），date（日期）
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": [{"instrument": "000001.SZ", "pe_ttm": 3.69, "pb": 0.38, ...}, {"instrument": "000002.SZ", "pe_ttm": 6.32, "pb": 0.30, ...}], "shape": [2, 12]}
+```
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, total_market_cap, float_market_cap, pe_ttm, pe_leading, pe_trailing, pb, ps_ttm, pcf_net_ttm, pcf_op_ttm, dividend_yield_ratio
+FROM cn_stock_valuation
+WHERE instrument IN ('000001.SZ','000002.SZ') AND date = '{date}'
+```
+
+---
+
+## 37. get_market_cap_ranking
+
+**描述**: 按市值排序获取股票排名
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_market_cap_ranking '{"date":"2024-01-02","count":20}'
+```
+
+**参数**: date（日期），count（数量，默认20）
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": [{"instrument": "600519.SH", "float_market_cap": 2116705854978.0, "pe_ttm": 29.73, ...}, ...], "shape": [5, 8]}
+```
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, total_market_cap, float_market_cap, pe_ttm, pb, ps_ttm, dividend_yield_ratio
+FROM cn_stock_valuation
+WHERE date = '{date}' AND total_market_cap > 0
+ORDER BY float_market_cap DESC LIMIT {count}
+```
+
+---
+
+## 38. get_pe_ranking
+
+**描述**: 按PE排序获取股票排名
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_pe_ranking '{"date":"2024-01-02","count":20,"min_pe":0,"max_pe":1000}'
+```
+
+**参数**: date，count，min_pe（默认0），max_pe（默认1000）
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, pe_ttm, pe_leading, pe_trailing, pb, total_market_cap, float_market_cap
+FROM cn_stock_valuation
+WHERE date = '{date}' AND pe_ttm > {min_pe} AND pe_ttm < {max_pe}
+ORDER BY pe_ttm ASC LIMIT {count}
+```
+
+---
+
+## 39. get_pb_ranking
+
+**描述**: 按PB排序获取股票排名
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_pb_ranking '{"date":"2024-01-02","count":20}'
+```
+
+**参数**: date，count，min_pb（默认0），max_pb（默认100）
+
+---
+
+## 40. get_turnover_ranking
+
+**描述**: 按换手率排序获取股票排名
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_turnover_ranking '{"date":"2024-01-02","count":20}'
+```
+
+**参数**: date，count
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, turn, volume, amount, close, change_ratio
+FROM cn_stock_bar1d
+WHERE date = '{date}' AND turn > 0
+ORDER BY turn DESC LIMIT {count}
+```
+
+---
+
+## 41. get_limit_up_stats
+
+**描述**: 统计某日涨停及接近涨停的家数
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_limit_up_stats '{"date":"2024-01-02"}'
+```
+
+**参数**: date
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": {"total_count": 5335, "limit_up_count": "66", "near_limit_up_count": "59"}, ...}
+```
+
+**底层 SQL**:
+```sql
+SELECT COUNT(*) as total_count,
+  SUM(CASE WHEN close = upper_limit AND close > pre_close THEN 1 ELSE 0 END) as limit_up_count,
+  SUM(CASE WHEN close >= pre_close * 1.07 AND close < upper_limit THEN 1 ELSE 0 END) as near_limit_up_count
+FROM cn_stock_bar1d WHERE date = '{date}' AND upper_limit > 0
+```
+
+---
+
+## 42. get_limit_down_stats
+
+**描述**: 统计某日跌停及接近跌停的家数
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_limit_down_stats '{"date":"2024-01-02"}'
+```
+
+**参数**: date
+
+---
+
+## 43. get_daily_market_summary
+
+**描述**: 获取某日全市场概况统计
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_daily_market_summary '{"date":"2024-01-02"}'
+```
+
+**参数**: date
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": {"total_stocks": 5335, "up_count": "2876", "down_count": "2307", "flat_count": "152", "avg_change_ratio": 0.00365, "total_amount": 810069713909.0, "avg_turnover": 0.0327}, ...}
+```
+
+**底层 SQL**:
+```sql
+SELECT COUNT(*) as total_stocks,
+  SUM(CASE WHEN change_ratio > 0 THEN 1 ELSE 0 END) as up_count,
+  SUM(CASE WHEN change_ratio < 0 THEN 1 ELSE 0 END) as down_count,
+  SUM(CASE WHEN change_ratio = 0 THEN 1 ELSE 0 END) as flat_count,
+  AVG(change_ratio) as avg_change_ratio,
+  SUM(amount) as total_amount,
+  AVG(turn) as avg_turnover
+FROM cn_stock_bar1d WHERE date = '{date}'
+```
+
+---
+
+## 44. get_fund_list
+
+**描述**: 获取基金列表
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_fund_list '{}'
+```
+
+**参数**: 无
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": [{"instrument": "500003.SH", "name": "华安安信封闭"}, ...], "shape": [58, 3]}
+```
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, name FROM cn_fund_instruments LIMIT 500
+```
+
+**备注**: ✅ 基于新发现的免费表 `cn_fund_instruments`
+
+---
+
+## 45. get_fund_daily
+
+**描述**: 获取基金日K行情
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_fund_daily '{"symbol":"510050.SH","count":5}'
+```
+
+**参数**: symbol（基金代码，默认510050.SH），count，start_date, end_date
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": [{"date": "2026-04-28", "instrument": "510050.SH", "close": 4.377, "iopv": 3.023, ...}, ...], "shape": [3, 14]}
+```
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, open, high, low, close, volume, amount, pre_close, change_ratio, turn, upper_limit, lower_limit, iopv
+FROM cn_fund_bar1d
+WHERE instrument = '{symbol}' AND date >= '{start_date}' AND date <= '{end_date}'
+```
+
+**备注**: ✅ 基于新发现的免费表 `cn_fund_bar1d`，含 iopv 字段
+
+---
+
+## 46. get_future_list
+
+**描述**: 获取期货合约列表
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_future_list '{}'
+```
+
+**参数**: 无
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": [{"instrument": "rb1005.SHF", "name": "螺纹钢1005", "product_code": "rb"}, ...], "shape": [500, 5]}
+```
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, name, trading_code, product_code FROM cn_future_instruments LIMIT 500
+```
+
+**备注**: ✅ 基于新发现的免费表 `cn_future_instruments`
+
+---
+
+## 47. get_future_daily
+
+**描述**: 获取期货日K行情
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_future_daily '{"symbol":"CF0000.CZC","count":5}'
+```
+
+**参数**: symbol（期货代码，默认CF0000.CZC），count，start_date, end_date
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, trading_code, open, high, low, close, pre_close, volume, amount, open_interest, settle, pre_settle, upper_limit, lower_limit, product_code
+FROM cn_future_bar1d
+WHERE instrument = '{symbol}' AND date >= '{start_date}' AND date <= '{end_date}'
+```
+
+**备注**: ✅ 基于新发现的免费表 `cn_future_bar1d`，含 open_interest 字段
+
+---
+
+## 48. get_option_daily
+
+**描述**: 获取期权日K行情
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_option_daily '{"symbol":"10000001.SH","count":5}'
+```
+
+**参数**: symbol（期权代码，默认10000001.SH），count，start_date, end_date
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, trading_code, exchange, pre_settle, pre_close, open, high, low, close, settle, volume, amount, open_interest, in_out_money
+FROM cn_option_bar1d
+WHERE instrument = '{symbol}' AND date >= '{start_date}' AND date <= '{end_date}'
+```
+
+**备注**: ✅ 基于新发现的免费表 `cn_option_bar1d`
+
+---
+
+## 49. get_index_list
+
+**描述**: 获取申万行业指数列表
+
+**命令**:
+```bash
+node data_source/bigquant/bigquant_data_cli.js get_index_list '{}'
+```
+
+**参数**: 无
+
+**真实返回** (2026-05-01 实测):
+```json
+{"data": [{"instrument": "801010.SWI", "name": "农林牧渔"}, ...], "shape": [500, 3]}
+```
+
+**底层 SQL**:
+```sql
+SELECT date, instrument, name FROM cn_index_instruments LIMIT 500
+```
+
+**备注**: ✅ 基于新发现的免费表 `cn_index_instruments`，返回申万行业指数
+
+---
+
 ## 调用示例速查
 
 ```bash
@@ -942,18 +1365,35 @@ node data_source/bigquant/bigquant_data_cli.js get_limit_up_pool '{"date":"2026-
 node data_source/bigquant/bigquant_data_cli.js get_limit_down_pool '{"date":"2026-04-30"}'
 node data_source/bigquant/bigquant_data_cli.js get_etf_list '{}'
 node data_source/bigquant/bigquant_data_cli.js get_convert_bond_list '{}'
+# 新增接口
+node data_source/bigquant/bigquant_data_cli.js get_all_securities '{"types":["stock"],"count":500}'
+node data_source/bigquant/bigquant_data_cli.js get_stock_list '{"page":1,"page_size":100}'
+node data_source/bigquant/bigquant_data_cli.js get_st_stocks '{}'
+node data_source/bigquant/bigquant_data_cli.js get_stock_st_mark '{"symbol":"000004.SZ"}'
+node data_source/bigquant/bigquant_data_cli.js get_valuation_batch '{"symbols":["000001.SZ","000002.SZ"],"date":"2024-01-02"}'
+node data_source/bigquant/bigquant_data_cli.js get_market_cap_ranking '{"date":"2024-01-02","count":10}'
+node data_source/bigquant/bigquant_data_cli.js get_pe_ranking '{"date":"2024-01-02","count":10}'
+node data_source/bigquant/bigquant_data_cli.js get_pb_ranking '{"date":"2024-01-02","count":10}'
+node data_source/bigquant/bigquant_data_cli.js get_turnover_ranking '{"date":"2024-01-02","count":10}'
+node data_source/bigquant/bigquant_data_cli.js get_limit_up_stats '{"date":"2024-01-02"}'
+node data_source/bigquant/bigquant_data_cli.js get_limit_down_stats '{"date":"2024-01-02"}'
+node data_source/bigquant/bigquant_data_cli.js get_daily_market_summary '{"date":"2024-01-02"}'
+node data_source/bigquant/bigquant_data_cli.js get_fund_list '{}'
+node data_source/bigquant/bigquant_data_cli.js get_fund_daily '{"symbol":"510050.SH","count":5}'
+node data_source/bigquant/bigquant_data_cli.js get_future_list '{}'
+node data_source/bigquant/bigquant_data_cli.js get_future_daily '{"symbol":"CF0000.CZC","count":5}'
+node data_source/bigquant/bigquant_data_cli.js get_option_daily '{"symbol":"10000001.SH","count":5}'
+node data_source/bigquant/bigquant_data_cli.js get_index_list '{}'
 
 # ⚠️ 受限接口
 node data_source/bigquant/bigquant_data_cli.js get_stock_minute '{"symbol":"000001.SZ"}'
 node data_source/bigquant/bigquant_data_cli.js get_index_daily '{"symbol":"000300.SH","count":5}'
 node data_source/bigquant/bigquant_data_cli.js get_index_valuation '{"index_symbol":"000300.SH"}'
-node data_source/bigquant/bigquant_data_cli.js get_all_securities '{"types":["stock"]}'
 node data_source/bigquant/bigquant_data_cli.js get_money_flow '{"symbol":"000001.SZ"}'
 node data_source/bigquant/bigquant_data_cli.js get_shareholder_data '{"symbol":"000001.SZ"}'
 node data_source/bigquant/bigquant_data_cli.js get_margin_trading '{"symbol":"000001.SZ"}'
 node data_source/bigquant/bigquant_data_cli.js get_concept_list '{}'
 node data_source/bigquant/bigquant_data_cli.js get_concept_constituents '{"concept_code":"BK0001"}'
-node data_source/bigquant/bigquant_data_cli.js get_st_stocks '{}'
 node data_source/bigquant/bigquant_data_cli.js get_etf_hist '{"symbol":"510050.SH","count":3}'
 node data_source/bigquant/bigquant_data_cli.js get_convert_bond_hist '{"symbol":"110044.SH","count":3}'
 node data_source/bigquant/bigquant_data_cli.js get_macro_data '{"indicator":"GDP"}'

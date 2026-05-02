@@ -20,6 +20,7 @@ import siteDeepSeek from './sites/deepseek.js';
 import siteRiceQuant from './sites/ricequant.js';
 import siteThsQuant from './sites/thsquant.js';
 import siteBaidu from './sites/baidu.js';
+import siteChatGLM from './sites/chatglm.js';
 import siteZhipu from './sites/zhipu.js';
 import siteDoubao from './sites/doubao.js';
 import siteVolcengine from './sites/volcengine.js';
@@ -39,6 +40,7 @@ const siteMap = {
   ricequant: siteRiceQuant,
   thsquant: siteThsQuant,
   baidu: siteBaidu,
+  chatglm: siteChatGLM,
   zhipu: siteZhipu,
   doubao: siteDoubao,
   volcengine: siteVolcengine,
@@ -76,6 +78,7 @@ export async function ensureAuth(siteId, options = {}) {
     sessionFile: manager.sessionPath,
     user: session?.user || '',
     token: session?.token || null,
+    localStorage: session?.localStorage || null,
   };
 }
 
@@ -101,6 +104,7 @@ export function loadAuth(siteId) {
     sessionFile: manager.sessionPath,
     user: session.user || '',
     token: session.token || null,
+    localStorage: session.localStorage || null,
   };
 }
 

@@ -49,19 +49,28 @@ export class KimiClient {
   async _ensureAuth() {
     if (!this._auth) {
       try {
-        // 首先尝试从 session 文件加载
         const { ensureKimiSession } = await import('./ensure-session.js');
         this._auth = await ensureKimiSession({ method: 'session-only' });
       } catch (error) {
-        // 如果失败，尝试使用 ensureAuth 但捕获错误
         try {
           this._auth = await ensureAuth('kimi', { method: 'session-only' });
         } catch (e) {
-          // 如果都失败了，抛出原始错误
           throw new Error('无法获取 Kimi 认证信息，请确保已登录');
         }
       }
     }
+
+    if (!this.accessToken) {
+      if (this._auth?.localStorage?.access_token) {
+        this.accessToken = this._auth.localStorage.access_token;
+      } else if (this._auth?.cookies) {
+        const kimiAuth = this._auth.cookies.find(c => c.name === 'kimi-auth');
+        if (kimiAuth?.value) {
+          this.accessToken = kimiAuth.value;
+        }
+      }
+    }
+
     return this._auth;
   }
 
@@ -118,11 +127,15 @@ export class KimiClient {
   }
 
   async _registerDevice() {
+    if (!this.accessToken) return;
     const resp = await this._fetch('POST', '/api/device/register', {});
-    const data = await resp.json();
-    if (data.access_token) {
-      this.accessToken = data.access_token;
-    }
+    const text = await resp.text();
+    try {
+      const data = JSON.parse(text);
+      if (data.access_token) {
+        this.accessToken = data.access_token;
+      }
+    } catch {}
     this._deviceRegistered = true;
   }
 
@@ -170,23 +183,25 @@ export class KimiClient {
     return messages;
   }
 
-  async _grpcFetch(endpoint, obj) {
+  async _grpcFetch(endpoint, obj, useGrpcEncoding = false) {
     await this.ensureAuthenticated();
 
+    const contentType = useGrpcEncoding ? 'application/connect+json' : 'application/json';
     const headers = this._baseHeaders({
-      'content-type': 'application/connect+json',
+      'content-type': contentType,
       'connect-protocol-version': '1',
-      'cookie': this._auth?.cookieHeader || ''
     });
 
     if (this.accessToken) {
       headers['authorization'] = 'Bearer ' + this.accessToken;
     }
 
+    const body = useGrpcEncoding ? this._grpcEncode(obj) : JSON.stringify(obj);
+
     const response = await this.proxyFetch(API_BASE + endpoint, {
       method: 'POST',
       headers,
-      body: this._grpcEncode(obj)
+      body
     });
 
     if (!response.ok) {
@@ -198,9 +213,23 @@ export class KimiClient {
       throw new Error(`Request failed: ${response.status}`);
     }
 
-    const buf = await response.arrayBuffer();
-    const bytes = new Uint8Array(buf);
-    return this._grpcDecodeMessages(bytes);
+    const respContentType = response.headers.get('content-type') || '';
+    if (respContentType.includes('application/connect') || respContentType.includes('application/grpc')) {
+      const buf = await response.arrayBuffer();
+      return this._grpcDecodeMessages(new Uint8Array(buf));
+    }
+
+    const text = await response.text();
+    try {
+      const data = JSON.parse(text);
+      return Array.isArray(data) ? data : [data];
+    } catch {
+      const buf = await response.arrayBuffer().catch(() => new ArrayBuffer(0));
+      if (buf.byteLength > 0) {
+        return this._grpcDecodeMessages(new Uint8Array(buf));
+      }
+      return [{}];
+    }
   }
 
   async sendMessage(options = {}) {
@@ -229,36 +258,39 @@ export class KimiClient {
       return await this._sendMessageStreaming(body);
     }
 
-    const messages = await this._grpcFetch('/kimi.gateway.chat.v1.ChatService/Chat', body);
+    const messages = await this._grpcFetch('/kimi.gateway.chat.v1.ChatService/Chat', body, true);
 
+    return this._parseChatResponse(messages, conversationId);
+  }
+
+  _parseChatResponse(messages, fallbackConvId = null) {
     let content = '';
+    let convId = fallbackConvId;
+    let msgId = 'msg-' + Date.now();
+
     for (const msg of messages) {
-      if (msg.done) break;
       if (msg.error) {
         const detail = msg.error.details?.[0]?.debug;
         throw new Error(detail?.localizedMessage?.message || msg.error.message || 'Unknown error');
       }
+      if (msg.block?.text?.content) {
+        content += msg.block.text.content;
+      }
       if (msg.text) {
         content += msg.text;
       }
-    }
-
-    const convId = conversationId;
-    for (const msg of messages) {
-      if (msg.chat_id) {
-        return {
-          content,
-          conversationId: msg.chat_id,
-          messageId: 'msg-' + Date.now(),
-          model: this.model
-        };
+      if (msg.chat?.id) {
+        convId = msg.chat.id;
+      }
+      if (msg.message?.id) {
+        msgId = msg.message.id;
       }
     }
 
     return {
       content,
       conversationId: convId,
-      messageId: 'msg-' + Date.now(),
+      messageId: msgId,
       model: this.model
     };
   }
@@ -269,7 +301,6 @@ export class KimiClient {
     const headers = this._baseHeaders({
       'content-type': 'application/connect+json',
       'connect-protocol-version': '1',
-      'cookie': this._auth?.cookieHeader || ''
     });
 
     if (this.accessToken) {
@@ -291,39 +322,8 @@ export class KimiClient {
     }
 
     const buf = await response.arrayBuffer();
-    const bytes = new Uint8Array(buf);
-    const messages = this._grpcDecodeMessages(bytes);
-
-    let content = '';
-    for (const msg of messages) {
-      if (msg.done) break;
-      if (msg.error) {
-        const detail = msg.error.details?.[0]?.debug;
-        throw new Error(detail?.localizedMessage?.message || msg.error.message || 'Unknown error');
-      }
-      if (msg.text) {
-        content += msg.text;
-      }
-    }
-
-    const convId = body.chat_id || null;
-    for (const msg of messages) {
-      if (msg.chat_id) {
-        return {
-          content,
-          conversationId: msg.chat_id,
-          messageId: 'msg-' + Date.now(),
-          model: this.model
-        };
-      }
-    }
-
-    return {
-      content,
-      conversationId: convId,
-      messageId: 'msg-' + Date.now(),
-      model: this.model
-    };
+    const messages = this._grpcDecodeMessages(new Uint8Array(buf));
+    return this._parseChatResponse(messages, body.chat_id);
   }
 
   async getConversations(options = {}) {
@@ -386,11 +386,14 @@ export class KimiClient {
   async getAccountInfo() {
     await this.ensureAuthenticated();
 
+    const headers = this._baseHeaders();
+    if (this.accessToken) {
+      headers['authorization'] = 'Bearer ' + this.accessToken;
+    }
+
     const resp = await this.proxyFetch(BASE + '/api/user', {
       method: 'GET',
-      headers: this._baseHeaders({
-        'cookie': this._auth?.cookieHeader || ''
-      })
+      headers
     });
     return await resp.json();
   }

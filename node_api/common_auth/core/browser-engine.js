@@ -6,7 +6,7 @@ export class BrowserEngine {
   constructor(options = {}) {
     this.headless = options.headless !== false;
     this.userDataDir = options.userDataDir || path.join(process.cwd(), 'tmp/browser_context');
-    this.proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
+    this.proxy = options.proxy || '';
   }
 
   _buildArgs() {

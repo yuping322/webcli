@@ -32,7 +32,7 @@ export default {
         });
         const text = await resp.text();
         if (resp.ok && text.includes('"code":0')) {
-          return { success: true, user: 'deepseek-user', message: 'Token 验证成功' };
+          return { success: true, user: 'deepseek-user', message: 'Token 验证成功', token: userToken.value };
         }
         if (text.includes('"code":40002') || text.includes('"code":400')) {
           return { success: false, message: 'Token 已失效' };
@@ -87,7 +87,7 @@ export default {
       });
       const text = await resp.text();
       if (resp.ok && text.includes('"code":0')) {
-        return { success: true, user: 'token-user', message: 'Token 验证成功' };
+        return { success: true, user: 'token-user', message: 'Token 验证成功', token };
       }
       if (text.includes('"code":40002') || text.includes('"code":400')) {
         return { success: false, message: 'Token 已失效' };

@@ -1,7 +1,8 @@
 import { createProxyFetch } from '../../common/proxy-utils.js';
 import { chromium } from 'playwright';
 
-const _fetch = createProxyFetch();
+const HARDCODED_PROXY = 'http://127.0.0.1:7897';
+const _fetch = createProxyFetch(HARDCODED_PROXY);
 
 export default {
   id: 'gemini',
@@ -9,6 +10,9 @@ export default {
   domain: '.google.com',
   loginUrl: 'https://gemini.google.com/',
   dashboardUrl: 'https://gemini.google.com/app',
+  browserOptions: {
+    proxy: 'http://127.0.0.1:7897'
+  },
 
   async verifySession(cookies) {
     if (!cookies || cookies.length === 0) {
@@ -17,10 +21,9 @@ export default {
 
     const cookieHeader = cookies.map(c => `${c.name}=${c.value}`).join('; ');
 
-    const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
     const browser = await chromium.launch({
       headless: true,
-      args: proxy ? [`--proxy-server=${proxy}`] : []
+      args: [`--proxy-server=${HARDCODED_PROXY}`]
     });
 
     try {

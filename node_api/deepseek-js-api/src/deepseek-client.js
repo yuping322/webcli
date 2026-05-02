@@ -48,9 +48,11 @@ export class DeepSeekClient {
             ...extraHeaders
         };
 
+        // Always send both cookie and authorization when available (not either/or)
         if (cookieHeader) {
             headers['cookie'] = cookieHeader;
-        } else if (token) {
+        }
+        if (token) {
             headers['authorization'] = 'Bearer ' + token;
         }
 
@@ -174,6 +176,66 @@ export class DeepSeekClient {
             });
             res.data.on('error', reject);
         });
+    }
+
+    // ==================== Conversation API (inferred endpoints - verify via browser) ====================
+
+    async getConversations(options = {}) {
+        await this.ensureAuthenticated();
+        try {
+            const res = await axios.get(BASE + '/api/v0/chat_session/list', {
+                headers: this.getHeaders(),
+                params: { limit: options.limit || 20, offset: options.offset || 0 },
+                timeout: 15000
+            });
+            const data = res.data?.data?.biz_data || res.data?.data || res.data || {};
+            return {
+                items: data.sessions || data.chat_sessions || data.items || data.list || [],
+                total: data.total || 0,
+                limit: options.limit || 20,
+                offset: options.offset || 0
+            };
+        } catch (e) {
+            console.warn('[Conversation] List failed:', e.message);
+            throw e;
+        }
+    }
+
+    async getConversation(sessionId) {
+        await this.ensureAuthenticated();
+        try {
+            const res = await axios.get(BASE + '/api/v0/chat/history', {
+                headers: this.getHeaders(),
+                params: { chat_session_id: sessionId },
+                timeout: 15000
+            });
+            const data = res.data?.data?.biz_data || res.data?.data || res.data || {};
+            return {
+                id: sessionId,
+                title: data.title || '未命名对话',
+                model: data.model || 'deepseek-default',
+                messages: data.messages || data.history || []
+            };
+        } catch (e) {
+            console.warn('[Conversation] Get failed:', e.message);
+            throw e;
+        }
+    }
+
+    async deleteConversation(sessionId) {
+        await this.ensureAuthenticated();
+        try {
+            await axios.post(BASE + '/api/v0/chat_session/delete', {
+                chat_session_id: sessionId
+            }, {
+                headers: this.getHeaders(),
+                timeout: 15000
+            });
+            return { success: true, conversationId: sessionId };
+        } catch (e) {
+            console.warn('[Conversation] Delete failed:', e.message);
+            throw e;
+        }
     }
 
     async getModels() {

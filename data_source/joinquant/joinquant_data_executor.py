@@ -749,46 +749,205 @@ class JoinQuantDataExecutor:
     # ============================================================
 
     def get_macro_indicator(self, indicator_name=None, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """通用宏观数据查询"""
+        return self.run_macro_query(indicator_name, filters={'day__gte': start_date, 'day__lte': end_date} if start_date or end_date else None)
 
     def get_bond_yield(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """债券收益率"""
+        try:
+            q = query(macro.MAC_BOND_YIELD)
+            if start_date:
+                q = q.filter(macro.MAC_BOND_YIELD.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_BOND_YIELD.day <= end_date)
+            q = q.order_by(macro.MAC_BOND_YIELD.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_cpi_data(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """CPI消费者物价指数"""
+        try:
+            q = query(macro.MAC_CPI_MONTH)
+            if start_date:
+                q = q.filter(macro.MAC_CPI_MONTH.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_CPI_MONTH.day <= end_date)
+            q = q.order_by(macro.MAC_CPI_MONTH.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_ppi_data(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """PPI生产者物价指数"""
+        try:
+            q = query(macro.MAC_PPI_MONTH)
+            if start_date:
+                q = q.filter(macro.MAC_PPI_MONTH.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_PPI_MONTH.day <= end_date)
+            q = q.order_by(macro.MAC_PPI_MONTH.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_pmi_index(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """PMI采购经理指数"""
+        try:
+            q = query(macro.MAC_PMI_MANUFACTURING_MONTH)
+            if start_date:
+                q = q.filter(macro.MAC_PMI_MANUFACTURING_MONTH.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_PMI_MANUFACTURING_MONTH.day <= end_date)
+            q = q.order_by(macro.MAC_PMI_MANUFACTURING_MONTH.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_m2_supply(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """M2货币供应量"""
+        try:
+            q = query(macro.MAC_MONEY_SUPPLY_MONTH)
+            if start_date:
+                q = q.filter(macro.MAC_MONEY_SUPPLY_MONTH.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_MONEY_SUPPLY_MONTH.day <= end_date)
+            q = q.order_by(macro.MAC_MONEY_SUPPLY_MONTH.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_gdp(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """GDP国内生产总值"""
+        try:
+            q = query(macro.MAC_GDP_YEAR)
+            if start_date:
+                q = q.filter(macro.MAC_GDP_YEAR.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_GDP_YEAR.day <= end_date)
+            q = q.order_by(macro.MAC_GDP_YEAR.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_gold_price(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """黄金价格"""
+        try:
+            q = query(macro.MAC_GOLD_PRICE)
+            if start_date:
+                q = q.filter(macro.MAC_GOLD_PRICE.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_GOLD_PRICE.day <= end_date)
+            q = q.order_by(macro.MAC_GOLD_PRICE.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_crude_oil(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """原油价格"""
+        try:
+            q = query(macro.MAC_CRUDE_OIL)
+            if start_date:
+                q = q.filter(macro.MAC_CRUDE_OIL.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_CRUDE_OIL.day <= end_date)
+            q = q.order_by(macro.MAC_CRUDE_OIL.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_shibor_rate(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """SHIBOR上海银行间同业拆放利率"""
+        try:
+            q = query(macro.MAC_LEND_RATE)
+            if start_date:
+                q = q.filter(macro.MAC_LEND_RATE.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_LEND_RATE.day <= end_date)
+            q = q.order_by(macro.MAC_LEND_RATE.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_social_financing(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """社会融资规模"""
+        try:
+            q = query(macro.MAC_SOCIAL_SCALE_FINANCE)
+            if start_date:
+                q = q.filter(macro.MAC_SOCIAL_SCALE_FINANCE.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_SOCIAL_SCALE_FINANCE.day <= end_date)
+            q = q.order_by(macro.MAC_SOCIAL_SCALE_FINANCE.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_foreign_trade(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """对外贸易数据"""
+        try:
+            q = query(macro.MAC_FOREIGN_TRADE_YEAR)
+            if start_date:
+                q = q.filter(macro.MAC_FOREIGN_TRADE_YEAR.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_FOREIGN_TRADE_YEAR.day <= end_date)
+            q = q.order_by(macro.MAC_FOREIGN_TRADE_YEAR.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_currency_exchange_rate(self, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """人民币汇率"""
+        try:
+            q = query(macro.MAC_RMB_EXCHANGE_RATE)
+            if start_date:
+                q = q.filter(macro.MAC_RMB_EXCHANGE_RATE.day >= start_date)
+            if end_date:
+                q = q.filter(macro.MAC_RMB_EXCHANGE_RATE.day <= end_date)
+            q = q.order_by(macro.MAC_RMB_EXCHANGE_RATE.day.desc())
+            df = macro.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     def get_macro_series(self, indicators=None, start_date=None, end_date=None):
-        return pd.DataFrame()
+        """批量获取宏观数据"""
+        if not indicators:
+            return pd.DataFrame()
+        try:
+            results = []
+            for indicator in indicators:
+                df = self.get_macro_indicator(indicator, start_date, end_date)
+                if df is not None and not df.empty:
+                    results.append(df)
+            if results:
+                return pd.concat(results, ignore_index=True)
+            return pd.DataFrame()
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
     # ============================================================
     # 第十二类：其他常用API
@@ -842,6 +1001,1389 @@ class JoinQuantDataExecutor:
     def get_history_industry(self, industry_code, start_date=None, end_date=None):
         df = get_history_industry(industry_code, start_date=start_date, end_date=end_date)
         return df
+
+    # ============================================================
+    # 第十五类：底层通用查询能力
+    # ============================================================
+
+    def run_finance_query(self, table_name, filters=None, fields=None, limit=4000):
+        """
+        通用 finance 库查询
+        :param table_name: 表名, 如 'STK_MT_TOTAL', 'FUT_MEMBER_POSITION_RANK'
+        :param filters: 筛选条件, 如 {'code': '000001.XSHE', 'date__gte': '2024-01-01'}
+        :param fields: 字段列表, 如 ['code', 'date', 'close']
+        :param limit: 最大返回条数 (默认4000, JQ限制)
+        """
+        try:
+            # 动态获取表对象
+            table = getattr(finance, table_name)
+            q = query(table)
+            
+            # 应用筛选条件
+            if filters:
+                for key, value in filters.items():
+                    # 处理操作符 __gte, __lte 等
+                    if '__' in key:
+                        field_name, op = key.rsplit('__', 1)
+                        field = getattr(table, field_name)
+                        if op == 'gte':
+                            q = q.filter(field >= value)
+                        elif op == 'lte':
+                            q = q.filter(field <= value)
+                        elif op == 'gt':
+                            q = q.filter(field > value)
+                        elif op == 'lt':
+                            q = q.filter(field < value)
+                        elif op == 'eq':
+                            q = q.filter(field == value)
+                        elif op == 'ne':
+                            q = q.filter(field != value)
+                        elif op == 'in':
+                            q = q.filter(field.in_(value))
+                    else:
+                        field = getattr(table, key)
+                        q = q.filter(field == value)
+            
+            # 应用字段选择
+            if fields:
+                table_fields = [getattr(table, f) for f in fields]
+                q = q.with_entities(*table_fields)
+            
+            df = finance.run_query(q)
+            
+            # 限制返回条数
+            if df is not None and not df.empty and limit:
+                df = df.head(limit)
+            
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def run_macro_query(self, table_name, filters=None, fields=None, limit=4000):
+        """
+        通用 macro 库查询
+        :param table_name: 表名, 如 'MAC_CPI_MONTH', 'MAC_PPI_MONTH'
+        :param filters: 筛选条件
+        :param fields: 字段列表
+        :param limit: 最大返回条数
+        """
+        try:
+            table = getattr(macro, table_name)
+            q = query(table)
+            
+            if filters:
+                for key, value in filters.items():
+                    if '__' in key:
+                        field_name, op = key.rsplit('__', 1)
+                        field = getattr(table, field_name)
+                        if op == 'gte':
+                            q = q.filter(field >= value)
+                        elif op == 'lte':
+                            q = q.filter(field <= value)
+                        elif op == 'gt':
+                            q = q.filter(field > value)
+                        elif op == 'lt':
+                            q = q.filter(field < value)
+                        elif op == 'eq':
+                            q = q.filter(field == value)
+                        elif op == 'in':
+                            q = q.filter(field.in_(value))
+                    else:
+                        field = getattr(table, key)
+                        q = q.filter(field == value)
+            
+            if fields:
+                table_fields = [getattr(table, f) for f in fields]
+                q = q.with_entities(*table_fields)
+            
+            df = macro.run_query(q)
+            
+            if df is not None and not df.empty and limit:
+                df = df.head(limit)
+            
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def run_opt_query(self, table_name, filters=None, fields=None, limit=4000):
+        """
+        通用 opt 库查询
+        :param table_name: 表名, 如 'OPT_CONTRACT_INFO', 'OPT_DAILY_PRICE'
+        :param filters: 筛选条件
+        :param fields: 字段列表
+        :param limit: 最大返回条数
+        """
+        try:
+            table = getattr(opt, table_name)
+            q = query(table)
+            
+            if filters:
+                for key, value in filters.items():
+                    if '__' in key:
+                        field_name, op = key.rsplit('__', 1)
+                        field = getattr(table, field_name)
+                        if op == 'gte':
+                            q = q.filter(field >= value)
+                        elif op == 'lte':
+                            q = q.filter(field <= value)
+                        elif op == 'gt':
+                            q = q.filter(field > value)
+                        elif op == 'lt':
+                            q = q.filter(field < value)
+                        elif op == 'eq':
+                            q = q.filter(field == value)
+                        elif op == 'in':
+                            q = q.filter(field.in_(value))
+                    else:
+                        field = getattr(table, key)
+                        q = q.filter(field == value)
+            
+            if fields:
+                table_fields = [getattr(table, f) for f in fields]
+                q = q.with_entities(*table_fields)
+            
+            df = opt.run_query(q)
+            
+            if df is not None and not df.empty and limit:
+                df = df.head(limit)
+            
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def run_bond_query(self, table_name, filters=None, fields=None, limit=4000):
+        """
+        通用 bond 库查询
+        :param table_name: 表名
+        :param filters: 筛选条件
+        :param fields: 字段列表
+        :param limit: 最大返回条数
+        """
+        try:
+            table = getattr(bond, table_name)
+            q = query(table)
+            
+            if filters:
+                for key, value in filters.items():
+                    if '__' in key:
+                        field_name, op = key.rsplit('__', 1)
+                        field = getattr(table, field_name)
+                        if op == 'gte':
+                            q = q.filter(field >= value)
+                        elif op == 'lte':
+                            q = q.filter(field <= value)
+                        elif op == 'gt':
+                            q = q.filter(field > value)
+                        elif op == 'lt':
+                            q = q.filter(field < value)
+                        elif op == 'eq':
+                            q = q.filter(field == value)
+                        elif op == 'in':
+                            q = q.filter(field.in_(value))
+                    else:
+                        field = getattr(table, key)
+                        q = q.filter(field == value)
+            
+            if fields:
+                table_fields = [getattr(table, f) for f in fields]
+                q = q.with_entities(*table_fields)
+            
+            df = bond.run_query(q)
+
+            if df is not None and not df.empty and limit:
+                df = df.head(limit)
+
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    # ============================================================
+    # 第十六类：期货数据
+    # ============================================================
+
+    def get_future_contracts(self, types=None, date=None):
+        """获取期货合约列表"""
+        if types is None:
+            types = ['futures']
+        df = get_all_securities(types, date)
+        return df
+
+    def get_dominant_future(self, underlying_symbol, dt=None):
+        """获取期货主力合约代码"""
+        try:
+            if dt is None:
+                dt = pd.Timestamp.now().strftime('%Y-%m-%d')
+            dominant = get_dominant_future(underlying_symbol, dt)
+            return dominant
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return None
+
+    def get_future_info(self, symbol):
+        """获取单只期货基本信息"""
+        try:
+            info = get_security_info(symbol)
+            if info:
+                return {
+                    'code': info.code,
+                    'display_name': info.display_name,
+                    'name': info.name,
+                    'start_date': str(info.start_date),
+                    'end_date': str(info.end_date) if info.end_date else None,
+                    'type': info.type
+                }
+            return {}
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return {}
+
+    def get_future_price(self, symbol, start_date=None, end_date=None, frequency='daily', fields=None, skip_paused=False, fq='none'):
+        """获取期货行情数据"""
+        try:
+            if fields is None:
+                fields = ['open', 'close', 'high', 'low', 'volume', 'money']
+            df = get_price(
+                security=symbol,
+                start_date=start_date,
+                end_date=end_date,
+                frequency=frequency,
+                fields=fields,
+                skip_paused=skip_paused,
+                fq=fq
+            )
+            if df is not None and 'money' in df.columns:
+                df = df.rename(columns={'money': 'amount'})
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_future_bars(self, symbol, count=100, unit='1d', fields=None, include_now=False):
+        """获取期货bar数据"""
+        try:
+            if fields is None:
+                fields = ['open', 'close', 'high', 'low', 'volume', 'money']
+            df = get_bars(
+                security=symbol,
+                count=count,
+                unit=unit,
+                fields=fields,
+                include_now=include_now
+            )
+            if df is not None and 'money' in df.columns:
+                df = df.rename(columns={'money': 'amount'})
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_future_ticks(self, symbol, start_dt=None, end_dt=None, count=None, fields=None):
+        """获取期货tick数据"""
+        try:
+            df = get_ticks(
+                security=symbol,
+                start_date=start_dt,
+                end_date=end_dt,
+                count=count,
+                df=True
+            )
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_future_sett_price(self, symbol, start_date=None, end_date=None, count=None):
+        """获取期货结算价"""
+        try:
+            df = get_extras(
+                'futures_sett_price',
+                symbol,
+                start_date=start_date,
+                end_date=end_date,
+                count=count,
+                df=True
+            )
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_future_member_position_rank(self, code=None, rank_type='成交量', limit=None):
+        """期货龙虎榜数据"""
+        try:
+            q = query(finance.FUT_MEMBER_POSITION_RANK)
+            if code:
+                q = q.filter(finance.FUT_MEMBER_POSITION_RANK.code == code)
+            if rank_type:
+                q = q.filter(finance.FUT_MEMBER_POSITION_RANK.rank_type == rank_type)
+            q = q.order_by(finance.FUT_MEMBER_POSITION_RANK.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_future_warehouse_receipt(self, underlying_code=None, exchange=None, limit=None):
+        """期货仓单数据"""
+        try:
+            q = query(finance.FUT_WAREHOUSE_RECEIPT)
+            if underlying_code:
+                q = q.filter(finance.FUT_WAREHOUSE_RECEIPT.underlying_code == underlying_code)
+            if exchange:
+                q = q.filter(finance.FUT_WAREHOUSE_RECEIPT.exchange == exchange)
+            q = q.order_by(finance.FUT_WAREHOUSE_RECEIPT.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_future_charge(self, code=None, limit=None):
+        """期货手续费"""
+        try:
+            q = query(finance.FUT_CHARGE)
+            if code:
+                q = q.filter(finance.FUT_CHARGE.code == code)
+            q = q.order_by(finance.FUT_CHARGE.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_future_margin(self, code=None, limit=None):
+        """期货保证金"""
+        try:
+            q = query(finance.FUT_MARGIN)
+            if code:
+                q = q.filter(finance.FUT_MARGIN.code == code)
+            q = q.order_by(finance.FUT_MARGIN.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_future_global_daily(self, symbol=None, start_date=None, end_date=None, limit=None):
+        """外盘期货行情"""
+        try:
+            q = query(finance.FUT_GLOBAL_DAILY)
+            if symbol:
+                q = q.filter(finance.FUT_GLOBAL_DAILY.symbol == symbol)
+            if start_date:
+                q = q.filter(finance.FUT_GLOBAL_DAILY.day >= start_date)
+            if end_date:
+                q = q.filter(finance.FUT_GLOBAL_DAILY.day <= end_date)
+            q = q.order_by(finance.FUT_GLOBAL_DAILY.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    # ============================================================
+    # 第十七类：期权数据
+    # ============================================================
+
+    def get_opt_contract_info(self, code=None, underlying_symbol=None, limit=None):
+        """期权合约基本资料"""
+        try:
+            q = query(opt.OPT_CONTRACT_INFO)
+            if code:
+                q = q.filter(opt.OPT_CONTRACT_INFO.code == code)
+            if underlying_symbol:
+                q = q.filter(opt.OPT_CONTRACT_INFO.underlying_symbol == underlying_symbol)
+            q = q.order_by(opt.OPT_CONTRACT_INFO.list_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = opt.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_adjustment(self, code=None, limit=None):
+        """期权合约调整记录"""
+        try:
+            q = query(opt.OPT_ADJUSTMENT)
+            if code:
+                q = q.filter(opt.OPT_ADJUSTMENT.code == code)
+            q = q.order_by(opt.OPT_ADJUSTMENT.effect_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = opt.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_daily_preopen(self, code=None, limit=None):
+        """期权每日盘前静态数据"""
+        try:
+            q = query(opt.OPT_DAILY_PREOPEN)
+            if code:
+                q = q.filter(opt.OPT_DAILY_PREOPEN.code == code)
+            q = q.order_by(opt.OPT_DAILY_PREOPEN.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = opt.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_daily_price(self, code=None, underlying_symbol=None, start_date=None, end_date=None, limit=None):
+        """期权日行情数据"""
+        try:
+            q = query(opt.OPT_DAILY_PRICE)
+            if code:
+                q = q.filter(opt.OPT_DAILY_PRICE.code == code)
+            if underlying_symbol:
+                q = q.filter(opt.OPT_DAILY_PRICE.underlying_symbol == underlying_symbol)
+            if start_date:
+                q = q.filter(opt.OPT_DAILY_PRICE.day >= start_date)
+            if end_date:
+                q = q.filter(opt.OPT_DAILY_PRICE.day <= end_date)
+            q = q.order_by(opt.OPT_DAILY_PRICE.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = opt.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_price(self, symbol, start_date=None, end_date=None, frequency='daily', fields=None, skip_paused=False, fq='none'):
+        """期权历史行情"""
+        try:
+            if fields is None:
+                fields = ['open', 'close', 'high', 'low', 'volume', 'money']
+            df = get_price(
+                security=symbol,
+                start_date=start_date,
+                end_date=end_date,
+                frequency=frequency,
+                fields=fields,
+                skip_paused=skip_paused,
+                fq=fq
+            )
+            if df is not None and 'money' in df.columns:
+                df = df.rename(columns={'money': 'amount'})
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_bars(self, symbol, count=100, unit='1d', fields=None, include_now=False):
+        """期权bar数据"""
+        try:
+            if fields is None:
+                fields = ['open', 'close', 'high', 'low', 'volume', 'money']
+            df = get_bars(
+                security=symbol,
+                count=count,
+                unit=unit,
+                fields=fields,
+                include_now=include_now
+            )
+            if df is not None and 'money' in df.columns:
+                df = df.rename(columns={'money': 'amount'})
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_ticks(self, symbol, start_dt=None, end_dt=None, count=None, fields=None):
+        """期权tick行情"""
+        try:
+            df = get_ticks(
+                security=symbol,
+                start_date=start_dt,
+                end_date=end_dt,
+                count=count,
+                df=True
+            )
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_trade_rank_stk(self, underlying_symbol=None, rank_type='成交量', limit=None):
+        """ETF期权交易持仓排名"""
+        try:
+            q = query(opt.OPT_TRADE_RANK_STK)
+            if underlying_symbol:
+                q = q.filter(opt.OPT_TRADE_RANK_STK.underlying_symbol == underlying_symbol)
+            if rank_type:
+                q = q.filter(opt.OPT_TRADE_RANK_STK.rank_type == rank_type)
+            q = q.order_by(opt.OPT_TRADE_RANK_STK.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = opt.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_risk_indicator(self, code=None, limit=None):
+        """期权风险指标(Greeks)"""
+        try:
+            q = query(opt.OPT_RISK_INDICATOR)
+            if code:
+                q = q.filter(opt.OPT_RISK_INDICATOR.code == code)
+            q = q.order_by(opt.OPT_RISK_INDICATOR.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = opt.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_exercise_info(self, underlying_symbol=None, limit=None):
+        """期权行权交收信息"""
+        try:
+            q = query(opt.OPT_EXERCISE_INFO)
+            if underlying_symbol:
+                q = q.filter(opt.OPT_EXERCISE_INFO.underlying_symbol == underlying_symbol)
+            q = q.order_by(opt.OPT_EXERCISE_INFO.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = opt.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_opt_list(self, underlying_symbol=None, date=None):
+        """获取当前可交易期权列表"""
+        try:
+            q = query(opt.OPT_CONTRACT_INFO).filter(opt.OPT_CONTRACT_INFO.list_date <= date if date else True)
+            if underlying_symbol:
+                q = q.filter(opt.OPT_CONTRACT_INFO.underlying_symbol == underlying_symbol)
+            q = q.order_by(opt.OPT_CONTRACT_INFO.list_date.desc())
+            df = opt.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    # ============================================================
+    # 第十八类：债券数据
+    # ============================================================
+
+    def get_bond_list(self, types=None, date=None):
+        """获取债券列表"""
+        if types is None:
+            types = ['bond']
+        df = get_all_securities(types, date)
+        return df
+
+    def get_bond_basic_info(self, code=None, limit=None):
+        """债券基本资料"""
+        try:
+            q = query(bond.BOND_BASIC_INFO)
+            if code:
+                q = q.filter(bond.BOND_BASIC_INFO.code == code)
+            q = q.order_by(bond.BOND_BASIC_INFO.list_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = bond.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_bond_coupon(self, code=None, limit=None):
+        """债券票面利率"""
+        try:
+            q = query(bond.BOND_COUPON)
+            if code:
+                q = q.filter(bond.BOND_COUPON.code == code)
+            q = q.order_by(bond.BOND_COUPON.start_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = bond.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_bond_interest_payment(self, code=None, limit=None):
+        """债券付息信息"""
+        try:
+            q = query(bond.BOND_INTEREST_PAYMENT)
+            if code:
+                q = q.filter(bond.BOND_INTEREST_PAYMENT.code == code)
+            q = q.order_by(bond.BOND_INTEREST_PAYMENT.pay_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = bond.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_repo_daily_price(self, code=None, start_date=None, end_date=None, limit=None):
+        """回购日行情"""
+        try:
+            q = query(bond.REPO_DAILY_PRICE)
+            if code:
+                q = q.filter(bond.REPO_DAILY_PRICE.code == code)
+            if start_date:
+                q = q.filter(bond.REPO_DAILY_PRICE.day >= start_date)
+            if end_date:
+                q = q.filter(bond.REPO_DAILY_PRICE.day <= end_date)
+            q = q.order_by(bond.REPO_DAILY_PRICE.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = bond.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_conbond_basic_info(self, code=None, limit=None):
+        """可转债基本资料"""
+        try:
+            q = query(bond.CONBOND_BASIC_INFO)
+            if code:
+                q = q.filter(bond.CONBOND_BASIC_INFO.code == code)
+            q = q.order_by(bond.CONBOND_BASIC_INFO.list_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = bond.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_conbond_convert_price_adjust(self, code=None, limit=None):
+        """可转债转股价调整"""
+        try:
+            q = query(bond.CONBOND_CONVERT_PRICE_ADJUST)
+            if code:
+                q = q.filter(bond.CONBOND_CONVERT_PRICE_ADJUST.code == code)
+            q = q.order_by(bond.CONBOND_CONVERT_PRICE_ADJUST.effect_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = bond.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_conbond_daily_convert(self, code=None, start_date=None, end_date=None, limit=None):
+        """可转债每日转股信息"""
+        try:
+            q = query(bond.CONBOND_DAILY_CONVERT)
+            if code:
+                q = q.filter(bond.CONBOND_DAILY_CONVERT.code == code)
+            if start_date:
+                q = q.filter(bond.CONBOND_DAILY_CONVERT.day >= start_date)
+            if end_date:
+                q = q.filter(bond.CONBOND_DAILY_CONVERT.day <= end_date)
+            q = q.order_by(bond.CONBOND_DAILY_CONVERT.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = bond.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_conbond_daily_price(self, code=None, start_date=None, end_date=None, limit=None):
+        """可转债日行情"""
+        try:
+            q = query(bond.CONBOND_DAILY_PRICE)
+            if code:
+                q = q.filter(bond.CONBOND_DAILY_PRICE.code == code)
+            if start_date:
+                q = q.filter(bond.CONBOND_DAILY_PRICE.day >= start_date)
+            if end_date:
+                q = q.filter(bond.CONBOND_DAILY_PRICE.day <= end_date)
+            q = q.order_by(bond.CONBOND_DAILY_PRICE.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = bond.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_bond_yield_curve(self, date=None, curve_type=None, limit=None):
+        """债券收益率曲线"""
+        try:
+            q = query(finance.BOND_YIELD_CURVE)
+            if date:
+                q = q.filter(finance.BOND_YIELD_CURVE.day == date)
+            if curve_type:
+                q = q.filter(finance.BOND_YIELD_CURVE.curve_type == curve_type)
+            q = q.order_by(finance.BOND_YIELD_CURVE.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    # ============================================================
+    # 第十九类：基金数据增强
+    # ============================================================
+
+    def get_fund_share_daily(self, code=None, date=None, limit=None):
+        """场内基金份额（日频）"""
+        try:
+            q = query(finance.FUND_SHARE_DAILY)
+            if code:
+                q = q.filter(finance.FUND_SHARE_DAILY.code == code)
+            if date:
+                q = q.filter(finance.FUND_SHARE_DAILY.day == date)
+            q = q.order_by(finance.FUND_SHARE_DAILY.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_fin_indicator(self, code=None, limit=None):
+        """基金财务指标"""
+        try:
+            q = query(finance.FUND_FIN_INDICATOR)
+            if code:
+                q = q.filter(finance.FUND_FIN_INDICATOR.code == code)
+            q = q.order_by(finance.FUND_FIN_INDICATOR.end_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_dividend(self, code=None, limit=None):
+        """基金分红拆分"""
+        try:
+            q = query(finance.FUND_DIVIDEND)
+            if code:
+                q = q.filter(finance.FUND_DIVIDEND.code == code)
+            q = q.order_by(finance.FUND_DIVIDEND.effective_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_mf_daily_profit(self, code=None, limit=None):
+        """货币基金收益日报"""
+        try:
+            q = query(finance.FUND_MF_DAILY_PROFIT)
+            if code:
+                q = q.filter(finance.FUND_MF_DAILY_PROFIT.code == code)
+            q = q.order_by(finance.FUND_MF_DAILY_PROFIT.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_main_info(self, code=None, limit=None):
+        """基金主体信息"""
+        try:
+            q = query(finance.FUND_MAIN_INFO)
+            if code:
+                q = q.filter(finance.FUND_MAIN_INFO.code == code)
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_portfolio_bond(self, code=None, limit=None):
+        """基金持仓债券"""
+        try:
+            q = query(finance.FUND_PORTFOLIO_BOND)
+            if code:
+                q = q.filter(finance.FUND_PORTFOLIO_BOND.code == code)
+            q = q.order_by(finance.FUND_PORTFOLIO_BOND.pub_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_invest_target(self, code=None, limit=None):
+        """ETF跟踪指数信息"""
+        try:
+            q = query(finance.FUND_INVEST_TARGET)
+            if code:
+                q = q.filter(finance.FUND_INVEST_TARGET.code == code)
+            q = q.order_by(finance.FUND_INVEST_TARGET.pub_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_nav_extras(self, symbols=None, start_date=None, end_date=None, info='acc_net_value'):
+        """基金累计/单位净值(get_extras)"""
+        try:
+            df = get_extras(
+                info,
+                symbols,
+                start_date=start_date,
+                end_date=end_date,
+                df=True
+            )
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    # ============================================================
+    # 第二十类：财务数据增强
+    # ============================================================
+
+    def get_balance_sheet(self, symbol, statDate=None, limit=None):
+        """资产负债表"""
+        try:
+            q = query(balance).filter(balance.code == symbol)
+            if statDate:
+                q = q.filter(balance.statDate == statDate)
+            q = q.order_by(balance.statDate.desc())
+            if limit:
+                q = q.limit(limit)
+            df = get_fundamentals(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_cash_flow(self, symbol, statDate=None, limit=None):
+        """现金流量表"""
+        try:
+            q = query(cash_flow).filter(cash_flow.code == symbol)
+            if statDate:
+                q = q.filter(cash_flow.statDate == statDate)
+            q = q.order_by(cash_flow.statDate.desc())
+            if limit:
+                q = q.limit(limit)
+            df = get_fundamentals(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_income_statement(self, symbol, statDate=None, limit=None):
+        """利润表"""
+        try:
+            q = query(income).filter(income.code == symbol)
+            if statDate:
+                q = q.filter(income.statDate == statDate)
+            q = q.order_by(income.statDate.desc())
+            if limit:
+                q = q.limit(limit)
+            df = get_fundamentals(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_bank_indicator(self, symbol, statDate=None, limit=None):
+        """银行业特色指标"""
+        try:
+            q = query(bank_indicator).filter(bank_indicator.code == symbol)
+            if statDate:
+                q = q.filter(bank_indicator.statDate == statDate)
+            q = q.order_by(bank_indicator.statDate.desc())
+            if limit:
+                q = q.limit(limit)
+            df = get_fundamentals(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_security_indicator(self, symbol, statDate=None, limit=None):
+        """券商特色指标"""
+        try:
+            q = query(security_indicator).filter(security_indicator.code == symbol)
+            if statDate:
+                q = q.filter(security_indicator.statDate == statDate)
+            q = q.order_by(security_indicator.statDate.desc())
+            if limit:
+                q = q.limit(limit)
+            df = get_fundamentals(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_insurance_indicator(self, symbol, statDate=None, limit=None):
+        """保险特色指标"""
+        try:
+            q = query(insurance_indicator).filter(insurance_indicator.code == symbol)
+            if statDate:
+                q = q.filter(insurance_indicator.statDate == statDate)
+            q = q.order_by(insurance_indicator.statDate.desc())
+            if limit:
+                q = q.limit(limit)
+            df = get_fundamentals(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fundamentals_continuously(self, symbol, fields=None, end_date=None, count=None, frequency='day'):
+        """连续多日财务数据"""
+        try:
+            df = get_fundamentals_continuously(
+                fields=fields,
+                end_date=end_date,
+                count=count,
+                frequency=frequency
+            )
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_history_fundamentals(self, symbol, fields=None, date=None):
+        """历史财务数据(任意日期)"""
+        try:
+            q = query(indicator).filter(indicator.code == symbol)
+            if date:
+                q = q.filter(indicator.day == date)
+            df = get_fundamentals(q, date=date)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_audit_opinion(self, symbol=None, limit=None):
+        """审计意见"""
+        try:
+            q = query(finance.STK_AUDIT_OPINION)
+            if symbol:
+                q = q.filter(finance.STK_AUDIT_OPINION.code == symbol)
+            q = q.order_by(finance.STK_AUDIT_OPINION.pub_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_report_disclosure(self, symbol=None, limit=None):
+        """定期报告预约披露"""
+        try:
+            q = query(finance.STK_REPORT_DISCLOSURE)
+            if symbol:
+                q = q.filter(finance.STK_REPORT_DISCLOSURE.code == symbol)
+            q = q.order_by(finance.STK_REPORT_DISCLOSURE.report_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    # ============================================================
+    # 第二十一类：指数数据增强
+    # ============================================================
+
+    def get_index_weights(self, index_symbol, date=None):
+        """指数成分股权重"""
+        try:
+            weights = get_index_weights(index_symbol, date=date)
+            return weights
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_index_valuation_direct(self, index_symbol, date=None, limit=None):
+        """直接获取指数估值表"""
+        try:
+            q = query(finance.STK_VALUATION_INDEX)
+            q = q.filter(finance.STK_VALUATION_INDEX.code == index_symbol)
+            if date:
+                q = q.filter(finance.STK_VALUATION_INDEX.day == date)
+            q = q.order_by(finance.STK_VALUATION_INDEX.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_index_pe_history(self, index_symbol, start_date=None, end_date=None, limit=None):
+        """指数PE历史数据"""
+        try:
+            q = query(finance.STK_VALUATION_INDEX)
+            q = q.filter(finance.STK_VALUATION_INDEX.code == index_symbol)
+            if start_date:
+                q = q.filter(finance.STK_VALUATION_INDEX.day >= start_date)
+            if end_date:
+                q = q.filter(finance.STK_VALUATION_INDEX.day <= end_date)
+            q = q.order_by(finance.STK_VALUATION_INDEX.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_index_pb_history(self, index_symbol, start_date=None, end_date=None, limit=None):
+        """指数PB历史数据"""
+        try:
+            q = query(finance.STK_VALUATION_INDEX)
+            q = q.filter(finance.STK_VALUATION_INDEX.code == index_symbol)
+            if start_date:
+                q = q.filter(finance.STK_VALUATION_INDEX.day >= start_date)
+            if end_date:
+                q = q.filter(finance.STK_VALUATION_INDEX.day <= end_date)
+            q = q.order_by(finance.STK_VALUATION_INDEX.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_index_ps_history(self, index_symbol, start_date=None, end_date=None, limit=None):
+        """指数PS历史数据"""
+        try:
+            q = query(finance.STK_VALUATION_INDEX)
+            q = q.filter(finance.STK_VALUATION_INDEX.code == index_symbol)
+            if start_date:
+                q = q.filter(finance.STK_VALUATION_INDEX.day >= start_date)
+            if end_date:
+                q = q.filter(finance.STK_VALUATION_INDEX.day <= end_date)
+            q = q.order_by(finance.STK_VALUATION_INDEX.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    # ============================================================
+    # 第二十二类：因子/技术指标
+    # ============================================================
+
+    def get_factor_values(self, factor_name, symbols=None, start_date=None, end_date=None, limit=None):
+        """获取因子值"""
+        try:
+            from jqlib.technical_analysis import MACD, KDJ, RSI, BOLL
+            if factor_name == 'MACD':
+                if symbols and start_date and end_date:
+                    df = MACD(symbols[0], start_date, end_date)
+                    return df
+            elif factor_name == 'KDJ':
+                if symbols and start_date and end_date:
+                    df = KDJ(symbols[0], start_date, end_date)
+                    return df
+            elif factor_name == 'RSI':
+                if symbols and start_date and end_date:
+                    df = RSI(symbols[0], start_date, end_date)
+                    return df
+            elif factor_name == 'BOLL':
+                if symbols and start_date and end_date:
+                    df = BOLL(symbols[0], start_date, end_date)
+                    return df
+            return pd.DataFrame()
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stock_alpha_beta(self, symbol, start_date=None, end_date=None):
+        """计算股票Alpha/Beta"""
+        try:
+            from jqlib.alpha_analysis import alpha_beta
+            if symbol and start_date and end_date:
+                result = alpha_beta(symbol, start_date, end_date)
+                return result
+            return pd.DataFrame()
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_turnover_rate(self, symbols=None, start_date=None, end_date=None, limit=None):
+        """获取换手率"""
+        try:
+            from jqdata import get_turnover_rate
+            if symbols and start_date and end_date:
+                df = get_turnover_rate(symbols, start_date=start_date, end_date=end_date)
+                return df
+            return pd.DataFrame()
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_price_ratio(self, symbols=None, start_date=None, end_date=None, limit=None):
+        """获取价格比率"""
+        try:
+            from jqdata import get_price_ratio
+            if symbols and start_date and end_date:
+                df = get_price_ratio(symbols, start_date=start_date, end_date=end_date)
+                return df
+            return pd.DataFrame()
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_billboard(self, stock_code=None, date=None, limit=None):
+        """获取龙虎榜数据(新版)"""
+        try:
+            q = query(finance.STK_BILLBOARD)
+            if stock_code:
+                q = q.filter(finance.STK_BILLBOARD.code == stock_code)
+            if date:
+                q = q.filter(finance.STK_BILLBOARD.day == date)
+            q = q.order_by(finance.STK_BILLBOARD.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_manager(self, code=None, limit=None):
+        """基金经理信息"""
+        try:
+            q = query(finance.FUND_MANAGER)
+            if code:
+                q = q.filter(finance.FUND_MANAGER.code == code)
+            q = q.order_by(finance.FUND_MANAGER.pub_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_fund_position(self, code=None, limit=None):
+        """基金持仓明细"""
+        try:
+            q = query(finance.FUND_POSITION)
+            if code:
+                q = q.filter(finance.FUND_POSITION.code == code)
+            q = q.order_by(finance.FUND_POSITION.pub_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_index_daily_performance(self, index_symbol=None, start_date=None, end_date=None, limit=None):
+        """指数每日表现"""
+        try:
+            q = query(finance.STK_INDEX_DAILY_PERFORMANCE)
+            if index_symbol:
+                q = q.filter(finance.STK_INDEX_DAILY_PERFORMANCE.code == index_symbol)
+            if start_date:
+                q = q.filter(finance.STK_INDEX_DAILY_PERFORMANCE.day >= start_date)
+            if end_date:
+                q = q.filter(finance.STK_INDEX_DAILY_PERFORMANCE.day <= end_date)
+            q = q.order_by(finance.STK_INDEX_DAILY_PERFORMANCE.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    # ============================================================
+    # 第二十三类：特色/公司数据增强
+    # ============================================================
+
+    def get_stk_managers(self, symbol=None, limit=None):
+        """高管信息"""
+        try:
+            q = query(finance.STK_MANAGERS)
+            if symbol:
+                q = q.filter(finance.STK_MANAGERS.code == symbol)
+            q = q.order_by(finance.STK_MANAGERS.pub_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_corp_action(self, symbol=None, limit=None):
+        """公司行为数据"""
+        try:
+            q = query(finance.STK_CORP_ACTION)
+            if symbol:
+                q = q.filter(finance.STK_CORP_ACTION.code == symbol)
+            q = q.order_by(finance.STK_CORP_ACTION.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_new_share(self, symbol=None, limit=None):
+        """新股数据"""
+        try:
+            q = query(finance.STK_NEW_SHARE)
+            if symbol:
+                q = q.filter(finance.STK_NEW_SHARE.code == symbol)
+            q = q.order_by(finance.STK_NEW_SHARE.list_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_suspension(self, symbol=None, limit=None):
+        """停牌数据"""
+        try:
+            q = query(finance.STK_SUSPENSION)
+            if symbol:
+                q = q.filter(finance.STK_SUSPENSION.code == symbol)
+            q = q.order_by(finance.STK_SUSPENSION.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_ipo(self, symbol=None, limit=None):
+        """IPO数据"""
+        try:
+            q = query(finance.STK_IPO)
+            if symbol:
+                q = q.filter(finance.STK_IPO.code == symbol)
+            q = q.order_by(finance.STK_IPO.list_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_risk(self, symbol=None, limit=None):
+        """风险指标"""
+        try:
+            q = query(finance.STK_RISK)
+            if symbol:
+                q = q.filter(finance.STK_RISK.code == symbol)
+            q = q.order_by(finance.STK_RISK.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_dividend_detail(self, symbol=None, limit=None):
+        """分红详情"""
+        try:
+            q = query(finance.STK_DIVIDEND_DETAIL)
+            if symbol:
+                q = q.filter(finance.STK_DIVIDEND_DETAIL.code == symbol)
+            q = q.order_by(finance.STK_DIVIDEND_DETAIL.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_split_history(self, symbol=None, limit=None):
+        """拆股历史"""
+        try:
+            q = query(finance.STK_SPLIT_HISTORY)
+            if symbol:
+                q = q.filter(finance.STK_SPLIT_HISTORY.code == symbol)
+            q = q.order_by(finance.STK_SPLIT_HISTORY.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_capital_structure(self, symbol=None, limit=None):
+        """股本结构"""
+        try:
+            q = query(finance.STK_CAPITAL_STRUCTURE)
+            if symbol:
+                q = q.filter(finance.STK_CAPITAL_STRUCTURE.code == symbol)
+            q = q.order_by(finance.STK_CAPITAL_STRUCTURE.day.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
+
+    def get_stk_fin_indicator(self, symbol=None, limit=None):
+        """财务指标明细"""
+        try:
+            q = query(finance.STK_FIN_INDICATOR)
+            if symbol:
+                q = q.filter(finance.STK_FIN_INDICATOR.code == symbol)
+            q = q.order_by(finance.STK_FIN_INDICATOR.end_date.desc())
+            if limit:
+                q = q.limit(limit)
+            df = finance.run_query(q)
+            return df
+        except Exception as e:
+            print(f"__ERROR__: {str(e)}")
+            return pd.DataFrame()
 
 
 def main():

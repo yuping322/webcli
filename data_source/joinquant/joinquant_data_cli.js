@@ -84,6 +84,118 @@ const METHODS = {
   get_all_securities: { desc: '获取股票列表', params: { types: '类型列表 (可选，默认["stock"])', date: '日期 (可选)' } },
   get_trade_days: { desc: '获取交易日列表', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', count: '获取数量 (可选)' } },
   get_current_data: { desc: '获取当前行情数据', params: { symbols: '股票代码列表' } },
+
+  // 底层通用查询能力
+  run_finance_query: { desc: '通用 finance 库查询', params: { table_name: '表名, 如 STK_MT_TOTAL', filters: '筛选条件JSON', fields: '字段列表', limit: '最大返回条数 (可选，默认4000)' } },
+  run_macro_query: { desc: '通用 macro 库查询', params: { table_name: '表名, 如 MAC_CPI_MONTH', filters: '筛选条件JSON', fields: '字段列表', limit: '最大返回条数 (可选，默认4000)' } },
+  run_opt_query: { desc: '通用 opt 库查询', params: { table_name: '表名, 如 OPT_CONTRACT_INFO', filters: '筛选条件JSON', fields: '字段列表', limit: '最大返回条数 (可选，默认4000)' } },
+  run_bond_query: { desc: '通用 bond 库查询', params: { table_name: '表名, 如 BOND_BASIC_INFO', filters: '筛选条件JSON', fields: '字段列表', limit: '最大返回条数 (可选，默认4000)' } },
+
+  // 期货数据
+  get_future_contracts: { desc: '获取期货合约列表', params: { types: '类型列表 (可选，默认["futures"])', date: '日期 (可选)' } },
+  get_dominant_future: { desc: '获取期货主力合约代码', params: { underlying_symbol: '品种代码, 如 CU/IF', dt: '日期 (可选)' } },
+  get_future_info: { desc: '获取单只期货基本信息', params: { symbol: '期货代码' } },
+  get_future_price: { desc: '获取期货行情数据', params: { symbol: '期货代码', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', frequency: '频率 (可选，默认daily)', fields: '字段列表 (可选)' } },
+  get_future_bars: { desc: '获取期货bar数据', params: { symbol: '期货代码', count: '获取数量 (可选，默认100)', unit: '周期 (可选，默认1d)', fields: '字段列表 (可选)' } },
+  get_future_ticks: { desc: '获取期货tick数据', params: { symbol: '期货代码', start_dt: '开始时间 (可选)', end_dt: '结束时间 (可选)', count: '获取数量 (可选)' } },
+  get_future_sett_price: { desc: '获取期货结算价', params: { symbol: '期货代码', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', count: '获取数量 (可选)' } },
+  get_future_member_position_rank: { desc: '期货龙虎榜数据', params: { code: '期货代码 (可选)', rank_type: '排名类型 (可选，默认成交量)', limit: '最大返回条数 (可选)' } },
+  get_future_warehouse_receipt: { desc: '期货仓单数据', params: { underlying_code: '品种代码 (可选)', exchange: '交易所 (可选)', limit: '最大返回条数 (可选)' } },
+  get_future_charge: { desc: '期货手续费', params: { code: '期货代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_future_margin: { desc: '期货保证金', params: { code: '期货代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_future_global_daily: { desc: '外盘期货行情', params: { symbol: '期货代码 (可选)', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+
+  // 期权数据
+  get_opt_contract_info: { desc: '期权合约基本资料', params: { code: '期权代码 (可选)', underlying_symbol: '标的代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_opt_adjustment: { desc: '期权合约调整记录', params: { code: '期权代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_opt_daily_preopen: { desc: '期权每日盘前静态数据', params: { code: '期权代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_opt_daily_price: { desc: '期权日行情数据', params: { code: '期权代码 (可选)', underlying_symbol: '标的代码 (可选)', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_opt_price: { desc: '期权历史行情', params: { symbol: '期权代码', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', frequency: '频率 (可选，默认daily)', fields: '字段列表 (可选)' } },
+  get_opt_bars: { desc: '期权bar数据', params: { symbol: '期权代码', count: '获取数量 (可选，默认100)', unit: '周期 (可选，默认1d)', fields: '字段列表 (可选)' } },
+  get_opt_ticks: { desc: '期权tick行情', params: { symbol: '期权代码', start_dt: '开始时间 (可选)', end_dt: '结束时间 (可选)', count: '获取数量 (可选)' } },
+  get_opt_trade_rank_stk: { desc: 'ETF期权交易持仓排名', params: { underlying_symbol: '标的代码 (可选)', rank_type: '排名类型 (可选，默认成交量)', limit: '最大返回条数 (可选)' } },
+  get_opt_risk_indicator: { desc: '期权风险指标(Greeks)', params: { code: '期权代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_opt_exercise_info: { desc: '期权行权交收信息', params: { underlying_symbol: '标的代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_opt_list: { desc: '获取当前可交易期权列表', params: { underlying_symbol: '标的代码 (可选)', date: '日期 (可选)' } },
+
+  // 债券数据
+  get_bond_list: { desc: '获取债券列表', params: { types: '类型列表 (可选，默认["bond"])', date: '日期 (可选)' } },
+  get_bond_basic_info: { desc: '债券基本资料', params: { code: '债券代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_bond_coupon: { desc: '债券票面利率', params: { code: '债券代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_bond_interest_payment: { desc: '债券付息信息', params: { code: '债券代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_repo_daily_price: { desc: '回购日行情', params: { code: '回购代码 (可选)', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_conbond_basic_info: { desc: '可转债基本资料', params: { code: '可转债代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_conbond_convert_price_adjust: { desc: '可转债转股价调整', params: { code: '可转债代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_conbond_daily_convert: { desc: '可转债每日转股信息', params: { code: '可转债代码 (可选)', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_conbond_daily_price: { desc: '可转债日行情', params: { code: '可转债代码 (可选)', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_bond_yield_curve: { desc: '债券收益率曲线', params: { date: '日期 (可选)', curve_type: '曲线类型 (可选)', limit: '最大返回条数 (可选)' } },
+
+  // 基金数据增强
+  get_fund_share_daily: { desc: '场内基金份额（日频）', params: { code: '基金代码 (可选)', date: '日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_fin_indicator: { desc: '基金财务指标', params: { code: '基金代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_dividend: { desc: '基金分红拆分', params: { code: '基金代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_mf_daily_profit: { desc: '货币基金收益日报', params: { code: '基金代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_main_info: { desc: '基金主体信息', params: { code: '基金代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_portfolio_bond: { desc: '基金持仓债券', params: { code: '基金代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_invest_target: { desc: 'ETF跟踪指数信息', params: { code: '基金代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_nav_extras: { desc: '基金累计/单位净值', params: { symbols: '基金代码列表', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', info: '净值类型 (可选，默认acc_net_value)' } },
+
+  // 财务数据增强
+  get_balance_sheet: { desc: '资产负债表', params: { symbol: '股票代码', statDate: '报告期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_cash_flow: { desc: '现金流量表', params: { symbol: '股票代码', statDate: '报告期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_income_statement: { desc: '利润表', params: { symbol: '股票代码', statDate: '报告期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_bank_indicator: { desc: '银行业特色指标', params: { symbol: '股票代码', statDate: '报告期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_security_indicator: { desc: '券商特色指标', params: { symbol: '股票代码', statDate: '报告期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_insurance_indicator: { desc: '保险特色指标', params: { symbol: '股票代码', statDate: '报告期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fundamentals_continuously: { desc: '连续多日财务数据', params: { symbol: '股票代码', fields: '字段列表 (可选)', end_date: '结束日期 (可选)', count: '获取数量 (可选)', frequency: '频率 (可选，默认day)' } },
+  get_history_fundamentals: { desc: '历史财务数据(任意日期)', params: { symbol: '股票代码', fields: '字段列表 (可选)', date: '查询日期 (可选)' } },
+  get_audit_opinion: { desc: '审计意见', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_report_disclosure: { desc: '定期报告预约披露', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+
+  // 指数数据增强
+  get_index_weights: { desc: '指数成分股权重', params: { index_symbol: '指数代码', date: '日期 (可选)' } },
+  get_index_valuation_direct: { desc: '直接获取指数估值表', params: { index_symbol: '指数代码', date: '日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_index_pe_history: { desc: '指数PE历史数据', params: { index_symbol: '指数代码', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_index_pb_history: { desc: '指数PB历史数据', params: { index_symbol: '指数代码', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_index_ps_history: { desc: '指数PS历史数据', params: { index_symbol: '指数代码', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+
+  // 宏观数据 (已实现，替换空实现)
+  get_macro_indicator: { desc: '通用宏观数据查询', params: { indicator_name: '指标表名', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_bond_yield: { desc: '债券收益率', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_cpi_data: { desc: 'CPI消费者物价指数', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_ppi_data: { desc: 'PPI生产者物价指数', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_pmi_index: { desc: 'PMI采购经理指数', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_m2_supply: { desc: 'M2货币供应量', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_gdp: { desc: 'GDP国内生产总值', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_gold_price: { desc: '黄金价格', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_crude_oil: { desc: '原油价格', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_shibor_rate: { desc: 'SHIBOR上海银行间同业拆放利率', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_social_financing: { desc: '社会融资规模', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_foreign_trade: { desc: '对外贸易数据', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_currency_exchange_rate: { desc: '人民币汇率', params: { start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+  get_macro_series: { desc: '批量获取宏观数据', params: { indicators: '指标表名列表', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)' } },
+
+  // 因子/技术指标
+  get_factor_values: { desc: '获取因子值', params: { factor_name: '因子名称: MACD/KDJ/RSI/BOLL', symbols: '股票代码列表', start_date: '开始日期', end_date: '结束日期' } },
+  get_stock_alpha_beta: { desc: '计算股票Alpha/Beta', params: { symbol: '股票代码', start_date: '开始日期', end_date: '结束日期' } },
+  get_turnover_rate: { desc: '获取换手率', params: { symbols: '股票代码列表', start_date: '开始日期', end_date: '结束日期' } },
+  get_price_ratio: { desc: '获取价格比率', params: { symbols: '股票代码列表', start_date: '开始日期', end_date: '结束日期' } },
+  get_billboard: { desc: '获取龙虎榜数据(新版)', params: { stock_code: '股票代码 (可选)', date: '日期 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_manager: { desc: '基金经理信息', params: { code: '基金代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_fund_position: { desc: '基金持仓明细', params: { code: '基金代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_index_daily_performance: { desc: '指数每日表现', params: { index_symbol: '指数代码 (可选)', start_date: '开始日期 (可选)', end_date: '结束日期 (可选)', limit: '最大返回条数 (可选)' } },
+
+  // 特色/公司数据增强
+  get_stk_managers: { desc: '高管信息', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_corp_action: { desc: '公司行为数据', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_new_share: { desc: '新股数据', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_suspension: { desc: '停牌数据', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_ipo: { desc: 'IPO数据', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_risk: { desc: '风险指标', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_dividend_detail: { desc: '分红详情', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_split_history: { desc: '拆股历史', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_capital_structure: { desc: '股本结构', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
+  get_stk_fin_indicator: { desc: '财务指标明细', params: { symbol: '股票代码 (可选)', limit: '最大返回条数 (可选)' } },
 };
 
 function getNotebookUrlFromSession(sessionFile) {

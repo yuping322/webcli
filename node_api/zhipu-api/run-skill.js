@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { readFileSync, existsSync } from 'fs';
-import { ensureZhipuSession } from './request/ensure-session.js';
+import { ensureAuth, loadAuth } from '../common_auth/auto-login.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
 import { createClient } from './request/client.js';
 
@@ -70,7 +70,7 @@ ZhipuAI CLI - 智谱AI命令行工具
   serve [--port <n>]
 
   # 通用
-  login [--force]
+  login
   validate
   help
 
@@ -84,8 +84,7 @@ ZhipuAI CLI - 智谱AI命令行工具
 
 示例:
   # 登录
-  node run-skill.js login
-  node run-skill.js login --force
+  node ../common_auth/login.js zhipu
 
   # 发送单条消息
   node run-skill.js chat --message "解释一下 JavaScript 的闭包"
@@ -110,49 +109,35 @@ ZhipuAI CLI - 智谱AI命令行工具
 
   # 启动服务
   node run-skill.js serve --port 3000
-
-多账号管理:
-  node run-skill.js account --add [name]
-  node run-skill.js account --list-accounts
-  node run-skill.js account --remove <id>
-  node run-skill.js account --enable <id>
-  node run-skill.js account --disable <id>
-  node run-skill.js account --set-weight <id> <weight>
-  node run-skill.js account --set-strategy <strategy>
-  node run-skill.js account --validate-all
-  node run-skill.js account --stats
 `);
 }
 
 // Subcommand handlers
 
 async function handleLogin(args) {
-  console.log('🔐 开始登录流程...');
-  console.log('');
-
-  await ensureZhipuSession({ forceRefresh: !!args.force });
-
-  console.log('');
-  console.log('✅ 登录完成！现在可以发送消息了');
+  console.log('� 请使用统一的登录工具:');
+  console.log('   node ../common_auth/login.js zhipu');
+  if (args.force) {
+    console.log('   node ../common_auth/login.js zhipu --force');
+  }
+  process.exit(0);
 }
 
 async function handleValidate() {
   try {
-    const auth = await ensureZhipuSession();
-    if (auth.cookies && auth.cookies.length > 0) {
-      console.log('✅ Session 有效');
-      console.log('');
-      console.log(`  用户: ${auth.user || 'unknown'}`);
-      console.log(`  Cookie 数量: ${auth.cookies.length}`);
-      console.log(`  Session 文件: ${auth.sessionFile}`);
-    } else {
+    const auth = loadAuth('zhipu');
+    if (!auth || !auth.cookies || auth.cookies.length === 0) {
       console.log('❌ Session 无效（无 cookies）');
-      console.log('💡 请运行: node run-skill.js login');
+      console.log('💡 请运行: node ../common_auth/login.js zhipu');
       process.exit(1);
     }
+    console.log('✅ Session 有效');
+    console.log('');
+    console.log(`  用户: ${auth.user || 'unknown'}`);
+    console.log(`  Cookie 数量: ${auth.cookies.length}`);
   } catch {
     console.log('❌ 认证已失效');
-    console.log('💡 请运行: node run-skill.js login');
+    console.log('💡 请运行: node ../common_auth/login.js zhipu');
     process.exit(1);
   }
 }
@@ -333,96 +318,13 @@ async function handleModels() {
 }
 
 async function handleAccount(args) {
-  const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-  const manager = new MultiAccountManager();
-
-  // Handle account sub-subcommands
-  if (args.add !== undefined || args['add-account']) {
-    const name = typeof args.add === 'string' ? args.add : 
-                 typeof args['add-account'] === 'string' ? args['add-account'] : undefined;
-    await manager.addAccount({ name, headless: !args.headed });
-    return;
-  }
-
-  if (args.listAccounts || args['list-accounts']) {
-    manager.listAccounts();
-    return;
-  }
-
-  if (args.remove || args['remove-account']) {
-    const id = args.remove || args['remove-account'];
-    manager.removeAccount(id);
-    return;
-  }
-
-  if (args.enable || args['enable-account']) {
-    const id = args.enable || args['enable-account'];
-    manager.setAccountEnabled(id, true);
-    return;
-  }
-
-  if (args.disable || args['disable-account']) {
-    const id = args.disable || args['disable-account'];
-    manager.setAccountEnabled(id, false);
-    return;
-  }
-
-  if (args.setWeight || args['set-weight']) {
-    const accountId = args.setWeight || args['set-weight'];
-    const weightStr = args.positional[2] || process.argv[process.argv.indexOf('--set-weight') + 2];
-    const weight = parseInt(weightStr);
-
-    if (isNaN(weight) || weight < 1) {
-      console.error('❌ 权重必须是大于 0 的整数');
-      console.log('💡 用法: node run-skill.js account --set-weight <id> <weight>');
+  try {
+    const auth = loadAuth('zhipu');
+    if (!auth || !auth.cookies || auth.cookies.length === 0) {
+      console.log('⚠️  无法获取账户信息，请先登录');
+      console.log('💡 请运行: node ../common_auth/login.js zhipu');
       process.exit(1);
     }
-
-    manager.setAccountWeight(accountId, weight);
-    return;
-  }
-
-  if (args.setStrategy || args['set-strategy']) {
-    manager.setStrategy(args.setStrategy || args['set-strategy']);
-    return;
-  }
-
-  if (args.validateAll || args['validate-accounts']) {
-    await manager.validateAllAccounts();
-    return;
-  }
-
-  if (args.stats || args['account-stats']) {
-    const stats = manager.getStats();
-
-    console.log('');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('账号统计');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log(`总账号数: ${stats.total}`);
-    console.log(`启用账号: ${stats.enabled}`);
-    console.log(`有效账号: ${stats.active}`);
-    console.log(`失效账号: ${stats.expired}`);
-    console.log(`总请求数: ${stats.totalRequests}`);
-    console.log(`负载均衡策略: ${stats.strategy}`);
-    console.log('');
-
-    console.log('账号详情:');
-    stats.accounts.forEach((acc, i) => {
-      const status = acc.enabled ?
-        (acc.status === 'active' ? '✅' : '❌') : '⏸️';
-      console.log(`  ${i + 1}. ${status} ${acc.name}`);
-      console.log(`     请求数: ${acc.requestCount}`);
-      console.log(`     权重: ${acc.weight}`);
-      console.log(`     最后使用: ${acc.lastUsed}`);
-    });
-    console.log('');
-    return;
-  }
-
-  // Default: show account info
-  try {
-    const auth = await ensureZhipuSession();
     console.log('');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('账户信息');
@@ -433,7 +335,8 @@ async function handleAccount(args) {
     console.log('');
   } catch {
     console.log('⚠️  无法获取账户信息，请先登录');
-    console.log('💡 请运行: node run-skill.js login');
+    console.log('💡 请运行: node ../common_auth/login.js zhipu');
+    process.exit(1);
   }
 }
 
@@ -522,7 +425,7 @@ export async function main() {
     if (error.message.includes('API Key')) {
       console.log('💡 请设置 ZHIPUAI_API_KEY 环境变量');
     } else if (error.message.includes('Authentication failed') || error.message.includes('session')) {
-      console.log('💡 请运行: node run-skill.js login');
+      console.log('💡 请运行: node ../common_auth/login.js zhipu');
     }
 
     process.exit(1);

@@ -1,7 +1,5 @@
 import { ensureAuth } from '../../common_auth/auto-login.js';
 import { ChatGLMBrowserClient } from '../browser/chatglm-browser-client.js';
-import { PATHS } from '../paths.js';
-import { existsSync } from 'fs';
 
 const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
 
@@ -26,12 +24,11 @@ export class ChatGLMClient {
         this.browserClient = null;
         this.useBrowser = options.useBrowser !== undefined ? options.useBrowser : true;
         this.headless = options.headless !== undefined ? options.headless : false;
-        this.sessionPath = options.sessionPath || PATHS.data + '/session.json';
     }
 
     async _ensureAuth() {
         if (!this._auth) {
-            this._auth = await ensureAuth('zhipu');
+            this._auth = await ensureAuth('chatglm');
         }
         return this._auth;
     }
@@ -39,18 +36,15 @@ export class ChatGLMClient {
     async ensureAuthenticated() {
         const auth = await this._ensureAuth();
 
-        const sessionFile = auth.sessionFile || this.sessionPath || PATHS.zhipuSession;
-        const hasSession = existsSync(sessionFile);
-
-        if (!hasSession && (!auth.cookies || auth.cookies.length === 0)) {
-            throw new Error('未发现智谱AI浏览器会话。请先运行 node run-skill.js --login 登录');
+        if (!auth.cookies || auth.cookies.length === 0) {
+            throw new Error('未发现 ChatGLM 浏览器会话。请先运行 node common_auth/login.js chatglm 登录');
         }
 
         if (this.useBrowser && !this.browserClient) {
             this.browserClient = new ChatGLMBrowserClient({
                 headless: this.headless,
-                sessionPath: sessionFile,
-                model: process.env.DEFAULT_MODEL || 'glm-5.1'
+                cookies: auth.cookies,
+                model: process.env.CHATGLM_DEFAULT_MODEL || process.env.DEFAULT_MODEL || 'glm-5.1'
             });
             await this.browserClient.launch();
         }

@@ -7,13 +7,13 @@ import { dirname, join } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-dotenv.config({ path: join(__dirname, '..', '.env') });
+dotenv.config({ path: join(__dirname, '..', '..', 'common_auth', '.env') });
 
 import { ZhipuClient } from './zhipu-client.js';
 
-const PORT = process.env.PORT || 8001;
-const API_KEY = process.env.API_KEY || 'sk-zhipu';
-const USE_MULTI_ACCOUNT = process.env.USE_MULTI_ACCOUNT === 'true';
+const PORT = process.env.ZHIPU_PORT || process.env.PORT || 8001;
+const API_KEY = process.env.ZHIPU_API_KEY || process.env.API_KEY || 'sk-zhipu';
+const USE_MULTI_ACCOUNT = (process.env.ZHIPU_USE_MULTI_ACCOUNT || process.env.USE_MULTI_ACCOUNT) === 'true';
 
 let client = null;
 let multiAccountManager = null;

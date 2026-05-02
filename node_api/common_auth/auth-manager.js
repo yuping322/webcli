@@ -13,7 +13,7 @@ export class AuthManager {
   constructor(siteAdapter) {
     this.site = siteAdapter;
     this.sessionPath = path.join(SESSION_ROOT, `${this.site.id}.json`);
-    this.engine = new BrowserEngine();
+    this.engine = new BrowserEngine(siteAdapter.browserOptions || {});
   }
 
   // 统一处理 verifySession 的返回值（支持 boolean 或 {success, user, message} 两种格式）
@@ -22,7 +22,9 @@ export class AuthManager {
       return { success: result, user: result ? '已登录' : '', message: result ? '' : '验证失败' };
     }
     if (typeof result === 'object' && result !== null) {
-      return { success: !!result.success, user: result.user || '', message: result.message || '' };
+      const normalized = { success: !!result.success, user: result.user || '', message: result.message || '' };
+      if (result.token) normalized.token = result.token;
+      return normalized;
     }
     return { success: false, user: '', message: '未知返回格式' };
   }
@@ -49,7 +51,7 @@ export class AuthManager {
   async getValidSession(options = {}) {
     const { forceRefresh = false, method = 'all' } = options;
 
-    if (!forceRefresh && method !== 'local') {
+    if (!forceRefresh) {
       const session = this.loadSession();
       if (session && session.cookies) {
         const relevantCookies = this.filterCookiesByDomain(session.cookies);
@@ -60,6 +62,11 @@ export class AuthManager {
       const v = this.normalizeVerify(await this.site.verifySession(relevantCookies, session));
       if (v.success) {
         console.log(`✅ [${this.site.id}] 缓存验证成功: ${v.user}`);
+        // Persist token from verify result back to session file for subsequent auth
+        if (v.token && (!session.token || session.token !== v.token)) {
+          session.token = v.token;
+          fs.writeFileSync(this.sessionPath, JSON.stringify(session, null, 2));
+        }
         return relevantCookies;
       }
       if (this.isNetworkError(v.message)) {
@@ -84,9 +91,10 @@ export class AuthManager {
       if (cookies) return cookies;
     }
 
-    if (method === 'manual' || method === 'all') {
-      return await this.tryManualCapture();
-    }
+    // Manual login disabled - only browser extraction + automated login
+    // if (method === 'manual' || method === 'all') {
+    //   return await this.tryManualCapture();
+    // }
 
     throw new Error(`无法获取 [${this.site.id}] 的有效会话。`);
   }
@@ -130,6 +138,7 @@ export class AuthManager {
       capturedAt: new Date().toISOString(),
       url,
       user: v.user || (isNetErr ? 'local-extract' : 'unknown'),
+      token: v.token || null,
       login: {
         loggedIn,
         mode: 'auth-manager',
@@ -350,11 +359,10 @@ const loggedIn = await this.site.checkLoggedIn(page);
           }
 
           if (await this.site.checkLoggedIn(page)) {
-          const cookies = this.site.cookieDomains
-            ? await context.cookies(this.site.cookieDomains)
-            : await context.cookies();
-          await doSaveAndExit(cookies, page.url());
-
+            const cookies = this.site.cookieDomains
+              ? await context.cookies(this.site.cookieDomains)
+              : await context.cookies();
+            await doSaveAndExit(cookies, page.url());
           }
         } catch (e) {
           if (
@@ -397,19 +405,18 @@ const loggedIn = await this.site.checkLoggedIn(page);
     console.log(`📺 [${this.site.id}] 正在启动视觉验证浏览器...`);
     const browser = await this.engine.launchHeaded();
     const context = await browser.newContext();
-    
-    const page = await context.newPage();
     const targetUrl = this.site.dashboardUrl || this.site.loginUrl;
 
-    if (this.site.restoreSession) {
-      await this.site.restoreSession(page, context, this.sanitizeCookies(relevantCookies), session);
-    } else {
-      await context.addCookies(this.sanitizeCookies(relevantCookies));
-    }
+    // Add cookies first (before page creation)
+    await context.addCookies(this.sanitizeCookies(relevantCookies));
+
+    // Create the page
+    const page = await context.newPage();
 
     await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
 
-    // Inject localStorage from saved session after navigation (correct origin)
+    // Use postNavigateRestore to ensure all necessary localStorage keys are set
+    // This is especially important for sites like Kimi that need multiple keys
     if (this.site.postNavigateRestore) {
       try {
         await this.site.postNavigateRestore(page, context, this.sanitizeCookies(relevantCookies), session);
@@ -417,20 +424,21 @@ const loggedIn = await this.site.checkLoggedIn(page);
         console.warn(`⚠️ [${this.site.id}] postNavigateRestore 失败: ${e.message}`);
       }
     } else if (session.localStorage && typeof session.localStorage === 'object') {
+      // Fallback: inject localStorage directly
       try {
         await page.evaluate((lsData) => {
           for (const [k, v] of Object.entries(lsData)) {
             try { localStorage.setItem(k, v); } catch {}
           }
         }, session.localStorage);
-        await context.addCookies(this.sanitizeCookies(relevantCookies));
-        await page.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
-      } catch {}
+      } catch (e) {
+        console.warn(`⚠️ [${this.site.id}] localStorage 注入失败: ${e.message}`);
+      }
     }
     if (this.site.detectLoggedOutHint) {
       try {
         if (await this.site.detectLoggedOutHint(page)) {
-          console.warn(`⚠️ [${this.site.id}] 页面显示“登录以同步历史会话”，当前 Session 未恢复为完整登录态。`);
+          console.warn(`⚠️ [${this.site.id}] 页面显示"登录以同步历史会话"，当前 Session 未恢复为完整登录态。`);
         } else if (this.site.checkLoggedIn && await this.site.checkLoggedIn(page)) {
           console.log(`✅ [${this.site.id}] 页面检测为已登录。`);
         } else {

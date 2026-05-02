@@ -1,195 +1,163 @@
 /**
  * Conversation Manager for DeepSeek
- * 对话历史管理
+ * 通过 DeepSeek API 获取真实对话历史
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { PATHS } from '../paths.js';
+import { DeepSeekClient } from '../src/deepseek-client.js';
 
 const CONVERSATIONS_FILE = PATHS.conversationsFile || join(PATHS.data || './data', 'conversations.json');
 
 export class ConversationManager {
   constructor(options = {}) {
-    this.conversations = [];
-    this.loadConversations();
+    this.client = options.client || new DeepSeekClient(options);
+    this.useLocalFallback = options.useLocalFallback !== false;
+    this._localCache = null;
   }
 
-  loadConversations() {
+  // ---------- local fallback helpers ----------
+
+  _loadLocal() {
+    if (this._localCache !== null) return this._localCache;
     try {
       if (existsSync(CONVERSATIONS_FILE)) {
         const data = JSON.parse(readFileSync(CONVERSATIONS_FILE, 'utf-8'));
-        this.conversations = data.conversations || [];
+        this._localCache = data.conversations || [];
+        return this._localCache;
       }
-    } catch (error) {
-      console.warn('[ConversationManager] Failed to load conversations:', error.message);
-      this.conversations = [];
-    }
+    } catch {}
+    this._localCache = [];
+    return this._localCache;
   }
 
-  saveConversations() {
+  _saveLocal(conversations) {
     try {
       const dataDir = PATHS.data || './data';
-      if (!existsSync(dataDir)) {
-        mkdirSync(dataDir, { recursive: true });
-      }
-
+      if (!existsSync(dataDir)) mkdirSync(dataDir, { recursive: true });
       writeFileSync(CONVERSATIONS_FILE, JSON.stringify({
-        conversations: this.conversations,
+        conversations,
         updatedAt: new Date().toISOString()
       }, null, 2));
+      this._localCache = conversations;
     } catch (error) {
-      console.warn('[ConversationManager] Failed to save conversations:', error.message);
+      console.warn('[ConversationManager] Local save failed:', error.message);
     }
   }
 
-  createConversation(title = '未命名对话', model = 'deepseek-default') {
-    const conversation = {
-      id: `conv-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      title,
-      model,
-      messages: [],
-      messageCount: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
+  // ---------- API methods ----------
 
-    this.conversations.unshift(conversation);
-    this.saveConversations();
-    return conversation;
+  async listConversations(options = {}) {
+    try {
+      const result = await this.client.getConversations(options);
+      // Normalize API response to common format
+      const conversations = (result.items || []).map(item => ({
+        id: item.id || item.chat_session_id || item.session_id,
+        title: item.title || item.name || '未命名对话',
+        model: item.model || 'deepseek-default',
+        createdAt: item.created_at || item.createdAt || new Date().toISOString(),
+        updatedAt: item.updated_at || item.updatedAt || new Date().toISOString(),
+        messageCount: item.message_count || item.msg_count || 0,
+        ...item
+      }));
+
+      if (options.search) {
+        const query = options.search.toLowerCase();
+        return conversations.filter(c => c.title?.toLowerCase().includes(query));
+      }
+
+      return conversations;
+    } catch (e) {
+      if (this.useLocalFallback) {
+        console.warn('[ConversationManager] API unavailable, using local fallback:', e.message);
+        return this._loadLocal();
+      }
+      throw e;
+    }
   }
 
-  getConversation(id) {
-    return this.conversations.find(c => c.id === id) || null;
+  async getConversation(id) {
+    try {
+      return await this.client.getConversation(id);
+    } catch (e) {
+      if (this.useLocalFallback) {
+        console.warn('[ConversationManager] API unavailable, using local fallback:', e.message);
+        return this._loadLocal().find(c => c.id === id) || null;
+      }
+      throw e;
+    }
   }
 
-  updateConversation(id, updates) {
-    const conversation = this.getConversation(id);
-    if (conversation) {
-      Object.assign(conversation, updates, { updatedAt: new Date().toISOString() });
-      this.saveConversations();
-      return conversation;
+  async renameConversation(id, newTitle) {
+    // DeepSeek API may not support rename via API; update local cache only
+    const local = this._loadLocal();
+    const conv = local.find(c => c.id === id);
+    if (conv) {
+      conv.title = newTitle;
+      conv.updatedAt = new Date().toISOString();
+      this._saveLocal(local);
+      return conv;
     }
     return null;
   }
 
-  renameConversation(id, newTitle) {
-    return this.updateConversation(id, { title: newTitle });
-  }
-
-  deleteConversation(id) {
-    const index = this.conversations.findIndex(c => c.id === id);
-    if (index >= 0) {
-      this.conversations.splice(index, 1);
-      this.saveConversations();
-      return true;
+  async deleteConversation(id) {
+    try {
+      return await this.client.deleteConversation(id);
+    } catch (e) {
+      if (this.useLocalFallback) {
+        console.warn('[ConversationManager] API delete failed, using local fallback:', e.message);
+        const local = this._loadLocal();
+        const idx = local.findIndex(c => c.id === id);
+        if (idx >= 0) {
+          local.splice(idx, 1);
+          this._saveLocal(local);
+          return { success: true, conversationId: id };
+        }
+      }
+      throw e;
     }
-    return false;
   }
 
-  clearConversations() {
-    this.conversations = [];
-    this.saveConversations();
+  async clearConversations() {
+    this._saveLocal([]);
     return true;
   }
 
-  listConversations(options = {}) {
-    let result = [...this.conversations];
-
-    if (options.search) {
-      const query = options.search.toLowerCase();
-      result = result.filter(c =>
-        c.title?.toLowerCase().includes(query) ||
-        c.messages?.some(m => m.content?.toLowerCase().includes(query))
-      );
-    }
-
-    result.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-
-    if (options.limit) {
-      result = result.slice(0, options.limit);
-    }
-
-    return result;
+  async getMostRecentConversation() {
+    const conversations = await this.listConversations({ limit: 1 });
+    return conversations[0] || null;
   }
 
-  getMostRecentConversation() {
-    if (this.conversations.length === 0) {
-      return null;
-    }
-    return this.conversations.sort((a, b) =>
-      new Date(b.updatedAt) - new Date(a.updatedAt)
-    )[0];
-  }
-
-  addMessage(conversationId, role, content, metadata = {}) {
-    const conversation = this.getConversation(conversationId);
-    if (!conversation) {
-      return null;
-    }
-
-    const message = {
-      id: `msg-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-      role,
-      content,
-      timestamp: new Date().toISOString(),
-      ...metadata
-    };
-
-    if (!conversation.messages) {
-      conversation.messages = [];
-    }
-
-    conversation.messages.push(message);
-    conversation.messageCount = conversation.messages.length;
-    conversation.updatedAt = new Date().toISOString();
-
-    if (conversation.messages.length === 1 && role === 'user') {
-      conversation.title = content.substring(0, 50) + (content.length > 50 ? '...' : '');
-    }
-
-    this.saveConversations();
-    return message;
-  }
-
-  searchConversations(query) {
+  async searchConversations(query) {
     return this.listConversations({ search: query });
   }
 
-  getConversationStats() {
-    const total = this.conversations.length;
-    const totalMessages = this.conversations.reduce((sum, c) => sum + (c.messageCount || 0), 0);
-
+  async getConversationStats() {
+    const conversations = await this.listConversations({ limit: 1000 });
+    const total = conversations.length;
+    const totalMessages = conversations.reduce((sum, c) => sum + (c.messageCount || 0), 0);
     const modelStats = {};
-    this.conversations.forEach(c => {
+    conversations.forEach(c => {
       const model = c.model || 'unknown';
       modelStats[model] = (modelStats[model] || 0) + 1;
     });
-
-    return {
-      totalConversations: total,
-      totalMessages,
-      modelStats,
-      lastUpdated: this.conversations[0]?.updatedAt || null
-    };
+    return { totalConversations: total, totalMessages, modelStats, lastUpdated: conversations[0]?.updatedAt || null };
   }
 
   exportConversations(format = 'json') {
+    const conversations = this._loadLocal();
     if (format === 'json') {
-      return JSON.stringify({
-        conversations: this.conversations,
-        exportedAt: new Date().toISOString()
-      }, null, 2);
+      return JSON.stringify({ conversations, exportedAt: new Date().toISOString() }, null, 2);
     }
-
     if (format === 'markdown') {
       let md = '# DeepSeek 对话导出\n\n';
-      this.conversations.forEach(c => {
+      conversations.forEach(c => {
         md += `## ${c.title} [${c.id}]\n\n`;
         md += `- 模型: ${c.model}\n`;
         md += `- 创建: ${c.createdAt}\n`;
         md += `- 更新: ${c.updatedAt}\n\n`;
-
         if (c.messages && c.messages.length > 0) {
           c.messages.forEach(m => {
             md += `### ${m.role === 'user' ? '👤 用户' : '🤖 助手'} (${m.timestamp})\n\n`;
@@ -200,7 +168,6 @@ export class ConversationManager {
       });
       return md;
     }
-
     return null;
   }
 }

@@ -8,11 +8,11 @@ import { ensureAuth } from '../../common_auth/auto-login.js';
 import { VolcengineClient } from '../request/volcengine-client.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: join(__dirname, '..', '.env') });
+dotenv.config({ path: join(__dirname, '..', '..', 'common_auth', '.env') });
 
-const PORT = process.env.PORT || 8020;
-const API_KEY = process.env.API_KEY || 'sk-volcengine';
-const USE_MULTI_ACCOUNT = process.env.USE_MULTI_ACCOUNT === 'true';
+const PORT = process.env.VOLCENGINE_PORT || process.env.PORT || 8020;
+const API_KEY = process.env.VOLCENGINE_API_KEY || process.env.API_KEY || 'sk-volcengine';
+const USE_MULTI_ACCOUNT = (process.env.VOLCENGINE_USE_MULTI_ACCOUNT || process.env.USE_MULTI_ACCOUNT) === 'true';
 
 let clients = [];
 let currentClientIndex = 0;

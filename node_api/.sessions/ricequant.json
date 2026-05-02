@@ -1,37 +1,145 @@
 {
   "cookies": [
     {
-      "name": "tgw_l7_route",
-      "value": "3596f940fbcd94bd2bec34c51be04477",
+      "name": "jupyterhub-user-user_497381",
+      "value": "2|1:0|10:1777715141|27:jupyterhub-user-user_497381|40:M3JNaVpFcGZHeFNjT0x5V3NuVWlKTlFxYjlqb0NW|82d891f0f27b05706b452e1150a01f23d2536b96947d6f14158672bf468a3203",
+      "domain": "www.ricequant.com",
+      "path": "/research/user/user_497381/",
+      "expires": 1780307141.88324,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_xsrf",
+      "value": "2|bc51ac7d|e0f7cda80723b10cb0e904448cfd736c|1775319604",
       "domain": "www.ricequant.com",
       "path": "/",
-      "expires": 1777705442.577816,
+      "expires": 1777911604,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "tgw_l7_route",
+      "value": "006b76bf4a6398f05baf657858ca2891",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": 1777715908,
       "httpOnly": false,
       "secure": true,
-      "sameSite": "None"
+      "sameSite": "Lax"
+    },
+    {
+      "name": "jupyter-hub-token",
+      "value": "",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "rqjwt",
+      "value": "eyJhbGciOiAiSFM1MTIiLCAiaWF0IjogMTc3NzcxMjMxMywgImV4cCI6IDE3ODAzMDQzMTN9.eyJpZCI6IDQ5NzM4MSwgInVzZXJuYW1lIjogInl1cGluZzMyMiIsICJlbWFpbCI6IG51bGwsICJmdWxsbmFtZSI6ICJ5dXBpbmczMjIiLCAicGljdHVyZSI6ICJodHRwczovL3FjZG4ucmljZXF1YW50LmNvbS9pbWcvYXZhdGFyL2RlZmF1bHQtYXZhdGFyLnBuZyJ9.ypK-JF3j1SZ8ouXJY5jsjIHYd69hV-8Ob7I4ahgGk4-AcnrxY6OoXiP2lloaaXHQuVrMJlyFE3D3LfmgI4uBaA",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     },
     {
       "name": "sid",
-      "value": "ijM2pPCzsBrblBqT5iY4lEMSYjZG6kMX|6ee0b40d5a6ef052954ec787c711802f455f1653c46a4a08b476e5b52dcfcb622ebcfa3ef33d267aa7466c2ed5409ca0cc1f77b77300b14d2ac4eb3b0f61caf0",
+      "value": "zZUUCW4HLzSICBm58uTnJ2CR5wz8q92p|b4f50a0cb20ae62ec2fd28ceac3e297b38de107c607883f5b208235817240fee7f034ced5f1b65cdfd31f27a023dda3569690c49e68ae01483dc4e0d282bda3e",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": 1779011142.132249,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "jupyterhub-session-id",
+      "value": "61b86702d66c48b89b2dea7a19127894",
       "domain": "www.ricequant.com",
       "path": "/",
       "expires": -1,
       "httpOnly": true,
       "secure": false,
       "sameSite": "Lax"
+    },
+    {
+      "name": "jupyterhub-hub-login",
+      "value": "\"2|1:0|10:1777715141|20:jupyterhub-hub-login|44:MmI0NjJhNDNmZWZkNGUyZmE5MjVkZmNiYWM5MzBiYjc=|4f358ad7f0e3048243d31413bf7b17b6c64976ef801f960c35229f60592ef7b2\"",
+      "domain": "www.ricequant.com",
+      "path": "/",
+      "expires": 1780307141.695317,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "HMACCOUNT_BFESS",
+      "value": "412ADA6AA529D701",
+      "domain": ".hm.baidu.com",
+      "path": "/",
+      "expires": 1812275142.130989,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "Hm_lvt_cb81fd54150b99e25d085d58bbaf4a07",
+      "value": "1775319605,1777715142",
+      "domain": ".ricequant.com",
+      "path": "/",
+      "expires": 1809251142,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "Hm_lpvt_cb81fd54150b99e25d085d58bbaf4a07",
+      "value": "1777715142",
+      "domain": ".ricequant.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "HMACCOUNT",
+      "value": "412ADA6AA529D701",
+      "domain": ".ricequant.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
     }
   ],
-  "timestamp": 1777701850677,
-  "capturedAt": "2026-05-02T06:04:10.677Z",
-  "url": "https://www.ricequant.com/welcome/",
-  "user": "manual-login",
+  "timestamp": 1777715145809,
+  "capturedAt": "2026-05-02T09:45:40.799Z",
+  "url": "https://www.ricequant.com/login",
+  "user": "yuping322",
   "login": {
     "loggedIn": true,
-    "mode": "manual"
+    "mode": "auth-manager",
+    "verified": true,
+    "message": "Session 验证成功"
   },
   "pageState": {
-    "url": "https://www.ricequant.com/welcome/",
-    "bodyDataset": {}
+    "url": "https://www.ricequant.com/research/user/user_497381/tree?",
+    "bodyDataset": {
+      "baseUrl": "/research/user/user_497381/",
+      "notebookPath": "",
+      "terminalsAvailable": "False",
+      "serverRoot": "~/notebook"
+    },
+    "notebook": {}
   },
-  "directNotebookUrl": "https://www.ricequant.com/welcome/"
+  "directNotebookUrl": "https://www.ricequant.com/research/user/user_497381/tree?"
 }

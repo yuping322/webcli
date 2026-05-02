@@ -244,7 +244,7 @@
     },
     {
       "name": "HWWAFSESID",
-      "value": "08c2e60d7b238538de2",
+      "value": "d8e97153a1cd15d53d2f",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -254,7 +254,7 @@
     },
     {
       "name": "HWWAFSESTIME",
-      "value": "1777678884552",
+      "value": "1777706757402",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -264,7 +264,7 @@
     },
     {
       "name": "ds_session_id",
-      "value": "f7b6566bf81c4105977b63ead529cd5a",
+      "value": "ff2020a1d46844a09574ec97055f94b8",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -277,29 +277,31 @@
       "value": "/mSyQ1kUb1dYmWUyM4LD2eZghnLgctbz3SnAYlRXISpk2wGC4X7fxq+VZ6kgrixD",
       "domain": "chat.deepseek.com",
       "path": "/",
-      "expires": 1780270893,
+      "expires": 1780298768,
       "httpOnly": false,
       "secure": true,
       "sameSite": "Lax"
     },
     {
       "name": "deepseek_ls___tea_cache_tokens_20006317",
-      "value": "{\"web_id\":\"7634824995985850638\",\"user_unique_id\":\"06bdb4ef-16b9-415c-a753-b878aa3138bb\",\"timestamp\":1777678886984,\"_type_\":\"default\"}",
+      "value": "{\"web_id\":\"7634824995985850638\",\"user_unique_id\":\"06bdb4ef-16b9-415c-a753-b878aa3138bb\",\"timestamp\":1777706762088,\"_type_\":\"default\"}",
       "domain": "chat.deepseek.com",
       "path": "/",
-      "expires": 1780270893,
+      "expires": 1780298768,
       "httpOnly": false,
       "secure": true,
       "sameSite": "Lax"
     }
   ],
-  "timestamp": 1777678893920,
-  "capturedAt": "2026-05-01T23:41:33.920Z",
+  "timestamp": 1777706768320,
+  "capturedAt": "2026-05-02T07:26:08.320Z",
   "url": "https://chat.deepseek.com/",
   "user": "deepseek-user",
   "login": {
     "loggedIn": true,
     "mode": "auth-manager",
+    "verified": true,
     "message": "Token 验证成功"
-  }
+  },
+  "token": "/mSyQ1kUb1dYmWUyM4LD2eZghnLgctbz3SnAYlRXISpk2wGC4X7fxq+VZ6kgrixD"
 }

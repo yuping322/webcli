@@ -7,41 +7,18 @@ import { dirname, join } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-dotenv.config({ path: join(__dirname, '..', '.env') });
+dotenv.config({ path: join(__dirname, '..', '..', 'common_auth', '.env') });
 
 import { ChatGLMClient } from './chatglm-client.js';
 
-const PORT = process.env.PORT || 8002;
-const API_KEY = process.env.API_KEY || 'sk-chatglm';
-const USE_MULTI_ACCOUNT = process.env.USE_MULTI_ACCOUNT === 'true';
+const PORT = process.env.CHATGLM_PORT || process.env.PORT || 8002;
+const API_KEY = process.env.CHATGLM_API_KEY || process.env.API_KEY || 'sk-chatglm';
 
 let client = null;
-let multiAccountManager = null;
 
 async function initClient() {
-  if (USE_MULTI_ACCOUNT) {
-    try {
-      const { MultiAccountManager } = await import('../browser/multi-account-manager.js');
-      multiAccountManager = new MultiAccountManager();
-      
-      if (multiAccountManager.accounts.length === 0) {
-        console.log('⚠️  多账号模式但无可用账号，回退到单账号模式');
-        client = new ChatGLMClient();
-        await client.ensureAuthenticated();
-      } else {
-        console.log(`🔄 多账号模式已启用，共 ${multiAccountManager.accounts.length} 个账号`);
-        console.log(`📊 负载均衡策略: ${multiAccountManager.strategy}`);
-        client = new ChatGLMClient();
-      }
-    } catch (error) {
-      console.log('⚠️  多账号初始化失败，回退到单账号模式:', error.message);
-      client = new ChatGLMClient();
-      await client.ensureAuthenticated();
-    }
-  } else {
-    client = new ChatGLMClient();
-    await client.ensureAuthenticated();
-  }
+  client = new ChatGLMClient();
+  await client.ensureAuthenticated();
   console.log('✅ ChatGLM 客户端已初始化');
 }
 
@@ -99,11 +76,6 @@ async function handleChatCompletions(req, res, body) {
   const targetModel = model || 'glm-5.1';
 
   try {
-    if (USE_MULTI_ACCOUNT && multiAccountManager && multiAccountManager.accounts.length > 0) {
-      const account = multiAccountManager.getNextAccount();
-      console.log(`📍 使用账号: ${account.name} (请求数: ${account.requestCount})`);
-    }
-
     const response = await client.sendMessage({
       messages,
       model: targetModel,
@@ -228,8 +200,7 @@ async function handleRequest(req, res) {
     const healthData = {
       status: 'ok',
       provider: 'chatglm',
-      multiAccount: USE_MULTI_ACCOUNT,
-      accountCount: multiAccountManager ? multiAccountManager.accounts.length : 1,
+      accountCount: 1,
     };
     sendJSON(res, 200, healthData);
     return;
@@ -274,12 +245,6 @@ export async function startServer() {
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log(`📡 端口: ${PORT}`);
     console.log(`🔑 API Key: ${API_KEY}`);
-    if (USE_MULTI_ACCOUNT) {
-      console.log(`🔄 多账号模式: 启用 (${multiAccountManager?.accounts?.length || 0} 个账号)`);
-      console.log(`📊 负载均衡: ${multiAccountManager?.strategy || 'round-robin'}`);
-    } else {
-      console.log('🔄 多账号模式: 禁用');
-    }
     console.log('');
     console.log('端点:');
     console.log(`  POST http://localhost:${PORT}/v1/chat/completions`);

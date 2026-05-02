@@ -1,18 +1,15 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync } from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'url';
+import { parseArgs, outputJSON, exitError } from '../../node_api/common/skill-cli.js';
 import { BigQuantClient } from '../../node_api/bigquant_strategy/request/bigquant-client.js';
 import { ensureBigQuantSession } from '../../node_api/bigquant_strategy/request/ensure-session.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SESSION_FILE = process.env.BIGQUANT_SESSION_FILE || path.join(__dirname, '../../node_api/bigquant_strategy/data/session.json');
-
-function esc(val) {
-  if (typeof val === 'string') return val.replace(/'/g, "\\'");
-  return String(val);
-}
+const EXECUTOR_FILE = path.join(__dirname, 'bigquant_data_executor.py');
 
 const ALL_FUNCTIONS = [
   'get_stock_daily', 'get_stock_daily_batch', 'get_stock_minute',
@@ -25,686 +22,91 @@ const ALL_FUNCTIONS = [
   'get_concept_list', 'get_concept_constituents', 'get_st_stocks',
   'get_etf_list', 'get_etf_hist', 'get_convert_bond_list', 'get_convert_bond_hist',
   'get_macro_data',
+  'get_stock_st_mark', 'get_stock_list', 'get_valuation_batch',
+  'get_market_cap_ranking', 'get_pe_ranking', 'get_pb_ranking', 'get_turnover_ranking',
+  'get_limit_up_stats', 'get_limit_down_stats', 'get_daily_market_summary',
+  'get_fund_list', 'get_fund_daily',
+  'get_future_list', 'get_future_daily',
+  'get_option_daily',
+  'get_index_list',
+  'probe_tables', 'probe_instruments',
 ];
 
-function generateExecutorCode(functionName, kwargs) {
-  const s = (key, def) => esc(kwargs[key] !== undefined ? String(kwargs[key]) : (def !== undefined ? def : ''));
-  const n = (key, def) => kwargs[key] !== undefined ? kwargs[key] : (def !== undefined ? def : 30);
-  const b = (key, def) => JSON.stringify(kwargs[key] !== undefined ? kwargs[key] : (def !== undefined ? def : null));
-  const arr = (key, def) => JSON.stringify(kwargs[key] !== undefined ? kwargs[key] : (def !== undefined ? def : ['000001.SZ', '000002.SZ']));
-
-  const codeMap = {
-    get_stock_daily: `
-import dai
-import pandas as pd
-from datetime import datetime, timedelta
-
-symbol = '${s('symbol', '000001.SZ')}'
-count = ${n('count', 30)}
-end_date = '${s('end_date', '')}' or datetime.today().strftime('%Y-%m-%d')
-start_date = '${s('start_date', '')}' or (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
-
-q = """
-SELECT date, instrument, open, high, low, close, volume, amount, pre_close, change_ratio, turn, upper_limit, lower_limit, deal_number
-FROM cn_stock_bar1d
-WHERE instrument = '{symbol}' AND date >= '{sd}' AND date <= '{ed}'
-ORDER BY date DESC
-LIMIT {cnt}
-""".format(symbol=symbol, sd=start_date, ed=end_date, cnt=count)
-
-df = dai.query(q).df()
-if df is not None and not df.empty:
-    df = df.sort_values('date').reset_index(drop=True)
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_stock_daily_batch: `
-import dai
-import pandas as pd
-from datetime import datetime, timedelta
-
-symbols = ${arr('symbols', ['000001.SZ', '000002.SZ'])}
-count = ${n('count', 5)}
-end_date = '${s('end_date', '')}' or datetime.today().strftime('%Y-%m-%d')
-start_date = '${s('start_date', '')}' or (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
-
-inst_str = "','".join(symbols)
-q = """
-SELECT date, instrument, open, high, low, close, volume, amount
-FROM cn_stock_bar1d
-WHERE instrument IN ('{insts}') AND date >= '{sd}' AND date <= '{ed}'
-ORDER BY date, instrument
-LIMIT {cnt}
-""".format(insts=inst_str, sd=start_date, ed=end_date, cnt=count * len(symbols))
-
-df = dai.query(q).df()
-if df is not None and not df.empty:
-    df = df.sort_values(['instrument', 'date']).reset_index(drop=True)
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_stock_minute: `
-import dai
-import pandas as pd
-from datetime import datetime
-
-symbol = '${s('symbol', '000001.SZ')}'
-date = '${s('date', '')}' or datetime.today().strftime('%Y-%m-%d')
-count = ${n('count', 100)}
-
-try:
-    q = """
-    SELECT date, time, instrument, open, high, low, close, volume, amount
-    FROM cn_stock_bar1m
-    WHERE instrument = '{symbol}' AND date = '{dt}'
-    ORDER BY time
-    LIMIT {cnt}
-    """.format(symbol=symbol, dt=date, cnt=count)
-    df = dai.query(q).df()
-except Exception:
-    try:
-        q = """
-        SELECT date, time, instrument, open, high, low, close, volume, amount
-        FROM cn_stock_bar5m
-        WHERE instrument = '{symbol}' AND date = '{dt}'
-        ORDER BY time
-        LIMIT {cnt}
-        """.format(symbol=symbol, dt=date, cnt=count)
-        df = dai.query(q).df()
-    except Exception:
-        df = None
-
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_valuation: `
-import dai
-
-symbol = '${s('symbol', '000001.SZ')}'
-start_date = '${s('start_date', '')}'
-end_date = '${s('end_date', '2024-01-02')}'
-
-if start_date:
-    q = "SELECT date, instrument, total_market_cap, float_market_cap, pe_ttm, pe_leading, pe_trailing, pb, ps_ttm, pcf_net_ttm, pcf_op_ttm, dividend_yield_ratio FROM cn_stock_valuation WHERE instrument = '{s}' AND date >= '{sd}' AND date <= '{ed}' ORDER BY date".format(s=symbol, sd=start_date, ed=end_date)
-else:
-    q = "SELECT date, instrument, total_market_cap, float_market_cap, pe_ttm, pe_leading, pe_trailing, pb, ps_ttm, pcf_net_ttm, pcf_op_ttm, dividend_yield_ratio FROM cn_stock_valuation WHERE instrument = '{s}' AND date = '{d}'".format(s=symbol, d=end_date)
-df = dai.query(q).df()
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_index_daily: `
-import dai
-import pandas as pd
-from datetime import datetime, timedelta
-
-symbol = '${s('symbol', '000300.SH')}'
-count = ${n('count', 30)}
-end_date = '${s('end_date', '')}' or datetime.today().strftime('%Y-%m-%d')
-start_date = '${s('start_date', '')}' or (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
-
-try:
-    q = """
-    SELECT date, instrument, open, high, low, close, volume, amount
-    FROM cn_index_bar1d
-    WHERE instrument = '{symbol}' AND date >= '{sd}' AND date <= '{ed}'
-    ORDER BY date DESC
-    LIMIT {cnt}
-    """.format(symbol=symbol, sd=start_date, ed=end_date, cnt=count)
-    df = dai.query(q).df()
-except Exception:
-    df = None
-
-if df is not None and not df.empty:
-    df = df.sort_values('date').reset_index(drop=True)
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_trading_calendar: `
-import dai
-import pandas as pd
-
-start_date = '${s('start_date', '')}'
-end_date = '${s('end_date', '')}'
-count = ${n('count', 10)}
-
-if not start_date:
-    end_dt = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
-    start_dt = (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d')
-else:
-    start_dt = start_date
-    end_dt = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
-
-q = "SELECT DISTINCT date FROM cn_stock_bar1d WHERE date >= '{s}' AND date <= '{e}' ORDER BY date".format(s=start_dt, e=end_dt)
-df = dai.query(q).df()
-dates = df['date'].astype(str).tolist()
-dates = dates[-count:] if count else dates
-result = {"data": dates, "count": len(dates)}
-`,
-
-    get_trade_days: `
-import dai
-import pandas as pd
-
-start_date = '${s('start_date', '')}'
-end_date = '${s('end_date', '')}'
-count = ${n('count', 10)}
-
-if not start_date:
-    end_dt = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
-    start_dt = (pd.Timestamp(end_dt) - pd.Timedelta(days=count * 2)).strftime('%Y-%m-%d')
-else:
-    start_dt = start_date
-    end_dt = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
-
-q = "SELECT DISTINCT date FROM cn_stock_bar1d WHERE date >= '{s}' AND date <= '{e}' ORDER BY date".format(s=start_dt, e=end_dt)
-df = dai.query(q).df()
-dates = df['date'].astype(str).tolist()
-dates = dates[-count:] if count else dates
-result = {"data": dates, "count": len(dates)}
-`,
-
-    get_index_components: `
-import dai
-
-index_symbol = '${s('index_symbol', '000300.SH')}'
-
-try:
-    q = "SELECT instrument FROM cn_index_components WHERE index_code = '{i}'".format(i=index_symbol)
-    df = dai.query(q, full_db_scan=True).df()
-except Exception:
-    try:
-        q = "SELECT instrument FROM index_components WHERE index_code = '{i}'".format(i=index_symbol)
-        df = dai.query(q, full_db_scan=True).df()
-    except Exception:
-        q = "SELECT DISTINCT instrument FROM cn_stock_valuation ORDER BY instrument"
-        df = dai.query(q, full_db_scan=True).df()
-
-stocks = df['instrument'].dropna().unique().tolist()
-result = {"data": stocks, "count": len(stocks)}
-`,
-
-    get_stock_info: `
-import dai
-
-symbol = '${s('symbol', '000001.SZ')}'
-
-df = dai.query("SELECT date, instrument, name, type FROM cn_stock_instruments WHERE instrument = '{s}'".format(s=symbol), filters={"date": ["2024-01-02"]}).df()
-if df is not None and not df.empty:
-    info = df.iloc[0].to_dict()
-    result = {"data": info}
-else:
-    df2 = dai.query("SELECT * FROM cn_stock_instruments WHERE instrument = '{s}'".format(s=symbol), full_db_scan=True).df()
-    if df2 is not None and not df2.empty:
-        info = df2.iloc[0].to_dict()
-        result = {"data": info}
-    else:
-        result = {"data": {}}
-`,
-
-    get_all_securities: `
-import dai
-
-types = ${b('types', ['stock'])}
-type_filter = "','".join(types)
-q = "SELECT * FROM cn_stock_instruments WHERE type IN ('{t}')".format(t=type_filter)
-df = dai.query(q, full_db_scan=True).df()
-
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape), "count": len(df)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0], "count": 0}
-`,
-
-    get_industry_list: `
-import dai
-
-try:
-    df = dai.query("SELECT DISTINCT industry FROM cn_stock_industry ORDER BY industry", full_db_scan=True).df()
-    industries = df['industry'].dropna().unique().tolist()
-    result = {"data": industries, "count": len(industries)}
-except Exception:
-    result = {"data": ["hs2023", "sw2021", "sw2014", "cs"], "count": 4, "note": "行业分类系统列表"}
-`,
-
-    get_industry_classification: `
-import dai
-
-symbols = ${arr('symbols', ['000001.SZ', '000002.SZ', '600519.SH'])}
-inst_str = "','".join(symbols)
-
-try:
-    df = dai.query("SELECT * FROM cn_stock_industry LIMIT 3", full_db_scan=True).df()
-    cols = list(df.columns)
-    result = {"data": [], "count": 0, "columns": cols, "note": "cn_stock_industry无instrument字段，仅包含行业分类体系"}
-except Exception as e:
-    result = {"error": str(e), "function": "get_industry_classification"}
-`,
-
-    get_stock_industry: `
-import dai
-
-symbol = '${s('symbol', '000001.SZ')}'
-
-try:
-    df = dai.query("SELECT * FROM cn_stock_industry LIMIT 1", full_db_scan=True).df()
-    cols = list(df.columns)
-    result = {"data": {}, "note": "cn_stock_industry无instrument字段，无法按股票查询行业", "columns": cols}
-except Exception as e:
-    result = {"error": str(e), "function": "get_stock_industry"}
-`,
-
-    get_limit_up_pool: `
-import dai
-
-date = '${s('date', s('end_date', '2024-01-02'))}'
-
-q = """
-SELECT instrument, open, high, low, close, volume, amount, pre_close, change_ratio, upper_limit
-FROM cn_stock_bar1d
-WHERE date = '{date}' AND close >= upper_limit * 0.999
-ORDER BY volume DESC
-""".format(date=date)
-
-df = dai.query(q).df()
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_limit_down_pool: `
-import dai
-
-date = '${s('date', s('end_date', '2024-01-02'))}'
-
-q = """
-SELECT instrument, open, high, low, close, volume, amount, pre_close, change_ratio, lower_limit
-FROM cn_stock_bar1d
-WHERE date = '{date}' AND close <= lower_limit * 1.001
-ORDER BY volume DESC
-""".format(date=date)
-
-df = dai.query(q).df()
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_market_spot: `
-import dai
-import pandas as pd
-
-date = '${s('date', s('end_date', ''))}' or pd.Timestamp.today().strftime('%Y-%m-%d')
-count = ${n('count', 50)}
-
-q = """
-SELECT instrument, open, high, low, close, volume, amount, change_ratio, turn
-FROM cn_stock_bar1d
-WHERE date = '{date}'
-ORDER BY volume DESC
-LIMIT {cnt}
-""".format(date=date, cnt=count)
-
-df = dai.query(q).df()
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_index_valuation: `
-import dai
-
-index_symbol = '${s('index_symbol', '000300.SH')}'
-end_date = '${s('end_date', '2024-01-02')}'
-
-try:
-    q = """
-    SELECT date, instrument, pe_ttm, pb, total_market_cap, float_market_cap
-    FROM cn_stock_valuation
-    WHERE date = '{date}' AND instrument IN (
-        SELECT instrument FROM cn_index_components WHERE index_code = '{index}'
-    )
-    """.format(date=end_date, index=index_symbol)
-    df = dai.query(q).df()
-except Exception:
-    df = None
-
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_financial: `
-import dai
-
-symbol = '${s('symbol', '000001.SZ')}'
-table = '${s('table', 'balance_sheet')}'
-start_date = '${s('start_date', '2020-01-01')}'
-end_date = '${s('end_date', '2024-12-31')}'
-
-table_map = {"balance_sheet": "cn_stock_balance_sheet", "income": "cn_stock_income_statement", "income_statement": "cn_stock_income_statement", "cash_flow": "cn_stock_cash_flow", "cashflow": "cn_stock_cash_flow"}
-tbl = table_map.get(table, "cn_stock_balance_sheet")
-
-try:
-    q = "SELECT * FROM {tbl} WHERE instrument = '{sym}'".format(tbl=tbl, sym=symbol)
-    df = dai.query(q, filters={"date": [start_date, end_date]}).df()
-    if df is not None and not df.empty:
-        df = df.sort_values('date', ascending=False).reset_index(drop=True)
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0]}
-except Exception as e:
-    result = {"error": str(e), "function": "get_financial"}
-`,
-
-    get_finance_indicators: `
-import dai
-
-symbol = '${s('symbol', '000001.SZ')}'
-start_date = '${s('start_date', '2020-01-01')}'
-end_date = '${s('end_date', '2024-12-31')}'
-
-try:
-    q = "SELECT date, instrument FROM cn_stock_financial_indicator WHERE instrument = '{sym}'".format(sym=symbol)
-    df = dai.query(q, filters={"date": [start_date, end_date]}).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0], "note": "cn_stock_financial_indicator表不存在或需付费"}
-except Exception as e:
-    result = {"error": str(e), "function": "get_finance_indicators"}
-`,
-
-    get_dividend: `
-import dai
-
-symbol = '${s('symbol', '000001.SZ')}'
-
-try:
-    q = "SELECT * FROM cn_stock_dividend WHERE instrument = '{sym}' ORDER BY date DESC".format(sym=symbol)
-    df = dai.query(q, full_db_scan=True).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0]}
-except Exception as e:
-    result = {"error": str(e), "function": "get_dividend"}
-`,
-
-    get_money_flow: `
-import dai
-import pandas as pd
-
-symbol = '${s('symbol', '000001.SZ')}'
-start_date = '${s('start_date', '')}'
-end_date = '${s('end_date', '')}'
-
-if not start_date:
-    end_date = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
-    start_date = (pd.Timestamp(end_date) - pd.Timedelta(days=30)).strftime('%Y-%m-%d')
-
-try:
-    q = "SELECT * FROM cn_stock_moneyflow WHERE instrument = '{sym}' AND date >= '{sd}' AND date <= '{ed}' ORDER BY date".format(sym=symbol, sd=start_date, ed=end_date)
-    df = dai.query(q).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0]}
-except Exception as e:
-    result = {"error": str(e), "function": "get_money_flow"}
-`,
-
-    get_shareholder_data: `
-import dai
-
-symbol = '${s('symbol', '000001.SZ')}'
-
-try:
-    q = "SELECT * FROM cn_stock_holder WHERE instrument = '{sym}' ORDER BY date DESC".format(sym=symbol)
-    df = dai.query(q, full_db_scan=True).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0]}
-except Exception as e:
-    result = {"error": str(e), "function": "get_shareholder_data"}
-`,
-
-    get_concept_list: `
-import dai
-
-try:
-    df = dai.query("SELECT DISTINCT concept_name, concept_code FROM cn_stock_concept ORDER BY concept_name", full_db_scan=True).df()
-    if df is not None and not df.empty:
-        records = df.to_dict('records')
-        result = {"data": records, "count": len(records)}
-    else:
-        result = {"data": [], "count": 0}
-except Exception:
-    result = {"data": [], "count": 0}
-`,
-
-    get_concept_constituents: `
-import dai
-
-concept_code = '${s('concept_code', s('concept', ''))}'
-
-try:
-    q = "SELECT instrument, concept_name, concept_code FROM cn_stock_concept WHERE concept_code = '{cc}'".format(cc=concept_code)
-    df = dai.query(q, full_db_scan=True).df()
-    if df is not None and not df.empty:
-        stocks = df['instrument'].unique().tolist()
-        result = {"data": stocks, "count": len(stocks), "concept": concept_code}
-    else:
-        result = {"data": [], "count": 0}
-except Exception as e:
-    result = {"error": str(e), "function": "get_concept_constituents"}
-`,
-
-    get_st_stocks: `
-import dai
-
-try:
-    df = dai.query("SELECT instrument, name FROM cn_stock_instruments WHERE name LIKE '%ST%' OR name LIKE '%*%' OR name LIKE '退%'", full_db_scan=True).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape), "count": len(df)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0], "count": 0}
-except Exception as e:
-    result = {"error": str(e), "function": "get_st_stocks"}
-`,
-
-    get_suspend_data: `
-import dai
-
-symbol = '${s('symbol', '')}'
-start_date = '${s('start_date', '')}'
-end_date = '${s('end_date', '')}'
-
-where_clauses = []
-if symbol:
-    where_clauses.append("instrument = '{sym}'".format(sym=symbol))
-if start_date:
-    where_clauses.append("date >= '{sd}'".format(sd=start_date))
-if end_date:
-    where_clauses.append("date <= '{ed}'".format(ed=end_date))
-
-where = ""
-if where_clauses:
-    where = "WHERE " + " AND ".join(where_clauses)
-
-try:
-    q = "SELECT * FROM cn_stock_suspend {w} ORDER BY date DESC".format(w=where)
-    df = dai.query(q, full_db_scan=True).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0]}
-except Exception as e:
-    result = {"error": str(e), "function": "get_suspend_data"}
-`,
-
-    get_margin_trading: `
-import dai
-import pandas as pd
-
-symbol = '${s('symbol', '000001.SZ')}'
-start_date = '${s('start_date', '')}'
-end_date = '${s('end_date', '')}'
-
-if not start_date:
-    end_date = end_date or pd.Timestamp.today().strftime('%Y-%m-%d')
-    start_date = (pd.Timestamp(end_date) - pd.Timedelta(days=60)).strftime('%Y-%m-%d')
-
-try:
-    q = "SELECT * FROM cn_stock_margin WHERE instrument = '{sym}' AND date >= '{sd}' AND date <= '{ed}' ORDER BY date".format(sym=symbol, sd=start_date, ed=end_date)
-    df = dai.query(q).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0]}
-except Exception as e:
-    result = {"error": str(e), "function": "get_margin_trading"}
-`,
-
-get_etf_list: `
-import dai
-
-try:
-    df = dai.query("SELECT type, COUNT(*) as cnt FROM cn_stock_instruments GROUP BY type", full_db_scan=True).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "count": len(df), "note": "ETF类型需查看cn_stock_instruments的type字段"}
-    else:
-        result = {"data": [], "count": 0}
-except Exception as e:
-    result = {"error": str(e), "function": "get_etf_list"}
-`,
-
-    get_convert_bond_list: `
-import dai
-
-try:
-    df = dai.query("SELECT type, COUNT(*) as cnt FROM cn_stock_instruments GROUP BY type", full_db_scan=True).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "count": len(df), "note": "可转债类型需查看cn_stock_instruments的type字段"}
-    else:
-        result = {"data": [], "count": 0}
-except Exception as e:
-    result = {"error": str(e), "function": "get_convert_bond_list"}
-`,
-
-    get_etf_hist: `
-import dai
-import pandas as pd
-from datetime import datetime, timedelta
-
-symbol = '${s('symbol', '510050.SH')}'
-count = ${n('count', 30)}
-end_date = '${s('end_date', '')}' or datetime.today().strftime('%Y-%m-%d')
-start_date = '${s('start_date', '')}' or (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
-
-try:
-    q = """
-    SELECT date, instrument, open, high, low, close, volume, amount
-    FROM cn_stock_bar1d
-    WHERE instrument = '{symbol}' AND date >= '{sd}' AND date <= '{ed}'
-    ORDER BY date
-    LIMIT {cnt}
-    """.format(symbol=symbol, sd=start_date, ed=end_date, cnt=count)
-    df = dai.query(q).df()
-except Exception:
-    df = None
-
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_convert_bond_list: `
-import dai
-
-try:
-    df = dai.query("SELECT instrument, name, type FROM cn_stock_instruments WHERE type = 'conbond'", full_db_scan=True).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape), "count": len(df)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0], "count": 0}
-except Exception as e:
-    result = {"error": str(e), "function": "get_convert_bond_list"}
-`,
-
-    get_convert_bond_hist: `
-import dai
-import pandas as pd
-from datetime import datetime, timedelta
-
-symbol = '${s('symbol', '110044.SH')}'
-count = ${n('count', 30)}
-end_date = '${s('end_date', '')}' or datetime.today().strftime('%Y-%m-%d')
-start_date = '${s('start_date', '')}' or (datetime.today() - timedelta(days=count * 3)).strftime('%Y-%m-%d')
-
-try:
-    q = """
-    SELECT date, instrument, open, high, low, close, volume, amount
-    FROM cn_stock_bar1d
-    WHERE instrument = '{symbol}' AND date >= '{sd}' AND date <= '{ed}'
-    ORDER BY date
-    LIMIT {cnt}
-    """.format(symbol=symbol, sd=start_date, ed=end_date, cnt=count)
-    df = dai.query(q).df()
-except Exception:
-    df = None
-
-if df is not None and not df.empty:
-    result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-else:
-    result = {"data": [], "columns": [], "shape": [0, 0]}
-`,
-
-    get_macro_data: `
-import dai
-
-indicator = '${s('indicator', 'GDP')}'
-count = ${n('count', 20)}
-
-indicator_map = {"GDP": "cn_macro_gdp", "CPI": "cn_macro_cpi", "PPI": "cn_macro_ppi", "PMI": "cn_macro_pmi", "MONEY_SUPPLY": "cn_macro_money_supply", "M2": "cn_macro_money_supply"}
-tbl = indicator_map.get(indicator.upper(), "cn_macro_gdp")
-
-try:
-    df = dai.query("SELECT * FROM {tbl} LIMIT {cnt}".format(tbl=tbl, cnt=count), full_db_scan=True).df()
-    if df is not None and not df.empty:
-        result = {"data": df.to_dict('records'), "columns": list(df.columns), "shape": list(df.shape)}
-    else:
-        result = {"data": [], "columns": [], "shape": [0, 0]}
-except Exception as e:
-    result = {"error": str(e), "function": "get_macro_data"}
-`,
-  };
-
-  if (!codeMap[functionName]) {
-    return `result = {"error": "BigQuant暂不支持该接口: ${functionName}", "function": "${functionName}"}`;
+const METHODS = {
+  get_stock_daily: { desc: '获取股票日线行情', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_stock_daily_batch: { desc: '批量获取股票日线', params: { symbols: '股票代码列表', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_stock_minute: { desc: '获取分钟行情', params: { symbol: '股票代码', date: '交易日期', count: '获取数量(可选)' } },
+  get_valuation: { desc: '获取股票估值', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)' } },
+  get_index_daily: { desc: '获取指数日线', params: { symbol: '指数代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_index_valuation: { desc: '获取指数估值', params: { index_symbol: '指数代码', end_date: '结束日期(可选)' } },
+  get_index_components: { desc: '获取指数成分股', params: { index_symbol: '指数代码' } },
+  get_index_list: { desc: '获取指数列表', params: {} },
+  get_trading_calendar: { desc: '获取交易日历', params: { start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_trade_days: { desc: '获取交易日列表', params: { start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_stock_info: { desc: '获取股票基本信息', params: { symbol: '股票代码' } },
+  get_all_securities: { desc: '获取证券列表', params: { types: '类型列表(可选)', count: '获取数量(可选)' } },
+  get_stock_list: { desc: '分页获取股票列表', params: { page: '页码(可选)', page_size: '每页数量(可选)' } },
+  get_industry_list: { desc: '获取行业分类列表', params: {} },
+  get_industry_classification: { desc: '获取股票行业分类', params: { symbols: '股票代码列表(可选)' } },
+  get_stock_industry: { desc: '获取个股行业信息', params: { symbol: '股票代码' } },
+  get_financial: { desc: '获取财务报表', params: { symbol: '股票代码', table: '报表类型(可选)', start_date: '开始日期(可选)', end_date: '结束日期(可选)' } },
+  get_finance_indicators: { desc: '获取财务指标', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)' } },
+  get_dividend: { desc: '获取分红送转', params: { symbol: '股票代码' } },
+  get_market_spot: { desc: '获取全市场行情快照', params: { date: '交易日期(可选)', count: '获取数量(可选)' } },
+  get_money_flow: { desc: '获取资金流向', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)' } },
+  get_shareholder_data: { desc: '获取股东数据', params: { symbol: '股票代码' } },
+  get_suspend_data: { desc: '获取停牌数据', params: { symbol: '股票代码(可选)', start_date: '开始日期(可选)', end_date: '结束日期(可选)' } },
+  get_limit_up_pool: { desc: '获取涨停股池', params: { date: '交易日期(可选)' } },
+  get_limit_down_pool: { desc: '获取跌停股池', params: { date: '交易日期(可选)' } },
+  get_limit_up_stats: { desc: '获取涨停统计', params: { date: '交易日期(可选)' } },
+  get_limit_down_stats: { desc: '获取跌停统计', params: { date: '交易日期(可选)' } },
+  get_daily_market_summary: { desc: '获取每日市场汇总', params: { date: '交易日期(可选)' } },
+  get_margin_trading: { desc: '获取融资融券数据', params: { symbol: '股票代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)' } },
+  get_concept_list: { desc: '获取概念板块列表', params: {} },
+  get_concept_constituents: { desc: '获取概念板块成分股', params: { concept_code: '概念板块代码' } },
+  get_st_stocks: { desc: '获取ST股票列表', params: {} },
+  get_stock_st_mark: { desc: '获取股票ST标记', params: { symbol: '股票代码' } },
+  get_etf_list: { desc: '获取ETF列表', params: {} },
+  get_etf_hist: { desc: '获取ETF历史行情', params: { symbol: 'ETF代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_convert_bond_list: { desc: '获取可转债列表', params: {} },
+  get_convert_bond_hist: { desc: '获取可转债历史行情', params: { symbol: '可转债代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_macro_data: { desc: '获取宏观数据', params: { indicator: '指标(可选)', count: '获取数量(可选)' } },
+  get_fund_list: { desc: '获取基金列表', params: {} },
+  get_fund_daily: { desc: '获取基金日线行情', params: { symbol: '基金代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_future_list: { desc: '获取期货列表', params: {} },
+  get_future_daily: { desc: '获取期货日线行情', params: { symbol: '期货代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_option_daily: { desc: '获取期权日线行情', params: { symbol: '期权代码', start_date: '开始日期(可选)', end_date: '结束日期(可选)', count: '获取数量(可选)' } },
+  get_valuation_batch: { desc: '批量获取估值数据', params: { symbols: '股票代码列表(可选)', date: '日期(可选)' } },
+  get_market_cap_ranking: { desc: '获取市值排名', params: { date: '日期(可选)', count: '获取数量(可选)' } },
+  get_pe_ranking: { desc: '获取PE排名', params: { date: '日期(可选)', count: '获取数量(可选)', min_pe: '最小PE(可选)', max_pe: '最大PE(可选)' } },
+  get_pb_ranking: { desc: '获取PB排名', params: { date: '日期(可选)', count: '获取数量(可选)', min_pb: '最小PB(可选)', max_pb: '最大PB(可选)' } },
+  get_turnover_ranking: { desc: '获取换手率排名', params: { date: '日期(可选)', count: '获取数量(可选)' } },
+  probe_tables: { desc: '探测数据表', params: {} },
+  probe_instruments: { desc: '探测instruments表', params: {} },
+};
+
+function parseArgsCompat(argv) {
+  const args = {};
+  for (let i = 0; i < argv.length; i++) {
+    const current = argv[i];
+    if (!current.startsWith('--')) continue;
+    const key = current.slice(2);
+    const next = argv[i + 1];
+    if (!next || next.startsWith('--')) {
+      args[key] = true;
+      continue;
+    }
+    if (next.startsWith('{') || next.startsWith('[')) {
+      try { args[key] = JSON.parse(next); } catch { args[key] = next; }
+    } else {
+      args[key] = next;
+    }
+    i++;
   }
-
-  return codeMap[functionName];
+  return args;
 }
 
-async function executeInNotebook(client, code, functionName, kwargs) {
+async function executeInNotebook(client, code, functionName) {
   try {
     await client.activateStudio();
   } catch (e) {
@@ -725,6 +127,7 @@ async function executeInNotebook(client, code, functionName, kwargs) {
       outputs: [],
       source: [
         'import json\n',
+        'import os\n',
         'result = None\n',
         'try:\n',
         ...code.split('\n').map(l => l.trim() === '' ? '\n' : '    ' + l + '\n'),
@@ -820,37 +223,20 @@ async function executeInNotebook(client, code, functionName, kwargs) {
   });
 }
 
-async function main() {
-  const argv = process.argv.slice(2);
-
-  if (argv.length === 0) {
-    console.error('用法: node bigquant_data_cli.js <function> [json_args]');
-    console.error('');
-    console.error('示例:');
-    console.error('  node bigquant_data_cli.js get_stock_daily \'{"symbol":"000001.XSHE","count":30}\'');
-    console.error('  node bigquant_data_cli.js get_trading_calendar \'{"count":10}\'');
-    console.error('  node bigquant_data_cli.js get_limit_up_pool \'{"date":"2024-01-02"}\'');
-    console.error('');
-    console.error(`可用函数 (${ALL_FUNCTIONS.length} 个):`);
-    ALL_FUNCTIONS.forEach(f => console.error(`  - ${f}`));
-    process.exit(1);
-  }
-
-  const functionName = argv[0];
-  let kwargs = {};
-
-  if (argv.length > 1) {
-    try {
-      kwargs = JSON.parse(argv[1]);
-    } catch (e) {
-      console.error(`JSON 解析错误: ${argv[1]}`);
-      process.exit(1);
-    }
-  }
+async function runDataCall(functionName, params) {
+  const executorCode = fs.readFileSync(EXECUTOR_FILE, 'utf8');
+  const paramsStr = JSON.stringify(params);
+  const fullCode = `
+import json, os
+os.environ['BIGQUANT_FUNCTION'] = '${functionName.replace(/'/g, "\\'")}'
+os.environ['BIGQUANT_PARAMS'] = ${JSON.stringify(paramsStr)}
+${executorCode}
+main()
+`;
 
   let session;
-  if (existsSync(SESSION_FILE)) {
-    session = JSON.parse(readFileSync(SESSION_FILE, 'utf8'));
+  if (fs.existsSync(SESSION_FILE)) {
+    session = JSON.parse(fs.readFileSync(SESSION_FILE, 'utf8'));
   } else {
     console.error('Session 文件不存在，尝试自动登录...');
     try {
@@ -866,21 +252,96 @@ async function main() {
 
   const client = new BigQuantClient(session);
 
-  const executorCode = generateExecutorCode(functionName, kwargs);
-
   console.error(`执行函数: ${functionName}`);
-  console.error(`参数: ${JSON.stringify(kwargs)}`);
+  console.error(`参数: ${JSON.stringify(params)}`);
 
   try {
-    const output = await executeInNotebook(client, executorCode, functionName, kwargs);
-    console.log(output);
+    const output = await executeInNotebook(client, fullCode, functionName);
+    return output;
   } catch (e) {
-    console.error('执行失败:', e.message);
+    throw new Error(`执行失败: ${e.message}`);
+  }
+}
+
+async function main() {
+  const args = parseArgsCompat(process.argv.slice(2));
+
+  if (args.help) {
+    console.log(`
+BigQuant Data CLI (thin CLI pattern, auto-login)
+
+Usage:
+  BIGQUANT_SESSION_FILE=/path/to/session.json \\
+  node bigquant_data_cli.js --function <name> --params '<json>'
+
+Examples:
+  node bigquant_data_cli.js --function get_stock_daily --params '{"symbol":"000001.SZ","count":5}'
+  node bigquant_data_cli.js --function get_all_securities --params '{"types":["stock"]}'
+  node bigquant_data_cli.js --list
+  node bigquant_data_cli.js --test
+`);
+    return;
+  }
+
+  if (args.list) {
+    console.log(`可用方法 (${Object.keys(METHODS).length} 个):\n`);
+    for (const [name, info] of Object.entries(METHODS)) {
+      console.log(`  ${name}`);
+      console.log(`    ${info.desc}`);
+      const pc = Object.keys(info.params).length;
+      if (pc > 0) {
+        console.log(`    参数:`);
+        for (const [pn, pd] of Object.entries(info.params)) {
+          console.log(`      ${pn}: ${pd}`);
+        }
+      }
+      console.log();
+    }
+    return;
+  }
+
+  if (args.test) {
+    console.log('测试 BigQuant 连接 (auto-login)...');
+    try {
+      const result = await runDataCall('get_all_securities', { types: ['stock'], count: 10 });
+      const parsed = JSON.parse(result);
+      if (parsed.error) {
+        console.error('连接失败:', parsed.error);
+        process.exit(1);
+      }
+      console.log('连接成功!');
+      return;
+    } catch (e) {
+      console.error('连接失败:', e.message);
+      process.exit(1);
+    }
+  }
+
+  const functionName = args.function;
+  const params = args.params || {};
+
+  if (!functionName) {
+    console.error('请指定 --function 参数');
+    console.error('使用 --list 查看所有可用方法');
+    process.exit(1);
+  }
+
+  if (!METHODS[functionName]) {
+    console.error(`未知方法: ${functionName}`);
+    console.error(`可用方法 (${Object.keys(METHODS).length} 个). 使用 --list 查看`);
+    process.exit(1);
+  }
+
+  try {
+    const result = await runDataCall(functionName, params);
+    console.log(result);
+  } catch (error) {
+    console.error(JSON.stringify({ function: functionName, error: error.message }));
     process.exit(1);
   }
 }
 
-main().catch(e => {
-  console.error(e.stack || e.message);
+main().catch(error => {
+  console.error(JSON.stringify({ error: error.message }));
   process.exit(1);
 });

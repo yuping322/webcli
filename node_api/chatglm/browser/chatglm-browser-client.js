@@ -5,11 +5,34 @@ const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Appl
 export class ChatGLMBrowserClient {
   constructor(options = {}) {
     this.headless = options.headless !== undefined ? options.headless : false;
-    this.sessionPath = options.sessionPath || null;
+    this.cookies = options.cookies || [];
     this.browser = null;
     this.context = null;
     this.page = null;
     this.model = options.model || 'glm-5.1';
+  }
+
+  _sanitizeCookies(cookies) {
+    return cookies.map(c => {
+      const copy = { ...c };
+      // Playwright requires expires as float or undefined
+      if (copy.expires === null || typeof copy.expires !== 'number') {
+        delete copy.expires;
+      }
+      // Playwright requires sameSite to be capitalized or undefined
+      if (copy.sameSite) {
+        const s = String(copy.sameSite).toLowerCase();
+        if (s === 'lax') copy.sameSite = 'Lax';
+        else if (s === 'strict') copy.sameSite = 'Strict';
+        else if (s === 'none') copy.sameSite = 'None';
+        else delete copy.sameSite;
+      }
+      // Ensure required fields exist with defaults
+      if (!copy.path) copy.path = '/';
+      if (copy.httpOnly === undefined || copy.httpOnly === null) copy.httpOnly = false;
+      if (copy.secure === undefined || copy.secure === null) copy.secure = true;
+      return copy;
+    });
   }
 
   async launch() {
@@ -19,6 +42,9 @@ export class ChatGLMBrowserClient {
       headless: this.headless,
       args: [
         '--disable-blink-features=AutomationControlled',
+        '--no-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
         process.env.HTTP_PROXY ? `--proxy-server=${process.env.HTTP_PROXY}` : '',
         process.env.HTTPS_PROXY ? `--proxy-server=${process.env.HTTPS_PROXY}` : ''
       ].filter(Boolean)
@@ -26,24 +52,46 @@ export class ChatGLMBrowserClient {
 
     this.browser = await chromium.launch(launchOptions);
 
-    const cookies = await this._loadSessionCookies();
-
     this.context = await this.browser.newContext({
       viewport: { width: 1280, height: 800 },
       userAgent: DEFAULT_USER_AGENT,
       locale: 'zh-CN',
-      timezoneId: 'Asia/Shanghai',
-      cookies: cookies || undefined
+      timezoneId: 'Asia/Shanghai'
     });
 
     this.page = await this.context.newPage();
 
+    this.page.on('crash', () => {
+      console.warn('⚠️ 页面崩溃 (crash)');
+    });
+    this.page.on('close', () => {
+      console.warn('⚠️ 页面被关闭 (close)');
+    });
+    this.context.on('close', () => {
+      console.warn('⚠️ Context 被关闭');
+    });
+
+    // 先导航到目标域名，再注入 cookies（确保 domain 匹配正确）
     await this.page.goto('https://chatglm.cn/', {
       waitUntil: 'domcontentloaded',
       timeout: 60000
     });
+    await this.page.waitForTimeout(2000);
 
-    await this.page.waitForTimeout(3000);
+    // 注入 cookies
+    if (this.cookies.length > 0) {
+      const sanitized = this._sanitizeCookies(this.cookies);
+      console.log(`🍪 注入 ${sanitized.length} 个 cookies...`);
+      try {
+        await this.context.addCookies(sanitized);
+        console.log('✅ Cookies 注入完成');
+      } catch (e) {
+        console.warn(`⚠️ Cookies 注入失败: ${e.message}`);
+      }
+      // 刷新页面使 cookies 生效
+      await this.page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+      await this.page.waitForTimeout(3000);
+    }
 
     const currentUrl = this.page.url();
     if (currentUrl.includes('chatglm.cn') && !currentUrl.includes('chat')) {
@@ -76,39 +124,7 @@ export class ChatGLMBrowserClient {
       }
     }
 
-    await this._saveSessionCookies();
     console.log('✅ 浏览器就绪');
-  }
-
-  async _loadSessionCookies() {
-    if (!this.sessionPath) return null;
-
-    try {
-      const { existsSync, readFileSync } = await import('fs');
-      if (existsSync(this.sessionPath)) {
-        const data = JSON.parse(readFileSync(this.sessionPath, 'utf-8'));
-        return data.cookies || null;
-      }
-    } catch (e) {
-      console.warn('加载 session 失败:', e.message);
-    }
-    return null;
-  }
-
-  async _saveSessionCookies() {
-    if (!this.sessionPath) return;
-
-    try {
-      const { mkdirSync, writeFileSync, existsSync } = await import('fs');
-      const dir = this.sessionPath.substring(0, this.sessionPath.lastIndexOf('/'));
-      if (!existsSync(dir)) {
-        mkdirSync(dir, { recursive: true });
-      }
-      const cookies = await this.context.cookies();
-      writeFileSync(this.sessionPath, JSON.stringify({ cookies }, null, 2), 'utf-8');
-    } catch (e) {
-      console.warn('保存 session 失败:', e.message);
-    }
   }
 
   async checkLogin() {
@@ -119,15 +135,28 @@ export class ChatGLMBrowserClient {
     }
 
     try {
-      const hasTextarea = await this.page.locator('textarea, [contenteditable="true"]').first().isVisible({ timeout: 3000 }).catch(() => false);
-      if (hasTextarea) return true;
+      // 检测聊天输入框（不是登录表单中的输入框）
+      const hasChatInput = await this.page.locator('textarea:not([type="password"]), [contenteditable="true"]').first().isVisible({ timeout: 3000 }).catch(() => false);
+      if (!hasChatInput) return false;
 
-      const hasInput = await this.page.locator('input[type="text"], input[placeholder*="输入"], input[placeholder*="请输入"]').first().isVisible({ timeout: 3000 }).catch(() => false);
-      if (hasInput) return true;
+      // 进一步验证：检查是否存在发送按钮或聊天界面特征
+      const hasSendButton = await this.page.locator('button[class*="send"], button:has-text("发送"), button[class*="submit"]').first().isVisible({ timeout: 2000 }).catch(() => false);
+      const hasChatContainer = await this.page.locator('[class*="chat"], [class*="conversation"], [class*="dialog"]').first().isVisible({ timeout: 2000 }).catch(() => false);
 
-      return url.includes('chatglm.cn') || url.includes('bigmodel.cn');
+      return hasSendButton || hasChatContainer || hasChatInput;
     } catch {
       return false;
+    }
+  }
+
+  async _ensurePageOpen() {
+    if (!this.page || this.page.isClosed()) {
+      throw new Error('页面已关闭，需要重新启动浏览器');
+    }
+    try {
+      await this.page.evaluate(() => document.title);
+    } catch {
+      throw new Error('页面已断开，需要重新启动浏览器');
     }
   }
 
@@ -136,17 +165,33 @@ export class ChatGLMBrowserClient {
       throw new Error('浏览器未启动，请先调用 launch()');
     }
 
+    await this._ensurePageOpen();
+
     const model = options.model || this.model;
     console.log(`📤 发送消息到 ${model}...`);
     console.log(`📝 内容: ${message.substring(0, 50)}${message.length > 50 ? '...' : ''}`);
 
-    await this._findAndFillInput(message);
+    // 发送前确保页面稳定
+    await this.page.waitForTimeout(1000);
+    await this._ensurePageOpen();
+
+    try {
+      await this._findAndFillInput(message);
+    } catch (e) {
+      console.error(`   ❌ 填充输入失败: ${e.message}`);
+      // 尝试截图保存诊断信息
+      try {
+        const url = this.page.url();
+        console.error(`   当前 URL: ${url}`);
+      } catch {}
+      throw e;
+    }
+
     await this._clickSendButton();
 
     console.log('⏳ 等待响应...');
 
     const response = await this._waitForResponse();
-    await this._saveSessionCookies();
 
     return {
       content: response,
@@ -187,6 +232,7 @@ export class ChatGLMBrowserClient {
 
   async _findAndFillInput(message) {
     await this._dismissOverlays();
+    await this._ensurePageOpen();
 
     const inputSelectors = [
       '#prompt-textarea',
@@ -194,24 +240,23 @@ export class ChatGLMBrowserClient {
       'textarea[placeholder*="输入"]',
       'textarea[placeholder*="发送"]',
       'textarea[placeholder*="Ask"]',
-      'textarea',
+      'textarea:not([type="password"])',
       '[contenteditable="true"]',
       '[contenteditable="plaintext-only"]',
-      'input[type="text"]',
-      'input[placeholder*="输入"]',
-      'input[placeholder*="请输入"]',
-      '[class*="input"]',
-      '[class*="textarea"]',
+      'input[type="text"][placeholder*="输入"]',
       '[class*="chat-input"]',
       '[class*="message-input"]',
       '[role="textbox"]',
     ];
 
     let inputElement = null;
+    let foundSelector = '';
     for (const selector of inputSelectors) {
       try {
-        inputElement = await this.page.waitForSelector(selector, { timeout: 5000, state: 'visible' });
+        await this._ensurePageOpen();
+        inputElement = await this.page.waitForSelector(selector, { timeout: 3000, state: 'visible' });
         if (inputElement) {
+          foundSelector = selector;
           console.log(`   ✓ 找到输入框: ${selector}`);
           break;
         }
@@ -221,13 +266,22 @@ export class ChatGLMBrowserClient {
     }
 
     if (!inputElement) {
-      throw new Error('未找到输入框，请确认已登录');
+      // 尝试获取页面 HTML 片段用于诊断
+      let pageInfo = '';
+      try {
+        const url = this.page.url();
+        const title = await this.page.title();
+        pageInfo = ` (URL: ${url}, Title: ${title})`;
+      } catch {}
+      throw new Error(`未找到输入框，请确认已登录${pageInfo}`);
     }
 
+    await this._ensurePageOpen();
     await inputElement.focus();
     await this.page.waitForTimeout(300);
 
-    if (await inputElement.getAttribute('contenteditable') === 'true') {
+    const contenteditable = await inputElement.getAttribute('contenteditable');
+    if (contenteditable === 'true' || contenteditable === 'plaintext-only') {
       await this.page.keyboard.type(message, { delay: 30 });
     } else {
       await inputElement.fill(message);
@@ -244,8 +298,6 @@ export class ChatGLMBrowserClient {
       'button:has-text("确认")',
       'button:has-text("Send")',
       '[class*="send"]',
-      '[class*="submit"]',
-      '[class*="arrow"]',
       'button[class*="primary"]'
     ];
 
@@ -269,6 +321,8 @@ export class ChatGLMBrowserClient {
       await this.page.keyboard.press('Enter');
       console.log('   ✓ 按下回车发送');
     }
+
+    await this.page.waitForTimeout(1000);
   }
 
   async _waitForResponse(timeout = 120000) {
@@ -345,41 +399,66 @@ export class ChatGLMBrowserClient {
 
   async _extractResponseText() {
     const extractStrategies = [
+      // 策略1：通用的 AI/助手消息容器
       async () => {
-        const allAssistant = await this.page.locator('[class*="assistant"], [data-role="assistant"], [class*="ai-message"], [class*="bot-message"]').all();
+        const allAssistant = await this.page.locator('[class*="assistant"], [data-role="assistant"], [class*="ai-message"], [class*="bot-message"], [class*="model-response"]').all();
         if (allAssistant.length > 0) {
           const last = allAssistant[allAssistant.length - 1];
-          return await last.innerText().catch(() => '');
+          const text = await last.innerText().catch(() => '');
+          return text.length > 5 ? text : '';
         }
         return '';
       },
+      // 策略2：Markdown / 富文本内容
       async () => {
-        const markdownEls = await this.page.locator('.markdown, [class*="markdown-body"], [class*="md-body"], [class*="rich-text"]').all();
+        const markdownEls = await this.page.locator('.markdown, [class*="markdown-body"], [class*="md-body"], [class*="rich-text"], [class*="content-body"]').all();
         if (markdownEls.length > 0) {
           const last = markdownEls[markdownEls.length - 1];
-          return await last.innerText().catch(() => '');
+          const text = await last.innerText().catch(() => '');
+          return text.length > 5 ? text : '';
         }
         return '';
       },
+      // 策略3：通过 document 获取最后的消息内容（最通用）
       async () => {
         return await this.page.evaluate(() => {
-          const chatContainer = document.querySelector('[class*="chat-list"], [class*="conversation"], [class*="dialogue"]');
-          if (!chatContainer) return '';
+          // 尝试找聊天容器
+          const chatContainer = document.querySelector('[class*="chat-list"], [class*="conversation"], [class*="dialogue"], [class*="message-list"]');
+          if (chatContainer) {
+            const messages = chatContainer.querySelectorAll('[class*="message"], [class*="content"], [class*="bubble"]');
+            if (messages.length > 0) {
+              const lastMsg = messages[messages.length - 1];
+              const text = lastMsg.innerText?.trim();
+              if (text && text.length > 5) return text;
+            }
+          }
 
-          const messages = chatContainer.querySelectorAll('[class*="message"], [class*="content"]');
-          if (messages.length === 0) return '';
+          // 兜底：获取页面上最长的文本块（排除导航/页脚）
+          const allTextBlocks = document.querySelectorAll('div, article, section, p');
+          let best = '';
+          for (const el of allTextBlocks) {
+            const text = el.innerText?.trim();
+            // 排除短文本、导航类文本、包含特定关键词的容器
+            if (!text || text.length < 20 || text.length > 50000) continue;
+            if (text.includes('ChatGLM') && text.length < 50) continue; // 排除纯品牌名
+            if (el.closest('nav, header, footer, [class*="nav"], [class*="header"], [class*="footer"]')) continue;
 
-          const lastMsg = messages[messages.length - 1];
-          const text = lastMsg.innerText?.trim();
-          return text && text.length > 2 ? text : '';
+            // 优先选择段落多的文本
+            const paragraphs = el.querySelectorAll('p, li, h1, h2, h3, h4');
+            if (paragraphs.length > 0 && text.length > best.length) {
+              best = text;
+            }
+          }
+          return best;
         });
       },
     ];
 
     for (const strategy of extractStrategies) {
       try {
+        await this._ensurePageOpen();
         const text = await strategy();
-        if (text && text.trim().length > 0) {
+        if (text && text.trim().length > 5) {
           return text.trim();
         }
       } catch { }
@@ -389,13 +468,24 @@ export class ChatGLMBrowserClient {
   }
 
   async close() {
-    if (this.browser) {
-      console.log('🔚 关闭浏览器...');
-      await this.browser.close();
-      this.browser = null;
-      this.context = null;
-      this.page = null;
+    try {
+      if (this.page && !this.page.isClosed()) {
+        console.log('页面被关闭 (close)');
+        await this.page.close();
+      }
+    } catch (e) {
+      console.warn('⚠️ 关闭页面时出错:', e.message);
     }
+    try {
+      if (this.browser && this.browser.isConnected()) {
+        await this.browser.close();
+      }
+    } catch (e) {
+      console.warn('⚠️ 关闭浏览器时出错:', e.message);
+    }
+    this.page = null;
+    this.browser = null;
+    this.context = null;
   }
 
   async keepAlive() {

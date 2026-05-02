@@ -2,15 +2,14 @@
 
 /**
  * DeepSeek CLI Tool
- * 完整的命令行接口，支持聊天、批量处理、历史管理、账户管理和 OpenAI 兼容服务器
+ * 完整的命令行接口，支持聊天、批量处理、历史管理和 OpenAI 兼容服务器
+ * 认证由 common_auth 统一管理，无需手动登录
  */
 
 import { readFileSync, existsSync } from 'fs';
 import { parseArgs, outputJSON, exitError } from '../common/skill-cli.js';
-import { ensureDeepSeekSession, loadDeepSeekSession } from './request/ensure-session.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
 import { ConversationManager } from './request/conversation-manager.js';
-import { MultiAccountManager } from './browser/multi-account-manager.js';
 
 function showHelp() {
   console.log(`
@@ -36,10 +35,6 @@ DeepSeek CLI - 完整的 DeepSeek 命令行工具
 
   # 模型
   models                  列出可用模型
-
-  # 账户管理
-  login                   登录 DeepSeek
-  account                 显示当前账户信息
 
   # 服务
   serve                   启动 OpenAI 兼容 HTTP 服务器
@@ -71,9 +66,6 @@ DeepSeek CLI - 完整的 DeepSeek 命令行工具
   --port <n>              服务器端口 (默认 8000)
 
 示例:
-  # 登录
-  deepseek login
-
   # 发送消息
   deepseek chat "解释一下 JavaScript 的闭包" --model deepseek-reasoner
 
@@ -104,6 +96,8 @@ async function handleChat(args) {
   if (!message && !args.file) {
     return { status: 'error', message: '请提供消息内容: deepseek chat "消息内容" 或 --file <path>' };
   }
+
+  // Auto-authenticate via common_auth (no manual login needed)
 
   let content = message;
   if (args.file) {
@@ -188,8 +182,7 @@ async function handleHistory(args) {
 
     if (args.search) {
       conversations = conversations.filter(c =>
-        c.title?.toLowerCase().includes(args.search.toLowerCase()) ||
-        c.lastMessage?.toLowerCase().includes(args.search.toLowerCase())
+        c.title?.toLowerCase().includes(args.search.toLowerCase())
       );
     }
 
@@ -368,41 +361,6 @@ function getModelDescription(slug) {
   return descriptions[slug] || 'DeepSeek 模型';
 }
 
-async function handleLogin(args) {
-  try {
-    console.log('� 开始登录流程...');
-    const auth = await ensureDeepSeekSession({ forceRefresh: args.force || false });
-    console.log('');
-    console.log('✅ 登录成功！');
-    console.log(`  用户: ${auth.user || 'unknown'}`);
-    console.log(`  Token: ${auth.token ? auth.token.substring(0, 30) + '...' : 'N/A'}`);
-
-    return { status: 'success', user: auth.user };
-  } catch (error) {
-    return { status: 'error', message: error.message };
-  }
-}
-
-async function handleAccount() {
-  const auth = loadDeepSeekSession();
-
-  if (!auth) {
-    return { status: 'error', message: '未登录，请先运行: deepseek login' };
-  }
-
-  const accountManager = new MultiAccountManager();
-
-  return {
-    status: 'success',
-    account: {
-      user: auth.user || 'unknown',
-      token: auth.token ? auth.token.substring(0, 30) + '...' : null,
-      cookiesCount: auth.cookies?.length || 0,
-      accounts: accountManager.getAllAccounts()
-    }
-  };
-}
-
 async function handleServe(args) {
   const port = parseInt(args.port) || 8000;
 
@@ -469,12 +427,6 @@ async function main() {
         break;
       case 'models':
         result = await handleModels();
-        break;
-      case 'login':
-        result = await handleLogin(args);
-        break;
-      case 'account':
-        result = await handleAccount();
         break;
       case 'serve':
         result = await handleServe(args);

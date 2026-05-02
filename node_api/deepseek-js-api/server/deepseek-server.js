@@ -12,13 +12,13 @@ import { dirname, join } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-dotenv.config({ path: join(__dirname, '..', '.env') });
+dotenv.config({ path: join(__dirname, '..', '..', 'common_auth', '.env') });
 
 import { ensureAuth } from '../../common_auth/auto-login.js';
 import { DeepSeekClient } from '../src/deepseek-client.js';
 
-const PORT = process.env.PORT || 8000;
-const API_KEY = process.env.API_KEY || 'sk-deepseek';
+const PORT = process.env.DEEPSEEK_PORT || process.env.PORT || 8000;
+const API_KEY = process.env.DEEPSEEK_API_KEY || process.env.API_KEY || 'sk-deepseek';
 
 let client = null;
 let userAgent = null;

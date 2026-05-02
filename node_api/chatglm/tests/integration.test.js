@@ -50,14 +50,12 @@ describe('Integration Tests', () => {
     const { ChatGLMClient } = await import('../src/chatglm-client.js');
     const { ChatGLMBrowserClient } = await import('../browser/chatglm-browser-client.js');
     const { MessageSender } = await import('../request/message-sender.js');
-    const { MultiAccountManager } = await import('../browser/multi-account-manager.js');
-    const { ensureZhipuSession } = await import('../request/ensure-session.js');
+    const { ensureChatGLMSession } = await import('../request/ensure-session.js');
     const { startServer } = await import('../src/index.js');
 
     expect(ChatGLMClient).toBeDefined();
     expect(ChatGLMBrowserClient).toBeDefined();
     expect(MessageSender).toBeDefined();
-    expect(MultiAccountManager).toBeDefined();
     expect(ensureChatGLMSession).toBeDefined();
     expect(startServer).toBeDefined();
   });

@@ -2,27 +2,27 @@
   "cookies": [
     {
       "name": "HMACCOUNT_BFESS",
-      "value": "6FF9BE563FE1B664",
+      "value": "AAB4F9A0FF27C07B",
       "domain": ".hm.baidu.com",
       "path": "/",
-      "expires": 1812261809.78321,
+      "expires": 1812267301.538146,
       "httpOnly": false,
       "secure": true,
       "sameSite": "None"
     },
     {
       "name": "Hm_lvt_358cae4815e85d48f7e8ab7f3680a74b",
-      "value": "1777701810",
+      "value": "1777707302",
       "domain": ".www.kimi.com",
       "path": "/",
-      "expires": 1809237809,
+      "expires": 1809243301,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "Hm_lpvt_358cae4815e85d48f7e8ab7f3680a74b",
-      "value": "1777701810",
+      "value": "1777707302",
       "domain": ".www.kimi.com",
       "path": "/",
       "expires": -1,
@@ -32,7 +32,7 @@
     },
     {
       "name": "HMACCOUNT",
-      "value": "6FF9BE563FE1B664",
+      "value": "AAB4F9A0FF27C07B",
       "domain": ".www.kimi.com",
       "path": "/",
       "expires": -1,
@@ -41,92 +41,25 @@
       "sameSite": "Lax"
     },
     {
-      "name": "_ga",
-      "value": "GA1.1.1643522828.1777701810",
-      "domain": ".kimi.com",
-      "path": "/",
-      "expires": 1812261810.125414,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "_gcl_au",
-      "value": "1.1.2084271458.1777701810",
-      "domain": ".kimi.com",
-      "path": "/",
-      "expires": 1785477810,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "test_cookie",
-      "value": "CheckForPermission",
-      "domain": ".doubleclick.net",
-      "path": "/",
-      "expires": 1777702710.394463,
-      "httpOnly": false,
-      "secure": true,
-      "sameSite": "None"
-    },
-    {
       "name": "theme",
       "value": "light",
       "domain": "www.kimi.com",
       "path": "/",
-      "expires": 1809237810,
+      "expires": 1809243302,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Strict"
-    },
-    {
-      "name": "__snaker__id",
-      "value": "faio3Vqv2Srr6sfi",
-      "domain": "www.kimi.com",
-      "path": "/",
-      "expires": 1809237829,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "gdxidpyhxdE",
-      "value": "5wzf7zYY3CAdYfC%2FOttb4NVp%5CVRzQpJYvMSXDYcGQ7%2BwI%2B5siiT9K0PgCdUkBbnN17SY7fAgTWrBjZr%2FR7V%2BAbbGsePyTuOjmsDz3h1pnrKW%5CmBiJwj3S7P4a0eUYigb2lXUa9Sld1sBBTTT5ffWXubQ0X0I4%2FR9Q37vkhA4CPw%2BGcpY%3A1777702731038",
-      "domain": "www.kimi.com",
-      "path": "/",
-      "expires": 1780294731,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "kimi-auth",
-      "value": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ1c2VyLWNlbnRlciIsImV4cCI6MTc4MDI5MzgzNCwiaWF0IjoxNzc3NzAxODM0LCJqdGkiOiJkN3FwN2ltbjNtazNyNnV0bmY0MCIsInR5cCI6ImFjY2VzcyIsImFwcF9pZCI6ImtpbWkiLCJzdWIiOiJkMXFodnB2MmNyZWRmaTh0M2lwZyIsInNwYWNlX2lkIjoiZDFxaHZwdjJjcmVkZmk4dDNpcDAiLCJhYnN0cmFjdF91c2VyX2lkIjoiZDFxaHZwdjJjcmVkZmk4dDNpb2ciLCJyb2xlcyI6WyJkZWVwX3Jlc2VhcmNoIl0sInNzaWQiOiIxNzMxMzU2OTc5ODE2MzM5NzU1IiwiZGV2aWNlX2lkIjoiNzYzNTE3MTEzNTk5MDI2NTEwMSIsInJlZ2lvbiI6ImNuIiwibWVtYmVyc2hpcCI6eyJsZXZlbCI6MjB9fQ.gyjZcEKgpEOOj-dkElcnVak_Oa-pUgcp3VD26MQEbs2qtD9T9tSUl8ysVsrd3soYhuhTEkx6J2d--AdaaHwnLQ",
-      "domain": "www.kimi.com",
-      "path": "/",
-      "expires": 1809237834.880508,
-      "httpOnly": true,
-      "secure": true,
-      "sameSite": "Strict"
-    },
-    {
-      "name": "_ga_YXD8W70SZP",
-      "value": "GS2.1.s1777701810$o1$g1$t1777701840$j30$l0$h0",
-      "domain": ".kimi.com",
-      "path": "/",
-      "expires": 1812261840.402808,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
     }
   ],
-  "timestamp": 1777701840544,
-  "capturedAt": "2026-05-02T06:04:00.544Z",
+  "timestamp": 1777707305949,
+  "capturedAt": "2026-05-02T07:35:05.949Z",
   "url": "https://www.kimi.com/",
   "user": "manual-login",
   "login": {
     "loggedIn": true,
     "mode": "manual"
+  },
+  "localStorage": {
+    "access_token": "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ1c2VyLWNlbnRlciIsImV4cCI6MTc4MDI5MzgzNCwiaWF0IjoxNzc3NzAxODM0LCJqdGkiOiJkN3FwN2ltbjNtazNyNnV0bmY0MCIsInR5cCI6ImFjY2VzcyIsImFwcF9pZCI6ImtpbWkiLCJzdWIiOiJkMXFodnB2MmNyZWRmaTh0M2lwZyIsInNwYWNlX2lkIjoiZDFxaHZwdjJjcmVkZmk4dDNpcDAiLCJhYnN0cmFjdF91c2VyX2lkIjoiZDFxaHZwdjJjcmVkZmk4dDNpb2ciLCJyb2xlcyI6WyJkZWVwX3Jlc2VhcmNoIl0sInNzaWQiOiIxNzMxMzU2OTc5ODE2MzM5NzU1IiwiZGV2aWNlX2lkIjoiNzYzNTE3MTEzNTk5MDI2NTEwMSIsInJlZ2lvbiI6ImNuIiwibWVtYmVyc2hpcCI6eyJsZXZlbCI6MjB9fQ.gyjZcEKgpEOOj-dkElcnVak_Oa-pUgcp3VD26MQEbs2qtD9T9tSUl8ysVsrd3soYhuhTEkx6J2d--AdaaHwnLQ"
   }
 }

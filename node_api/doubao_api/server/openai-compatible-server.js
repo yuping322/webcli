@@ -6,13 +6,13 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: join(__dirname, '..', '.env') });
+dotenv.config({ path: join(__dirname, '..', '..', 'common_auth', '.env') });
 
 import { DoubaoClient } from '../request/doubao-client.js';
 
-const PORT = process.env.PORT || 8010;
-const API_KEY = process.env.API_KEY || 'sk-doubao';
-const USE_MULTI_ACCOUNT = process.env.USE_MULTI_ACCOUNT === 'true';
+const PORT = process.env.DOUBAO_PORT || process.env.PORT || 8010;
+const API_KEY = process.env.DOUBAO_API_KEY || process.env.API_KEY || 'sk-doubao';
+const USE_MULTI_ACCOUNT = (process.env.DOUBAO_USE_MULTI_ACCOUNT || process.env.USE_MULTI_ACCOUNT) === 'true';
 
 let client = null;
 

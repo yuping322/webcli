@@ -5,9 +5,6 @@ describe('paths', () => {
   it('should define all required path keys', () => {
     expect(PATHS).toHaveProperty('root');
     expect(PATHS).toHaveProperty('data');
-    expect(PATHS).toHaveProperty('sessionFile');
-    expect(PATHS).toHaveProperty('zhipuSession');
-    expect(PATHS).toHaveProperty('accountsDir');
     expect(PATHS).toHaveProperty('conversationsFile');
   });
 
@@ -17,9 +14,5 @@ describe('paths', () => {
 
   it('should have data directory', () => {
     expect(PATHS.data).toMatch(/chatglm\/data$/);
-  });
-
-  it('should have correct session file path', () => {
-    expect(PATHS.zhipuSession).toMatch(/session\.json$/);
   });
 });

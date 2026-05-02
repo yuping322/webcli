@@ -5,7 +5,7 @@ const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Appl
 export class ZhipuBrowserClient {
   constructor(options = {}) {
     this.headless = options.headless !== undefined ? options.headless : false;
-    this.sessionPath = options.sessionPath || null;
+    this.cookies = options.cookies || null;
     this.browser = null;
     this.context = null;
     this.page = null;
@@ -19,6 +19,8 @@ export class ZhipuBrowserClient {
       headless: this.headless,
       args: [
         '--disable-blink-features=AutomationControlled',
+        '--disable-dev-shm-usage',
+        '--no-sandbox',
         process.env.HTTP_PROXY ? `--proxy-server=${process.env.HTTP_PROXY}` : '',
         process.env.HTTPS_PROXY ? `--proxy-server=${process.env.HTTPS_PROXY}` : ''
       ].filter(Boolean)
@@ -26,33 +28,22 @@ export class ZhipuBrowserClient {
 
     this.browser = await chromium.launch(launchOptions);
 
-    const cookies = await this._loadSessionCookies();
-
     this.context = await this.browser.newContext({
       viewport: { width: 1280, height: 800 },
       userAgent: DEFAULT_USER_AGENT,
       locale: 'zh-CN',
       timezoneId: 'Asia/Shanghai',
-      cookies: cookies || undefined
+      cookies: this.cookies || undefined
     });
 
     this.page = await this.context.newPage();
 
-    await this.page.goto('https://chatglm.cn/', {
-      waitUntil: 'domcontentloaded',
-      timeout: 60000
+    await this.page.goto('https://chatglm.cn/chat', {
+      waitUntil: 'networkidle',
+      timeout: 120000
     });
 
-    await this.page.waitForTimeout(3000);
-
-    const currentUrl = this.page.url();
-    if (currentUrl.includes('chatglm.cn') && !currentUrl.includes('chat')) {
-      await this.page.goto('https://chatglm.cn/chat', {
-        waitUntil: 'domcontentloaded',
-        timeout: 60000
-      });
-      await this.page.waitForTimeout(3000);
-    }
+    await this.page.waitForTimeout(5000);
 
     const isLoggedIn = await this.checkLogin();
     if (!isLoggedIn) {
@@ -76,40 +67,9 @@ export class ZhipuBrowserClient {
       }
     }
 
-    await this._saveSessionCookies();
     console.log('✅ 浏览器就绪');
   }
 
-  async _loadSessionCookies() {
-    if (!this.sessionPath) return null;
-
-    try {
-      const { existsSync, readFileSync } = await import('fs');
-      if (existsSync(this.sessionPath)) {
-        const data = JSON.parse(readFileSync(this.sessionPath, 'utf-8'));
-        return data.cookies || null;
-      }
-    } catch (e) {
-      console.warn('加载 session 失败:', e.message);
-    }
-    return null;
-  }
-
-  async _saveSessionCookies() {
-    if (!this.sessionPath) return;
-
-    try {
-      const { mkdirSync, writeFileSync, existsSync } = await import('fs');
-      const dir = this.sessionPath.substring(0, this.sessionPath.lastIndexOf('/'));
-      if (!existsSync(dir)) {
-        mkdirSync(dir, { recursive: true });
-      }
-      const cookies = await this.context.cookies();
-      writeFileSync(this.sessionPath, JSON.stringify({ cookies }, null, 2), 'utf-8');
-    } catch (e) {
-      console.warn('保存 session 失败:', e.message);
-    }
-  }
 
   async checkLogin() {
     const url = this.page.url();
@@ -147,8 +107,6 @@ export class ZhipuBrowserClient {
     console.log('⏳ 等待响应...');
 
     const response = await this._waitForResponse();
-
-    await this._saveSessionCookies();
 
     return {
       content: response,
