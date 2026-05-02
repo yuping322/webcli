@@ -53,24 +53,12 @@ export default {
         return { success: true, user: 'gemini-user', message: 'Session 验证成功' };
       }
 
-      const pageContent = await page.content();
-      if (pageContent.includes('gemini') || pageContent.includes('Gemini')) {
-        await browser.close();
-        return { success: true, user: 'gemini-user', message: 'Session 验证成功' };
-      }
-
       await browser.close();
       return { success: false, message: '无法确认登录状态' };
 
     } catch (e) {
       await browser.close().catch(() => {});
       const msg = e.message || '';
-      if (msg.includes('fetch failed') || msg.includes('ENOTFOUND') || msg.includes('ECONNREFUSED') ||
-          msg.includes('ETIMEDOUT') || msg.includes('ERR_CONNECTION') || msg.includes('net::ERR') ||
-          msg.includes('aborted due to timeout') || msg.includes('timeout') || msg.includes('Timeout')) {
-        console.warn(`⚠️ [gemini] 验证超时，信任已提取的 Cookie`);
-        return { success: true, user: 'gemini-user', message: '验证超时，信任本地 Cookie' };
-      }
       return { success: false, message: `验证请求失败: ${msg}` };
     }
   },

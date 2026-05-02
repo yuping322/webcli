@@ -2,17 +2,17 @@
   "cookies": [
     {
       "name": "tgw_l7_route",
-      "value": "006b76bf4a6398f05baf657858ca2891",
+      "value": "3596f940fbcd94bd2bec34c51be04477",
       "domain": "www.ricequant.com",
       "path": "/",
-      "expires": 1777682816.244007,
+      "expires": 1777705442.577816,
       "httpOnly": false,
       "secure": true,
       "sameSite": "None"
     },
     {
       "name": "sid",
-      "value": "z9a6JjrrY3piCnPEBtjK35QQAGH7ErYp|3d23ac9741c7e13ee7d49bff145afcc170b3df45c512dca4f696b38fb918ec2c41904cf74ec0e5f99bde61293e66d02b488cb64b455468b006f7f07ecc30f82a",
+      "value": "ijM2pPCzsBrblBqT5iY4lEMSYjZG6kMX|6ee0b40d5a6ef052954ec787c711802f455f1653c46a4a08b476e5b52dcfcb622ebcfa3ef33d267aa7466c2ed5409ca0cc1f77b77300b14d2ac4eb3b0f61caf0",
       "domain": "www.ricequant.com",
       "path": "/",
       "expires": -1,
@@ -21,8 +21,8 @@
       "sameSite": "Lax"
     }
   ],
-  "timestamp": 1777679229138,
-  "capturedAt": "2026-05-01T23:47:04.112Z",
+  "timestamp": 1777701850677,
+  "capturedAt": "2026-05-02T06:04:10.677Z",
   "url": "https://www.ricequant.com/welcome/",
   "user": "manual-login",
   "login": {

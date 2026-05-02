@@ -74,7 +74,7 @@ export default {
       } catch {}
 
       console.warn(`⚠️ [baidu] API 验证失败 (HTTP ${resp.status})，BDUSS Cookie 存在但无法通过API确认`);
-      return { success: true, user: 'baidu-user', message: 'BDUSS 存在，API 验证不可用但 Cookie 可能有效' };
+      return { success: false, user: 'baidu-user', message: 'BDUSS 存在但 API 验证不可用，无法确认登录状态' };
     } catch (e) {
       return { success: false, message: `验证请求失败: ${e.message}` };
     }

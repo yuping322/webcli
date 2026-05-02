@@ -40,15 +40,63 @@ async function main() {
   const args = process.argv.slice(2);
   const siteId = args[0];
   const isTest = args.includes('--test');
+  const isVerify = args.includes('--verify');
   
   if (!siteId || (siteId !== 'all' && !sites[siteId])) {
-    console.error('使用方法: node login.js <site_id|all> [--method=auto|manual|local|import] [--test]');
+    console.error('使用方法: node login.js <site_id|all> [--method=auto|manual|local|import] [--test] [--verify]');
     console.log('可用站点:', Object.keys(sites).concat('all').join(', '));
     process.exit(1);
   }
 
   const methodArg = args.find(arg => arg.startsWith('--method='));
   const method = methodArg ? methodArg.split('=')[1] : 'all';
+
+  // 验证模式（非浏览器）
+  if (isVerify) {
+    const sitesToVerify = siteId === 'all' ? Object.keys(sites) : [siteId];
+    const results = [];
+    
+    for (const id of sitesToVerify) {
+      const manager = new AuthManager(sites[id]);
+      const session = manager.loadSession();
+      
+      if (!session || !session.cookies) {
+        results.push({ site: id, status: '无session', user: '', message: '未找到session文件或没有cookies' });
+        continue;
+      }
+      
+      try {
+        const relevantCookies = manager.filterCookiesByDomain(session.cookies);
+        const verifyResult = manager.normalizeVerify(await sites[id].verifySession(relevantCookies, session));
+        results.push({
+          site: id,
+          status: verifyResult.success ? '✅ 成功' : '❌ 失败',
+          user: verifyResult.user || '',
+          message: verifyResult.message || ''
+        });
+      } catch (e) {
+        results.push({ site: id, status: '⚠️ 错误', user: '', message: e.message || '验证出错' });
+      }
+    }
+    
+    // 打印结果
+    console.log('\n' + '='.repeat(80));
+    console.log('验证结果');
+    console.log('='.repeat(80));
+    for (const r of results) {
+      console.log(`\n【${r.site}】 ${r.status}`);
+      if (r.user) console.log(`   用户: ${r.user}`);
+      if (r.message) console.log(`   消息: ${r.message}`);
+    }
+    
+    const successCount = results.filter(r => r.status === '✅ 成功').length;
+    const totalCount = results.length;
+    console.log('\n' + '='.repeat(80));
+    console.log(`总计: ${successCount}/${totalCount} 成功`);
+    console.log('='.repeat(80));
+    
+    process.exit(0);
+  }
 
   // 视觉验证模式
   if (isTest) {

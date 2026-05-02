@@ -57,16 +57,17 @@ export class AuthManager {
           console.log(`⚠️ [${this.site.id}] 缓存 Session 中没有匹配的 Cookie（domain: ${this.site.domain}），将重新提取`);
         } else {
           console.log(`🔍 [${this.site.id}] 正在验证缓存 Session...`);
-          const v = this.normalizeVerify(await this.site.verifySession(relevantCookies, session));
-          if (v.success) {
-            console.log(`✅ [${this.site.id}] 缓存验证成功: ${v.user}`);
-            return relevantCookies;
-          }
-          if (this.isNetworkError(v.message)) {
-            console.warn(`⚠️ [${this.site.id}] 无法连接服务器验证缓存，直接使用已有 Session`);
-            return relevantCookies;
-          }
-          console.log(`⚠️ [${this.site.id}] 缓存已失效: ${v.message}`);
+      const v = this.normalizeVerify(await this.site.verifySession(relevantCookies, session));
+      if (v.success) {
+        console.log(`✅ [${this.site.id}] 缓存验证成功: ${v.user}`);
+        return relevantCookies;
+      }
+      if (this.isNetworkError(v.message)) {
+        console.warn(`⚠️ [${this.site.id}] 无法连接服务器验证缓存，继续尝试其他登录方式`);
+        // 不直接 return，而是继续执行后面的登录流程
+      } else {
+        console.log(`⚠️ [${this.site.id}] 缓存已失效: ${v.message}`);
+      }
         }
       }
     }
@@ -132,15 +133,16 @@ export class AuthManager {
       login: {
         loggedIn,
         mode: 'auth-manager',
-        message: isNetErr ? '网络不可达，使用本地 Cookie' : v.message
+        verified: v.success, // 新增：明确标记是否经过验证
+        message: isNetErr ? '网络不可达，未经验证' : v.message
       },
       ...extraData
     };
     if (!fs.existsSync(SESSION_ROOT)) fs.mkdirSync(SESSION_ROOT, { recursive: true });
     fs.writeFileSync(this.sessionPath, JSON.stringify(data, null, 2));
     console.log(`💾 [${this.site.id}] Session 已存档。`);
-    return true;
-  }
+     return true;
+   }
 
   async tryLocalExtraction() {
     console.log(`🔍 [${this.site.id}] 尝试从本地浏览器提取...`);

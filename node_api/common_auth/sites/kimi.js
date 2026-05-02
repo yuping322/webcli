@@ -67,10 +67,6 @@ export default {
 
       return { success: true, user: userName || 'kimi-user', message: 'Session 验证成功' };
     } catch (e) {
-      if (e.message.includes('Timeout') || e.message.includes('ERR_CONNECTION') ||
-          e.message.includes('net::ERR') || e.message.includes('fetch failed')) {
-        return { success: true, user: 'kimi-user', message: '验证超时，信任本地 Cookie' };
-      }
       return { success: false, message: e.message };
     } finally {
       if (browser) await browser.close().catch(() => {});

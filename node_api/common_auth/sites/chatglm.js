@@ -37,9 +37,9 @@ export default {
         return { success: false, message: 'Cookie 已失效' };
       }
 
-      return { success: true, user: 'cookie-user', message: `Cookie 存在 (HTTP ${resp.status})` };
+      return { success: false, user: 'cookie-user', message: `无法确认登录状态 (HTTP ${resp.status})` };
     } catch {
-      return { success: cookies.length > 0, user: 'cookie-based', message: 'Cookie 存在（未能远程验证）' };
+      return { success: false, user: 'cookie-based', message: '验证请求失败，无法确认登录状态' };
     }
   },
 
