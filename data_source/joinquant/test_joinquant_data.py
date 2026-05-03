@@ -126,15 +126,6 @@ class JoinQuantDataExecutor:
     def get_money_flow_pro(self, symbol, start_date=None, end_date=None):
         return get_money_flow_pro(security=symbol, start_date=start_date, end_date=end_date)
 
-    def get_analyst_forecast(self, symbol, start_date=None, end_date=None):
-        q = query(finance.ANALYST_PREDICT).filter(finance.ANALYST_PREDICT.code == symbol)
-        if start_date:
-            q = q.filter(finance.ANALYST_PREDICT.pubDate >= start_date)
-        if end_date:
-            q = q.filter(finance.ANALYST_PREDICT.pubDate <= end_date)
-        df = finance.run_query(q)
-        return df
-
     def get_shareholder_data(self, symbol, start_date=None, end_date=None):
         q = query(finance.STK_HOLDER_NUM).filter(finance.STK_HOLDER_NUM.code == symbol)
         if start_date:
@@ -571,7 +562,6 @@ print("第五类：宏观与情绪")
 print("=" * 60)
 results.append(("get_market_spot", test_and_print("get_market_spot", executor.get_market_spot, TEST_DATE)))
 results.append(("get_money_flow", test_and_print("get_money_flow", executor.get_money_flow, TEST_STOCK, TEST_DATE, TEST_END_DATE)))
-results.append(("get_analyst_forecast", test_and_print("get_analyst_forecast", executor.get_analyst_forecast, TEST_STOCK)))
 results.append(("get_shareholder_data", test_and_print("get_shareholder_data", executor.get_shareholder_data, TEST_STOCK)))
 
 # 第六类：辅助数据

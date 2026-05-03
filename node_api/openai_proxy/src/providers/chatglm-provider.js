@@ -1,5 +1,5 @@
 import { BaseProvider } from './base-provider.js';
-import { ChatGLMClient } from '../../chatglm/src/chatglm-client.js';
+import { ChatGLMClient } from '../../../chatglm/src/chatglm-client.js';
 
 export class ChatGLMProvider extends BaseProvider {
   constructor() {

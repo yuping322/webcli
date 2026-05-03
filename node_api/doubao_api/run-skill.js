@@ -205,7 +205,7 @@ function parseCommand(argv) {
   }
   if (command === 'rename' && remainingArgs.length > 1) {
     args.id = remainingArgs[0];
-    args.title = remainingArgs[1];
+    args.title = remainingArgs.slice(1).join(' ');
   }
   
   return { command, args };

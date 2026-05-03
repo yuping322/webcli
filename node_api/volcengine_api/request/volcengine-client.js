@@ -208,8 +208,34 @@ export class VolcengineClient {
     const page = await context.newPage();
 
     try {
+      // 拦截 API 请求以获取完整的 URL 和参数
+      let capturedRequest = null;
+      page.route('**/experience/chat**', async (route, request) => {
+        const url = request.url();
+        const headers = request.headers();
+        const postData = request.postData();
+
+        if (url.includes('ml-platform-api') && postData) {
+          capturedRequest = {
+            url,
+            headers,
+            postData
+          };
+          console.log('[DEBUG] Captured API request');
+        }
+        route.continue();
+      });
+
       await page.goto(ARK_BASE + '/experience/chat', { waitUntil: 'networkidle', timeout: 30000 });
       await page.waitForTimeout(5000);
+
+      // 检测是否被重定向到登录页
+      const currentUrl = page.url();
+      if (currentUrl.includes('/auth/login') || currentUrl.includes('/signin')) {
+        console.warn(`[Session] Browser redirected to login page: ${currentUrl}`);
+        console.warn('[Session] Cookies may be expired in browser context. Please run: node run-skill.js login --force');
+        throw new Error(`Session expired in browser: redirected to ${currentUrl}. Please run: node run-skill.js login --force`);
+      }
 
       // 等待页面完全加载并执行 JavaScript
       await page.waitForLoadState('domcontentloaded');
@@ -218,6 +244,7 @@ export class VolcengineClient {
       // 从浏览器 context 的 cookies 中提取 csrfToken
       const allCookies = await context.cookies();
       const csrfCookie = allCookies.find(c => c.name === 'csrfToken');
+
       if (csrfCookie && csrfCookie.value) {
         this._securityTokens = { 'x-csrf-token': csrfCookie.value };
         console.log('[DEBUG] Extracted CSRF token from cookie:', csrfCookie.value.substring(0, 20) + '...');
@@ -294,46 +321,126 @@ export class VolcengineClient {
         Prompt: message
       };
 
-      // 在浏览器上下文中执行 API 请求
-      const securityHeaders = this.getHeaders();
-      // 删除 cookie header（浏览器会自动携带），保留安全令牌和其他头
-      delete securityHeaders['cookie'];
-      delete securityHeaders['Cookie'];
+      // 先从页面获取 CSRF token
+      const csrfToken = await page.evaluate(() => {
+        // 尝试从 localStorage 获取
+        try {
+          const lsToken = localStorage.getItem('csrf_token') || localStorage.getItem('x-csrf-token');
+          if (lsToken) return lsToken;
+        } catch (e) {}
 
-      const responseData = await page.evaluate(async ({ url, requestBody, headers }) => {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify(requestBody)
-        });
+        // 尝试从 cookie 获取
+        const match = document.cookie.match(/csrfToken=([^;]+)/);
+        if (match) return decodeURIComponent(match[1]);
 
-        const text = await response.text();
-        return {
-          status: response.status,
-          text: text
+        // 尝试从 meta tag 获取
+        const meta = document.querySelector('meta[name="x-csrf-token"]');
+        if (meta) return meta.content;
+
+        // 尝试从 window.__INITIAL_STATE__ 获取
+        if (window.__INITIAL_STATE__ && window.__INITIAL_STATE__.csrfToken) {
+          return window.__INITIAL_STATE__.csrfToken;
+        }
+
+        return '';
+      });
+
+      console.log(`[DEBUG] CSRF token from page: ${csrfToken ? 'found (' + csrfToken.substring(0, 20) + '...)' : 'not found'}`);
+
+      // 合并 cookie 和页面 evaluate 获取的 CSRF token，优先使用有效的
+      const effectiveCsrfToken = csrfToken || (this._securityTokens && this._securityTokens['x-csrf-token']) || '';
+      console.log(`[DEBUG] Effective CSRF token: ${effectiveCsrfToken ? 'present (' + effectiveCsrfToken.substring(0, 20) + '...)' : 'MISSING'}`);
+
+      // 在浏览器上下文中执行 API 请求，使用页面的 fetch
+      // 尝试多个可能的端点路径，取第一个成功的
+      const responseData = await page.evaluate(async ({ requestBody, csrfToken }) => {
+        const headers = {
+          'content-type': 'application/json',
+          'referer': window.location.href,
+          'origin': window.location.origin
         };
-      }, { url: CHAT_API_BASE + '/experience/chat', requestBody: body, headers: securityHeaders });
+        if (csrfToken) {
+          headers['x-csrf-token'] = csrfToken;
+        }
+
+        const origin = window.location.origin;
+        const possiblePaths = [
+          '/ark/region:ark+cn-beijing/experience/api/chat/completion',
+          '/ark/region:ark+cn-beijing/api/chat/completion',
+          '/ark/bff/api/cn-beijing/2024/experience/chat',
+          '/api/v3/chat/completions',
+          '/ark/experience/api/chat/completion'
+        ];
+
+        let lastError = null;
+        for (const path of possiblePaths) {
+          const url = origin + path;
+          try {
+            const response = await fetch(url, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify(requestBody)
+            });
+            const text = await response.text();
+            // 如果返回 HTML 登录页，继续尝试下一个路径
+            if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+              lastError = { status: response.status, text: 'HTML login page at ' + path };
+              continue;
+            }
+            return { status: response.status, text, url };
+          } catch (e) {
+            lastError = { status: 0, text: e.message, url };
+          }
+        }
+        // 所有路径都失败，返回最后一个结果
+        return { status: lastError?.status || 500, text: lastError?.text || 'All endpoints failed', url: lastError?.url || '' };
+      }, { requestBody: body, csrfToken: effectiveCsrfToken });
 
       console.log(`[DEBUG] API response status: ${responseData.status}`);
       console.log(`[DEBUG] Response length: ${responseData.text.length}`);
       console.log(`[DEBUG] Response (first 500 chars):`, responseData.text.substring(0, 500));
 
       if (responseData.status !== 200) {
-        throw new Error(`HTTP ${responseData.status}: ${responseData.text.substring(0, 200)}`);
+        console.warn(`[DEBUG] API fetch failed (${responseData.status}), falling back to DOM automation...`);
       }
 
-      // 解析 SSE 响应
-      const lines = responseData.text.split('\n');
       let content = '';
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6).trim();
-        if (data === '[DONE]') continue;
-        try {
-          const obj = JSON.parse(data);
-          const textContent = obj.choices?.[0]?.delta?.content || obj.choices?.[0]?.delta?.reasoning_content || '';
-          if (textContent) content += textContent;
-        } catch (e) { }
+
+      if (responseData.status === 200) {
+        // 解析响应：先尝试普通 JSON，再尝试 SSE
+        const text = responseData.text;
+        if (text.trim().startsWith('{')) {
+          try {
+            const json = JSON.parse(text);
+            content = json.choices?.[0]?.message?.content || json.result || json.data?.content || json.Content || '';
+            if (!content && json.MessageList && json.MessageList.length > 0) {
+              content = json.MessageList[json.MessageList.length - 1].Content || '';
+            }
+            console.log(`[DEBUG] Parsed as plain JSON, content length: ${content.length}`);
+          } catch (e) {
+            console.warn('[DEBUG] Failed to parse as plain JSON:', e.message);
+          }
+        }
+        if (!content) {
+          const lines = text.split('\n');
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const data = line.slice(6).trim();
+            if (data === '[DONE]') continue;
+            try {
+              const obj = JSON.parse(data);
+              const textContent = obj.choices?.[0]?.delta?.content || obj.choices?.[0]?.delta?.reasoning_content || '';
+              if (textContent) content += textContent;
+            } catch (e) { }
+          }
+          console.log(`[DEBUG] Parsed as SSE, content length: ${content.length}`);
+        }
+      }
+
+      if (!content) {
+        // DOM 操作 fallback：模拟用户输入并提取响应
+        console.log('[DEBUG] Using DOM automation fallback...');
+        content = await this._sendMessageViaDOM(page, message);
       }
 
       console.log(`[DEBUG] Extracted content length: ${content.length}`);
@@ -347,6 +454,119 @@ export class VolcengineClient {
     } finally {
       await browser.close();
     }
+  }
+
+  async _sendMessageViaDOM(page, message) {
+    // 使用 Playwright DOM 操作发送消息（fallback 当 API fetch 失败时）
+    const inputSelectors = [
+      'textarea:not([type="password"])',
+      '[contenteditable="true"]',
+      'input[type="text"]:not([placeholder*="密码"]):not([placeholder*="password"])',
+      'input[placeholder*="消息"]:not([type="password"])',
+      'input[placeholder*="提问"]:not([type="password"])',
+      '[class*="chat-input"]',
+      '[class*="composer"]',
+      '[class*="message-input"]'
+    ];
+
+    let inputElement = null;
+    for (const selector of inputSelectors) {
+      try {
+        inputElement = await page.waitForSelector(selector, { timeout: 5000, state: 'visible' });
+        if (inputElement) {
+          console.log(`[DEBUG] Found input: ${selector}`);
+          break;
+        }
+      } catch { }
+    }
+
+    if (!inputElement) {
+      throw new Error('Input element not found on chat page');
+    }
+
+    await inputElement.click();
+    await page.waitForTimeout(300);
+    await inputElement.focus();
+
+    const isContentEditable = await inputElement.getAttribute('contenteditable');
+    if (isContentEditable === 'true') {
+      await page.keyboard.type(message, { delay: 10 });
+    } else {
+      await inputElement.fill(message);
+    }
+
+    await page.waitForTimeout(500);
+
+    // Try clicking send button, fallback to Enter
+    const sendSelectors = [
+      'button[type="submit"]',
+      'button:has-text("发送")',
+      'button:has-text("Submit")',
+      '[class*="send"]',
+      '[class*="submit"]'
+    ];
+
+    let sent = false;
+    for (const selector of sendSelectors) {
+      try {
+        const btn = await page.locator(selector).first();
+        if (await btn.isVisible({ timeout: 1000 }).catch(() => false)) {
+          await btn.click();
+          sent = true;
+          console.log(`[DEBUG] Clicked send: ${selector}`);
+          break;
+        }
+      } catch { }
+    }
+    if (!sent) {
+      await page.keyboard.press('Enter');
+      console.log('[DEBUG] Pressed Enter to send');
+    }
+
+    // Wait for response
+    console.log('[DEBUG] Waiting for response...');
+    await page.waitForTimeout(3000);
+
+    // Wait for stop button to disappear (indicates response done)
+    try {
+      await page.waitForSelector('[class*="stop"]', { timeout: 120000, state: 'hidden' });
+    } catch { }
+    await page.waitForTimeout(2000);
+
+    // Extract response text from DOM
+    let content = '';
+    const responseSelectors = [
+      '[class*="message"]',
+      '[class*="response"]',
+      '[class*="content"]',
+      'div[class*="markdown"]',
+      'pre',
+      '[class*="bubble"]'
+    ];
+
+    for (const selector of responseSelectors) {
+      const elements = await page.locator(selector).all();
+      for (const el of elements) {
+        try {
+          const text = await el.innerText();
+          if (text && text.length > 10 && !text.includes(message.substring(0, 30))) {
+            content = text;
+            break;
+          }
+        } catch { }
+      }
+      if (content) break;
+    }
+
+    if (!content) {
+      const html = await page.content();
+      const preMatch = html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/i);
+      if (preMatch) {
+        content = preMatch[1].replace(/<[^>]+>/g, '').trim();
+      }
+    }
+
+    return content || '(No content extracted from DOM)';
   }
 
   async getConversations(options = {}) {

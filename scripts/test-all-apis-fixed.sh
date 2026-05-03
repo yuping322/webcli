@@ -83,31 +83,31 @@ echo "" >> "$DOC"
 echo "🔄 开始测试 AI 聊天接口..."
 
 # ChatGLM (浏览器 + cookies)
-test_one "ChatGLM" "$ROOT/node_api/chatglm" "node run-skill.js chat --message 'hello'" 180
+test_one "ChatGLM" "$ROOT/node_api/chatglm" "node run-skill.js chat --message \"hello\"" 180
 
 # Baidu (浏览器)
-test_one "Baidu ERNIE" "$ROOT/node_api/baidu_api" "node run-skill.js chat --message 'hello'" 180
+test_one "Baidu ERNIE" "$ROOT/node_api/baidu_api" "node run-skill.js chat --message \"hello\"" 180
 
 # Zhipu (浏览器 + cookies)
-test_one "Zhipu" "$ROOT/node_api/zhipu-api" "node run-skill.js chat --message 'hello'" 180
+test_one "Zhipu" "$ROOT/node_api/zhipu-api" "node run-skill.js chat --message \"hello\"" 180
 
 # ChatGPT (浏览器)
-test_one "ChatGPT" "$ROOT/node_api/chatgpt_api" "node run-skill.js chat --message 'hello'" 180
+test_one "ChatGPT" "$ROOT/node_api/chatgpt_api" "node run-skill.js chat --message \"hello\"" 180
 
 # Doubao (API)
-test_one "Doubao" "$ROOT/node_api/doubao_api" "node run-skill.js chat 'hello'" 120
+test_one "Doubao" "$ROOT/node_api/doubao_api" "node run-skill.js chat \"hello\"" 120
 
 # Kimi (浏览器)
-test_one "Kimi" "$ROOT/node_api/kimi_api" "node run-skill.js chat --message 'hello'" 180
+test_one "Kimi" "$ROOT/node_api/kimi_api" "node run-skill.js chat --message \"hello\"" 180
 
 # DeepSeek (API)
-test_one "DeepSeek" "$ROOT/node_api/deepseek-js-api" "node run-skill.js chat 'hello'" 120
+test_one "DeepSeek" "$ROOT/node_api/deepseek-js-api" "node run-skill.js chat \"hello\"" 120
 
 # Gemini (浏览器)
-test_one "Gemini" "$ROOT/node_api/gemini_api" "node run-skill.js chat --message 'hello'" 180
+test_one "Gemini" "$ROOT/node_api/gemini_api" "node run-skill.js chat --message \"hello\"" 180
 
 # Volcengine (浏览器 + cookies)
-test_one "Volcengine" "$ROOT/node_api/volcengine_api" "node run-skill.js chat --message 'hello'" 180
+test_one "Volcengine" "$ROOT/node_api/volcengine_api" "node run-skill.js chat --message \"hello\"" 180
 
 # ========== 数据接口 ==========
 

@@ -236,20 +236,21 @@ os.environ['JQ_PARAMS'] = ${JSON.stringify(paramsStr)}
 ${executorCode}
 main()
 `;
-  const notebookUrl = options.notebookUrl || resolveNotebookUrl(options);
+  // 使用 research URL（不包含 'notebooks'）来获取会话，避免获取 _xsrf cookie
   await ensureSession({
     sessionFile: options.sessionFile,
-    notebookUrl,
+    notebookUrl: 'https://www.joinquant.com/research',
     headed: options.headed
   });
 
+  // 不传递 notebookUrl，让 runNotebookTest 自动创建新的 notebook
   const result = await runNotebookTest({
     sessionFile: options.sessionFile,
-    notebookUrl,
+    notebookUrl: null,
     outputRoot: OUTPUT_ROOT,
     cellSource: fullCode,
     mode: 'partial',
-    timeoutMs: options.timeoutMs || 120000,
+    timeoutMs: 30000, // 30秒超时
     kernelName: 'python3',
     appendCell: true,
     headed: options.headed,

@@ -1,5 +1,5 @@
 import { BaseProvider } from './base-provider.js';
-import { DeepSeekClient } from '../../deepseek-js-api/src/deepseek-client.js';
+import { DeepSeekClient } from '../../../deepseek-js-api/src/deepseek-client.js';
 
 export class DeepSeekProvider extends BaseProvider {
   constructor() {

@@ -1,5 +1,5 @@
 import { BaseProvider } from './base-provider.js';
-import { KimiClient } from '../../kimi_api/request/kimi-client.js';
+import { KimiClient } from '../../../kimi_api/request/kimi-client.js';
 
 export class KimiProvider extends BaseProvider {
   constructor() {

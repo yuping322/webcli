@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: join(__dirname, '..', '..', 'common_auth', '.env') });
+dotenv.config({ path: join(__dirname, '..', '..', '..', 'common_auth', '.env') });
 
 export const PORT = process.env.OPENAI_PROXY_PORT || process.env.PORT || 3000;
 export const API_KEY = process.env.OPENAI_PROXY_API_KEY || process.env.API_KEY || 'sk-proxy';
@@ -30,6 +30,22 @@ export const FALLBACK_CHAIN = {
   zhipu: ['chatglm', 'chatgpt', 'gemini'],
   chatglm: ['zhipu', 'chatgpt', 'gemini'],
 };
+
+export const PROVIDER_CAPABILITIES = {
+  chatgpt:    { supportsStream: false, authType: 'cookie',   requiresAuth: true },
+  gemini:     { supportsStream: false, authType: 'cookie',   requiresAuth: true },
+  kimi:       { supportsStream: true,  authType: 'cookie',   requiresAuth: true },
+  deepseek:   { supportsStream: true,  authType: 'token',    requiresAuth: true },
+  doubao:     { supportsStream: true,  authType: 'cookie',   requiresAuth: true },
+  volcengine: { supportsStream: true,  authType: 'cookie',   requiresAuth: true },
+  zhipu:      { supportsStream: false, authType: 'browser',  requiresAuth: true },
+  chatglm:    { supportsStream: false, authType: 'browser',  requiresAuth: true },
+  mock:       { supportsStream: false, authType: 'none',     requiresAuth: false },
+};
+
+export function getProviderCapabilities(name) {
+  return PROVIDER_CAPABILITIES[name] || { supportsStream: false, authType: 'unknown', requiresAuth: true };
+}
 
 export const PROVIDER_MODELS = {
   chatgpt: ['gpt-4', 'gpt-4o', 'gpt-4-turbo', 'gpt-4o-mini', 'gpt-3.5-turbo'],

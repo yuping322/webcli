@@ -89,9 +89,12 @@ export class JoinQuantClient {
     this.outputRoot = path.resolve(options.outputRoot || OUTPUT_ROOT);
     this.sessionPayload = options.sessionPayload || loadJson(this.sessionFile);
 
-    const directNotebookUrl = options.notebookUrl
+    let directNotebookUrl = options.notebookUrl
       ? resolveDirectNotebookUrl(options.notebookUrl)
-      : this.sessionPayload.directNotebookUrl || resolveDirectNotebookUrl(this.sessionPayload.notebookUrl);
+      : this.sessionPayload.directNotebookUrl || (this.sessionPayload.notebookUrl ? resolveDirectNotebookUrl(this.sessionPayload.notebookUrl) : null);
+    if (!directNotebookUrl) {
+      directNotebookUrl = DEFAULT_NOTEBOOK_URL;
+    }
     this.directNotebookUrl = directNotebookUrl;
 
     const parsedNotebookUrl = new URL(directNotebookUrl);

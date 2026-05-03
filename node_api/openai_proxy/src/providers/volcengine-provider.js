@@ -1,5 +1,5 @@
 import { BaseProvider } from './base-provider.js';
-import { VolcengineClient } from '../../volcengine_api/request/volcengine-client.js';
+import { VolcengineClient } from '../../../volcengine_api/request/volcengine-client.js';
 
 export class VolcengineProvider extends BaseProvider {
   constructor() {

@@ -62,8 +62,9 @@ TESTS = [
     ("get_turnover_ranking", '{"date":"2024-01-02","count":5}', "换手率排名"),
     # 扩展行情
     ("get_stock_real_bar1d", '{"symbol":"000001.SZ","count":3}', "未复权日线"),
-    ("get_stock_bar1m", '{"symbol":"000001.SZ","date":"2026-04-30","count":10}', "1分钟行情"),
+    ("get_stock_bar1m", '{"symbol":"000001.SZ","date":"2024-01-02","count":10}', "1分钟行情"),
     ("get_stock_weekly", '{"symbol":"000001.SZ","count":3}', "周线行情"),
+    ("get_stock_monthly", '{"symbol":"000001.SZ","count":3}', "月线行情"),
     # 股票状态与公司行为
     ("get_stock_status", '{"symbol":"000001.SZ"}', "股票状态"),
     ("get_index_weights", '{"index_symbol":"000300.SH"}', "指数权重"),
@@ -89,7 +90,8 @@ TESTS = [
     ("get_future_list", '{}', "期货列表"),
     ("get_future_daily", '{"symbol":"rb2501.SHF","count":3}', "期货日线"),
     ("get_option_daily", '{"symbol":"10000001.SH","count":3}', "期权日线"),
-    ("get_index_list", '{}', "指数列表"),
+    ("probe_tables", '{}', "探测数据表"),
+    ("probe_instruments", '{}', "探测instruments表"),
 ]
 
 
@@ -209,6 +211,11 @@ def run_test(func, params_str, desc):
     
     with open(OUT_JSONL, "a") as f:
         f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+    
+    # 写入进度文件
+    with open("/tmp/bq_test_progress.txt", "w") as f:
+        f.write(f"{func}: {status} ({duration}s)\n")
+        f.flush()
     
     return record
 

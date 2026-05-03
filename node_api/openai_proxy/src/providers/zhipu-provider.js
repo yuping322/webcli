@@ -1,5 +1,5 @@
 import { BaseProvider } from './base-provider.js';
-import { ZhipuClient } from '../../zhipu-api/src/zhipu-client.js';
+import { ZhipuClient } from '../../../zhipu-api/src/zhipu-client.js';
 
 export class ZhipuProvider extends BaseProvider {
   constructor() {

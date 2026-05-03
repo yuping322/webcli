@@ -271,8 +271,28 @@ async function executeNotebookTest(options = {}) {
       client.notebookPath = newNotebookPath;
       client.directNotebookUrl = createResult.notebookUrl;
     } catch (error) {
-      console.error(`Failed to create new notebook: ${error.message}`);
-      console.warn('Falling back to existing notebook...');
+      if (error.message && error.message.includes('503')) {
+        console.warn('Notebook server stopped, attempting to spawn...');
+        try {
+          const spawnUrl = `${client.origin}/research/hub/spawn/${client.userName || 'user_497381'}`;
+          await client.spawnNotebook(spawnUrl);
+          console.warn('Server spawned, retrying create notebook...');
+          const createResult = await client.createNotebook({
+            notebookPath: newNotebookPath,
+            kernelName: options.kernelName || 'python3'
+          });
+          newNotebookCreated = true;
+          console.warn(`New notebook created after spawn: ${createResult.notebookUrl}`);
+          client.notebookPath = newNotebookPath;
+          client.directNotebookUrl = createResult.notebookUrl;
+        } catch (spawnError) {
+          console.error(`Spawn failed: ${spawnError.message}`);
+          console.warn('Falling back to existing notebook...');
+        }
+      } else {
+        console.error(`Failed to create new notebook: ${error.message}`);
+        console.warn('Falling back to existing notebook...');
+      }
     }
   } else {
     const recentNotebook = findRecentNotebook(client.outputRoot, notebookBaseName);

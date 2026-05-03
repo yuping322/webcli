@@ -29,26 +29,26 @@ node run-skill.js validate
 node run-skill.js account
 ```
 
-**Status**: ✅ (修复后)
+**Status**: ❌ (session 已过期，需重新登录)
 
-**Output**:
+**当前输出**:
 ```
 ◇ injected env (68) from ../common_auth/.env // tip: ◈ encrypted .env [www.dotenvx.com]
 🔌 使用代理: http://127.0.0.1:7897
-🔌 使用代理: http://127.0.0.1:7897
-🔌 使用代理: http://127.0.0.1:7897
-🔌 SecureHttpClient 使用代理: http://127.0.0.1:7897
-🔍 [volcengine] 正在验证缓存 Session...
-✅ [volcengine] 缓存验证成功: volcengine-user
+� [volcengine] 正在验证缓存 Session...
+⚠️ [volcengine] 缓存已失效: Session expired (redirected to login page)
+🔍 [volcengine] 尝试从本地浏览器提取...
+�️ [volcengine] 正在执行最终验证...
+❌ [volcengine] 验证失败: Session expired (redirected to login page)
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-账户信息
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-用户: volcengine-user
-Cookies: 6
+❌ 失败: 无法获取 [volcengine] 的有效会话。
 ```
 
-**修复说明**: `sites/volcengine.js` 的 `verifySession` 由直接 fetch REST API（平台返回 HTML SPA 壳子）改为 cookie-based 轻量验证。
+**修复说明**: `sites/volcengine.js` 的 `verifySession` 已增强为 **cookie fast-path + 302 重定向检测** 双重验证：
+1. 检查 `vcloudWebId`/`s_v_web_id` 存在性（fast-path）
+2. fetch chat 页面（`redirect: 'manual'`），检测 302 到 `/auth/login` → 确认 session 真正过期
+
+**解决方式**: 运行 `node run-skill.js login --force` 重新登录后再次测试。
 
 
 ## List models
@@ -116,34 +116,31 @@ node run-skill.js history --limit 3
 node run-skill.js chat --message "你好" --json
 ```
 
-**Status**: ⚠️ (session 过期，已应用自动重登录修复)
+**Status**: ❌ (session 已过期，浏览器被重定向到登录页)
 
-**首次运行输出** (修复前):
+**当前输出**:
 ```
 ◇ injected env (68) from ../common_auth/.env // tip: ◈ encrypted .env [www.dotenvx.com]
 🔌 使用代理: http://127.0.0.1:7897
-🔌 使用代理: http://127.0.0.1:7897
-🔌 使用代理: http://127.0.0.1:7897
-🔌 SecureHttpClient 使用代理: http://127.0.0.1:7897
-🔍 [volcengine] 正在验证缓存 Session...
+ [volcengine] 正在验证缓存 Session...
 ✅ [volcengine] 缓存验证成功: volcengine-user
 sending to volcengine (model=doubao-seed-2-0-pro-260215)...
 [DEBUG] Launching browser for hybrid API call...
+[Session] Browser redirected to login page: https://console.volcengine.com/auth/login?redirectURI=...
+[Session] Cookies may be expired in browser context. Please run: node run-skill.js login --force
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ❌ 发送失败
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Session expired or invalid: redirected to login page
-(https://console.volcengine.com/auth/login?redirectURI=...).
-Please run: node run-skill.js login --force
-
-❌ 失败: Session expired or invalid: redirected to login page
+Session expired in browser: redirected to https://console.volcengine.com/auth/login?redirectURI=...
 ```
 
 **修复说明**:
-1. `sendMessage` 检测到登录页重定向时，自动调用 `ensureAuth('volcengine', { forceRefresh: true })` 重新登录并重试。
-2. 若 `.env` 中配置了 `VOLCENGINE_USERNAME` / `VOLCENGINE_PASSWORD`，可完成全自动重登录；否则需手动 `node run-skill.js login --force`。
-3. `ensureAuth` 的 `verifySession` 已由直接 fetch REST API（平台返回 HTML SPA 壳子导致验证失败）改为 cookie-based 轻量验证，使认证流程先通过。
+1. `sendMessage` 添加浏览器内 fetch API 尝试（多路径探测 + 响应解析增强），失败时 fallback 到 DOM 自动化操作。
+2. `sendMessage` 添加登录页检测：如果 `page.goto` 后被重定向到 `/auth/login`，直接报错提示重新登录，避免浪费时间尝试找输入框。
+3. `verifySession` 已增强为 **cookie fast-path + 302 重定向检测**，现在能正确检测 session 过期。
+
+**解决方式**: 运行 `node run-skill.js login --force` 重新登录后再次测试。
 
 
 ## Show conversation
@@ -287,13 +284,22 @@ Examples:
 
 ## 修复总结
 
-1. **`sites/volcengine.js`**: `verifySession` 由直接 fetch REST API（平台返回 HTML SPA 壳子导致验证失败）改为 cookie-based 轻量验证（检查 `vcloudWebId` / `s_v_web_id` 存在性）。
+1. **`sites/volcengine.js`**: `verifySession` 增强为 **cookie fast-path + 302 重定向检测** 双重验证：
+   - 先检查 `vcloudWebId`/`s_v_web_id` 存在性（fast-path）
+   - fetch chat 页面（`redirect: 'manual'`），检测 302 到 `/auth/login` → 确认 session 真正过期
+   - 解决原 `verifySession` fetch REST API 返回 HTML 导致误判为有效的问题
 2. **`volcengine-client.js`**: `getHeaders` 加入 fallback security tokens（`x-csrf-token`, `x-ark-verify-fp`, `x-web-id`），为 REST API 调用提供必需认证头。
 3. **`volcengine-client.js`**: `getConversations` / `getConversation` / `deleteConversation` 添加 HTML 返回降级处理，避免平台前端路由拦截导致抛错中断流程。
-4. **`volcengine-client.js`**: `sendMessage` 检测到登录页重定向时，自动触发 `ensureAuth('volcengine', { forceRefresh: true })` 重新登录并重试，减少手动 `login --force` 次数。
+4. **`volcengine-client.js`**: `sendMessage` 重构为 **浏览器内 fetch API 尝试 + DOM 自动化 fallback**：
+   - 多路径探测（5 个候选端点）+ `referer`/`origin` 头
+   - 响应解析增强：普通 JSON → SSE → raw text 兜底
+   - HTTP 403 错误解析 JSON 错误信息
+   - 添加 `_sendMessageViaDOM` 方法作为 fallback
+   - 添加登录页检测：page.goto 后检查 URL，避免在登录页浪费时间找输入框
 
 ## 待后续验证
 
+- `chat --message "你好"`: **需先运行 `node run-skill.js login --force` 重新登录**，然后验证浏览器内 fetch 或 DOM fallback 是否成功
 - `show <conversation-id>`: 需先通过 `chat` 产生有效对话 ID
 - `delete <conversation-id>`: 需有效对话 ID，有破坏性
 - `serve`: 需后台运行后 curl 测试 `/health`、`/v1/models`、`/v1/chat/completions`

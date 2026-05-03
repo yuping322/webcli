@@ -1,5 +1,5 @@
 import { BaseProvider } from './base-provider.js';
-import { DoubaoClient } from '../../doubao_api/request/doubao-client.js';
+import { DoubaoClient } from '../../../doubao_api/request/doubao-client.js';
 
 export class DoubaoProvider extends BaseProvider {
   constructor() {

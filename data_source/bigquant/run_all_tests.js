@@ -12,7 +12,7 @@ const TEST_CASES = [
   { name: 'get_stock_daily', params: { symbol: '000001.SZ', count: 3 } },
   { name: 'get_stock_daily_batch', params: { symbols: ['000001.SZ', '000002.SZ'], count: 3 } },
   { name: 'get_stock_minute', params: { symbol: '000001.SZ', date: '2026-04-30', count: 100 } },
-  { name: 'get_valuation', params: { symbol: '000001.SZ', end_date: '2024-01-02' } },
+  { name: 'get_valuation', params: { symbol: '000001.SZ', start_date: '2024-01-01', end_date: '2024-01-02' } },
   { name: 'get_index_daily', params: { symbol: '000300.SH', count: 3 } },
   { name: 'get_index_valuation', params: { index_symbol: '000300.SH', end_date: '2024-01-02' } },
   { name: 'get_index_components', params: { index_symbol: '000300.SH' } },

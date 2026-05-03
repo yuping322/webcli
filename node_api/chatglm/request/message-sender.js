@@ -121,10 +121,18 @@ export class MessageSender {
 
 export async function sendMessage(message, options = {}) {
   const sender = new MessageSender(options);
-  return await sender.send(message, options);
+  try {
+    return await sender.send(message, options);
+  } finally {
+    await sender.client.close().catch(() => {});
+  }
 }
 
 export async function sendBatchMessages(messages, options = {}) {
   const sender = new MessageSender(options);
-  return await sender.sendBatch(messages, options);
+  try {
+    return await sender.sendBatch(messages, options);
+  } finally {
+    await sender.client.close().catch(() => {});
+  }
 }

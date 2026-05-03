@@ -154,16 +154,84 @@ node login.js joinquant --headed
 3. 验证所有相关文件已更新
 ```
 
+**第十一次尝试** (2026-05-03 07:54 - 删除 get_analyst_forecast 方法后):
+```
+用户修改：删除 get_analyst_forecast 方法
+修复内容：
+1. joinquant_data_cli.js - 删除方法定义（用户已删除）
+2. joinquant_data_executor.py - 删除方法实现（用户已删除）
+3. JOINQUANT_API.md - 删除方法定义和列表中的引用
+4. JOINQUANT_API_RESULT.md - 删除方法定义和测试结果编号
+5. JOINQUANT_API_RESULT_V2.md - 删除方法定义
+6. joinquant/README.md - 删除方法说明
+7. test_joinquant_data.py - 删除方法实现和测试调用
+
+测试命令：
+node joinquant_data_cli.js --function get_normalize_code --params '{"code":"000001"}'
+
+结果：
+{"function":"get_normalize_code","error":"[joinquant] 缺少登录凭证: 未发现聚宽账号凭证"}
+```
+
+**第十二次尝试** (2026-05-03 15:34 - 深度分析问题):
+```
+对比测试：
+- BigQuant CLI: 成功（使用 run-skill.js，调用 createTask API）
+- DeepSeek CLI: 成功（使用 run-skill.js，调用 chat API）
+- JoinQuant CLI: 失败（使用 joinquant_data_cli.js，调用 runNotebookTest）
+
+真实原因：
+1. BigQuant 和 DeepSeek 不需要 notebook，直接使用各自的 API
+2. JoinQuant 需要通过 notebook 执行代码，必须有一个有效的 notebook URL
+3. 默认 notebook URL /user/21333940833/notebooks/test.ipynb 不存在或用户无权访问
+4. 访问 notebook 页面时重定向到登录页，自动化登录失败
+5. 无法获取 _xsrf cookie
+
+解决方案：
+需要手动在 JoinQuant 上创建一个 notebook，然后使用其 URL
+```
+
+**第十三次尝试** (2026-05-03 21:12 - 尝试自动创建 notebook):
+```
+修改内容：
+1. 修改 joinquant_data_cli.js，使用 research URL 获取会话
+2. 不传递 notebookUrl，让 runNotebookTest 自动创建新 notebook
+3. 设置超时时间为 30 秒
+4. 设置 autoDeleteNotebook: true，用完删除
+
+测试命令：
+node joinquant_data_cli.js --function get_normalize_code --params '{"code":"000001"}'
+
+结果：
+手动登录后仍未能获取 `_xsrf` cookie
+```
+
+**第十四次尝试** (2026-05-03 21:15 - Python 测试脚本):
+```
+测试命令：
+python3 test_joinquant_data.py
+
+结果：
+ModuleNotFoundError: No module named 'jqdata'
+
+说明：
+Python 测试脚本需要在 JoinQuant notebook 环境中运行，无法在本地运行
+```
+
 ### 结果说明
 
 - **状态**: ❌ 失败
 - **原因**: JoinQuant 会话验证失败，即使缓存显示登录成功，CLI 执行时仍无法获取有效会话
-- **尝试次数**: 9次
+- **尝试次数**: 14次
 - **核心问题**: 访问 notebook 页面时重定向到登录页，无法获取 `_xsrf` cookie
 - **可能原因**:
   1. 默认 notebook URL `/user/21333940833/notebooks/test.ipynb` 不存在或用户无权访问
   2. 主页面登录成功，但 notebook 需要额外的 session 验证
   3. 需要手动在浏览器中访问 notebook 页面建立完整会话
+- **测试限制**:
+  1. JoinQuant CLI 依赖 notebook 执行代码，无法像 BigQuant 那样直接使用 API
+  2. Python 测试脚本需要在 JoinQuant notebook 环境中运行，无法在本地运行
+  3. 建议在 JoinQuant notebook 环境中直接测试 joinquant_data_executor.py
 
 ### 解决方案建议
 
@@ -189,12 +257,15 @@ node login.js joinquant --headed
 
 ### 当前状态
 
-**接口实施**: ✅ 完成（91个新增接口）  
+**接口实施**: ✅ 完成（90个新增接口，删除1个）  
+**方法名修复**: ✅ 完成（normalize_code → get_normalize_code）  
+**方法删除**: ✅ 完成（删除 get_analyst_forecast 及相关引用）  
 **CLI 同步**: ✅ 完成（所有方法已添加到 METHODS 定义）  
 **代码质量**: ✅ 已修复 lint 错误  
-**测试执行**: ⏸️ 受阻（JoinQuant CLI 会话验证问题）  
+**问题分析**: ✅ 完成（找到真实原因：JoinQuant CLI 依赖 notebook 执行，无法获取 _xsrf cookie）  
+**测试执行**: ⏸️ 受阻（JoinQuant CLI 会话验证问题，Python 测试需要 JoinQuant 环境）  
 
-由于 JoinQuant CLI 的会话验证机制问题，无法通过 CLI 自动执行测试。建议采用方案1或方案2进行测试。
+由于 JoinQuant CLI 的会话验证机制问题，无法通过 CLI 自动执行测试。Python 测试脚本需要在 JoinQuant notebook 环境中运行。建议在 JoinQuant notebook 环境中直接测试 joinquant_data_executor.py。
 
 ---
 

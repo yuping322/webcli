@@ -228,6 +228,62 @@ export class DeepSeekClient {
             });
         }
 
+        // Fallback: handle string response directly (may contain SSE data)
+        if (typeof res.data === 'string') {
+            const text = res.data;
+            // Try to parse as SSE format
+            const lines = text.split('\n');
+            let content = '';
+            let thinkingContent = '';
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                const data = line.slice(6).trim();
+                if (data === '[DONE]') continue;
+                try {
+                    const obj = JSON.parse(data);
+                    const v = obj.v || '';
+                    const p = obj.p || '';
+
+                    // Handle DeepSeek-specific format
+                    if (v) {
+                        // Check for thinking content
+                        if (p.indexOf('thinking') !== -1 || p.indexOf('thought') !== -1) {
+                            thinkingContent += v;
+                        }
+                        // Check for content updates
+                        else if (p.indexOf('content') !== -1 || p === 'response/fragments/-1/content') {
+                            content += v;
+                        }
+                        // Handle plain text fragments (when p is empty or not specified)
+                        else if (!p || p === '') {
+                            content += v;
+                        }
+                    }
+
+                    // Handle nested response structure (initial message)
+                    if (obj.v && obj.v.response && obj.v.response.fragments) {
+                        for (const frag of obj.v.response.fragments) {
+                            if (frag.type === 'RESPONSE' && frag.content) {
+                                content = frag.content; // Initial content
+                            }
+                        }
+                    }
+
+                    // Also try OpenAI-like format
+                    if (!v && obj.choices && obj.choices[0]) {
+                        const delta = obj.choices[0].delta || obj.choices[0].message || {};
+                        if (delta.content) content += delta.content;
+                        if (delta.reasoning_content) thinkingContent += delta.reasoning_content;
+                    }
+                } catch (e) {}
+            }
+            // If no content extracted from SSE parsing, return raw string
+            if (!content && !thinkingContent) {
+                return { content: text, thinkingContent: '', messageId: 'msg-' + Date.now() };
+            }
+            return { content, thinkingContent, messageId: 'msg-' + Date.now() };
+        }
+
         console.warn('[DeepSeek] Warning: Unexpected response type:', typeof res.data);
         return { content: '', thinkingContent: '', messageId: 'msg-' + Date.now() };
     }

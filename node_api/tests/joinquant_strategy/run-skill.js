@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { parseArgs, outputJSON, exitError } from '../common/skill-cli.js';
+import { parseArgs, outputJSON, exitError } from '../../common/skill-cli.js';
 import { runStrategyWorkflow } from './request/strategy-runner.js';
 import { JoinQuantStrategyClient } from './request/joinquant-strategy-client.js';
 import { ensureJoinQuantSession } from './request/ensure-session.js';

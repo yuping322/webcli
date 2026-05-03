@@ -488,14 +488,32 @@ def get_macro_indicator(indicator_type: str, start_date: str = None, end_date: s
     rq_func_name = func_map.get(indicator_type)
     if _HAS_RQDATAC and rq_func_name and hasattr(rqdatac, rq_func_name):
         func = getattr(rqdatac, rq_func_name)
+        errors = []
+        # Try with parameters first
         try:
             result = func(start_date=start_date, end_date=end_date)
             if result is not None:
                 if isinstance(result, pd.DataFrame):
                     return _to_dict(result)
-                return {"data": result}
-        except Exception:
-            pass
+                if isinstance(result, str) and result.lower() in ['failed', 'error']:
+                    errors.append(f"With params returned: {result}")
+                else:
+                    return {"data": result}
+        except Exception as e:
+            errors.append(f"With params: {str(e)}")
+        # Try without parameters as fallback
+        try:
+            result = func()
+            if result is not None:
+                if isinstance(result, pd.DataFrame):
+                    return _to_dict(result)
+                if isinstance(result, str) and result.lower() in ['failed', 'error']:
+                    errors.append(f"Without params returned: {result}")
+                else:
+                    return {"data": result}
+        except Exception as e:
+            errors.append(f"Without params: {str(e)}")
+        return {"error": "RiceQuant 宏观指标查询失败", "details": "; ".join(errors), "function": "get_macro_indicator"}
     return {"error": "RiceQuant 不支持该宏观指标", "function": "get_macro_indicator"}
 
 
@@ -1324,12 +1342,24 @@ def get_margin_stocks_list(date: str = None) -> Dict:
 def get_reserve_ratio(start_date: str = None, end_date: str = None) -> Dict:
     try:
         if _HAS_RQDATAC and hasattr(rqdatac, 'get_reserve_rate'):
-            df = rqdatac.get_reserve_rate(start_date=start_date, end_date=end_date)
-            if df is not None and not df.empty:
-                return _to_dict(df)
+            # Try with parameters first
+            try:
+                df = rqdatac.get_reserve_rate(start_date=start_date, end_date=end_date)
+                if df is not None and not df.empty:
+                    return _to_dict(df)
+            except Exception as e1:
+                pass
+            # Fallback: try without parameters
+            try:
+                df = rqdatac.get_reserve_rate()
+                if df is not None and not df.empty:
+                    return _to_dict(df)
+            except Exception as e2:
+                pass
         return {"error": "RiceQuant 不支持存款准备金率", "function": "get_reserve_ratio"}
     except Exception as e:
-        return {"error": str(e), "function": "get_reserve_ratio"}
+        import traceback
+        return {"error": str(e), "traceback": traceback.format_exc(), "function": "get_reserve_ratio"}
 
 
 def get_macro_factors(indicators: List[str], start_date: str = None, end_date: str = None) -> Dict:
@@ -1783,8 +1813,17 @@ def main(**kwargs):
 
 
 if __name__ == "__main__":
-    import sys
-    if len(sys.argv) > 1:
+    import sys, os
+    # Support both CLI args and env vars (thin CLI pattern)
+    func = os.environ.get('RICEQUANT_FUNCTION')
+    params = os.environ.get('RICEQUANT_PARAMS')
+    if func and params:
+        try:
+            args = json.loads(params)
+            args['function'] = func
+        except json.JSONDecodeError:
+            args = {"function": func, "raw_params": params}
+    elif len(sys.argv) > 1:
         try:
             args = json.loads(sys.argv[1])
         except json.JSONDecodeError:
@@ -1796,5 +1835,9 @@ if __name__ == "__main__":
     else:
         args = {}
 
-    result = main(**args)
-    print(json.dumps(result, ensure_ascii=False, default=str))
+    try:
+        result = main(**args)
+        print(json.dumps(result, ensure_ascii=False, default=str))
+    except Exception as e:
+        import traceback
+        print(json.dumps({"error": str(e), "traceback": traceback.format_exc()}, ensure_ascii=False, default=str))

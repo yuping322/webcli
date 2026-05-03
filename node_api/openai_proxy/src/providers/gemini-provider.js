@@ -1,6 +1,6 @@
 import { BaseProvider } from './base-provider.js';
-import { ensureAuth } from '../../common_auth/auto-login.js';
-import { GeminiClient } from '../../gemini_api/request/gemini-client.js';
+import { ensureAuth } from '../../../common_auth/auto-login.js';
+import { GeminiClient } from '../../../gemini_api/request/gemini-client.js';
 
 export class GeminiProvider extends BaseProvider {
   constructor() {

@@ -1,4 +1,4 @@
-import { resolveProvider, FALLBACK_CHAIN } from './config.js';
+import { resolveProvider, FALLBACK_CHAIN, MOCK_MODE } from './config.js';
 import { ChatGPTProvider } from './providers/chatgpt-provider.js';
 import { GeminiProvider } from './providers/gemini-provider.js';
 import { KimiProvider } from './providers/kimi-provider.js';
@@ -7,6 +7,7 @@ import { DoubaoProvider } from './providers/doubao-provider.js';
 import { VolcengineProvider } from './providers/volcengine-provider.js';
 import { ZhipuProvider } from './providers/zhipu-provider.js';
 import { ChatGLMProvider } from './providers/chatglm-provider.js';
+import { MockProvider } from './providers/mock-provider.js';
 
 const registry = {
   chatgpt: new ChatGPTProvider(),
@@ -19,7 +20,14 @@ const registry = {
   chatglm: new ChatGLMProvider(),
 };
 
+const mockProvider = new MockProvider();
+
 export async function routeChat(model) {
+  if (MOCK_MODE) {
+    await mockProvider.getClient();
+    return { provider: mockProvider, name: 'mock', client: mockProvider };
+  }
+
   const primary = resolveProvider(model);
   const chain = [primary, ...(FALLBACK_CHAIN[primary] || [])];
   const errors = [];
@@ -45,6 +53,10 @@ export async function getAllProviders() {
 
 export async function healthCheckAll() {
   const results = {};
+  if (MOCK_MODE) {
+    results['mock'] = { status: 'ok', latency: 0, mode: 'mock' };
+    return results;
+  }
   for (const [name, provider] of Object.entries(registry)) {
     const start = Date.now();
     try {

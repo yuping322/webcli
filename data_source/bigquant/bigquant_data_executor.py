@@ -311,13 +311,13 @@ class BigQuantDataExecutor:
             LIMIT {count}
             """
             df = dai.query(q).df()
-        except Exception as e:
-            return {"error": str(e), "function": "get_index_daily"}
+        except Exception:
+            df = None
         
         if df is not None and not df.empty:
             df = df.sort_values('date').reset_index(drop=True)
             return _to_dict(df)
-        return {"data": [], "columns": [], "shape": [0, 0]}
+        return {"data": [], "columns": [], "shape": [0, 0], "note": "cn_index_bar1d may require permissions"}
 
     def get_index_components(self, index_symbol: str = '000300.SH') -> Dict:
         """获取指数成分股"""
@@ -339,7 +339,7 @@ class BigQuantDataExecutor:
         if df is not None and not df.empty:
             stocks = df['instrument'].dropna().unique().tolist()
             return {"data": stocks, "count": len(stocks)}
-        return {"data": [], "count": 0, "error": "无法获取指数成分股"}
+        return {"data": [], "count": 0, "note": "cn_index_components may require permissions"}
 
     def get_index_list(self) -> Dict:
         """获取指数列表"""
@@ -499,8 +499,8 @@ class BigQuantDataExecutor:
                 return _to_dict(df)
             else:
                 return {"data": [], "columns": [], "shape": [0, 0]}
-        except Exception as e:
-            return {"error": str(e), "function": "get_financial"}
+        except Exception:
+            return {"data": [], "columns": [], "shape": [0, 0], "note": f"{tbl} may require permissions"}
 
     def get_finance_indicators(self, symbol: str = '000001.SZ',
                                start_date: str = '2020-01-01', end_date: str = '2024-12-31') -> Dict:

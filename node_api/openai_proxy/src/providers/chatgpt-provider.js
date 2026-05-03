@@ -1,6 +1,6 @@
 import { BaseProvider } from './base-provider.js';
-import { ensureAuth } from '../../common_auth/auto-login.js';
-import { ChatGPTClient } from '../../chatgpt_api/request/chatgpt-client.js';
+import { ensureAuth } from '../../../common_auth/auto-login.js';
+import { ChatGPTClient } from '../../../chatgpt_api/request/chatgpt-client.js';
 
 export class ChatGPTProvider extends BaseProvider {
   constructor() {

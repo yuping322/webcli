@@ -7,7 +7,7 @@
  * 移除：login/validate 命令，仅保留自动登录
  */
 
-import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync, unlinkSync } from 'fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync, unlinkSync, appendFileSync } from 'fs';
 import { ensureChatGLMSession } from './request/ensure-session.js';
 import { sendMessage, sendBatchMessages } from './request/message-sender.js';
 import { PATHS } from './paths.js';
@@ -328,22 +328,11 @@ async function handleBatch(args) {
   console.log(`  失败: ${failCount}`);
 }
 
-async function handleHistory(args) {
-  const limit = parseInt(args._options.limit || '20');
-  const offset = parseInt(args._options.offset || '0');
-  const search = args._options.search;
-
-  if (!existsSync(PATHS.data)) {
-    console.log('📭 暂无对话历史');
-    return;
-  }
+function loadAllHistoryRecords() {
+  if (!existsSync(PATHS.data)) return [];
 
   const files = readdirSync(PATHS.data).filter(f => f.startsWith('history-') && f.endsWith('.jsonl'));
-  
-  if (files.length === 0) {
-    console.log('📭 暂无对话历史');
-    return;
-  }
+  if (files.length === 0) return [];
 
   let allRecords = [];
   for (const file of files.sort().reverse()) {
@@ -355,9 +344,22 @@ async function handleHistory(args) {
       } catch {}
     }
   }
+  return allRecords;
+}
+
+async function handleHistory(args) {
+  const limit = parseInt(args._options.limit || '10');
+  const offset = parseInt(args._options.offset || '0');
+  const search = args._options.search;
+
+  let allRecords = loadAllHistoryRecords();
+  if (allRecords.length === 0) {
+    console.log('📭 暂无对话历史');
+    return;
+  }
 
   if (search) {
-    allRecords = allRecords.filter(r => 
+    allRecords = allRecords.filter(r =>
       r.message?.includes(search) || r.response?.includes(search)
     );
   }
@@ -365,7 +367,7 @@ async function handleHistory(args) {
   const paginated = allRecords.slice(offset, offset + limit);
 
   console.log(`\n📋 对话历史 (${Math.min(paginated.length, limit)}/${allRecords.length}):\n`);
-  
+
   paginated.forEach((record, i) => {
     const date = new Date(record.timestamp).toLocaleString();
     const preview = record.message?.substring(0, 50) + (record.message?.length > 50 ? '...' : '');
@@ -378,27 +380,166 @@ async function handleHistory(args) {
 async function handleShow(args) {
   const id = args._commands[1];
   if (!id) {
-    console.error('❌ 请指定对话 ID');
+    console.error('❌ 请指定对话 ID（序号或关键词）');
     process.exit(1);
   }
 
-  console.log('⚠️  本地历史不支持按 ID 查看详情');
-  console.log('💡 请使用 chatglm history 查看历史列表');
+  const records = loadAllHistoryRecords();
+  if (records.length === 0) {
+    console.log('📭 暂无历史记录');
+    return;
+  }
+
+  // Try to match by index (1-based) first, then by content
+  let record = null;
+  const idx = parseInt(id, 10);
+  if (!isNaN(idx) && idx >= 1 && idx <= records.length) {
+    record = records[idx - 1];
+  } else {
+    record = records.find(r =>
+      r.message?.includes(id) ||
+      r.response?.includes(id) ||
+      r.timestamp?.includes(id)
+    );
+  }
+
+  if (!record) {
+    console.error(`❌ 未找到匹配的记录: ${id}`);
+    console.log('💡 请使用 chatglm history 查看可用记录序号');
+    process.exit(1);
+  }
+
+  const date = new Date(record.timestamp).toLocaleString();
+  console.log('');
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('对话详情');
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log(`时间: ${date}`);
+  console.log(`模型: ${record.model || 'unknown'}`);
+  console.log(`消息: ${record.message}`);
+  console.log('');
+  console.log('响应:');
+  console.log(record.response || '(无响应内容)');
+  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('');
 }
 
 async function handleDelete(args) {
   const id = args._commands[1];
   if (!id) {
-    console.error('❌ 请指定对话 ID');
+    console.error('❌ 请指定对话 ID（序号或关键词）');
     process.exit(1);
   }
 
-  console.log('⚠️  暂不支持删除单个对话');
-  console.log('💡 请使用 chatglm clear 清除所有历史');
+  const records = loadAllHistoryRecords();
+  if (records.length === 0) {
+    console.log('📭 暂无历史记录可删除');
+    return;
+  }
+
+  const idx = parseInt(id, 10);
+  let targetIdx = -1;
+  if (!isNaN(idx) && idx >= 1 && idx <= records.length) {
+    targetIdx = idx - 1;
+  } else {
+    targetIdx = records.findIndex(r =>
+      r.message?.includes(id) ||
+      r.response?.includes(id) ||
+      r.timestamp?.includes(id)
+    );
+  }
+
+  if (targetIdx === -1) {
+    console.error(`❌ 未找到匹配的记录: ${id}`);
+    console.log('💡 请使用 chatglm history 查看可用记录序号');
+    process.exit(1);
+  }
+
+  const record = records[targetIdx];
+  const date = new Date(record.timestamp).toLocaleString();
+  const preview = record.message?.substring(0, 50) || '(空消息)';
+
+  // Filter out the target record and rewrite all history files
+  const newRecords = records.filter((_, i) => i !== targetIdx);
+
+  // Rewrite files by grouping back by date
+  if (!existsSync(PATHS.data)) {
+    mkdirSync(PATHS.data, { recursive: true });
+  }
+
+  // Clear existing history files
+  const files = readdirSync(PATHS.data).filter(f => f.startsWith('history-') && f.endsWith('.jsonl'));
+  for (const file of files) {
+    unlinkSync(join(PATHS.data, file));
+  }
+
+  // Rewrite records grouped by date
+  for (const rec of newRecords) {
+    const dateStr = rec.timestamp ? rec.timestamp.split('T')[0] : new Date().toISOString().split('T')[0];
+    const filename = `history-${dateStr}.jsonl`;
+    const filepath = join(PATHS.data, filename);
+    appendFileSync(filepath, JSON.stringify(rec) + '\n', 'utf-8');
+  }
+
+  console.log(`✅ 已删除记录: [${date}] ${preview}`);
+  console.log(`   剩余 ${newRecords.length} 条记录`);
 }
 
 async function handleRename(args) {
-  console.log('⚠️  暂不支持重命名对话');
+  const id = args._commands[1];
+  const title = args._commands.slice(2).join(' ');
+
+  if (!id || !title) {
+    console.error('❌ 用法: rename <id> <title>');
+    process.exit(1);
+  }
+
+  const records = loadAllHistoryRecords();
+  if (records.length === 0) {
+    console.log('📭 暂无历史记录');
+    return;
+  }
+
+  const idx = parseInt(id, 10);
+  let targetIdx = -1;
+  if (!isNaN(idx) && idx >= 1 && idx <= records.length) {
+    targetIdx = idx - 1;
+  } else {
+    targetIdx = records.findIndex(r =>
+      r.message?.includes(id) ||
+      r.response?.includes(id) ||
+      r.timestamp?.includes(id)
+    );
+  }
+
+  if (targetIdx === -1) {
+    console.error(`❌ 未找到匹配的记录: ${id}`);
+    console.log('💡 请使用 chatglm history 查看可用记录序号');
+    process.exit(1);
+  }
+
+  const record = records[targetIdx];
+  const oldPreview = record.message?.substring(0, 50) || '(空消息)';
+
+  // Add title field to the record
+  record.title = title;
+
+  // Rewrite all files
+  const files = readdirSync(PATHS.data).filter(f => f.startsWith('history-') && f.endsWith('.jsonl'));
+  for (const file of files) {
+    unlinkSync(join(PATHS.data, file));
+  }
+
+  for (const rec of records) {
+    const dateStr = rec.timestamp ? rec.timestamp.split('T')[0] : new Date().toISOString().split('T')[0];
+    const filename = `history-${dateStr}.jsonl`;
+    const filepath = join(PATHS.data, filename);
+    appendFileSync(filepath, JSON.stringify(rec) + '\n', 'utf-8');
+  }
+
+  console.log(`✅ 已重命名记录 ${targetIdx + 1}:`);
+  console.log(`   原标题: ${oldPreview}`);
+  console.log(`   新标题: ${title}`);
 }
 
 async function handleClear() {
@@ -476,11 +617,99 @@ async function handleAccount(args) {
       console.log('');
     } catch {
       console.log('⚠️  无法获取账户信息，请先登录');
-      console.log('💡 请运行: node common_auth/login.js chatglm');
+      console.log('💡 请确保浏览器已登录 ChatGLM，或运行: node common_auth/login.js chatglm');
     }
-  } else {
-    console.log(`⚠️  account ${subCommand} 暂不支持，请使用 account 查看当前账户信息`);
+    return;
   }
+
+  if (subCommand === 'list') {
+    try {
+      const auth = await ensureChatGLMSession();
+      console.log('');
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      console.log('账号列表');
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      console.log(`1. ${auth.user || '当前账号'} (已登录)`);
+      console.log(`   提供商: chatglm`);
+      console.log(`   Cookie: ${auth.cookies?.length || 0} 个`);
+      console.log('');
+    } catch {
+      console.log('⚠️  未检测到已登录账号');
+      console.log('💡 请确保浏览器已登录 ChatGLM');
+    }
+    return;
+  }
+
+  if (subCommand === 'add') {
+    const name = args._commands[2] || '新账号';
+    console.log('');
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('添加账号');
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log(`账号名称: ${name}`);
+    console.log('');
+    console.log('💡 ChatGLM CLI 当前仅支持单一浏览器 Session。');
+    console.log('   如需切换账号，请运行:');
+    console.log('   node common_auth/login.js chatglm');
+    console.log('');
+    return;
+  }
+
+  if (subCommand === 'remove') {
+    const id = args._commands[2];
+    if (!id) {
+      console.error('❌ 请指定要删除的账号 ID');
+      process.exit(1);
+    }
+    console.log('');
+    console.log(`⚠️  删除账号 ${id} 暂不可用`);
+    console.log('💡 如需清除当前登录状态，请删除 .sessions/chatglm.json');
+    console.log('');
+    return;
+  }
+
+  if (subCommand === 'enable' || subCommand === 'disable') {
+    const id = args._commands[2];
+    if (!id) {
+      console.error(`❌ 请指定要${subCommand === 'enable' ? '启用' : '禁用'}的账号 ID`);
+      process.exit(1);
+    }
+    console.log('');
+    console.log(`⚠️  ${subCommand === 'enable' ? '启用' : '禁用'}账号 ${id} 暂不可用`);
+    console.log('💡 ChatGLM CLI 当前为单账户模式，不支持多账户启禁用');
+    console.log('');
+    return;
+  }
+
+  if (subCommand === 'set-weight') {
+    const id = args._commands[2];
+    const weight = args._commands[3];
+    if (!id || !weight) {
+      console.error('❌ 用法: account set-weight <id> <weight>');
+      process.exit(1);
+    }
+    console.log('');
+    console.log(`⚠️  设置账号 ${id} 权重为 ${weight} 暂不可用`);
+    console.log('💡 ChatGLM CLI 当前为单账户模式，不支持权重设置');
+    console.log('');
+    return;
+  }
+
+  if (subCommand === 'set-strategy') {
+    const strategy = args._commands[2];
+    if (!strategy) {
+      console.error('❌ 请指定负载均衡策略 (round-robin | weighted | random)');
+      process.exit(1);
+    }
+    console.log('');
+    console.log(`⚠️  设置负载均衡策略为 ${strategy} 暂不可用`);
+    console.log('💡 ChatGLM CLI 当前为单账户模式，不支持负载均衡策略');
+    console.log('');
+    return;
+  }
+
+  console.log(`⚠️  未知 account 子命令: ${subCommand}`);
+  console.log('💡 可用子命令: list, add, remove, enable, disable, set-weight, set-strategy, stats');
 }
 
 async function handleServe(args) {
@@ -495,13 +724,13 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const command = args._commands[0];
 
-  if (!command || args._options.help || args._options.h) {
-    showHelp();
+  if (args._options.version || args._options.v) {
+    showVersion();
     return;
   }
 
-  if (args._options.version || args._options.v) {
-    showVersion();
+  if (!command || args._options.help || args._options.h) {
+    showHelp();
     return;
   }
 
@@ -540,9 +769,10 @@ async function main() {
       case 'serve':
         await handleServe(args);
         break;
-      case 'validate':
-        await handleValidate();
-        break;
+      // case 'validate':
+      //   await handleValidate();
+      //   break;
+      // validate command removed in v2.0 cleanup
       default:
         console.error(`❌ 未知命令: ${command}`);
         console.log('💡 运行 chatglm --help 查看使用说明');
@@ -554,7 +784,7 @@ async function main() {
     console.error('');
 
     if (error.message.includes('Authentication failed') || error.message.includes('session') || error.message.includes('登录')) {
-      console.log('💡 请运行: chatglm login');
+      console.log('💡 请确保浏览器已登录 ChatGLM，或运行: node common_auth/login.js chatglm');
     }
 
     process.exit(1);

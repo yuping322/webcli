@@ -7,7 +7,7 @@
  */
 
 import http from 'http';
-import { PORT, API_KEY, PROVIDER_MODELS } from './src/config.js';
+import { PORT, API_KEY, PROVIDER_MODELS, MOCK_MODE } from './src/config.js';
 import { routeChat, healthCheckAll } from './src/router.js';
 import { verifyApiKey } from './src/middleware/auth.js';
 import { handlePreflight, setCORSHeaders } from './src/middleware/cors.js';
@@ -142,50 +142,57 @@ async function handleRequest(req, res) {
 
 export async function startServer() {
   console.log('🚀 启动 OpenAI 兼容代理服务器 v2.0...\n');
-  console.log('支持 Provider: ChatGPT, Gemini, Kimi, DeepSeek, Doubao, Volcengine, Zhipu, ChatGLM\n');
+  console.log('支持 Provider: ChatGPT, Gemini, Kimi, DeepSeek, Doubao, Volcengine, Zhipu, ChatGLM');
+  if (MOCK_MODE) console.log('🧪 MOCK 模式: 所有 Provider 使用模拟响应（无需真实认证）\n');
+  else console.log('');
 
   const server = http.createServer(handleRequest);
 
-  server.listen(PORT, () => {
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('✅ 服务器已启动！');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log(`📡 端口: ${PORT}`);
-    console.log(`🔑 API Key: ${API_KEY}`);
-    console.log('');
-    console.log('端点:');
-    console.log(`  POST http://localhost:${PORT}/v1/chat/completions`);
-    console.log(`  GET  http://localhost:${PORT}/v1/models`);
-    console.log(`  GET  http://localhost:${PORT}/health`);
-    console.log('');
-    console.log('使用示例:');
-    console.log(`  curl http://localhost:${PORT}/v1/chat/completions \\\n    -H "Content-Type: application/json" \\\n    -H "Authorization: Bearer ${API_KEY}" \\\n    -d '{"model":"gpt-4","messages":[{"role":"user","content":"你好"}]}'`);
-    console.log('');
-    console.log('OpenAI SDK 配置:');
-    console.log('  import OpenAI from "openai";');
-    console.log('  const openai = new OpenAI({');
-    console.log(`    apiKey: "${API_KEY}",`);
-    console.log(`    baseURL: "http://localhost:${PORT}/v1"`);
-    console.log('  });');
-    console.log('');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  });
+  return new Promise((resolve, reject) => {
+    server.listen(PORT, () => {
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      console.log('✅ 服务器已启动！');
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      console.log(`📡 端口: ${PORT}`);
+      console.log(`🔑 API Key: ${API_KEY}`);
+      console.log('');
+      console.log('端点:');
+      console.log(`  POST http://localhost:${PORT}/v1/chat/completions`);
+      console.log(`  GET  http://localhost:${PORT}/v1/models`);
+      console.log(`  GET  http://localhost:${PORT}/health`);
+      console.log('');
+      console.log('使用示例:');
+      console.log(`  curl http://localhost:${PORT}/v1/chat/completions \\\n    -H "Content-Type: application/json" \\\n    -H "Authorization: Bearer ${API_KEY}" \\\n    -d '{"model":"gpt-4","messages":[{"role":"user","content":"你好"}]}'`);
+      console.log('');
+      console.log('OpenAI SDK 配置:');
+      console.log('  import OpenAI from "openai";');
+      console.log('  const openai = new OpenAI({');
+      console.log(`    apiKey: "${API_KEY}",`);
+      console.log(`    baseURL: "http://localhost:${PORT}/v1"`);
+      console.log('  });');
+      console.log('');
+      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+      resolve(server);
+    });
 
-  server.on('error', (error) => {
-    console.error('❌ 服务器错误:', error.message);
-    process.exit(1);
-  });
+    server.on('error', (error) => {
+      console.error('❌ 服务器错误:', error.message);
+      reject(error);
+    });
 
-  process.on('SIGINT', () => {
-    console.log('\n\n🛑 正在关闭服务器...');
-    server.close(() => {
-      console.log('✅ 服务器已关闭');
-      process.exit(0);
+    process.on('SIGINT', () => {
+      console.log('\n\n🛑 正在关闭服务器...');
+      server.close(() => {
+        console.log('✅ 服务器已关闭');
+        process.exit(0);
+      });
     });
   });
 }
 
-startServer().catch(error => {
-  console.error('❌ 启动失败:', error);
-  process.exit(1);
-});
+if (import.meta.url === `file://${process.argv[1]}`) {
+  startServer().catch(error => {
+    console.error('❌ 启动失败:', error);
+    process.exit(1);
+  });
+}

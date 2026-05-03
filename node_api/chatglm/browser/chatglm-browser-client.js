@@ -10,6 +10,7 @@ export class ChatGLMBrowserClient {
     this.context = null;
     this.page = null;
     this.model = options.model || 'glm-5.1';
+    this._closing = false;
   }
 
   _sanitizeCookies(cookies) {
@@ -62,14 +63,22 @@ export class ChatGLMBrowserClient {
     this.page = await this.context.newPage();
 
     this.page.on('crash', () => {
-      console.warn('⚠️ 页面崩溃 (crash)');
+      if (!this._closing) console.warn('⚠️ 页面崩溃 (crash)');
     });
     this.page.on('close', () => {
-      console.warn('⚠️ 页面被关闭 (close)');
+      if (!this._closing) console.warn('⚠️ 页面被关闭 (close)');
     });
     this.context.on('close', () => {
-      console.warn('⚠️ Context 被关闭');
+      if (!this._closing) console.warn('⚠️ Context 被关闭');
     });
+
+    // Ensure browser cleanup on process exit to avoid orphaned Chromium processes (SIGKILL / exit 137)
+    const cleanup = async () => {
+      await this.close().catch(() => {});
+    };
+    process.once('exit', cleanup);
+    process.once('SIGINT', () => { cleanup().finally(() => process.exit(0)); });
+    process.once('SIGTERM', () => { cleanup().finally(() => process.exit(0)); });
 
     // 先导航到目标域名，再注入 cookies（确保 domain 匹配正确）
     await this.page.goto('https://chatglm.cn/', {
@@ -512,20 +521,33 @@ export class ChatGLMBrowserClient {
   }
 
   async close() {
+    this._closing = true;
     try {
       if (this.page && !this.page.isClosed()) {
-        console.log('页面被关闭 (close)');
         await this.page.close();
       }
     } catch (e) {
-      console.warn('⚠️ 关闭页面时出错:', e.message);
+      if (!this._closing) {
+        console.warn('⚠️ 关闭页面时出错:', e.message);
+      }
+    }
+    try {
+      if (this.context) {
+        await this.context.close();
+      }
+    } catch (e) {
+      if (!this._closing) {
+        console.warn('⚠️ 关闭 Context 时出错:', e.message);
+      }
     }
     try {
       if (this.browser && this.browser.isConnected()) {
         await this.browser.close();
       }
     } catch (e) {
-      console.warn('⚠️ 关闭浏览器时出错:', e.message);
+      if (!this._closing) {
+        console.warn('⚠️ 关闭浏览器时出错:', e.message);
+      }
     }
     this.page = null;
     this.browser = null;

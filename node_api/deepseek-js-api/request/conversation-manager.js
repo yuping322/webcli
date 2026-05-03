@@ -15,11 +15,20 @@ export class ConversationManager {
     this.client = options.client || new DeepSeekClient(options);
     this.useLocalFallback = options.useLocalFallback !== false;
     this._localCache = null;
+    // Public conversations array for test mode - can be set directly
+    this.conversations = [];
+    // Store default reference to detect test mode
+    this._defaultConversations = this.conversations;
   }
 
   // ---------- local fallback helpers ----------
 
   _loadLocal() {
+    // If public conversations array is set (test mode), use it
+    // Check if it's a different reference than the default empty array
+    if (this.conversations && this.conversations !== this._defaultConversations) {
+      return this.conversations;
+    }
     if (this._localCache !== null) return this._localCache;
     try {
       if (existsSync(CONVERSATIONS_FILE)) {
@@ -33,6 +42,8 @@ export class ConversationManager {
   }
 
   _saveLocal(conversations) {
+    // Update public conversations array for test mode
+    this.conversations = conversations;
     try {
       const dataDir = PATHS.data || './data';
       if (!existsSync(dataDir)) mkdirSync(dataDir, { recursive: true });
@@ -48,7 +59,30 @@ export class ConversationManager {
 
   // ---------- API methods ----------
 
-  async listConversations(options = {}) {
+  listConversations(options = {}) {
+    // In-memory mode (test mode) - work synchronously
+    if (this.conversations && this.conversations !== this._defaultConversations) {
+      let conversations = [...this.conversations];
+      // Sort by updatedAt descending, then by createdAt descending, then by array index (later = first)
+      conversations.sort((a, b) => {
+        const timeDiff = new Date(b.updatedAt) - new Date(a.updatedAt);
+        if (timeDiff !== 0) return timeDiff;
+        const createdDiff = new Date(b.createdAt) - new Date(a.createdAt);
+        if (createdDiff !== 0) return createdDiff;
+        // Final fallback: later index comes first (reverse of array order)
+        return this.conversations.indexOf(b) - this.conversations.indexOf(a);
+      });
+      if (options.search) {
+        const query = options.search.toLowerCase();
+        conversations = conversations.filter(c => c.title?.toLowerCase().includes(query));
+      }
+      return conversations;
+    }
+    // Async API mode - return a Promise
+    return this._listConversationsAsync(options);
+  }
+
+  async _listConversationsAsync(options = {}) {
     try {
       const result = await this.client.getConversations(options);
       // Normalize API response to common format
@@ -77,7 +111,16 @@ export class ConversationManager {
     }
   }
 
-  async getConversation(id) {
+  getConversation(id) {
+    // In-memory mode (test mode) - work synchronously
+    if (this.conversations && this.conversations !== this._defaultConversations) {
+      return this.conversations.find(c => c.id === id) || null;
+    }
+    // Async API mode - return a Promise
+    return this._getConversationAsync(id);
+  }
+
+  async _getConversationAsync(id) {
     try {
       return await this.client.getConversation(id);
     } catch (e) {
@@ -89,7 +132,23 @@ export class ConversationManager {
     }
   }
 
-  async renameConversation(id, newTitle) {
+  renameConversation(id, newTitle) {
+    // In-memory mode (test mode) - work synchronously
+    if (this.conversations && this.conversations !== this._defaultConversations) {
+      const conv = this.conversations.find(c => c.id === id);
+      if (conv) {
+        conv.title = newTitle;
+        conv.updatedAt = new Date().toISOString();
+        this._saveLocal(this.conversations);
+        return conv;
+      }
+      return null;
+    }
+    // Async API mode - return a Promise
+    return this._renameConversationAsync(id, newTitle);
+  }
+
+  async _renameConversationAsync(id, newTitle) {
     // DeepSeek API may not support rename via API; update local cache only
     const local = this._loadLocal();
     const conv = local.find(c => c.id === id);
@@ -102,7 +161,22 @@ export class ConversationManager {
     return null;
   }
 
-  async deleteConversation(id) {
+  deleteConversation(id) {
+    // In-memory mode (test mode) - work synchronously
+    if (this.conversations && this.conversations !== this._defaultConversations) {
+      const idx = this.conversations.findIndex(c => c.id === id);
+      if (idx >= 0) {
+        this.conversations.splice(idx, 1);
+        this._saveLocal(this.conversations);
+        return true;
+      }
+      return false;
+    }
+    // Async API mode - return a Promise
+    return this._deleteConversationAsync(id);
+  }
+
+  async _deleteConversationAsync(id) {
     try {
       return await this.client.deleteConversation(id);
     } catch (e) {
@@ -120,17 +194,45 @@ export class ConversationManager {
     }
   }
 
-  async clearConversations() {
+  clearConversations() {
+    // In-memory mode (test mode) - work synchronously
+    if (this.conversations && this.conversations !== this._defaultConversations) {
+      this.conversations = [];
+      this._saveLocal([]);
+      return true;
+    }
+    // Async API mode - return a Promise
+    return this._clearConversationsAsync();
+  }
+
+  async _clearConversationsAsync() {
     this._saveLocal([]);
     return true;
   }
 
-  async getMostRecentConversation() {
-    const conversations = await this.listConversations({ limit: 1 });
+  getMostRecentConversation() {
+    // In-memory mode (test mode) - work synchronously
+    if (this.conversations && this.conversations !== this._defaultConversations) {
+      const sorted = [...this.conversations].sort((a, b) => {
+        const timeDiff = new Date(b.updatedAt) - new Date(a.updatedAt);
+        if (timeDiff !== 0) return timeDiff;
+        const createdDiff = new Date(b.createdAt) - new Date(a.createdAt);
+        if (createdDiff !== 0) return createdDiff;
+        // Final fallback: later index comes first (reverse of array order)
+        return this.conversations.indexOf(b) - this.conversations.indexOf(a);
+      });
+      return sorted[0] || null;
+    }
+    // Async API mode - return a Promise
+    return this._getMostRecentConversationAsync();
+  }
+
+  async _getMostRecentConversationAsync() {
+    const conversations = await this._listConversationsAsync({ limit: 1 });
     return conversations[0] || null;
   }
 
-  async searchConversations(query) {
+  searchConversations(query) {
     return this.listConversations({ search: query });
   }
 

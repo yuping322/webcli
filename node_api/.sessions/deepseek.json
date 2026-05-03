@@ -243,8 +243,18 @@
       "sameSite": "Lax"
     },
     {
+      "name": "__cf_bm",
+      "value": "wKY0yxASotleXxOCH6dOJojWIVov47ZoHlTvs4mgqyo-1777814100.8459527-1.0.1.1-TCLHO1LoKpoho2KWLcXqhCuyUA0aBZ9wuG_drQa8E3GuNoYgQN8gGBhIxLTPIWnbOaV0QqtOOVh.otnGg7P40tnuSK8y84Qd9my6Yt5Myyu6wgy25tQhNvWaVn4sgX6a",
+      "domain": ".chatgpt.com",
+      "path": "/",
+      "expires": 1777815900.865127,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
       "name": "HWWAFSESID",
-      "value": "d8e97153a1cd15d53d2f",
+      "value": "37d35174d9d7a255ee7b",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -254,7 +264,7 @@
     },
     {
       "name": "HWWAFSESTIME",
-      "value": "1777706757402",
+      "value": "1777814633600",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -264,7 +274,7 @@
     },
     {
       "name": "ds_session_id",
-      "value": "ff2020a1d46844a09574ec97055f94b8",
+      "value": "f53e9ae7d71147c9b5924f0e185872a2",
       "domain": "chat.deepseek.com",
       "path": "/",
       "expires": -1,
@@ -277,31 +287,31 @@
       "value": "/mSyQ1kUb1dYmWUyM4LD2eZghnLgctbz3SnAYlRXISpk2wGC4X7fxq+VZ6kgrixD",
       "domain": "chat.deepseek.com",
       "path": "/",
-      "expires": 1780298768,
+      "expires": 1780406649,
       "httpOnly": false,
       "secure": true,
       "sameSite": "Lax"
     },
     {
       "name": "deepseek_ls___tea_cache_tokens_20006317",
-      "value": "{\"web_id\":\"7634824995985850638\",\"user_unique_id\":\"06bdb4ef-16b9-415c-a753-b878aa3138bb\",\"timestamp\":1777706762088,\"_type_\":\"default\"}",
+      "value": "{\"web_id\":\"7634824995985850638\",\"user_unique_id\":\"06bdb4ef-16b9-415c-a753-b878aa3138bb\",\"timestamp\":1777814642028,\"_type_\":\"default\"}",
       "domain": "chat.deepseek.com",
       "path": "/",
-      "expires": 1780298768,
+      "expires": 1780406649,
       "httpOnly": false,
       "secure": true,
       "sameSite": "Lax"
     }
   ],
-  "timestamp": 1777706768320,
-  "capturedAt": "2026-05-02T07:26:08.320Z",
+  "timestamp": 1777814650007,
+  "capturedAt": "2026-05-03T13:24:10.007Z",
   "url": "https://chat.deepseek.com/",
   "user": "deepseek-user",
+  "token": "/mSyQ1kUb1dYmWUyM4LD2eZghnLgctbz3SnAYlRXISpk2wGC4X7fxq+VZ6kgrixD",
   "login": {
     "loggedIn": true,
     "mode": "auth-manager",
     "verified": true,
     "message": "Token 验证成功"
-  },
-  "token": "/mSyQ1kUb1dYmWUyM4LD2eZghnLgctbz3SnAYlRXISpk2wGC4X7fxq+VZ6kgrixD"
+  }
 }

@@ -9,6 +9,43 @@ function resolveSessionFile(sessionFile) {
   return path.resolve(sessionFile || SESSION_FILE);
 }
 
+async function manualResearchLogin(notebookUrl) {
+  console.warn('👤 启动浏览器进行手动研究页面登录...');
+  console.warn('   请在浏览器中登录 JoinQuant 并授权研究页面');
+  const engine = new BrowserEngine({ headless: false });
+  const { browser, context } = await engine.launchContext([]);
+  const page = await context.newPage();
+  await page.goto(notebookUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+
+  let attempts = 0;
+  const maxAttempts = 120;
+  while (attempts < maxAttempts) {
+    await page.waitForTimeout(3000);
+    const currentUrl = page.url();
+    console.warn(`   当前页面: ${currentUrl}`);
+
+    if (currentUrl.includes('/user/login') || currentUrl.includes('/user/login/index')) {
+      console.warn('   检测到登录页，请完成登录...');
+    } else if (currentUrl.includes('/hub/login') || currentUrl.includes('/hub/api/oauth2/authorize')) {
+      console.warn('🔐 检测到 OAuth 授权页面，正在自动授权...');
+      await page.waitForTimeout(1000);
+      const authorizeBtn = page.locator('button:has-text("Authorize"), button:has-text("授权"), input:has-text("Authorize")');
+      if (await authorizeBtn.count() > 0) {
+        await authorizeBtn.first().click({ force: true });
+        console.warn('   ✓ 已点击授权按钮');
+      }
+    } else if (currentUrl.includes('/notebooks/') || currentUrl.includes('/tree/')) {
+      console.warn('   ✓ 已进入 notebook 页面，正在获取 cookies...');
+      const cookies = await context.cookies();
+      await browser.close();
+      return cookies;
+    }
+    attempts++;
+  }
+  await browser.close();
+  throw new Error('手动登录超时（2分钟），请重新运行命令');
+}
+
 async function fetchXsrfCookie(notebookUrl, existingCookies) {
   const engine = new BrowserEngine({ headless: true });
   const { browser, context } = await engine.launchContext([]);
@@ -121,7 +158,8 @@ export async function ensureJoinQuantSession(options = {}) {
     method: options.method || 'all',
   });
 
-  if (!notebookUrl.includes('notebooks')) {
+  const isResearchUrl = notebookUrl.includes('notebooks') || notebookUrl.includes('/research');
+  if (!isResearchUrl) {
     return {
       sessionFile: auth.sessionFile,
       refreshed: true,
@@ -144,14 +182,27 @@ export async function ensureJoinQuantSession(options = {}) {
   }
 
   if (!hasXsrf) {
-    const automatedAuth = await ensureAuth('joinquant', {
-      forceRefresh: true,
-      method: 'auto',
-    });
-    updatedCookies = await fetchXsrfCookie(notebookUrl, automatedAuth.cookies);
-    hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
-    if (!hasXsrf) {
-      throw new Error('自动化登录后仍未能获取 `_xsrf` cookie，请检查账号密码或 JoinQuant 页面结构是否变更');
+    try {
+      const automatedAuth = await ensureAuth('joinquant', {
+        forceRefresh: true,
+        method: 'auto',
+      });
+      updatedCookies = await fetchXsrfCookie(notebookUrl, automatedAuth.cookies);
+      hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
+      if (!hasXsrf) {
+        throw new Error('自动化登录后仍未能获取 `_xsrf` cookie，请检查账号密码或 JoinQuant 页面结构是否变更');
+      }
+    } catch (loginErr) {
+      if (String(loginErr.message).includes('缺少登录凭证')) {
+        console.warn('⚠️ 未配置自动化登录凭证，尝试手动研究页面登录...');
+        updatedCookies = await manualResearchLogin(notebookUrl);
+        hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
+        if (!hasXsrf) {
+          throw new Error('手动登录后仍未能获取 `_xsrf` cookie');
+        }
+      } else {
+        throw loginErr;
+      }
     }
   }
 
