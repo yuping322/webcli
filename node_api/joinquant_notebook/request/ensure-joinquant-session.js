@@ -34,8 +34,8 @@ async function manualResearchLogin(notebookUrl) {
         await authorizeBtn.first().click({ force: true });
         console.warn('   ✓ 已点击授权按钮');
       }
-    } else if (currentUrl.includes('/notebooks/') || currentUrl.includes('/tree/')) {
-      console.warn('   ✓ 已进入 notebook 页面，正在获取 cookies...');
+    } else if (currentUrl.includes('/notebooks/') || currentUrl.includes('/tree/') || currentUrl.includes('/research/index')) {
+      console.warn('   ✓ 已进入 notebook/research 页面，正在获取 cookies...');
       const cookies = await context.cookies();
       await browser.close();
       return cookies;
@@ -152,10 +152,10 @@ export async function ensureJoinQuantSession(options = {}) {
     }
   }
 
-  console.warn('🔐 通过统一认证获取 JoinQuant 登录态...');
+  console.warn('🔐 通过浏览器本地提取 JoinQuant 登录态...');
   const auth = await ensureAuth('joinquant', {
     forceRefresh: true,
-    method: options.method || 'all',
+    method: 'local', // 只从浏览器提取，不自动登录
   });
 
   const isResearchUrl = notebookUrl.includes('notebooks') || notebookUrl.includes('/research');
@@ -175,35 +175,19 @@ export async function ensureJoinQuantSession(options = {}) {
     hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
   } catch (e) {
     if (String(e.message).includes('重定向到登录页')) {
-      console.warn('⚠️ 本地 session 对 research 页面无效，尝试自动化登录...');
-    } else {
-      throw e;
+      throw new Error(
+        '浏览器中未找到 JoinQuant research 页面登录态。' +
+        '请先在本机浏览器登录 https://www.joinquant.com/research 并授权 Notebook，然后重试。'
+      );
     }
+    throw e;
   }
 
   if (!hasXsrf) {
-    try {
-      const automatedAuth = await ensureAuth('joinquant', {
-        forceRefresh: true,
-        method: 'auto',
-      });
-      updatedCookies = await fetchXsrfCookie(notebookUrl, automatedAuth.cookies);
-      hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
-      if (!hasXsrf) {
-        throw new Error('自动化登录后仍未能获取 `_xsrf` cookie，请检查账号密码或 JoinQuant 页面结构是否变更');
-      }
-    } catch (loginErr) {
-      if (String(loginErr.message).includes('缺少登录凭证')) {
-        console.warn('⚠️ 未配置自动化登录凭证，尝试手动研究页面登录...');
-        updatedCookies = await manualResearchLogin(notebookUrl);
-        hasXsrf = updatedCookies.some(c => c.name === '_xsrf' && c.domain.includes('joinquant.com'));
-        if (!hasXsrf) {
-          throw new Error('手动登录后仍未能获取 `_xsrf` cookie');
-        }
-      } else {
-        throw loginErr;
-      }
-    }
+    throw new Error(
+      '未能从浏览器获取 `_xsrf` cookie。' +
+      '请确认已在浏览器中访问过 JoinQuant 研究页面（https://www.joinquant.com/research）。'
+    );
   }
 
   const session = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));

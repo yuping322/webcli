@@ -225,6 +225,11 @@ async function handleShow(args) {
     return { status: 'error', message: '请提供对话 ID: deepseek show <id>' };
   }
 
+  // Validate conversation ID format before authentication
+  if (!id.startsWith('conv-')) {
+    return { status: 'error', message: `无效的对话 ID 格式: ${id} (应以 'conv-' 开头)` };
+  }
+
   const manager = new ConversationManager();
 
   try {
@@ -256,6 +261,11 @@ async function handleDelete(args) {
     return { status: 'error', message: '请提供对话 ID: deepseek delete <id>' };
   }
 
+  // Validate conversation ID format before authentication
+  if (!id.startsWith('conv-')) {
+    return { status: 'error', message: `无效的对话 ID 格式: ${id} (应以 'conv-' 开头)` };
+  }
+
   const manager = new ConversationManager();
 
   try {
@@ -272,6 +282,11 @@ async function handleRename(args) {
 
   if (!id || !title) {
     return { status: 'error', message: '请提供对话 ID 和新标题: deepseek rename <id> <title>' };
+  }
+
+  // Validate conversation ID format before authentication
+  if (!id.startsWith('conv-')) {
+    return { status: 'error', message: `无效的对话 ID 格式: ${id} (应以 'conv-' 开头)` };
   }
 
   const manager = new ConversationManager();

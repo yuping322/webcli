@@ -371,7 +371,8 @@ async function handleContinue(args) {
 
   const options = {
     model: args.model || process.env.DEFAULT_MODEL || 'doubao-default',
-    conversationId: conversationId
+    conversationId: conversationId,
+    stream: false
   };
 
   return await sendMessage(message, options);
@@ -495,8 +496,15 @@ async function handleLegacyCommands(args) {
   }
 
   // Multi-account commands
-  const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
-  const manager = new MultiAccountManager();
+  const multiAccountFlags = ['add-account', 'list-accounts', 'remove-account', 'enable-account',
+    'disable-account', 'set-weight', 'set-strategy', 'validate-accounts', 'account-stats'];
+  const hasMultiAccountFlag = multiAccountFlags.some(f => args[f] !== undefined);
+  
+  let manager;
+  if (hasMultiAccountFlag) {
+    const { MultiAccountManager } = await import('./browser/multi-account-manager.js');
+    manager = new MultiAccountManager();
+  }
 
   if (args['add-account']) {
     const name = typeof args['add-account'] === 'string' ? args['add-account'] : undefined;
@@ -580,14 +588,17 @@ async function handleLegacyCommands(args) {
   // Legacy message sending
   const options = {
     model: args.model || process.env.DEFAULT_MODEL || 'doubao-default',
-    conversationId: args.conversation || null
+    conversationId: args.conversation || null,
+    stream: false
   };
 
   if (args.message) {
     await sendMessage(args.message, options);
+    return;
   } else if (args.file) {
     const content = readFileSync(args.file, 'utf-8').trim();
     await sendMessage(content, options);
+    return;
   } else if (args.batch) {
     const content = readFileSync(args.batch, 'utf-8');
     const messages = content.split('\n')
@@ -595,6 +606,7 @@ async function handleLegacyCommands(args) {
       .filter(line => line && !line.startsWith('#'));
 
     await sendBatchMessages(messages, options);
+    return;
   } else {
     console.error('❌ 请指定 --message, --file 或 --batch');
     console.log('💡 运行 --help 查看使用说明');

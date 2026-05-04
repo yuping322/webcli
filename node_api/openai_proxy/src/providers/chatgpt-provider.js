@@ -15,8 +15,9 @@ export class ChatGPTProvider extends BaseProvider {
     });
   }
 
-  async _sendChat(client, { messages, model }) {
+  async _sendChat(client, { messages, model, stream }) {
     const content = this.extractLastMessage(messages);
+    // ChatGPT 底层无 stream 参数，始终返回完整响应
     const response = await client.sendMessage({
       message: content,
       model: model?.includes('gpt-4') ? 'gpt-4' : 'gpt-3.5-turbo'

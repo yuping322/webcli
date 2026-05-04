@@ -10,8 +10,9 @@ export class DoubaoProvider extends BaseProvider {
     return new DoubaoClient({});
   }
 
-  async _sendChat(client, { messages, model }) {
+  async _sendChat(client, { messages, model, stream }) {
     const content = this.extractLastMessage(messages);
+    // Doubao 底层已内部处理 SSE 并返回完整响应
     const response = await client.sendMessage({
       message: content,
       stream: false,

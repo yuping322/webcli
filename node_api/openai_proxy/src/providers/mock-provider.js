@@ -10,7 +10,7 @@ export class MockProvider extends BaseProvider {
     return this;
   }
 
-  async _sendChat(client, { messages, model }) {
+  async _sendChat(client, { messages, model, stream }) {
     const content = this.extractLastMessage(messages);
     const modelName = model || 'mock-model';
     const responseText = `[Mock ${modelName}] 收到消息："${content.substring(0, 50)}${content.length > 50 ? '...' : ''}"`;

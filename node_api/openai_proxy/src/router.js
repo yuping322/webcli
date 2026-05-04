@@ -22,7 +22,7 @@ const registry = {
 
 const mockProvider = new MockProvider();
 
-export async function routeChat(model) {
+export async function routeChat(model, stream = false) {
   if (MOCK_MODE) {
     await mockProvider.getClient();
     return { provider: mockProvider, name: 'mock', client: mockProvider };
@@ -39,8 +39,13 @@ export async function routeChat(model) {
       const client = await provider.getClient();
       return { provider, name, client };
     } catch (error) {
-      console.warn(`[Router] ${name} unavailable: ${error.message}`);
-      errors.push({ name, error: error.message });
+      const isAuthErr = provider.isAuthError(error);
+      console.warn(`[Router] ${name} unavailable: ${error.message}${isAuthErr ? ' (auth error → will fallback)' : ' (non-auth error → no fallback)'}`);
+      errors.push({ name, error: error.message, auth: isAuthErr });
+      // 只有认证错误才继续 fallback，其他错误直接终止
+      if (!isAuthErr) {
+        throw new Error(`Provider ${name} failed with non-auth error: ${error.message}`);
+      }
     }
   }
 

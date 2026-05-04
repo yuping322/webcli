@@ -236,14 +236,12 @@ os.environ['JQ_PARAMS'] = ${JSON.stringify(paramsStr)}
 ${executorCode}
 main()
 `;
-  // 使用 research URL（不包含 'notebooks'）来获取会话，避免获取 _xsrf cookie
   await ensureSession({
     sessionFile: options.sessionFile,
-    notebookUrl: 'https://www.joinquant.com/research',
+    notebookUrl: null,
     headed: options.headed
   });
 
-  // 不传递 notebookUrl，让 runNotebookTest 自动创建新的 notebook
   const result = await runNotebookTest({
     sessionFile: options.sessionFile,
     notebookUrl: null,

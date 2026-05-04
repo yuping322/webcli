@@ -410,11 +410,11 @@ const loggedIn = await this.site.checkLoggedIn(page);
     const context = await browser.newContext();
     const targetUrl = this.site.dashboardUrl || this.site.loginUrl;
 
-    // Add cookies first (before page creation)
-    await context.addCookies(this.sanitizeCookies(relevantCookies));
-
-    // Create the page
+    // Create the page first so context has a security origin
     const page = await context.newPage();
+
+    // Add cookies after page creation to ensure Playwright can validate them against an origin
+    await context.addCookies(this.sanitizeCookies(relevantCookies));
 
     await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 15000 });
 

@@ -10,12 +10,13 @@ export class DeepSeekProvider extends BaseProvider {
     return new DeepSeekClient({});
   }
 
-  async _sendChat(client, { messages, model }) {
+  async _sendChat(client, { messages, model, stream }) {
     const content = this.extractLastMessage(messages);
+    // DeepSeek stream=true 返回 axios stream，由上层统一模拟 SSE
     const response = await client.sendMessage({
       message: content,
       model: model || 'deepseek-chat',
-      stream: false
+      stream: false   // 始终获取完整响应
     });
     return {
       content: response.content || '',

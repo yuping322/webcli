@@ -12,8 +12,9 @@ export class GeminiProvider extends BaseProvider {
     return new GeminiClient({ cookies: auth.cookies });
   }
 
-  async _sendChat(client, { messages, model }) {
+  async _sendChat(client, { messages, model, stream }) {
     const content = this.extractLastMessage(messages);
+    // Gemini 底层无 stream 参数，始终返回完整响应
     const response = await client.sendMessage({
       message: content,
       model: model?.includes('gemini') ? model : 'gemini-pro'

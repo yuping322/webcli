@@ -1,0 +1,75 @@
+{
+  "current": 7,
+  "results": [
+    {
+      "name": "DeepSeek",
+      "index": 1,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 2.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-25-24/01_DeepSeek.log",
+      "outputLength": 705
+    },
+    {
+      "name": "Doubao",
+      "index": 2,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 5.9,
+      "logFile": "docs/api_test_results/2026-05-03-13-25-24/02_Doubao.log",
+      "outputLength": 720
+    },
+    {
+      "name": "ChatGLM",
+      "index": 3,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 33.3,
+      "logFile": "docs/api_test_results/2026-05-03-13-25-24/03_ChatGLM.log",
+      "outputLength": 873
+    },
+    {
+      "name": "Baidu ERNIE",
+      "index": 4,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 28.7,
+      "logFile": "docs/api_test_results/2026-05-03-13-25-24/04_Baidu_ERNIE.log",
+      "outputLength": 627
+    },
+    {
+      "name": "Zhipu",
+      "index": 5,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 180.1,
+      "logFile": "docs/api_test_results/2026-05-03-13-25-24/05_Zhipu.log",
+      "outputLength": 297
+    },
+    {
+      "name": "ChatGPT",
+      "index": 6,
+      "status": "FAIL",
+      "code": 1,
+      "signal": null,
+      "duration": 38.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-25-24/06_ChatGPT.log",
+      "outputLength": 889
+    },
+    {
+      "name": "Kimi",
+      "index": 7,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 5.7,
+      "logFile": "docs/api_test_results/2026-05-03-13-25-24/07_Kimi.log",
+      "outputLength": 671
+    }
+  ]
+}

@@ -10,8 +10,9 @@ export class VolcengineProvider extends BaseProvider {
     return new VolcengineClient({});
   }
 
-  async _sendChat(client, { messages, model }) {
+  async _sendChat(client, { messages, model, stream }) {
     const content = this.extractLastMessage(messages);
+    // Volcengine 底层使用 Playwright 返回完整响应
     const response = await client.sendMessage({
       message: content,
       model,

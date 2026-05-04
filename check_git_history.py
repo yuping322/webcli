@@ -2,5 +2,7 @@ import os
 
 cwd = '/Users/yuping/Downloads/git/newwebcli/webcli-final'
 
-os.system('cd ' + cwd + ' && git diff 2b6aa61f..HEAD -- node_api/common_auth/ > /tmp/common_auth_diff.log 2>&1')
-print("Diff written to /tmp/common_auth_diff.log")
+cmd = 'cd ' + cwd + ' && git log --oneline -20 -- node_api/common_auth/auth-manager.js > /tmp/auth_manager_commits.log 2>&1'
+ret = os.system(cmd)
+print("Return code:", ret)
+print("Done")

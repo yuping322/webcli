@@ -1,0 +1,205 @@
+{
+  "current": 20,
+  "results": [
+    {
+      "name": "DeepSeek",
+      "index": 1,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 2.3,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/01_DeepSeek.log",
+      "outputLength": 714
+    },
+    {
+      "name": "Doubao",
+      "index": 2,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 6.6,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/02_Doubao.log",
+      "outputLength": 729
+    },
+    {
+      "name": "ChatGLM",
+      "index": 3,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 32.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/03_ChatGLM.log",
+      "outputLength": 792
+    },
+    {
+      "name": "Baidu ERNIE",
+      "index": 4,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 43.5,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/04_Baidu_ERNIE.log",
+      "outputLength": 625
+    },
+    {
+      "name": "Zhipu",
+      "index": 5,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 180.1,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/05_Zhipu.log",
+      "outputLength": 297
+    },
+    {
+      "name": "ChatGPT",
+      "index": 6,
+      "status": "FAIL",
+      "code": 1,
+      "signal": null,
+      "duration": 40.5,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/06_ChatGPT.log",
+      "outputLength": 894
+    },
+    {
+      "name": "Kimi",
+      "index": 7,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 4,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/07_Kimi.log",
+      "outputLength": 656
+    },
+    {
+      "name": "Gemini",
+      "index": 8,
+      "status": "FAIL",
+      "code": 1,
+      "signal": null,
+      "duration": 16,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/08_Gemini.log",
+      "outputLength": 506
+    },
+    {
+      "name": "Volcengine",
+      "index": 9,
+      "status": "FAIL",
+      "code": 1,
+      "signal": null,
+      "duration": 0.8,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/09_Volcengine.log",
+      "outputLength": 597
+    },
+    {
+      "name": "BigQuant Data",
+      "index": 10,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 0.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/10_BigQuant_Data.log",
+      "outputLength": 1048
+    },
+    {
+      "name": "JoinQuant Data",
+      "index": 11,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 0.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/11_JoinQuant_Data.log",
+      "outputLength": 1188
+    },
+    {
+      "name": "BigQuant Strategy",
+      "index": 12,
+      "status": "FAIL",
+      "code": 1,
+      "signal": null,
+      "duration": 0.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/12_BigQuant_Strategy.log",
+      "outputLength": 268
+    },
+    {
+      "name": "JoinQuant Strategy",
+      "index": 13,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 0.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/13_JoinQuant_Strategy.log",
+      "outputLength": 1046
+    },
+    {
+      "name": "JoinQuant Notebook",
+      "index": 14,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 0.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/14_JoinQuant_Notebook.log",
+      "outputLength": 1719
+    },
+    {
+      "name": "RiceQuant Strategy",
+      "index": 15,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 0.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/15_RiceQuant_Strategy.log",
+      "outputLength": 1046
+    },
+    {
+      "name": "RiceQuant Wizard",
+      "index": 16,
+      "status": "FAIL",
+      "code": 1,
+      "signal": null,
+      "duration": 0.3,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/16_RiceQuant_Wizard.log",
+      "outputLength": 297
+    },
+    {
+      "name": "Guorn Strategy",
+      "index": 17,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 10.9,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/17_Guorn_Strategy.log",
+      "outputLength": 1949
+    },
+    {
+      "name": "THSQuant Strategy",
+      "index": 18,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 0.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/18_THSQuant_Strategy.log",
+      "outputLength": 1681
+    },
+    {
+      "name": "10jqka Backtest",
+      "index": 19,
+      "status": "PASS",
+      "code": 0,
+      "signal": null,
+      "duration": 0,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/19_10jqka_Backtest.log",
+      "outputLength": 787
+    },
+    {
+      "name": "Lixinger Screener",
+      "index": 20,
+      "status": "FAIL",
+      "code": 1,
+      "signal": null,
+      "duration": 0.2,
+      "logFile": "docs/api_test_results/2026-05-03-13-24-58/20_Lixinger_Screener.log",
+      "outputLength": 210
+    }
+  ]
+}

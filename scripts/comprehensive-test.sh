@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+# Note: no set -e, we want to test all modules even if some fail
 
 # macOS compatible timeout fallback
 if ! command -v timeout >/dev/null 2>&1; then
@@ -7,10 +7,16 @@ if ! command -v timeout >/dev/null 2>&1; then
     local duration=$1
     shift
     local pid
+    local waiter
     "$@" &
     pid=$!
     (sleep "$duration"; kill "$pid" 2>/dev/null) &
+    waiter=$!
     wait "$pid" 2>/dev/null
+    local ec=$?
+    kill "$waiter" 2>/dev/null
+    wait "$waiter" 2>/dev/null
+    return $ec
   }
 fi
 
@@ -24,20 +30,38 @@ run_test() {
   local dir=$2
   local cmd=$3
   echo -n "Testing [$name] ... "
-  cd "$ROOT/$dir"
-  if timeout 15 node run-skill.js $cmd >/dev/null 2>&1; then
+  cd "$ROOT/$dir" || { echo "❌ DIR_NOT_FOUND"; ((FAIL++)); return; }
+  
+  local output_file=$(mktemp)
+  local timeout_marker=$(mktemp)
+  
+  # Run with timeout
+  ( timeout 15 node run-skill.js $cmd > "$output_file" 2>&1 ) &
+  local pid=$!
+  
+  # Wait for process
+  wait $pid 2>/dev/null
+  local ec=$?
+  
+  if [ $ec -eq 0 ]; then
     echo "✅ PASS"
     ((PASS++))
+  elif [ $ec -eq 137 ] || [ $ec -eq 124 ] || [ $ec -eq 143 ]; then
+    echo "⏱️  TIMEOUT"
+    ((TIMEOUT++))
+    # Kill any hanging node processes
+    pkill -f "node run-skill.js $cmd" 2>/dev/null
+    sleep 0.5
   else
-    local ec=$?
-    if [ $ec -eq 137 ] || [ $ec -eq 124 ]; then
-      echo "⏱️  TIMEOUT"
-      ((TIMEOUT++))
-    else
-      echo "❌ FAIL (exit: $ec)"
-      ((FAIL++))
+    echo "❌ FAIL (exit: $ec)"
+    ((FAIL++))
+    # Show last few lines of error output for debugging
+    if [ -s "$output_file" ]; then
+      echo "    Error: $(tail -1 "$output_file" | cut -c1-80)"
     fi
   fi
+  
+  rm -f "$output_file" "$timeout_marker"
 }
 
 echo "=========================================="

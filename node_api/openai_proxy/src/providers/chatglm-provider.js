@@ -10,7 +10,8 @@ export class ChatGLMProvider extends BaseProvider {
     return new ChatGLMClient({ useBrowser: true, headless: false });
   }
 
-  async _sendChat(client, { messages, model }) {
+  async _sendChat(client, { messages, model, stream }) {
+    // ChatGLM 底层 browser 模式返回完整响应
     const response = await client.sendMessage({
       messages,
       model: model || 'glm-5.1',
