@@ -1,0 +1,15 @@
+[
+  {
+    "name": "jukuan2_f7_52w_high",
+    "file": "f7_52w_high.py",
+    "algorithmId": "173af654e44772ab2849406e6bc553d0",
+    "backtestId": "28d4fdb690de3aefe25bd1d71df50264",
+    "submittedAt": "2026-06-26T08:02:22.933Z"
+  },
+  {
+    "name": "jukuan2_s4_ohlcv",
+    "file": "s4_ohlcv.py",
+    "algorithmId": "6179042eb6dbe4749aac0f33ae3a63bf",
+    "error": "fetch failed"
+  }
+]

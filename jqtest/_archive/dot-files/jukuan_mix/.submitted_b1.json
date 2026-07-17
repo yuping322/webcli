@@ -1,0 +1,16 @@
+[
+  {
+    "name": "mix_best_v4_12factors",
+    "file": "best_v4_12factors.py",
+    "algorithmId": "7f0b55f7e50d0137a8932b683249f602",
+    "backtestId": "bf026cb0095fed96abaf8cbf9205878b",
+    "submittedAt": "2026-06-28T02:28:31.386Z"
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "file": "high_sharpe_csi500.py",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+    "backtestId": "1ff04bc2026e89c22588bd0bdaab61ec",
+    "submittedAt": "2026-06-28T02:28:52.791Z"
+  }
+]

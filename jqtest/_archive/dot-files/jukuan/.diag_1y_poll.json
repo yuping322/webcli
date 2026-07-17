@@ -1,0 +1,50 @@
+{
+  "v3_moneyflow_atr_davol": {
+    "backtestId": "59291131699ea4ce3843c46c909e4d6e",
+    "state": "2",
+    "ovLast": 28.42,
+    "maxDD": -15.939999999999998
+  },
+  "v3_north_smart_money": {
+    "backtestId": "84437cf3ac2daa19a214a6ecd0e968e2",
+    "state": "2",
+    "ovLast": 24.67,
+    "maxDD": -18.07
+  },
+  "v1_alpha_zoo_top3": {
+    "backtestId": "3e7b3fb3e50414f4dbdaf7099f4f953d",
+    "state": "2",
+    "ovLast": 14.72,
+    "maxDD": -20.77
+  },
+  "v1_moneyflow_atr_davol": {
+    "backtestId": "9e9f5be44ef165c267a7c0bce88220ff",
+    "state": "2",
+    "ovLast": 16.01,
+    "maxDD": -23.35
+  },
+  "v1_final_alpha_v7": {
+    "backtestId": "3f973092edb53428bf73105e4d271956",
+    "state": "2",
+    "ovLast": 18.07,
+    "maxDD": -14.96
+  },
+  "v1_north_smart_money": {
+    "backtestId": "66072a75ea8dbec1cc4d8e5742b0063a",
+    "state": "2",
+    "ovLast": 21.87,
+    "maxDD": -21.439999999999998
+  },
+  "v3_alpha_zoo_top3": {
+    "backtestId": "3fc7997f34b054b4893960326ebda208",
+    "state": "2",
+    "ovLast": 23.2,
+    "maxDD": -15.390000000000002
+  },
+  "v3_final_alpha_v7": {
+    "backtestId": "3f4e228904810f31d0f7e67ebfef1735",
+    "state": "2",
+    "ovLast": 12.08,
+    "maxDD": -7.499999999999998
+  }
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "v4_dividend_lowvol_hs300",
+    "file": "dividend_lowvol_hs300.py",
+    "algorithmId": "5de2eeac2db3b233bf4a99874883a019"
+  },
+  {
+    "name": "v4_s5_lowvol_momentum",
+    "file": "s5_lowvol_momentum.py",
+    "algorithmId": "40ee968e4a05dc003438cce75d3ef73d"
+  }
+]

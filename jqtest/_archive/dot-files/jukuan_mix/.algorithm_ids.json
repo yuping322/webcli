@@ -1,0 +1,117 @@
+[
+  {
+    "name": "mix_best_v4_12factors",
+    "file": "best_v4_12factors.py",
+    "algorithmId": "7f0b55f7e50d0137a8932b683249f602"
+  },
+  {
+    "name": "mix_crossflow_rzye_hsgt_csi1000",
+    "file": "crossflow_rzye_hsgt_csi1000.py",
+    "algorithmId": "85913068ded01288e7b1d43c6b5c0ff1"
+  },
+  {
+    "name": "mix_regime_k_shape_csi500",
+    "file": "regime_k_shape_csi500.py",
+    "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca"
+  },
+  {
+    "name": "mix_fusion_event_v8_sw6",
+    "file": "fusion_event_v8_sw6.py",
+    "algorithmId": "1056663dc1b4fb1add5fc10065de4bae"
+  },
+  {
+    "name": "mix_north_smart_money_hs300",
+    "file": "north_smart_money_hs300.py",
+    "algorithmId": "f5fba660c3d402856b1193e942b4fde5"
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "file": "high_sharpe_csi500.py",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08"
+  },
+  {
+    "name": "mix_sw6_vp_sector_strategy",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "f700e1f8c673f42da6e56885b4aca179"
+  },
+  {
+    "name": "mix_month_end_effect",
+    "file": "month_end_effect.py",
+    "algorithmId": "23837b50a28893248c0af10b67806b5a"
+  },
+  {
+    "name": "mix2_quality_value_buffett_csi500",
+    "file": "quality_value_buffett_csi500.py",
+    "algorithmId": "5db083612924c0658986b090ec0ef12b"
+  },
+  {
+    "name": "mix_mom_lowvol_csi500",
+    "file": "mom_lowvol_csi500.py",
+    "algorithmId": "1d2503f34ff77fd23935f374c5e7a5b1"
+  },
+  {
+    "name": "mix_low_drawdown_defensive_hs300",
+    "file": "low_drawdown_defensive_hs300.py",
+    "algorithmId": "3e6fa05543a9158319e2f51d9e693177"
+  },
+  {
+    "name": "mix_contrarian_smallcap_csi1000",
+    "file": "contrarian_smallcap_csi1000.py",
+    "algorithmId": "277cd6da2a6f62dbd41789a2d3160110"
+  },
+  {
+    "name": "mix_high_return_csi1000",
+    "file": "high_return_csi1000.py",
+    "algorithmId": "45103edbed8e4c225f708a0b93477e74"
+  },
+  {
+    "name": "mix_high_win_rate_csi500",
+    "file": "high_win_rate_csi500.py",
+    "algorithmId": "783b062b0588c49b996a4f7cc56fe8b7"
+  },
+  {
+    "name": "mix_final_alpha_v6_mpc_pe_csi500",
+    "file": "final_alpha_v6_mpc_pe_csi500.py",
+    "algorithmId": "48da7bee3a8f7bf1da789ae09c753819"
+  },
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "file": "final_alpha_v7_csi1000.py",
+    "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70"
+  },
+  {
+    "name": "mix_lhb_buy_rzye_csi1000",
+    "file": "lhb_buy_rzye_csi1000.py",
+    "algorithmId": "e41057c95f35b92e9766d0a25c310b41"
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "file": "jq_sector_rotation.py",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b"
+  },
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "file": "jq_best9f_csi1000_k10.py",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e"
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "file": "jq_temporal_factor_backtest.py",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100"
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "file": "jq_v9_hs300_backtest.py",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a"
+  },
+  {
+    "name": "mix_jq_alt_factor_backtest",
+    "file": "jq_alt_factor_backtest.py",
+    "algorithmId": "6678488abd4a67a6d7428f2810390975"
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "file": "money_flow_dominant_csi1000.py",
+    "algorithmId": "edd92d46c500a69e7b531b6103cd3890"
+  }
+]

@@ -1,0 +1,192 @@
+[
+  {
+    "name": "fusion_v4_winners",
+    "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4",
+    "backtestId": "0f9a5852ae1080d198e6b8f38c716992",
+    "state": "2",
+    "ovLast": "54.10%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix_final_alpha_v6_mpc_pe_csi500",
+    "algorithmId": "48da7bee3a8f7bf1da789ae09c753819",
+    "backtestId": "ccb5675f31e0e86df8bdd6abffa33c86",
+    "state": "2",
+    "ovLast": "32.77%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "north_smart_money_hs300",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "backtestId": "997c6367817ed398ccbf60bf2eec3c71",
+    "state": "2",
+    "ovLast": "24.60%",
+    "bm": null,
+    "trades": 242,
+    "source": ".poll_all_final_results.json"
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "46531efa6f4c0ed0e20280cf60115580",
+    "state": "2",
+    "ovLast": "21.33%",
+    "bm": null,
+    "trades": 242,
+    "source": ".poll_retry3_results.json"
+  },
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70",
+    "backtestId": "bf02d361127c2e6df0f912635ee1f87d",
+    "state": "2",
+    "ovLast": "21.27%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix_month_end_effect",
+    "algorithmId": "23837b50a28893248c0af10b67806b5a",
+    "backtestId": "1302387eee93f6dff81a5e2ff4792cb0",
+    "state": "2",
+    "ovLast": "18.40%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+    "backtestId": "c30748827b59e3c0bf76eb00a7fb7bb7",
+    "state": "2",
+    "ovLast": "17.07%",
+    "bm": null,
+    "trades": 242,
+    "source": ".poll_all_final_results.json"
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+    "backtestId": "c3c6e75df1665d3c705a73cae3baaffa",
+    "state": "2",
+    "ovLast": "15.31%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+    "backtestId": "559c0785a64382b46619bb6a9a4d8300",
+    "state": "2",
+    "ovLast": "14.75%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix_high_return_csi1000",
+    "algorithmId": "45103edbed8e4c225f708a0b93477e74",
+    "backtestId": "de7ee0bf5b645523f42be850742d3fe9",
+    "state": "2",
+    "ovLast": "7.77%",
+    "bm": null,
+    "trades": 242,
+    "source": ".poll_retry3_results.json"
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "backtestId": "57c554966a3174947e9b3a81491b7e8b",
+    "state": "2",
+    "ovLast": "1.95%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix2_quality_value_buffett_csi500",
+    "algorithmId": "5db083612924c0658986b090ec0ef12b",
+    "backtestId": "3eb836c72803a14109e61aa2df502695",
+    "state": "2",
+    "ovLast": "0.00%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix_jq_alt_factor_backtest",
+    "algorithmId": "6678488abd4a67a6d7428f2810390975",
+    "backtestId": "1c351838c0a6911f9f1bf05877d85a21",
+    "state": "2",
+    "ovLast": "0.00%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix_mom_lowvol_csi500",
+    "algorithmId": "1d2503f34ff77fd23935f374c5e7a5b1",
+    "backtestId": "be561dc379a7e57edee4031eeb583b8b",
+    "state": "2",
+    "ovLast": "-5.44%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix_crossflow_rzye_hsgt_csi1000",
+    "algorithmId": "85913068ded01288e7b1d43c6b5c0ff1",
+    "backtestId": "857560f02e4a14a76ddb8ec3e88a96be",
+    "state": "2",
+    "ovLast": "-6.56%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "quantgpt_best_v1_hs300",
+    "algorithmId": "",
+    "backtestId": "",
+    "state": 2,
+    "ovLast": -8.28,
+    "bm": 11.05,
+    "trades": 2,
+    "source": ".v2_results.json"
+  },
+  {
+    "name": "quantgpt_best_v1_csi1000",
+    "algorithmId": "",
+    "backtestId": "",
+    "state": 2,
+    "ovLast": -8.81,
+    "bm": 11.05,
+    "trades": 2,
+    "source": ".v2_results.json"
+  },
+  {
+    "name": "mix_low_drawdown_defensive_hs300",
+    "algorithmId": "3e6fa05543a9158319e2f51d9e693177",
+    "backtestId": "448363e372e7e8ea64f172163eb8a047",
+    "state": "2",
+    "ovLast": "-12.80%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  },
+  {
+    "name": "mix_best_v4_12factors",
+    "algorithmId": "7f0b55f7e50d0137a8932b683249f602",
+    "backtestId": "a034134f46b0749a335142d3fb0bc306",
+    "state": "2",
+    "ovLast": "-16.31%",
+    "bm": "N/A",
+    "trades": 242,
+    "source": ".poll_mega_results.json"
+  }
+]

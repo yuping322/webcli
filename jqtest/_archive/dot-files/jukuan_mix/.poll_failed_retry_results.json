@@ -1,0 +1,42 @@
+[
+  {
+    "name": "mix_jq_sector_rotation",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "e1cf479e5e4448a10b8c7d8b064195d9",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+    "backtestId": "429ea925f0419317d2dc72e521b234a1",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "backtestId": "9a3d999e7d1ca7591fff5bbe373b2854",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+    "backtestId": "71d3fab134a4dd6d3145df96b937dd84",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+    "backtestId": "b3cc4a708eefe1a5d70ab040af5bae02",
+    "state": "2",
+    "algoReturnPct": "0.08%",
+    "tradeCount": 61
+  }
+]

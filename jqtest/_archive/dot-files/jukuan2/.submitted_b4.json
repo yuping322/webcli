@@ -1,0 +1,16 @@
+[
+  {
+    "name": "jukuan2_v8_s2_multi_alpha",
+    "file": "v8_s2_multi_alpha.py",
+    "algorithmId": "4d14fcccade60db23355091f9523e361",
+    "backtestId": "6b36a06d6e01ae115be0a995722d0a0d",
+    "submittedAt": "2026-06-26T05:27:19.192Z"
+  },
+  {
+    "name": "jukuan2_v20_alpha_system",
+    "file": "v20_alpha_system.py",
+    "algorithmId": "ef4e546b34f2136287839c85d67fcc20",
+    "backtestId": "7a4fd06ba6db7351a85d48c8548ac901",
+    "submittedAt": "2026-06-26T05:27:40.333Z"
+  }
+]

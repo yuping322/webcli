@@ -1,0 +1,121 @@
+{
+  "jukuan_sw6_vp_sector": {
+    "backtestId": "06c70eed27d759f137fc887370d4c02a",
+    "state": "2",
+    "total": 18,
+    "first3": [
+      "2026-03-20 00:00:00 - INFO  - ============================================================",
+      "2026-03-20 00:00:00 - INFO  - SW6 VP 板块策略初始化完成",
+      "2026-03-20 00:00:00 - INFO  - 行业板块数: 15"
+    ],
+    "last5": [
+      "2026-05-06 09:40:00 - INFO  - [sector_map] 板块候选 0 只, 非空板块 0 个",
+      "2026-05-06 09:40:00 - INFO  - [调仓] 完成 — 持仓 0 只股票, 涉及 15 个板块",
+      "2026-06-01 09:40:00 - INFO  - [调仓] 2026-06-01 开始月度调仓",
+      "2026-06-01 09:40:00 - INFO  - [sector_map] 板块候选 0 只, 非空板块 0 个",
+      "2026-06-01 09:40:00 - INFO  - [调仓] 完成 — 持仓 0 只股票, 涉及 15 个板块"
+    ]
+  },
+  "jukuan_csi1000_lowvol_stable": {
+    "backtestId": "efdb4064085ace6f4b2f958f9d0430d1",
+    "state": "3",
+    "total": 17,
+    "first3": [
+      "2026-03-20 00:00:00 - INFO  - ============================================================",
+      "2026-03-20 00:00:00 - INFO  - CSI1000 低波稳定策略 初始化完成",
+      "2026-03-20 00:00:00 - INFO  - 股票池: 000852.XSHG"
+    ],
+    "last5": [
+      "2026-03-20 09:35:00 - INFO  - 开仓数量必须是100的整数倍，调整为 8900: Order(security=002839.XSHE mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long margin=False entrust_time=None finish_time=None)",
+      "2026-03-20 09:35:00 - INFO  - 下单检查标的数量：StockOrder(entrust_id=1782351584 security=002839.XSHE mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:35:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 8900)",
+      "2026-03-20 09:35:00 - INFO  - order StockOrder(entrust_id=1782351584 security=002839.XSHE mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:35:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 8900) trade price: 4.49, amount:8900, commission: 11.988299999999999",
+      "2026-03-20 09:35:00 - INFO  - 订单已委托：StockOrder(entrust_id=1782351584 security=002839.XSHE mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:35:00 cancel_time=None finish_time=2026-03-20 09:35:00 comment= error=开仓数量必须是 100 的整数倍，调整为 8900)",
+      "2026-03-20 09:35:00 - ERROR - Traceback (most recent call last):\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/entry.py&quot;, line 337, in _run\n    engine.start()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/engine.py&quot;, line 249, in start\n    self._dispatcher.start()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 280, in start\n    self._run_loop()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 240, in _run_loop\n    self._loop.run()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/loop/loop.py&quot;, line 118, in run\n    self._handle_queue()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/loop/loop.py&quot;, line 164, in _handle_queue\n    message.callback(**message.callback_data)\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 110, in callback\n    self._event_bus.emit(evt)\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/bus.py&quot;, line 47, in emit\n    ret.append(call(event))\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/strategy.py&quot;, line 433, in _wrapper\n    return cb(self._context.strategy_environment.strategy_context, **cb_kwargs)\n  File &quot;/tmp/strategy/user_code.py&quot;, line 141, in rebalance\n    g.stock_buy_price[stock] = get_current_data()[stock].close\nAttributeError: '_CurrentObj' object has no attribute 'close'\n"
+    ]
+  },
+  "jukuan_best_v4_12factors": {
+    "backtestId": "1ed83c80506cb6eb3e0aae81386c5361",
+    "state": "2",
+    "total": 100,
+    "first3": [
+      "2026-03-20 15:05:00 - DEBUG - [收盘] 持仓 0 只  总资产 1000000.00",
+      "2026-03-23 15:05:00 - DEBUG - [收盘] 持仓 0 只  总资产 1000000.00",
+      "2026-03-24 15:05:00 - DEBUG - [收盘] 持仓 0 只  总资产 1000000.00"
+    ],
+    "last5": [
+      "2026-04-01 14:50:00 - WARNING - Security(code=000970.XSHE) 在 positions 中不存在, 为了保持兼容, 我们返回空的 Position 对象, amount/price/avg_cost/acc_avg_cost 都是 0",
+      "2026-04-01 14:50:00 - WARNING - Security(code=000990.XSHE) 在 positions 中不存在, 为了保持兼容, 我们返回空的 Position 对象, amount/price/avg_cost/acc_avg_cost 都是 0",
+      "2026-04-01 14:50:00 - WARNING - Security(code=001203.XSHE) 在 positions 中不存在, 为了保持兼容, 我们返回空的 Position 对象, amount/price/avg_cost/acc_avg_cost 都是 0",
+      "2026-04-01 14:50:00 - WARNING - Security(code=001227.XSHE) 在 positions 中不存在, 为了保持兼容, 我们返回空的 Position 对象, amount/price/avg_cost/acc_avg_cost 都是 0",
+      "2026-04-01 14:50:00 - WARNING - Security(code=001236.XSHE) 在 positions 中不存在, 为了保持兼容, 我们返回空的 Position 对象, amount/price/avg_cost/acc_avg_cost 都是 0"
+    ]
+  },
+  "jukuan_wq6_csi2000_k30": {
+    "backtestId": "7b776d30d235fa6ed9465c892f568641",
+    "state": "2",
+    "total": 19,
+    "first3": [
+      "2026-03-20 00:00:00 - INFO  - ============================================================",
+      "2026-03-20 00:00:00 - INFO  - WQ6 CSI2000 K30 小盘低波策略初始化",
+      "2026-03-20 00:00:00 - INFO  - 股票池: 中证2000"
+    ],
+    "last5": [
+      "2026-05-06 09:40:00 - INFO  - [filter] 200 -&gt; 0 stocks, skip={'paused': 0, '688': 0, 'st': 1, 'price': 32, 'limit': 0, 'days': 0, 'liquidity': 167, 'error': 0}, liquid_set_size=0",
+      "2026-05-06 09:40:00 - WARNING - 过滤后不足: 0",
+      "2026-06-01 09:40:00 - INFO  - [调仓] 2026-06-01",
+      "2026-06-01 09:40:00 - INFO  - [filter] 200 -&gt; 0 stocks, skip={'paused': 0, '688': 0, 'st': 0, 'price': 34, 'limit': 0, 'days': 0, 'liquidity': 166, 'error': 0}, liquid_set_size=0",
+      "2026-06-01 09:40:00 - WARNING - 过滤后不足: 0"
+    ]
+  },
+  "jukuan_wq_three_factors": {
+    "backtestId": "562217bed4802be8fafd9bd44e337f92",
+    "state": "3",
+    "total": 100,
+    "first3": [
+      "2026-03-20 00:00:00 - INFO  - ============================================================",
+      "2026-03-20 00:00:00 - INFO  - WQ 三因子策略初始化完成",
+      "2026-03-20 00:00:00 - INFO  - 股票池: 中证500"
+    ],
+    "last5": [
+      "2026-03-20 09:40:00 - INFO  - order StockOrder(entrust_id=1782351586 security=601567.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 1400) trade price: 27.93, amount:1400, commission: 11.730599999999999",
+      "2026-03-20 09:40:00 - INFO  - 订单已委托：StockOrder(entrust_id=1782351586 security=601567.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=2026-03-20 09:40:00 comment= error=开仓数量必须是 100 的整数倍，调整为 1400)",
+      "2026-03-20 09:40:00 - INFO  - 开仓数量必须是100的整数倍，调整为 2800: Order(security=600535.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long margin=False entrust_time=None finish_time=None)",
+      "2026-03-20 09:40:00 - INFO  - 下单检查标的数量：StockOrder(entrust_id=1782351587 security=600535.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 2800)",
+      "2026-03-20 09:40:00 - INFO  - order StockOrder(entrust_id=1782351587 security=600535.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 2800) trade price: 14.13, amount:2800, commission: 11.8692"
+    ]
+  },
+  "jukuan_v7_close_amount_neut": {
+    "backtestId": "553ce3a626e85f33da07df6ded0f74a1",
+    "state": "3",
+    "total": 100,
+    "first3": [
+      "2026-03-20 00:00:00 - INFO  - ============================================================",
+      "2026-03-20 00:00:00 - INFO  - v7 Close-Amount 行业中性化策略初始化",
+      "2026-03-20 00:00:00 - INFO  - 股票池: 全A股 (剔除ST/次新)"
+    ],
+    "last5": [
+      "2026-03-20 09:40:00 - INFO  - 订单已委托：StockOrder(entrust_id=1782351641 security=002479.XSHE mode=OrderTargetValue: _value=25000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=2026-03-20 09:40:00 comment= error=开仓数量必须是 100 的整数倍，调整为 4600)",
+      "2026-03-20 09:40:00 - INFO  - 开仓数量必须是100的整数倍，调整为 2300: Order(security=600919.XSHG mode=OrderTargetValue: _value=25000.0 style=MarketOrderStyle: _limit_price=0.0 side=long margin=False entrust_time=None finish_time=None)",
+      "2026-03-20 09:40:00 - INFO  - 下单检查标的数量：StockOrder(entrust_id=1782351642 security=600919.XSHG mode=OrderTargetValue: _value=25000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 2300)",
+      "2026-03-20 09:40:00 - INFO  - order StockOrder(entrust_id=1782351642 security=600919.XSHG mode=OrderTargetValue: _value=25000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 2300) trade price: 10.86, amount:2300, commission: 7.493399999999999",
+      "2026-03-20 09:40:00 - INFO  - 订单已委托：StockOrder(entrust_id=1782351642 security=600919.XSHG mode=OrderTargetValue: _value=25000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=2026-03-20 09:40:00 comment= error=开仓数量必须是 100 的整数倍，调整为 2300)"
+    ]
+  },
+  "jukuan_b_group_fundamental": {
+    "backtestId": "f9062ca603ef504a8771989980bc5515",
+    "state": "3",
+    "total": 100,
+    "first3": [
+      "2026-03-20 00:00:00 - INFO  - ============================================================",
+      "2026-03-20 00:00:00 - INFO  - B群稳健基本面/分析师因子策略初始化",
+      "2026-03-20 00:00:00 - INFO  - 股票池: 沪深300"
+    ],
+    "last5": [
+      "2026-03-20 09:40:00 - INFO  - 开仓数量必须是100的整数倍，调整为 1600: Order(security=600585.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long margin=False entrust_time=None finish_time=None)",
+      "2026-03-20 09:40:00 - INFO  - 下单检查标的数量：StockOrder(entrust_id=1782351660 security=600585.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 1600)",
+      "2026-03-20 09:40:00 - INFO  - order StockOrder(entrust_id=1782351660 security=600585.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 1600) trade price: 24.16, amount:1600, commission: 11.596799999999998",
+      "2026-03-20 09:40:00 - INFO  - 订单已委托：StockOrder(entrust_id=1782351660 security=600585.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:40:00 cancel_time=None finish_time=2026-03-20 09:40:00 comment= error=开仓数量必须是 100 的整数倍，调整为 1600)",
+      "2026-03-20 09:40:00 - INFO  - 开仓数量必须是100的整数倍，调整为 9100: Order(security=600905.XSHG mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long margin=False entrust_time=None finish_time=None)"
+    ]
+  }
+}

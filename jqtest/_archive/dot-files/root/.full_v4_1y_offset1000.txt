@@ -1,0 +1,6 @@
+{
+  "state": "2",
+  "logArr": [],
+  "offset": 1000,
+  "max": false
+}

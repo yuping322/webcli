@@ -1,0 +1,90 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "backtestId": "35b5cd4f2f225b50a392585941ec50f1",
+    "src": "v3",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "backtestId": "562217bed4802be8fafd9bd44e337f92",
+    "src": "v1",
+    "state": "3",
+    "count": 0,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "buyCount": 0,
+    "sellCount": 0
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "backtestId": "09cd509dd9e2bcd3812a3f4f678928e5",
+    "src": "v2",
+    "state": "3",
+    "count": 0,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "buyCount": 0,
+    "sellCount": 0
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "backtestId": "1a79ba3cbec1db58ed09720a1b71ca72",
+    "src": "v3",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "backtestId": "53e75bcf7e4b9405531c019711f64a2d",
+    "src": "rerun",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 61,
+    "ovLast": -8.64,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "backtestId": "553ce3a626e85f33da07df6ded0f74a1",
+    "src": "v1",
+    "state": "3",
+    "count": 0,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "buyCount": 0,
+    "sellCount": 0
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "backtestId": "f9062ca603ef504a8771989980bc5515",
+    "src": "v1",
+    "state": "3",
+    "count": 0,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "buyCount": 0,
+    "sellCount": 0
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "backtestId": "ecc6581654f91285a35bb4c95ca39078",
+    "src": "v3",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "buyCount": 61,
+    "sellCount": 61
+  }
+]

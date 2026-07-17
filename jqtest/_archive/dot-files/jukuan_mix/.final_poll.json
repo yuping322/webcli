@@ -1,0 +1,82 @@
+[
+  {
+    "name": "mix_best_v4_12factors",
+    "algorithmId": "7f0b55f7e50d0137a8932b683249f602",
+    "backtestId": "bf026cb0095fed96abaf8cbf9205878b",
+    "state": "2",
+    "algoReturnPct": "-1646.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+    "backtestId": "1ff04bc2026e89c22588bd0bdaab61ec",
+    "state": "2",
+    "algoReturnPct": "78.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_crossflow_rzye_hsgt_csi1000",
+    "algorithmId": "85913068ded01288e7b1d43c6b5c0ff1",
+    "backtestId": "0ce1806b021a90efb1c02dbfe87947c5",
+    "state": "2",
+    "algoReturnPct": "-685.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_north_smart_money_hs300",
+    "algorithmId": "f5fba660c3d402856b1193e942b4fde5",
+    "backtestId": "210af79c16874213ac6795dee779aa07",
+    "state": "2",
+    "algoReturnPct": "611.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_regime_k_shape_csi500",
+    "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca",
+    "backtestId": "70d91352f1234c5026053e2bfc24215b",
+    "state": "2",
+    "algoReturnPct": "-289.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix3_quality_value_buffett_csi500",
+    "algorithmId": "3f08931c2b189231c2369ffc6029f45c",
+    "backtestId": "e7d7b22add04df115024cdfb1ef6bfd3",
+    "state": "2",
+    "algoReturnPct": "0.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_fusion_event_v8_sw6",
+    "algorithmId": "1056663dc1b4fb1add5fc10065de4bae",
+    "backtestId": "457f7f7c42fde1b6c9dffb9ced3e063b",
+    "state": "2",
+    "algoReturnPct": "-435.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_sw6_vp_sector_strategy",
+    "algorithmId": "f700e1f8c673f42da6e56885b4aca179",
+    "backtestId": "e93c8cd12e139ee2b05a363c1a89f90c",
+    "state": "2",
+    "algoReturnPct": "-707.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_month_end_effect",
+    "algorithmId": "23837b50a28893248c0af10b67806b5a",
+    "backtestId": "cb5af18e175a672c0ecfd8f1aa582fee",
+    "state": "2",
+    "algoReturnPct": "-343.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_mom_lowvol_csi500",
+    "algorithmId": "1d2503f34ff77fd23935f374c5e7a5b1",
+    "backtestId": "c716795cd82dbd86e80775f8d4136256",
+    "state": "2",
+    "algoReturnPct": "-648.00%",
+    "tradeCount": 61
+  }
+]

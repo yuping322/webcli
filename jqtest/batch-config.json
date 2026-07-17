@@ -1,0 +1,523 @@
+{
+  "_comment": "批量提交配置。version: v1=strategy.py, v2=v2.py, v3=v3.py",
+  "run_dir": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies",
+  "state_file": "/Users/fengzhi/Downloads/git/webcli/jqtest/.batch-state.json",
+  "results_file": "/Users/fengzhi/Downloads/git/webcli/jqtest/.batch-results.ndjson",
+  "defaults": {
+    "start": "2023-01-01",
+    "end": "2025-12-31",
+    "capital": "1000000",
+    "freq": "day",
+    "max_wait": 1200,
+    "concurrency": 2,
+    "submit_delay_ms": 10000
+  },
+  "strategies": [
+    {
+      "name": "alpha_zoo_top3_csi1000",
+      "algorithmId": "a5a01bc2d49eb955f01e901123392aab",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "b_group_fundamental",
+      "algorithmId": "474b0ae3eb6fb7bfce4e314073138001",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "best_v4_12factors",
+      "algorithmId": "766fb3467b60b75216bdab20ffe1493b",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "contrarian_smallcap_csi1000",
+      "algorithmId": "277cd6da2a6f62dbd41789a2d3160110",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "crossflow_rzye_hsgt_csi1000",
+      "algorithmId": "85913068ded01288e7b1d43c6b5c0ff1",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "csi1000_lowvol_stable",
+      "algorithmId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "dividend_lowvol_hs300",
+      "algorithmId": "5de2eeac2db3b233bf4a99874883a019",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "f15_moneyflow",
+      "algorithmId": "e10a59561948cea35675d4d94e0dd967",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "f7_52w_high",
+      "algorithmId": "173af654e44772ab2849406e6bc553d0",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "f7_f15_resonance",
+      "algorithmId": "334263298dfa610a6d2e0cc0b2fd4bb1",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "final_alpha_v6_mpc_pe_csi500",
+      "algorithmId": "48da7bee3a8f7bf1da789ae09c753819",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "final_alpha_v7_csi1000",
+      "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "final_alpha_v7_csi500",
+      "algorithmId": "663456cbbc4fd3059c4d6bdb9f84897a",
+      "versions": [
+        "strategy",
+        "v2",
+        "v3"
+      ]
+    },
+    {
+      "name": "fusion_event_v8_sw6",
+      "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "fusion_regime_router",
+      "algorithmId": "6084edd2b9989df88265ea9b213ba48d",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "fusion_s5_v8_lhb",
+      "algorithmId": "71ad8b402696e0f90e7407b199062cb8",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "fusion_v4_winners",
+      "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "fusion_zoo_lhb_crossflow",
+      "algorithmId": "c011dcfaa7b95b6b516d875f063b858c",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "high_return_csi1000",
+      "algorithmId": "45103edbed8e4c225f708a0b93477e74",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "high_sharpe_csi500",
+      "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "high_win_rate_csi500",
+      "algorithmId": "783b062b0588c49b996a4f7cc56fe8b7",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "hs300_orthogonal_factors",
+      "algorithmId": "d99f3a49bdf4e94c34c5429cc9874880",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "jq_alt_factor_backtest",
+      "algorithmId": "6678488abd4a67a6d7428f2810390975",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "jq_best9f_csi1000_k10",
+      "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "jq_sector_rotation",
+      "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "jq_temporal_enhance_backtest",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "jq_temporal_factor_backtest",
+      "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "jq_v9_hs300_backtest",
+      "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "lhb_buy_rzye_csi1000",
+      "algorithmId": "e41057c95f35b92e9766d0a25c310b41",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "low_drawdown_defensive_hs300",
+      "algorithmId": "3e6fa05543a9158319e2f51d9e693177",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "m6_positive_alpha",
+      "algorithmId": "0d1fe2d87a9a65045bbbb8192611c046",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "mom_lowvol_csi500",
+      "algorithmId": "c2a368ae76f9529a91fd96fdbb9ca4fc",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "money_flow_dominant_csi1000",
+      "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "moneyflow_atr_davol_csi1000",
+      "algorithmId": "3021f7c80f03ef9b966d2cbbf7dc6768",
+      "versions": [
+        "strategy",
+        "v2",
+        "v3"
+      ]
+    },
+    {
+      "name": "month_end_effect",
+      "algorithmId": "f2fecd80029b2d7b4dc3b541df735404",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "north_smart_money_hs300",
+      "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "pure_52w_high_csi500",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "pure_momentum_csi500",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "pure_moneyflow_csi500",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "pure_reversal_csi1000",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quality_value_buffett_csi500",
+      "algorithmId": "5db083612924c0658986b090ec0ef12b",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "quantgpt_best_v1_csi1000",
+      "algorithmId": "ca203942299c1db442d11b033e79132c",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_best_v1_hs300",
+      "algorithmId": "2104699e2152892ff7c842a83d5144bc",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v2_real_csi1000",
+      "algorithmId": "309d6ce09510e7dc894137e2cdbbff7f",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v2_real_hs300",
+      "algorithmId": "ef8db4a70027e80bb5eacfbd88a91987",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v3_real_csi1000",
+      "algorithmId": "08a7f3a9f36dc1bafbfed4600f870988",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v3_real_hs300",
+      "algorithmId": "6fa8c38de63ef0fcad77297f56ff950c",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "regime_k_shape_csi500",
+      "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "rolling_ic_fusion_v4",
+      "algorithmId": "8eb7cc2431ca2b92748c7e62b7c12192",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "s4_ohlcv",
+      "algorithmId": "6179042eb6dbe4749aac0f33ae3a63bf",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "s5_lowvol_momentum",
+      "algorithmId": "227c700c734cf6eb61d58b68a28b1c45",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "sw6_vp_sector_strategy",
+      "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "v20_alpha_system",
+      "algorithmId": "ef4e546b34f2136287839c85d67fcc20",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "v7_close_amount_neut",
+      "algorithmId": "3c2b15f6cea6073ac0355bed8e9bb741",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "v8_s2_multi_alpha",
+      "algorithmId": "4d14fcccade60db23355091f9523e361",
+      "versions": [
+        "strategy",
+        "v3"
+      ]
+    },
+    {
+      "name": "quantgpt_v9_alpha_csi1000",
+      "algorithmId": "d1d70a848592c8b66dd3c80f6e917f67",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "wq6_csi2000_k30",
+      "algorithmId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "wq_three_factors",
+      "algorithmId": "fcb9c60dc65d200c70faed99ff7666f6",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v7_alpha_csi1000",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v4_alpha_csi1000",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v5_alpha_csi1000",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v6_alpha_csi1000",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v8_alpha_hs300",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v12_ultimate_csi1000",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v13_prime_csi1000",
+      "algorithmId": "976599197dfccf40c874f67a48522b33",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v16_cleanprime_csi1000",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v17_bestshot_csi1000",
+      "algorithmId": "",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v18_peak_csi1000",
+      "algorithmId": "00000000000000000000000000000000",
+      "versions": [
+        "strategy"
+      ]
+    },
+    {
+      "name": "quantgpt_v19_peak_csi1000",
+      "algorithmId": "00000000000000000000000000000000",
+      "versions": [
+        "strategy"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-25T01:39:05.746Z",
+    "backtestId": "06c70eed27d759f137fc887370d4c02a"
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "file": "wq_three_factors.py",
+    "algorithmId": "fcb9c60dc65d200c70faed99ff7666f6",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-25T01:39:23.737Z",
+    "backtestId": "562217bed4802be8fafd9bd44e337f92"
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "file": "csi1000_lowvol_stable.py",
+    "algorithmId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-25T01:39:41.745Z",
+    "backtestId": "efdb4064085ace6f4b2f958f9d0430d1"
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "file": "best_v4_12factors.py",
+    "algorithmId": "766fb3467b60b75216bdab20ffe1493b",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-25T01:39:59.817Z",
+    "backtestId": "1ed83c80506cb6eb3e0aae81386c5361"
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "file": "v7_close_amount_neut.py",
+    "algorithmId": "3c2b15f6cea6073ac0355bed8e9bb741",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-25T01:40:17.785Z",
+    "backtestId": "553ce3a626e85f33da07df6ded0f74a1"
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "file": "b_group_fundamental.py",
+    "algorithmId": "474b0ae3eb6fb7bfce4e314073138001",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-25T01:40:35.759Z",
+    "backtestId": "f9062ca603ef504a8771989980bc5515"
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "file": "wq6_csi2000_k30.py",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vip/charge'>提高数量</a>\"}",
+    "submittedAt": "2026-06-25T01:40:53.712Z"
+  }
+]

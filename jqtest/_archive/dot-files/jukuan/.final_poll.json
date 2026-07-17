@@ -1,0 +1,66 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "btId": "7c3f56e77bb1aad6a01f98cdc5c75103",
+    "ovLast": -7.08,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "btId": "cdf23e52a6662eae42c5834c1b1d3de0",
+    "ovLast": -1.78,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "btId": "ad4b1e593d427e6a47e136850ee4b2b5",
+    "ovLast": -15.45,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "btId": "0f4adb2ff5346dbbf72b59b184198dd3",
+    "ovLast": -16.45,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_month_end_effect",
+    "skip": true
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "btId": "53e75bcf7e4b9405531c019711f64a2d",
+    "ovLast": -8.64,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "btId": "f5854bdfa7f1964c385ae83e02e4ae30",
+    "ovLast": -10.53,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "btId": "ddc1541d1ed64f2a9d0ad09b707aad97",
+    "ovLast": -14.49,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "btId": "6c18334bb48e61d1d721c7204733f767",
+    "ovLast": -9.04,
+    "buyCount": 61,
+    "sellCount": 61
+  },
+  {
+    "name": "jukuan_mom_lowvol_csi500",
+    "skip": true
+  }
+]

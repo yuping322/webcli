@@ -55,7 +55,7 @@ export class JoinQuantStrategyClient {
     return headers;
   }
 
-  async request(url, options = {}, retryCount = 0) {
+  async request(url, options = {}, retryCount = 3) {
     const fullUrl = url.startsWith('http') ? url : `${this.origin}${url}`;
     
     // Use secure client for the request
@@ -66,6 +66,13 @@ export class JoinQuantStrategyClient {
       timeout: options.timeoutMs || 30000
     });
 
+    // Retry on 50001
+    if (typeof response === "string" && response.includes("50001") && retryCount > 0) {
+      console.log("  JQ 50001 error, retrying in 30s...");
+      await new Promise(r => setTimeout(r, 30000));
+      return this.request(url, options, retryCount - 1);
+    }
+    
     // Auto-detect JSON parsing
     if (options.parseJson) {
       try { return JSON.parse(response); } catch { return response; }
@@ -80,7 +87,35 @@ export class JoinQuantStrategyClient {
   /**
    * Fetch the strategy edit page to extract the CSRF token and algorithm metadata
    */
+  // Shared token cache to avoid fetching context page every time (50001 prevention)
+  _tokenCache = null;
+
   async getStrategyContext(algorithmId) {
+    // Use cached context if available (shared CSRF token across strategies)
+    if (this._tokenCache && this._tokenCache.token) {
+      return {
+        ...this._tokenCache,
+        algorithmId: this._tokenCache.algorithmId || algorithmId,
+        urlId: algorithmId,
+      };
+    }
+    
+    const ctx = await this._fetchStrategyContext(algorithmId);
+    // Cache the token and user-level metadata (not algorithm-specific fields)
+    if (ctx.token) {
+      this._tokenCache = {
+        token: ctx.token,
+        userId: ctx.userId,
+        pyVersion: ctx.pyVersion,
+        backtestType: ctx.backtestType,
+        algorithmId: ctx.algorithmId,
+        name: ctx.name,
+      };
+    }
+    return ctx;
+  }
+  
+  async _fetchStrategyContext(algorithmId) {
     const url = `/algorithm/index/edit?algorithmId=${algorithmId}`;
     console.log(`GET ${url} with cookies:`, this.buildHeaders(`${this.origin}${url}`).Cookie.slice(0, 100) + '...');
     const html = await this.request(url, { method: 'GET' });
@@ -132,7 +167,7 @@ export class JoinQuantStrategyClient {
   /**
    * Save strategy code
    */
-  async saveStrategy(algorithmId, name, code, context) {
+  async saveStrategy(algorithmId, name, code, context, retryCount = 3) {
     const url = '/algorithm/index/save?ajax=1';
     const body = new URLSearchParams();
     body.append('algorithm[algorithmId]', algorithmId);
@@ -141,9 +176,10 @@ export class JoinQuantStrategyClient {
     body.append('token', context.token);
     body.append('ajax', '1');
 
+    const editUrl = `${this.origin}/algorithm/index/edit?algorithmId=${algorithmId}`;
     return this.request(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'Referer': editUrl },
       body: body.toString(),
       parseJson: true
     });
@@ -153,10 +189,17 @@ export class JoinQuantStrategyClient {
    * Run backtest
    */
   async runBacktest(algorithmId, code, config, context) {
+    return this._runBacktestWithRetry(algorithmId, code, config, context, 3);
+  }
+
+  /**
+   * Run backtest with 50001 retry
+   */
+  async _runBacktestWithRetry(algorithmId, code, config, context, retryCount) {
     const url = '/algorithm/index/build?ajax=1';
     const body = new URLSearchParams();
     
-    body.append('algorithm[algorithmId]', context.algorithmId);
+    body.append('algorithm[algorithmId]', algorithmId);
     body.append('algorithm[userId]', context.userId || '');
     body.append('algorithm[name]', context.name || '');
     body.append('algorithm[code]', code);
@@ -172,14 +215,21 @@ export class JoinQuantStrategyClient {
     body.append('ajax', '1');
     body.append('token', context.token);
 
+    const editUrl = `${this.origin}/algorithm/index/edit?algorithmId=${algorithmId}`;
     const result = await this.request(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'Referer': editUrl },
       body: body.toString(),
       parseJson: true
     });
 
     if (result.status != 0 && result.status != '0') {
+      const msg = result.msg || '';
+      if (msg.includes('50001') && retryCount > 0) {
+        console.log(`  JQ 50001 on runBacktest, retrying in 30s (${retryCount} left)...`);
+        await new Promise(r => setTimeout(r, 30000));
+        return this._runBacktestWithRetry(algorithmId, code, config, context, retryCount - 1);
+      }
       throw new Error(`Failed to start backtest: ${JSON.stringify(result)}`);
     }
 

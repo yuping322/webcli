@@ -1,0 +1,495 @@
+{
+  "tasks": [
+    {
+      "key": "f15_moneyflow__v3",
+      "name": "f15_moneyflow",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/f15_moneyflow/v3.py",
+      "algorithmId": "e10a59561948cea35675d4d94e0dd967",
+      "capital": "1000000"
+    },
+    {
+      "key": "f7_52w_high__v3",
+      "name": "f7_52w_high",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/f7_52w_high/v3.py",
+      "algorithmId": "173af654e44772ab2849406e6bc553d0",
+      "capital": "1000000"
+    },
+    {
+      "key": "f7_f15_resonance__v3",
+      "name": "f7_f15_resonance",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/f7_f15_resonance/v3.py",
+      "algorithmId": "334263298dfa610a6d2e0cc0b2fd4bb1",
+      "capital": "1000000"
+    },
+    {
+      "key": "fusion_event_v8_sw6__v3",
+      "name": "fusion_event_v8_sw6",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/fusion_event_v8_sw6/v3.py",
+      "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+      "capital": "1000000"
+    },
+    {
+      "key": "fusion_s5_v8_lhb__strategy",
+      "name": "fusion_s5_v8_lhb",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/fusion_s5_v8_lhb/strategy.py",
+      "algorithmId": "71ad8b402696e0f90e7407b199062cb8",
+      "capital": "1000000"
+    },
+    {
+      "key": "fusion_s5_v8_lhb__v3",
+      "name": "fusion_s5_v8_lhb",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/fusion_s5_v8_lhb/v3.py",
+      "algorithmId": "71ad8b402696e0f90e7407b199062cb8",
+      "capital": "1000000"
+    },
+    {
+      "key": "high_sharpe_csi500__v3",
+      "name": "high_sharpe_csi500",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/high_sharpe_csi500/v3.py",
+      "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+      "capital": "1000000"
+    },
+    {
+      "key": "jq_temporal_enhance_backtest__strategy",
+      "name": "jq_temporal_enhance_backtest",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_temporal_enhance_backtest/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "jq_temporal_factor_backtest__strategy",
+      "name": "jq_temporal_factor_backtest",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_temporal_factor_backtest/strategy.py",
+      "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+      "capital": "1000000"
+    },
+    {
+      "key": "jq_v9_hs300_backtest__strategy",
+      "name": "jq_v9_hs300_backtest",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_v9_hs300_backtest/strategy.py",
+      "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+      "capital": "1000000"
+    },
+    {
+      "key": "lhb_buy_rzye_csi1000__strategy",
+      "name": "lhb_buy_rzye_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/lhb_buy_rzye_csi1000/strategy.py",
+      "algorithmId": "e41057c95f35b92e9766d0a25c310b41",
+      "capital": "1000000"
+    },
+    {
+      "key": "low_drawdown_defensive_hs300__strategy",
+      "name": "low_drawdown_defensive_hs300",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/low_drawdown_defensive_hs300/strategy.py",
+      "algorithmId": "3e6fa05543a9158319e2f51d9e693177",
+      "capital": "1000000"
+    },
+    {
+      "key": "m6_positive_alpha__strategy",
+      "name": "m6_positive_alpha",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/m6_positive_alpha/strategy.py",
+      "algorithmId": "0d1fe2d87a9a65045bbbb8192611c046",
+      "capital": "1000000"
+    },
+    {
+      "key": "m6_positive_alpha__v3",
+      "name": "m6_positive_alpha",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/m6_positive_alpha/v3.py",
+      "algorithmId": "0d1fe2d87a9a65045bbbb8192611c046",
+      "capital": "1000000"
+    },
+    {
+      "key": "mom_lowvol_csi500__strategy",
+      "name": "mom_lowvol_csi500",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/mom_lowvol_csi500/strategy.py",
+      "algorithmId": "c2a368ae76f9529a91fd96fdbb9ca4fc",
+      "capital": "1000000"
+    },
+    {
+      "key": "mom_lowvol_csi500__v3",
+      "name": "mom_lowvol_csi500",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/mom_lowvol_csi500/v3.py",
+      "algorithmId": "c2a368ae76f9529a91fd96fdbb9ca4fc",
+      "capital": "1000000"
+    },
+    {
+      "key": "money_flow_dominant_csi1000__strategy",
+      "name": "money_flow_dominant_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/money_flow_dominant_csi1000/strategy.py",
+      "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+      "capital": "1000000"
+    },
+    {
+      "key": "moneyflow_atr_davol_csi1000__strategy",
+      "name": "moneyflow_atr_davol_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/moneyflow_atr_davol_csi1000/strategy.py",
+      "algorithmId": "3021f7c80f03ef9b966d2cbbf7dc6768",
+      "capital": "1000000"
+    },
+    {
+      "key": "moneyflow_atr_davol_csi1000__v2",
+      "name": "moneyflow_atr_davol_csi1000",
+      "version": "v2",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/moneyflow_atr_davol_csi1000/v2.py",
+      "algorithmId": "3021f7c80f03ef9b966d2cbbf7dc6768",
+      "capital": "1000000"
+    },
+    {
+      "key": "moneyflow_atr_davol_csi1000__v3",
+      "name": "moneyflow_atr_davol_csi1000",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/moneyflow_atr_davol_csi1000/v3.py",
+      "algorithmId": "3021f7c80f03ef9b966d2cbbf7dc6768",
+      "capital": "1000000"
+    },
+    {
+      "key": "month_end_effect__strategy",
+      "name": "month_end_effect",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/month_end_effect/strategy.py",
+      "algorithmId": "f2fecd80029b2d7b4dc3b541df735404",
+      "capital": "1000000"
+    },
+    {
+      "key": "north_smart_money_hs300__v3",
+      "name": "north_smart_money_hs300",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/north_smart_money_hs300/v3.py",
+      "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+      "capital": "1000000"
+    },
+    {
+      "key": "pure_52w_high_csi500__strategy",
+      "name": "pure_52w_high_csi500",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/pure_52w_high_csi500/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "pure_momentum_csi500__strategy",
+      "name": "pure_momentum_csi500",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/pure_momentum_csi500/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "pure_moneyflow_csi500__strategy",
+      "name": "pure_moneyflow_csi500",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/pure_moneyflow_csi500/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "pure_reversal_csi1000__strategy",
+      "name": "pure_reversal_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/pure_reversal_csi1000/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "quality_value_buffett_csi500__strategy",
+      "name": "quality_value_buffett_csi500",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quality_value_buffett_csi500/strategy.py",
+      "algorithmId": "5db083612924c0658986b090ec0ef12b",
+      "capital": "1000000"
+    },
+    {
+      "key": "quality_value_buffett_csi500__v3",
+      "name": "quality_value_buffett_csi500",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quality_value_buffett_csi500/v3.py",
+      "algorithmId": "5db083612924c0658986b090ec0ef12b",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_best_v1_hs300__strategy",
+      "name": "quantgpt_best_v1_hs300",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_best_v1_hs300/strategy.py",
+      "algorithmId": "2104699e2152892ff7c842a83d5144bc",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v2_real_csi1000__strategy",
+      "name": "quantgpt_v2_real_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v2_real_csi1000/strategy.py",
+      "algorithmId": "309d6ce09510e7dc894137e2cdbbff7f",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v2_real_hs300__strategy",
+      "name": "quantgpt_v2_real_hs300",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v2_real_hs300/strategy.py",
+      "algorithmId": "ef8db4a70027e80bb5eacfbd88a91987",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v3_real_csi1000__strategy",
+      "name": "quantgpt_v3_real_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v3_real_csi1000/strategy.py",
+      "algorithmId": "08a7f3a9f36dc1bafbfed4600f870988",
+      "capital": "1000000"
+    },
+    {
+      "key": "regime_k_shape_csi500__strategy",
+      "name": "regime_k_shape_csi500",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/regime_k_shape_csi500/strategy.py",
+      "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca",
+      "capital": "1000000"
+    },
+    {
+      "key": "regime_k_shape_csi500__v3",
+      "name": "regime_k_shape_csi500",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/regime_k_shape_csi500/v3.py",
+      "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca",
+      "capital": "1000000"
+    },
+    {
+      "key": "rolling_ic_fusion_v4__v3",
+      "name": "rolling_ic_fusion_v4",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/rolling_ic_fusion_v4/v3.py",
+      "algorithmId": "8eb7cc2431ca2b92748c7e62b7c12192",
+      "capital": "1000000"
+    },
+    {
+      "key": "s4_ohlcv__strategy",
+      "name": "s4_ohlcv",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/s4_ohlcv/strategy.py",
+      "algorithmId": "6179042eb6dbe4749aac0f33ae3a63bf",
+      "capital": "1000000"
+    },
+    {
+      "key": "s4_ohlcv__v3",
+      "name": "s4_ohlcv",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/s4_ohlcv/v3.py",
+      "algorithmId": "6179042eb6dbe4749aac0f33ae3a63bf",
+      "capital": "1000000"
+    },
+    {
+      "key": "s5_lowvol_momentum__strategy",
+      "name": "s5_lowvol_momentum",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/s5_lowvol_momentum/strategy.py",
+      "algorithmId": "227c700c734cf6eb61d58b68a28b1c45",
+      "capital": "1000000"
+    },
+    {
+      "key": "s5_lowvol_momentum__v3",
+      "name": "s5_lowvol_momentum",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/s5_lowvol_momentum/v3.py",
+      "algorithmId": "227c700c734cf6eb61d58b68a28b1c45",
+      "capital": "1000000"
+    },
+    {
+      "key": "sw6_vp_sector_strategy__strategy",
+      "name": "sw6_vp_sector_strategy",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/sw6_vp_sector_strategy/strategy.py",
+      "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "capital": "1000000"
+    },
+    {
+      "key": "sw6_vp_sector_strategy__v3",
+      "name": "sw6_vp_sector_strategy",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/sw6_vp_sector_strategy/v3.py",
+      "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "capital": "1000000"
+    },
+    {
+      "key": "v20_alpha_system__strategy",
+      "name": "v20_alpha_system",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/v20_alpha_system/strategy.py",
+      "algorithmId": "ef4e546b34f2136287839c85d67fcc20",
+      "capital": "1000000"
+    },
+    {
+      "key": "v20_alpha_system__v3",
+      "name": "v20_alpha_system",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/v20_alpha_system/v3.py",
+      "algorithmId": "ef4e546b34f2136287839c85d67fcc20",
+      "capital": "1000000"
+    },
+    {
+      "key": "v7_close_amount_neut__strategy",
+      "name": "v7_close_amount_neut",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/v7_close_amount_neut/strategy.py",
+      "algorithmId": "3c2b15f6cea6073ac0355bed8e9bb741",
+      "capital": "1000000"
+    },
+    {
+      "key": "v8_s2_multi_alpha__strategy",
+      "name": "v8_s2_multi_alpha",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/v8_s2_multi_alpha/strategy.py",
+      "algorithmId": "4d14fcccade60db23355091f9523e361",
+      "capital": "1000000"
+    },
+    {
+      "key": "v8_s2_multi_alpha__v3",
+      "name": "v8_s2_multi_alpha",
+      "version": "v3",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/v8_s2_multi_alpha/v3.py",
+      "algorithmId": "4d14fcccade60db23355091f9523e361",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v9_alpha_csi1000__strategy",
+      "name": "quantgpt_v9_alpha_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v9_alpha_csi1000/strategy.py",
+      "algorithmId": "d1d70a848592c8b66dd3c80f6e917f67",
+      "capital": "1000000"
+    },
+    {
+      "key": "wq6_csi2000_k30__strategy",
+      "name": "wq6_csi2000_k30",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/wq6_csi2000_k30/strategy.py",
+      "algorithmId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+      "capital": "1000000"
+    },
+    {
+      "key": "wq_three_factors__strategy",
+      "name": "wq_three_factors",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/wq_three_factors/strategy.py",
+      "algorithmId": "fcb9c60dc65d200c70faed99ff7666f6",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v7_alpha_csi1000__strategy",
+      "name": "quantgpt_v7_alpha_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v7_alpha_csi1000/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v4_alpha_csi1000__strategy",
+      "name": "quantgpt_v4_alpha_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v4_alpha_csi1000/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v5_alpha_csi1000__strategy",
+      "name": "quantgpt_v5_alpha_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v5_alpha_csi1000/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v6_alpha_csi1000__strategy",
+      "name": "quantgpt_v6_alpha_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v6_alpha_csi1000/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v8_alpha_hs300__strategy",
+      "name": "quantgpt_v8_alpha_hs300",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v8_alpha_hs300/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v12_ultimate_csi1000__strategy",
+      "name": "quantgpt_v12_ultimate_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v12_ultimate_csi1000/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v13_prime_csi1000__strategy",
+      "name": "quantgpt_v13_prime_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v13_prime_csi1000/strategy.py",
+      "algorithmId": "976599197dfccf40c874f67a48522b33",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v16_cleanprime_csi1000__strategy",
+      "name": "quantgpt_v16_cleanprime_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v16_cleanprime_csi1000/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000",
+      "note": "BEST v16: 5-factor (money_flow_20+atr_6_inv+pb_pure+mcts_top1+residual_vol)"
+    },
+    {
+      "key": "quantgpt_v17_bestshot_csi1000__strategy",
+      "name": "quantgpt_v17_bestshot_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v17_bestshot_csi1000/strategy.py",
+      "algorithmId": "",
+      "capital": "1000000",
+      "note": "BEST v17: 5 OOS-validated factors (money_flow_38+atr_inv_22+pb_pure_15+davol_15+res_10)"
+    },
+    {
+      "key": "quantgpt_v18_peak_csi1000__strategy",
+      "name": "quantgpt_v18_peak_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v18_peak_csi1000/strategy.py",
+      "algorithmId": "00000000000000000000000000000000",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v19_peak_csi1000__strategy",
+      "name": "quantgpt_v19_peak_csi1000",
+      "version": "strategy",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v19_peak_csi1000/strategy.py",
+      "algorithmId": "00000000000000000000000000000000",
+      "capital": "1000000"
+    }
+  ],
+  "defaults": {
+    "start": "2023-01-01",
+    "end": "2025-12-31",
+    "capital": "1000000",
+    "freq": "day",
+    "max_wait": 1200,
+    "concurrency": 2,
+    "submit_delay_ms": 10000
+  }
+}

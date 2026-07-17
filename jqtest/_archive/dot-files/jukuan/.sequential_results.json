@@ -1,0 +1,38 @@
+[
+  {
+    "name": "jukuan_month_end_effect",
+    "status": "done"
+  },
+  {
+    "name": "jukuan_mom_lowvol_csi500",
+    "status": "timeout"
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "status": "timeout"
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "status": "timeout"
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "status": "timeout"
+  },
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "status": "timeout"
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "status": "timeout"
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "status": "timeout"
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "status": "timeout"
+  }
+]

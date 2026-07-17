@@ -1,0 +1,112 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:17:07.821Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "file": "wq_three_factors.py",
+    "algorithmId": "fcb9c60dc65d200c70faed99ff7666f6",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:17:19.984Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "file": "csi1000_lowvol_stable.py",
+    "algorithmId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:17:37.968Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "file": "best_v4_12factors.py",
+    "algorithmId": "766fb3467b60b75216bdab20ffe1493b",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:17:56.010Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_month_end_effect",
+    "file": "month_end_effect.py",
+    "algorithmId": "f2fecd80029b2d7b4dc3b541df735404",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:18:14.010Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "file": "hs300_orthogonal_factors.py",
+    "algorithmId": "d99f3a49bdf4e94c34c5429cc9874880",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:18:32.012Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "file": "v7_close_amount_neut.py",
+    "algorithmId": "3c2b15f6cea6073ac0355bed8e9bb741",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:18:49.991Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "file": "b_group_fundamental.py",
+    "algorithmId": "474b0ae3eb6fb7bfce4e314073138001",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:19:07.997Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "file": "wq6_csi2000_k30.py",
+    "algorithmId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:19:26.034Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  },
+  {
+    "name": "jukuan_mom_lowvol_csi500",
+    "file": "mom_lowvol_csi500.py",
+    "algorithmId": "c2a368ae76f9529a91fd96fdbb9ca4fc",
+    "startTime": "2020-01-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-21T12:19:44.019Z",
+    "status": "submit_error",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"50000\"}"
+  }
+]

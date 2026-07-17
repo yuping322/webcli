@@ -1,0 +1,26 @@
+[
+  {
+    "name": "quantgpt_v3_real_csi1000",
+    "algorithmId": "08a7f3a9f36dc1bafbfed4600f870988",
+    "btId": "dbe3f5e06d5d3cbb3f8c527827ba8271",
+    "result": {
+      "state": 2,
+      "ovLast": 24.38,
+      "bm": 26.51,
+      "buys": 6,
+      "sells": 0
+    }
+  },
+  {
+    "name": "quantgpt_v3_real_hs300",
+    "algorithmId": "6fa8c38de63ef0fcad77297f56ff950c",
+    "btId": "307c1351936bfa523d60dac0ecc92f5b",
+    "result": {
+      "state": 2,
+      "ovLast": 10.85,
+      "bm": 26.51,
+      "buys": 6,
+      "sells": 0
+    }
+  }
+]

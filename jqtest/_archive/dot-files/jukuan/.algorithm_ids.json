@@ -1,0 +1,58 @@
+{
+  "jukuan_sw6_vp_sector": {
+    "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+    "file": "sw6_vp_sector_strategy.py"
+  },
+  "jukuan_wq_three_factors": {
+    "algorithmId": "fcb9c60dc65d200c70faed99ff7666f6",
+    "file": "wq_three_factors.py"
+  },
+  "jukuan_csi1000_lowvol_stable": {
+    "algorithmId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+    "file": "csi1000_lowvol_stable.py"
+  },
+  "jukuan_best_v4_12factors": {
+    "algorithmId": "766fb3467b60b75216bdab20ffe1493b",
+    "file": "best_v4_12factors.py"
+  },
+  "jukuan_month_end_effect": {
+    "algorithmId": "f2fecd80029b2d7b4dc3b541df735404",
+    "file": "month_end_effect.py"
+  },
+  "jukuan_hs300_orthogonal": {
+    "algorithmId": "d99f3a49bdf4e94c34c5429cc9874880",
+    "file": "hs300_orthogonal_factors.py"
+  },
+  "jukuan_v7_close_amount_neut": {
+    "algorithmId": "3c2b15f6cea6073ac0355bed8e9bb741",
+    "file": "v7_close_amount_neut.py"
+  },
+  "jukuan_b_group_fundamental": {
+    "algorithmId": "474b0ae3eb6fb7bfce4e314073138001",
+    "file": "b_group_fundamental.py"
+  },
+  "jukuan_wq6_csi2000_k30": {
+    "algorithmId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+    "file": "wq6_csi2000_k30.py"
+  },
+  "jukuan_mom_lowvol_csi500": {
+    "algorithmId": "c2a368ae76f9529a91fd96fdbb9ca4fc",
+    "file": "mom_lowvol_csi500.py"
+  },
+  "jukuan_alpha_zoo_top3_csi1000": {
+    "algorithmId": "a5a01bc2d49eb955f01e901123392aab",
+    "file": "alpha_zoo_top3_csi1000.py"
+  },
+  "jukuan_moneyflow_atr_davol_csi1000": {
+    "algorithmId": "3021f7c80f03ef9b966d2cbbf7dc6768",
+    "file": "moneyflow_atr_davol_csi1000.py"
+  },
+  "jukuan_final_alpha_v7_csi500": {
+    "algorithmId": "663456cbbc4fd3059c4d6bdb9f84897a",
+    "file": "final_alpha_v7_csi500.py"
+  },
+  "jukuan_north_smart_money_hs300": {
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "file": "north_smart_money_hs300.py"
+  }
+}

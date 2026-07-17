@@ -1,0 +1,82 @@
+[
+  {
+    "name": "v3_alpha_zoo_top3",
+    "file": "alpha_zoo_top3_csi1000_v3.py",
+    "algorithmId": "a5a01bc2d49eb955f01e901123392aab",
+    "startTime": "2025-07-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T02:25:28.923Z",
+    "error": "Error: Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vip/charge'>提高数量</a>\"}"
+  },
+  {
+    "name": "v3_moneyflow_atr_davol",
+    "file": "moneyflow_atr_davol_csi1000_v3.py",
+    "algorithmId": "3021f7c80f03ef9b966d2cbbf7dc6768",
+    "startTime": "2025-07-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T02:26:16.237Z",
+    "backtestId": "59291131699ea4ce3843c46c909e4d6e"
+  },
+  {
+    "name": "v3_final_alpha_v7",
+    "file": "final_alpha_v7_csi500_v3.py",
+    "algorithmId": "663456cbbc4fd3059c4d6bdb9f84897a",
+    "startTime": "2025-07-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T02:27:04.378Z",
+    "error": "Error: Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vip/charge'>提高数量</a>\"}"
+  },
+  {
+    "name": "v3_north_smart_money",
+    "file": "north_smart_money_hs300_v3.py",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "startTime": "2025-07-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T02:27:51.993Z",
+    "backtestId": "84437cf3ac2daa19a214a6ecd0e968e2"
+  },
+  {
+    "name": "v1_alpha_zoo_top3",
+    "file": "alpha_zoo_top3_csi1000.py",
+    "algorithmId": "a5a01bc2d49eb955f01e901123392aab",
+    "startTime": "2025-07-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T02:28:39.235Z",
+    "backtestId": "3e7b3fb3e50414f4dbdaf7099f4f953d"
+  },
+  {
+    "name": "v1_moneyflow_atr_davol",
+    "file": "moneyflow_atr_davol_csi1000.py",
+    "algorithmId": "3021f7c80f03ef9b966d2cbbf7dc6768",
+    "startTime": "2025-07-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T02:29:26.716Z",
+    "backtestId": "9e9f5be44ef165c267a7c0bce88220ff"
+  },
+  {
+    "name": "v1_final_alpha_v7",
+    "file": "final_alpha_v7_csi500.py",
+    "algorithmId": "663456cbbc4fd3059c4d6bdb9f84897a",
+    "startTime": "2025-07-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T02:30:14.540Z",
+    "backtestId": "3f973092edb53428bf73105e4d271956"
+  },
+  {
+    "name": "v1_north_smart_money",
+    "file": "north_smart_money_hs300.py",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "startTime": "2025-07-01",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T02:31:02.015Z",
+    "backtestId": "66072a75ea8dbec1cc4d8e5742b0063a"
+  }
+]

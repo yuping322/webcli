@@ -1,0 +1,38 @@
+[
+  {
+    "name": "jukuan_final_alpha_v7_csi500",
+    "algo": "663456cbbc4fd3059c4d6bdb9f84897a",
+    "latest": [
+      {
+        "id": "75f563011b9ae84405d0c598f3534546",
+        "name": "final_alpha_v7_csi500",
+        "status": "2",
+        "startDate": "2025-01-01",
+        "endDate": "2026-06-21",
+        "createdAt": "2026-06-26"
+      }
+    ]
+  },
+  {
+    "name": "jukuan_north_smart_money_hs300",
+    "algo": "7a929c59b782d7daf48fcff08708d5ff",
+    "latest": [
+      {
+        "id": "be8991b904678718e13c012a1df700e7",
+        "name": "north_smart_money_hs300",
+        "status": "2",
+        "startDate": "2025-01-01",
+        "endDate": "2026-06-21",
+        "createdAt": "2026-06-26"
+      },
+      {
+        "id": "848966bf4eca4b6a55d178a435ad05d1",
+        "name": "north_smart_money_hs300",
+        "status": "2",
+        "startDate": "2026-01-01",
+        "endDate": "2026-06-21",
+        "createdAt": "2026-06-26"
+      }
+    ]
+  }
+]

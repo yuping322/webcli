@@ -1,0 +1,62 @@
+{
+  "orphan_dirs": [
+    "fusion_v9_hs300",
+    "quantgpt_v10_prime_csi1000",
+    "quantgpt_v11_alpha_ultimate",
+    "quantgpt_v8_alpha_csi1000"
+  ],
+  "empty_dirs": [],
+  "retriable_50001": [
+    "f15_moneyflow__v3",
+    "f7_52w_high__v3",
+    "f7_f15_resonance__v3",
+    "fusion_event_v8_sw6__v3",
+    "fusion_s5_v8_lhb__strategy",
+    "fusion_s5_v8_lhb__v3",
+    "high_sharpe_csi500__v3",
+    "jq_v9_hs300_backtest__strategy",
+    "mom_lowvol_csi500__strategy",
+    "mom_lowvol_csi500__v3",
+    "moneyflow_atr_davol_csi1000__strategy",
+    "moneyflow_atr_davol_csi1000__v2",
+    "moneyflow_atr_davol_csi1000__v3",
+    "month_end_effect__strategy",
+    "north_smart_money_hs300__v3",
+    "quality_value_buffett_csi500__strategy",
+    "quality_value_buffett_csi500__v3",
+    "quantgpt_best_v1_hs300__strategy"
+  ],
+  "fetch_failed": [
+    "jq_temporal_factor_backtest__strategy",
+    "lhb_buy_rzye_csi1000__strategy",
+    "low_drawdown_defensive_hs300__strategy",
+    "m6_positive_alpha__strategy",
+    "m6_positive_alpha__v3"
+  ],
+  "all_failed_keys": [
+    "f15_moneyflow__v3",
+    "f7_52w_high__v3",
+    "f7_f15_resonance__v3",
+    "fusion_event_v8_sw6__v3",
+    "fusion_s5_v8_lhb__strategy",
+    "fusion_s5_v8_lhb__v3",
+    "high_sharpe_csi500__v3",
+    "jq_temporal_factor_backtest__strategy",
+    "jq_v9_hs300_backtest__strategy",
+    "lhb_buy_rzye_csi1000__strategy",
+    "low_drawdown_defensive_hs300__strategy",
+    "m6_positive_alpha__strategy",
+    "m6_positive_alpha__v3",
+    "mom_lowvol_csi500__strategy",
+    "mom_lowvol_csi500__v3",
+    "money_flow_dominant_csi1000__strategy",
+    "moneyflow_atr_davol_csi1000__strategy",
+    "moneyflow_atr_davol_csi1000__v2",
+    "moneyflow_atr_davol_csi1000__v3",
+    "month_end_effect__strategy",
+    "north_smart_money_hs300__v3",
+    "quality_value_buffett_csi500__strategy",
+    "quality_value_buffett_csi500__v3",
+    "quantgpt_best_v1_hs300__strategy"
+  ]
+}

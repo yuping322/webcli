@@ -1,0 +1,16 @@
+[
+  {
+    "name": "jukuan2_f7_f15_resonance",
+    "file": "f7_f15_resonance.py",
+    "algorithmId": "334263298dfa610a6d2e0cc0b2fd4bb1",
+    "backtestId": "17e236e407a40be34966c63e59a17035",
+    "submittedAt": "2026-06-26T05:28:18.502Z"
+  },
+  {
+    "name": "jukuan2_fusion_s5_v8_lhb",
+    "file": "fusion_s5_v8_lhb.py",
+    "algorithmId": "71ad8b402696e0f90e7407b199062cb8",
+    "backtestId": "b16418cf42f3340bdfecd64db2a1965b",
+    "submittedAt": "2026-06-26T05:28:39.712Z"
+  }
+]

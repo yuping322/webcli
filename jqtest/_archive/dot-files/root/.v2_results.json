@@ -1,0 +1,22 @@
+[
+  {
+    "name": "quantgpt_best_v1_csi1000",
+    "result": {
+      "state": 2,
+      "ovLast": -8.81,
+      "bm": 11.05,
+      "buys": 2,
+      "sells": 0
+    }
+  },
+  {
+    "name": "quantgpt_best_v1_hs300",
+    "result": {
+      "state": 2,
+      "ovLast": -8.28,
+      "bm": 11.05,
+      "buys": 2,
+      "sells": 0
+    }
+  }
+]

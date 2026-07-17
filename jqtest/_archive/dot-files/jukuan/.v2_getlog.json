@@ -1,0 +1,26 @@
+[
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "backtestId": "09cd509dd9e2bcd3812a3f4f678928e5",
+    "state": "3",
+    "logs": [
+      "2026-03-20 00:00:00 - INFO  - ============================================================",
+      "2026-03-20 00:00:00 - INFO  - CSI1000 低波稳定策略 初始化完成",
+      "2026-03-20 00:00:00 - INFO  - 股票池: 000852.XSHG",
+      "2026-03-20 00:00:00 - INFO  - 持仓数量: 25",
+      "2026-03-20 00:00:00 - INFO  - 调仓频率: 每月首个交易日",
+      "2026-03-20 00:00:00 - INFO  - 因子权重: vol20=0.35, vol60=0.25, cv=0.25, corr=0.15",
+      "2026-03-20 00:00:00 - INFO  - ============================================================",
+      "2026-03-20 09:35:00 - INFO  - [调仓] 2026-03-20 开始月度调仓",
+      "2026-03-20 09:35:00 - INFO  - [filter] 1000 -&gt; 877 stocks",
+      "2026-03-20 09:35:00 - WARNING - /tmp/jqcore/jqdata/jqdata/apis/data.py:169: UserWarning: 不建议继续使用panel（panel将在pandas未来版本不再支持，将来升级pandas后，您的策略会失败），建议 get_price 传入 panel=False 参数\n  warnings.warn(&quot;不建议继续使用panel（panel将在pandas未来版本不再支持，将来升级pandas后，您的策略会失败），&quot;\n",
+      "2026-03-20 09:35:00 - WARNING - /tmp/jqcore/jqboson/jqboson/api/data.py:112: FutureWarning: \nPanel is deprecated and will be removed in a future version.\nThe recommended way to represent these types of 3-dimensional data are with a MultiIndex on a DataFrame, via the Panel.to_frame() method\nAlternatively, you can use the xarray package http://xarray.pydata.org/en/stable/.\nPandas provides a `.to_xarray()` method to help automate this conversion.\n\n  fill_paused=fill_paused)\n",
+      "2026-03-20 09:35:00 - INFO  - [csi1000] composite scores: 877/877 stocks scored",
+      "2026-03-20 09:35:00 - INFO  - 开仓数量必须是100的整数倍，调整为 8900: Order(security=002839.XSHE mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long margin=False entrust_time=None finish_time=None)",
+      "2026-03-20 09:35:00 - INFO  - 下单检查标的数量：StockOrder(entrust_id=1782354825 security=002839.XSHE mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:35:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 8900)",
+      "2026-03-20 09:35:00 - INFO  - order StockOrder(entrust_id=1782354825 security=002839.XSHE mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:35:00 cancel_time=None finish_time=None comment= error=开仓数量必须是 100 的整数倍，调整为 8900) trade price: 4.49, amount:8900, commission: 11.988299999999999",
+      "2026-03-20 09:35:00 - INFO  - 订单已委托：StockOrder(entrust_id=1782354825 security=002839.XSHE mode=OrderTargetValue: _value=40000.0 style=MarketOrderStyle: _limit_price=0.0 side=long action=open margin=False entrust_time=2026-03-20 09:35:00 cancel_time=None finish_time=2026-03-20 09:35:00 comment= error=开仓数量必须是 100 的整数倍，调整为 8900)",
+      "2026-03-20 09:35:00 - ERROR - Traceback (most recent call last):\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/entry.py&quot;, line 337, in _run\n    engine.start()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/engine.py&quot;, line 249, in start\n    self._dispatcher.start()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 280, in start\n    self._run_loop()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 240, in _run_loop\n    self._loop.run()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/loop/loop.py&quot;, line 118, in run\n    self._handle_queue()\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/loop/loop.py&quot;, line 164, in _handle_queue\n    message.callback(**message.callback_data)\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/dispatcher.py&quot;, line 110, in callback\n    self._event_bus.emit(evt)\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/bus.py&quot;, line 47, in emit\n    ret.append(call(event))\n  File &quot;/tmp/jqcore/jqboson/jqboson/core/strategy.py&quot;, line 433, in _wrapper\n    return cb(self._context.strategy_environment.strategy_context, **cb_kwargs)\n  File &quot;/tmp/strategy/user_code.py&quot;, line 141, in rebalance\n    g.stock_buy_price[stock] = get_current_data()[stock].close\nAttributeError: '_CurrentObj' object has no attribute 'close'\n"
+    ]
+  }
+]

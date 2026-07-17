@@ -172,9 +172,10 @@ export class JoinQuantStrategyClient {
     body.append('ajax', '1');
     body.append('token', context.token);
 
+    const editUrl = `${this.origin}/algorithm/index/edit?algorithmId=${algorithmId}`;
     const result = await this.request(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'Referer': editUrl },
       body: body.toString(),
       parseJson: true
     });

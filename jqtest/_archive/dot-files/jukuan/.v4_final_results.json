@@ -1,0 +1,78 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+    "backtestId": "ad4ebd98832a072eb6ffbf3258376cca",
+    "submittedAt": "2026-06-29T08:59:17.463Z",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "done": true,
+    "ret": "-7.06%",
+    "trades": 61
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "file": "wq_three_factors.py",
+    "algorithmId": "fcb9c60dc65d200c70faed99ff7666f6",
+    "backtestId": "9f16439cb2abf75a89d7214e530d5ba8",
+    "submittedAt": "2026-06-29T08:59:33.714Z",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "done": true,
+    "ret": "-2.83%",
+    "trades": 61
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "file": "best_v4_12factors.py",
+    "algorithmId": "766fb3467b60b75216bdab20ffe1493b",
+    "dir": "/Users/fengzhi/Downloads/git/webcli/jqtest/jukuan",
+    "backtestId": "d953e3bd4506a8aa6ba73065c1fa7121",
+    "done": true,
+    "ret": "-16.46%",
+    "trades": 61
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "file": "csi1000_lowvol_stable.py",
+    "algorithmId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+    "dir": "/Users/fengzhi/Downloads/git/webcli/jqtest/jukuan",
+    "backtestId": "6ca03882a219c4cd477c182f48d4f04f",
+    "done": true,
+    "ret": "-13.65%",
+    "trades": 61
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "file": "b_group_fundamental.py",
+    "algorithmId": "474b0ae3eb6fb7bfce4e314073138001",
+    "dir": "/Users/fengzhi/Downloads/git/webcli/jqtest/jukuan",
+    "backtestId": "e6942ffacb2b57a70127238f4111b949",
+    "done": true,
+    "ret": "-14.47%",
+    "trades": 61
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "file": "v7_close_amount_neut.py",
+    "algorithmId": "3c2b15f6cea6073ac0355bed8e9bb741",
+    "dir": "/Users/fengzhi/Downloads/git/webcli/jqtest/jukuan",
+    "backtestId": "912906c79cfb394e2d13ede3b9296481",
+    "done": true,
+    "ret": "-10.66%",
+    "trades": 61
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "file": "wq6_csi2000_k30.py",
+    "algorithmId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+    "dir": "/Users/fengzhi/Downloads/git/webcli/jqtest/jukuan",
+    "backtestId": "9b89904232b15e0824cf5474965ac610",
+    "done": true,
+    "ret": "-8.80%",
+    "trades": 61
+  }
+]

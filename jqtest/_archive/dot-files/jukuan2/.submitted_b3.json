@@ -1,0 +1,16 @@
+[
+  {
+    "name": "jukuan2_rolling_ic_fusion_v4",
+    "file": "rolling_ic_fusion_v4.py",
+    "algorithmId": "8eb7cc2431ca2b92748c7e62b7c12192",
+    "backtestId": "f1f1e339375b7427a645eb97d59ada6b",
+    "submittedAt": "2026-06-26T05:26:20.889Z"
+  },
+  {
+    "name": "jukuan2_s5_lowvol_momentum",
+    "file": "s5_lowvol_momentum.py",
+    "algorithmId": "227c700c734cf6eb61d58b68a28b1c45",
+    "backtestId": "91a1a5cbea2f6751470afbdb479d4b50",
+    "submittedAt": "2026-06-26T05:26:42.044Z"
+  }
+]

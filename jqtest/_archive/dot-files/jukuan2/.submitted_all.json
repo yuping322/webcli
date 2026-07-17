@@ -1,0 +1,74 @@
+[
+  {
+    "name": "jukuan2_f7_f15_resonance",
+    "file": "f7_f15_resonance.py",
+    "algorithmId": "334263298dfa610a6d2e0cc0b2fd4bb1",
+    "backtestId": "f83757e8476802ddb4dbdf385662874a",
+    "submittedAt": "2026-06-27T07:27:54.667Z"
+  },
+  {
+    "name": "jukuan2_rolling_ic_fusion_v4",
+    "file": "rolling_ic_fusion_v4.py",
+    "algorithmId": "8eb7cc2431ca2b92748c7e62b7c12192",
+    "backtestId": "c54e043432abb42e2578c19a7a459b4e",
+    "submittedAt": "2026-06-27T08:41:54.174Z"
+  },
+  {
+    "name": "jukuan2_fusion_s5_v8_lhb",
+    "file": "fusion_s5_v8_lhb.py",
+    "algorithmId": "71ad8b402696e0f90e7407b199062cb8",
+    "backtestId": "8a4aa5203a65a1718b4267d6d310a0b2",
+    "submittedAt": "2026-06-28T00:05:41.512Z"
+  },
+  {
+    "name": "jukuan2_s5_lowvol_momentum",
+    "file": "s5_lowvol_momentum.py",
+    "algorithmId": "227c700c734cf6eb61d58b68a28b1c45",
+    "backtestId": "1e62991c0ae26d4e074255b285c50582",
+    "submittedAt": "2026-06-26T10:30:01.521Z"
+  },
+  {
+    "name": "jukuan2_s4_ohlcv",
+    "file": "s4_ohlcv.py",
+    "algorithmId": "6179042eb6dbe4749aac0f33ae3a63bf",
+    "error": "fetch failed after 3 retries",
+    "backtestId": "f7655ad729d64a60280f11dc00615fa4",
+    "submittedAt": "2026-06-26T10:34:21.671Z"
+  },
+  {
+    "name": "jukuan2_f15_moneyflow",
+    "file": "f15_moneyflow.py",
+    "algorithmId": "e10a59561948cea35675d4d94e0dd967",
+    "backtestId": "ad6646c77748db826660cf741df90e5d",
+    "submittedAt": "2026-06-27T07:59:55.254Z"
+  },
+  {
+    "name": "jukuan2_f7_52w_high",
+    "file": "f7_52w_high.py",
+    "algorithmId": "173af654e44772ab2849406e6bc553d0",
+    "backtestId": "3ac5ccc3d6b13297724cc9cd3c79533e",
+    "submittedAt": "2026-06-26T10:31:55.755Z"
+  },
+  {
+    "name": "jukuan2_m6_positive_alpha",
+    "file": "m6_positive_alpha.py",
+    "algorithmId": "0d1fe2d87a9a65045bbbb8192611c046",
+    "backtestId": "e0cf13bde2728e55efe79e086c8303f8",
+    "submittedAt": "2026-06-27T14:19:26.360Z"
+  },
+  {
+    "name": "jukuan2_v8_s2_multi_alpha",
+    "file": "v8_s2_multi_alpha.py",
+    "algorithmId": "4d14fcccade60db23355091f9523e361",
+    "backtestId": "6970b16dead140aa1f2321a2498cb675",
+    "submittedAt": "2026-06-26T10:32:52.318Z"
+  },
+  {
+    "name": "jukuan2_v20_alpha_system",
+    "file": "v20_alpha_system.py",
+    "algorithmId": "ef4e546b34f2136287839c85d67fcc20",
+    "error": "fetch failed after 3 retries",
+    "backtestId": "4898f5a1dd86474769836666a88b444c",
+    "submittedAt": "2026-06-27T08:06:08.005Z"
+  }
+]

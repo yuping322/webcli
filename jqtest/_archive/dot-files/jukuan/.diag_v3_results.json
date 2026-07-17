@@ -1,0 +1,26 @@
+{
+  "alpha_zoo_top3": {
+    "state": "2",
+    "ovLast": 3.46,
+    "maxDD": -11.09,
+    "hasErr": false
+  },
+  "moneyflow_atr_davol": {
+    "state": "2",
+    "ovLast": 8.97,
+    "maxDD": -12.670000000000002,
+    "hasErr": false
+  },
+  "final_alpha_v7": {
+    "state": "2",
+    "ovLast": 0,
+    "maxDD": 0,
+    "hasErr": false
+  },
+  "north_smart_money": {
+    "state": "2",
+    "ovLast": 12.23,
+    "maxDD": -8.35,
+    "hasErr": false
+  }
+}

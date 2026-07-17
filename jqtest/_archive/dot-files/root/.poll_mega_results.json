@@ -1,0 +1,137 @@
+[
+  {
+    "name": "mix_crossflow_rzye_hsgt_csi1000",
+    "algorithmId": "85913068ded01288e7b1d43c6b5c0ff1",
+    "backtestId": "857560f02e4a14a76ddb8ec3e88a96be",
+    "state": "2",
+    "algoReturnPct": "-6.56%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_best_v4_12factors",
+    "algorithmId": "7f0b55f7e50d0137a8932b683249f602",
+    "backtestId": "a034134f46b0749a335142d3fb0bc306",
+    "state": "2",
+    "algoReturnPct": "-16.31%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_month_end_effect",
+    "algorithmId": "23837b50a28893248c0af10b67806b5a",
+    "backtestId": "1302387eee93f6dff81a5e2ff4792cb0",
+    "state": "2",
+    "algoReturnPct": "18.40%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix2_quality_value_buffett_csi500",
+    "algorithmId": "5db083612924c0658986b090ec0ef12b",
+    "backtestId": "3eb836c72803a14109e61aa2df502695",
+    "state": "2",
+    "algoReturnPct": "0.00%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_mom_lowvol_csi500",
+    "algorithmId": "1d2503f34ff77fd23935f374c5e7a5b1",
+    "backtestId": "be561dc379a7e57edee4031eeb583b8b",
+    "state": "2",
+    "algoReturnPct": "-5.44%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+    "backtestId": "1750c9d49302ba41d9fe9b803a7e2b7c",
+    "state": "1",
+    "algoReturnPct": "2.90%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 85
+  },
+  {
+    "name": "mix_jq_alt_factor_backtest",
+    "algorithmId": "6678488abd4a67a6d7428f2810390975",
+    "backtestId": "1c351838c0a6911f9f1bf05877d85a21",
+    "state": "2",
+    "algoReturnPct": "0.00%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "fusion_regime_router",
+    "algorithmId": "6084edd2b9989df88265ea9b213ba48d",
+    "backtestId": "fc86d57300821bf0548ef23428ed3314",
+    "state": "3",
+    "algoReturnPct": "7.80%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 48
+  },
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70",
+    "backtestId": "bf02d361127c2e6df0f912635ee1f87d",
+    "state": "2",
+    "algoReturnPct": "21.27%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "fusion_v4_winners",
+    "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4",
+    "backtestId": "0f9a5852ae1080d198e6b8f38c716992",
+    "state": "2",
+    "algoReturnPct": "54.10%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_low_drawdown_defensive_hs300",
+    "algorithmId": "3e6fa05543a9158319e2f51d9e693177",
+    "backtestId": "448363e372e7e8ea64f172163eb8a047",
+    "state": "2",
+    "algoReturnPct": "-12.80%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_final_alpha_v6_mpc_pe_csi500",
+    "algorithmId": "48da7bee3a8f7bf1da789ae09c753819",
+    "backtestId": "ccb5675f31e0e86df8bdd6abffa33c86",
+    "state": "2",
+    "algoReturnPct": "32.77%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+    "backtestId": "c3c6e75df1665d3c705a73cae3baaffa",
+    "state": "2",
+    "algoReturnPct": "15.31%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "backtestId": "57c554966a3174947e9b3a81491b7e8b",
+    "state": "2",
+    "algoReturnPct": "1.95%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+    "backtestId": "559c0785a64382b46619bb6a9a4d8300",
+    "state": "2",
+    "algoReturnPct": "14.75%",
+    "benchmarkReturnPct": "N/A",
+    "tradeCount": 242
+  }
+]

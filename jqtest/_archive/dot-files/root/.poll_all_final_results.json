@@ -1,0 +1,74 @@
+[
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70",
+    "backtestId": "e8e30e3e50e1156c158b099aa39b5fb0",
+    "state": "2",
+    "algoReturnPct": "21.27%",
+    "benchmarkReturnPct": null,
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+    "backtestId": "6a2af98d3c7061a0f74d03ce0341b50f",
+    "state": "2",
+    "algoReturnPct": "15.31%",
+    "benchmarkReturnPct": null,
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+    "backtestId": "c30748827b59e3c0bf76eb00a7fb7bb7",
+    "state": "2",
+    "algoReturnPct": "17.07%",
+    "benchmarkReturnPct": null,
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "backtestId": "84be37dc3b156846b9a8ff3587befa9b",
+    "state": "2",
+    "algoReturnPct": "1.95%",
+    "benchmarkReturnPct": null,
+    "tradeCount": 242
+  },
+  {
+    "name": "fusion_v4_winners",
+    "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4",
+    "backtestId": "f81a8d49c1c22d329af552a92da18b0d",
+    "state": "2",
+    "algoReturnPct": "54.10%",
+    "benchmarkReturnPct": null,
+    "tradeCount": 242
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+    "backtestId": "ae820dfd9ae3dbf1afb8195329700193",
+    "state": "3",
+    "algoReturnPct": null,
+    "benchmarkReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "north_smart_money_hs300",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "backtestId": "997c6367817ed398ccbf60bf2eec3c71",
+    "state": "2",
+    "algoReturnPct": "24.60%",
+    "benchmarkReturnPct": null,
+    "tradeCount": 242
+  },
+  {
+    "name": "fusion_regime_router",
+    "algorithmId": "6084edd2b9989df88265ea9b213ba48d",
+    "backtestId": "d6f258031bdc2455008c7e8ad97257e2",
+    "state": "3",
+    "algoReturnPct": null,
+    "benchmarkReturnPct": null,
+    "tradeCount": 0
+  }
+]

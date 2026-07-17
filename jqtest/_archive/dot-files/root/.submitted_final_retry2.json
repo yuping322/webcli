@@ -1,0 +1,67 @@
+[
+  {
+    "name": "mix_regime_k_shape_csi500",
+    "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca",
+    "backtestId": "3d4582a24de58bd88e5d9cd5b863508a"
+  },
+  {
+    "name": "mix_fusion_event_v8_sw6",
+    "algorithmId": "1056663dc1b4fb1add5fc10065de4bae",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译"
+  },
+  {
+    "name": "mix_north_smart_money_hs300",
+    "algorithmId": "f5fba660c3d402856b1193e942b4fde5",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译"
+  },
+  {
+    "name": "mix_sw6_vp_sector_strategy",
+    "algorithmId": "f700e1f8c673f42da6e56885b4aca179",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译"
+  },
+  {
+    "name": "mix_contrarian_smallcap_csi1000",
+    "algorithmId": "277cd6da2a6f62dbd41789a2d3160110",
+    "backtestId": "14f419d6848ecf718a0618064d4d2c99"
+  },
+  {
+    "name": "mix_high_win_rate_csi500",
+    "algorithmId": "783b062b0588c49b996a4f7cc56fe8b7",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译"
+  },
+  {
+    "name": "mix_lhb_buy_rzye_csi1000",
+    "algorithmId": "e41057c95f35b92e9766d0a25c310b41",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译"
+  },
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+    "backtestId": "1f709cc933add6376af0b495938bf435"
+  },
+  {
+    "name": "fusion_zoo_lhb_crossflow",
+    "algorithmId": "c011dcfaa7b95b6b516d875f063b858c",
+    "backtestId": "40827c3b9facf110dfbc136c9730610e"
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译"
+  },
+  {
+    "name": "mix_high_return_csi1000",
+    "algorithmId": "45103edbed8e4c225f708a0b93477e74",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译"
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "962b25c00e954bc41f07777e5dcfd151"
+  },
+  {
+    "name": "north_smart_money_hs300",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译"
+  }
+]

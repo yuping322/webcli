@@ -1,0 +1,143 @@
+[
+  {
+    "name": "mix_low_drawdown_defensive_hs300",
+    "algorithmId": "3e6fa05543a9158319e2f51d9e693177",
+    "backtestId": "1b6bf49a3ae91fb6b2982169c75e486f",
+    "state": "2",
+    "algoReturnPct": "-0.06%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_contrarian_smallcap_csi1000",
+    "algorithmId": "277cd6da2a6f62dbd41789a2d3160110",
+    "backtestId": "c6cd504290c3fc1d589038614837efa7",
+    "state": "2",
+    "algoReturnPct": "-0.08%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_high_return_csi1000",
+    "algorithmId": "45103edbed8e4c225f708a0b93477e74",
+    "backtestId": "c4ac78abed0008245df902b36843cf8d",
+    "state": "2",
+    "algoReturnPct": "0.15%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_high_win_rate_csi500",
+    "algorithmId": "783b062b0588c49b996a4f7cc56fe8b7",
+    "backtestId": "5ff0d7309a25e0248e4b2af3e97eeeb7",
+    "state": "2",
+    "algoReturnPct": "-0.06%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_final_alpha_v6_mpc_pe_csi500",
+    "algorithmId": "48da7bee3a8f7bf1da789ae09c753819",
+    "backtestId": "047039f036fa98751aadb704ca8aa4f9",
+    "state": "2",
+    "algoReturnPct": "0.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70",
+    "backtestId": "917b510a6556cd6100aaf70b63da541c",
+    "state": "2",
+    "algoReturnPct": "0.09%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_lhb_buy_rzye_csi1000",
+    "algorithmId": "e41057c95f35b92e9766d0a25c310b41",
+    "backtestId": "a5b509d7f3318b2c5c1a5fe4cef120c2",
+    "state": "2",
+    "algoReturnPct": "-0.01%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "a9003b826483f586f015d6e4a55724ea",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+    "backtestId": "8b8047516afc44cfe3770a0028aaf84d",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "backtestId": "1386c77222ddd7a66a71891500a5afcd",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+    "backtestId": "a38530d413380e515c90265d9bf22f76",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "mix_jq_alt_factor_backtest",
+    "algorithmId": "6678488abd4a67a6d7428f2810390975",
+    "backtestId": "5d3eb969781d15d35cf2fa640132ad08",
+    "state": "2",
+    "algoReturnPct": "0.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+    "backtestId": "5154abab08e7bfb3b1cdfc7e3c0492fd",
+    "state": "2",
+    "algoReturnPct": "0.14%",
+    "tradeCount": 61
+  },
+  {
+    "name": "v4_dividend_lowvol_hs300",
+    "algorithmId": "5de2eeac2db3b233bf4a99874883a019",
+    "backtestId": "bd97d1760941c33c6f6fe217c61c10ee",
+    "state": "2",
+    "algoReturnPct": "-0.06%",
+    "tradeCount": 61
+  },
+  {
+    "name": "fusion_zoo_lhb_crossflow",
+    "algorithmId": "c011dcfaa7b95b6b516d875f063b858c",
+    "backtestId": "29dcb324f38dad51b3c0bd3513f6dc14",
+    "state": "2",
+    "algoReturnPct": "-0.10%",
+    "tradeCount": 61
+  },
+  {
+    "name": "fusion_regime_router",
+    "algorithmId": "6084edd2b9989df88265ea9b213ba48d",
+    "backtestId": "3e82b4795dcc346055ad2c3e4d07fbab",
+    "state": "2",
+    "algoReturnPct": "-0.11%",
+    "tradeCount": 61
+  },
+  {
+    "name": "fusion_v4_winners",
+    "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4",
+    "backtestId": "376c630030b4bbaf2955eb92ad435ff2",
+    "state": "2",
+    "algoReturnPct": "0.15%",
+    "tradeCount": 61
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "backtestId": "21ac7ba049e2d1e0d5a0a3ce93ee56d6",
+    "error": "fetch failed"
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "v1_user_reported": {
+    "jukuan_alpha_zoo_top3_csi1000": -16.45,
+    "jukuan_moneyflow_atr_davol_csi1000": -15.45,
+    "jukuan_final_alpha_v7_csi500": -1.78,
+    "jukuan_north_smart_money_hs300": -8.64
+  },
+  "v1_baseline_period_2026_03_20_to_06_18": {
+    "jukuan_alpha_zoo_top3_csi1000": 2.1,
+    "jukuan_moneyflow_atr_davol_csi1000": 5.56,
+    "jukuan_final_alpha_v7_csi500": 2.54,
+    "jukuan_north_smart_money_hs300": 6.11
+  },
+  "v1_maxdd_from_baseline": {
+    "jukuan_alpha_zoo_top3_csi1000": -12.100000000000001,
+    "jukuan_moneyflow_atr_davol_csi1000": -20.35,
+    "jukuan_final_alpha_v7_csi500": -12.84,
+    "jukuan_north_smart_money_hs300": -6.16
+  },
+  "v2_results": {
+    "jukuan_alpha_zoo_top3_csi1000": {
+      "pct": -3.27,
+      "max_dd": -11.82
+    },
+    "jukuan_moneyflow_atr_davol_csi1000": {
+      "pct": 4.77,
+      "max_dd": -14.990000000000002
+    },
+    "jukuan_final_alpha_v7_csi500": {
+      "pct": -1.09,
+      "max_dd": -9.959999999999999
+    },
+    "jukuan_north_smart_money_hs300": {
+      "pct": 6.11,
+      "max_dd": -6.16
+    }
+  }
+}

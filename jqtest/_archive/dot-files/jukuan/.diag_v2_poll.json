@@ -1,0 +1,42 @@
+{
+  "jukuan_moneyflow_atr_davol_csi1000": {
+    "backtestId": "af84db6276fa9599f46148041bf7e2d7",
+    "state": "2",
+    "ovLast": 4.77,
+    "buyCount": 61,
+    "sellCount": 61,
+    "maxDD": null,
+    "arLast": null,
+    "sharpe": null
+  },
+  "jukuan_final_alpha_v7_csi500": {
+    "backtestId": "59e70f6acc8fe238a352355d1810a97c",
+    "state": "2",
+    "ovLast": -1.09,
+    "buyCount": 61,
+    "sellCount": 61,
+    "maxDD": null,
+    "arLast": null,
+    "sharpe": null
+  },
+  "jukuan_north_smart_money_hs300": {
+    "backtestId": "6790ac4ee6e0c8696e8af926a1523339",
+    "state": "2",
+    "ovLast": 6.11,
+    "buyCount": 61,
+    "sellCount": 61,
+    "maxDD": null,
+    "arLast": null,
+    "sharpe": null
+  },
+  "jukuan_alpha_zoo_top3_csi1000": {
+    "backtestId": "8aee5ce3d5786648f80a6cdabd91164c",
+    "state": "2",
+    "ovLast": -3.27,
+    "buyCount": 61,
+    "sellCount": 61,
+    "maxDD": null,
+    "arLast": null,
+    "sharpe": null
+  }
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "mix_quality_value_buffett_csi500",
+    "file": "quality_value_buffett_csi500.py",
+    "algorithmId": "4b62cbf7e3369333fe9977a3f320d4e5",
+    "backtestId": "0b2666f8681a1ffe716816d04c168ef9",
+    "submittedAt": "2026-06-28T08:14:55.167Z"
+  },
+  {
+    "name": "mix_fusion_event_v8_sw6",
+    "file": "fusion_event_v8_sw6.py",
+    "algorithmId": "1056663dc1b4fb1add5fc10065de4bae",
+    "backtestId": "457f7f7c42fde1b6c9dffb9ced3e063b",
+    "submittedAt": "2026-06-28T08:15:17.176Z"
+  }
+]

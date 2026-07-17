@@ -1,0 +1,18 @@
+[
+  {
+    "name": "mix_quality_value_buffett_csi500",
+    "algorithmId": "4b62cbf7e3369333fe9977a3f320d4e5",
+    "backtestId": "0b2666f8681a1ffe716816d04c168ef9",
+    "state": "2",
+    "algoReturnPct": "0.00%",
+    "tradeCount": 61
+  },
+  {
+    "name": "mix_fusion_event_v8_sw6",
+    "algorithmId": "1056663dc1b4fb1add5fc10065de4bae",
+    "backtestId": "457f7f7c42fde1b6c9dffb9ced3e063b",
+    "state": "2",
+    "algoReturnPct": "-435.00%",
+    "tradeCount": 61
+  }
+]

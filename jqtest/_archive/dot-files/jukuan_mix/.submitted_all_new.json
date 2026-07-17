@@ -1,0 +1,128 @@
+[
+  {
+    "name": "mix_low_drawdown_defensive_hs300",
+    "file": "low_drawdown_defensive_hs300.py",
+    "algorithmId": "3e6fa05543a9158319e2f51d9e693177",
+    "backtestId": "1b6bf49a3ae91fb6b2982169c75e486f",
+    "submittedAt": "2026-06-29T10:12:30.253Z"
+  },
+  {
+    "name": "mix_contrarian_smallcap_csi1000",
+    "file": "contrarian_smallcap_csi1000.py",
+    "algorithmId": "277cd6da2a6f62dbd41789a2d3160110",
+    "backtestId": "c6cd504290c3fc1d589038614837efa7",
+    "submittedAt": "2026-06-29T10:12:36.262Z"
+  },
+  {
+    "name": "mix_high_return_csi1000",
+    "file": "high_return_csi1000.py",
+    "algorithmId": "45103edbed8e4c225f708a0b93477e74",
+    "backtestId": "c4ac78abed0008245df902b36843cf8d",
+    "submittedAt": "2026-06-29T10:12:57.414Z"
+  },
+  {
+    "name": "mix_high_win_rate_csi500",
+    "file": "high_win_rate_csi500.py",
+    "algorithmId": "783b062b0588c49b996a4f7cc56fe8b7",
+    "backtestId": "5ff0d7309a25e0248e4b2af3e97eeeb7",
+    "submittedAt": "2026-06-29T10:13:03.432Z"
+  },
+  {
+    "name": "mix_final_alpha_v6_mpc_pe_csi500",
+    "file": "final_alpha_v6_mpc_pe_csi500.py",
+    "algorithmId": "48da7bee3a8f7bf1da789ae09c753819",
+    "backtestId": "047039f036fa98751aadb704ca8aa4f9",
+    "submittedAt": "2026-06-29T10:13:24.602Z"
+  },
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "file": "final_alpha_v7_csi1000.py",
+    "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70",
+    "backtestId": "917b510a6556cd6100aaf70b63da541c",
+    "submittedAt": "2026-06-29T10:13:30.636Z"
+  },
+  {
+    "name": "mix_lhb_buy_rzye_csi1000",
+    "file": "lhb_buy_rzye_csi1000.py",
+    "algorithmId": "e41057c95f35b92e9766d0a25c310b41",
+    "backtestId": "a5b509d7f3318b2c5c1a5fe4cef120c2",
+    "submittedAt": "2026-06-29T10:13:51.795Z"
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "file": "jq_sector_rotation.py",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "a9003b826483f586f015d6e4a55724ea",
+    "submittedAt": "2026-06-29T10:13:57.782Z"
+  },
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "file": "jq_best9f_csi1000_k10.py",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+    "backtestId": "8b8047516afc44cfe3770a0028aaf84d",
+    "submittedAt": "2026-06-29T10:14:18.940Z"
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "file": "jq_temporal_factor_backtest.py",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "backtestId": "1386c77222ddd7a66a71891500a5afcd",
+    "submittedAt": "2026-06-29T10:14:24.930Z"
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "file": "jq_v9_hs300_backtest.py",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+    "backtestId": "a38530d413380e515c90265d9bf22f76",
+    "submittedAt": "2026-06-29T10:14:46.083Z"
+  },
+  {
+    "name": "mix_jq_alt_factor_backtest",
+    "file": "jq_alt_factor_backtest.py",
+    "algorithmId": "6678488abd4a67a6d7428f2810390975",
+    "backtestId": "5d3eb969781d15d35cf2fa640132ad08",
+    "submittedAt": "2026-06-29T10:14:52.089Z"
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "file": "money_flow_dominant_csi1000.py",
+    "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+    "backtestId": "5154abab08e7bfb3b1cdfc7e3c0492fd",
+    "submittedAt": "2026-06-29T10:15:13.257Z"
+  },
+  {
+    "name": "v4_dividend_lowvol_hs300",
+    "file": "dividend_lowvol_hs300.py",
+    "algorithmId": "5de2eeac2db3b233bf4a99874883a019",
+    "backtestId": "bd97d1760941c33c6f6fe217c61c10ee",
+    "submittedAt": "2026-06-29T10:15:19.259Z"
+  },
+  {
+    "name": "fusion_zoo_lhb_crossflow",
+    "file": "fusion_zoo_lhb_crossflow.py",
+    "algorithmId": "c011dcfaa7b95b6b516d875f063b858c",
+    "backtestId": "29dcb324f38dad51b3c0bd3513f6dc14",
+    "submittedAt": "2026-06-29T10:15:40.406Z"
+  },
+  {
+    "name": "fusion_regime_router",
+    "file": "fusion_regime_router.py",
+    "algorithmId": "6084edd2b9989df88265ea9b213ba48d",
+    "backtestId": "3e82b4795dcc346055ad2c3e4d07fbab",
+    "submittedAt": "2026-06-29T10:15:46.427Z"
+  },
+  {
+    "name": "fusion_v4_winners",
+    "file": "fusion_v4_winners.py",
+    "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4",
+    "backtestId": "376c630030b4bbaf2955eb92ad435ff2",
+    "submittedAt": "2026-06-29T10:16:07.584Z"
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "file": "fusion_event_v8_sw6.py",
+    "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+    "backtestId": "21ac7ba049e2d1e0d5a0a3ce93ee56d6",
+    "submittedAt": "2026-06-29T10:16:13.580Z"
+  }
+]

@@ -7,6 +7,9 @@ This directory contains shared utility modules for web scraping and API interact
 - [paths.js](#pathsjs---Path-Management)
 - [anti-detection.js](#anti-detectionjs---Browser-Anti-Detection-Toolkit)
 - [http-security.js](#http-securityjs---HTTP-Security-Client)
+- [skill-cli.js](#skill-clijs---CLI-Argument-Parser-and-JSON-Output)
+- [data-source-cli.js](#data-source-clijs---Unified-Data-Source-CLI-Helper)
+- [proxy-utils.js](#proxy-utilsjs---HTTP-Proxy-Fetch-Wrapper)
 
 ---
 
@@ -558,7 +561,12 @@ const result = await client.request('/api/submit', {
 import { createPaths } from './common/paths.js';
 import { AntiDetection, SessionManager, RateLimiter } from './common/anti-detection.js';
 import { SecureHttpClient, RateLimiter, USER_AGENT, SEC_CH_UA } from './common/http-security.js';
-
+import { parseArgs, outputJSON, exitError } from './common/skill-cli.js';
+import {
+  resolveSessionFile, ensureSession,
+  outputResult, outputSuccess, outputError,
+  listInterfaces, testConnection, parseFunctionParams,
+} from './common/data-source-cli.js';
 // Import default export
 import httpSecurity from './common/http-security.js';
 // httpSecurity.SecureHttpClient, httpSecurity.RateLimiter, etc.
@@ -566,6 +574,142 @@ import httpSecurity from './common/http-security.js';
 
 ---
 
+
+## skill-cli.js - CLI Argument Parser and JSON Output
+
+Tiny shared parser used by every `run-skill.js` entry point. Keeps argument shape,
+JSON output, and error exit conventions identical across providers.
+
+### `parseArgs(argv)`
+
+Converts `process.argv` slice into a flat object plus `positional`.
+
+| Key | Default | Notes |
+|---|---|---|
+| `subcommand` | `''` | First positional argument |
+| `id` | `''` | Strategy/notebook id (`--id`) |
+| `code` | `''` | Inline code (`--code`) |
+| `start` / `end` | `'2021-01-01'` / `'2025-03-28'` | Date range defaults |
+| `capital` | `'100000'` | Backtest capital |
+| `freq` | `'day'` | Bar frequency |
+| `benchmark` | `'000300.XSHG'` | Benchmark symbol |
+| `backtestId` | `''` | Backtest task id |
+| `noWait` / `maxWait` / `pollInterval` | `false / 600 / 15` | Async submit controls |
+| `type` | `''` | Free-form tag |
+
+`--kebab-case` flags become camelCase. A trailing positional argument becomes
+`subcommand`. Boolean flags without value (`--no-wait`) become `true`.
+
+### `outputJSON(data)`
+
+`console.log(JSON.stringify(data, null, 2))`.
+
+### `exitError(message, code = 1)`
+
+Emit JSON error to stderr and `process.exit(code)`. Used when a CLI cannot continue
+at all (missing deps, bad argv, etc.). For per-call API errors prefer
+`outputError` from `data-source-cli.js` so the caller can parse the failure.
+
+---
+
+## data-source-cli.js - Unified Data Source CLI Helper
+
+Shared scaffolding for every `*_data_cli.js` (ricequant, joinquant, bigquant, ...).
+Hides session discovery, auto-login, and the success/error JSON contract so each
+provider script only carries its own `METHODS` map and executor dispatch.
+
+### Session Discovery
+
+#### `resolveSessionFile(site, envVar)`
+
+Locates the session JSON for `site`. Lookup order:
+
+1. `process.env[envVar]` if set and the file exists.
+2. `<node_api root>/.sessions/<site>.json` (the canonical location).
+3. Empty string (caller decides what to do).
+
+Warns to stderr when auto-discovering so log lines make it obvious why the CLI
+works without an explicit `--session`.
+
+#### `ensureSession(site, sessionFile, notebookUrl)`
+
+Validates the session file (max age 168h / 7 days, `login.loggedIn === true`) and
+delegates to `common_auth/auto-login.js#ensureAuth(site, { forceRefresh: true })`
+when it is missing, expired, or unreadable. Returns the path actually used.
+
+### Output Contract
+
+All three helpers emit JSON on stdout:
+
+| Helper | Shape |
+|---|---|
+| `outputResult(data)` | `console.log(JSON.stringify(data, null, 2))` |
+| `outputSuccess(functionName, source, data)` | `{ status: 'ok', source, function: functionName, data }` |
+| `outputError(functionName, source, message)` | `{ status: 'error', code: 'NOT_SUPPORTED', source, function: functionName, message: '<site> not-supported: <fn>', detail: <message> }` |
+
+Per-function success uses `outputSuccess`; per-function errors (NOT_SUPPORTED,
+network failure, executor exception) use `outputError`. Catastrophic CLI failures
+(missing args, cannot resolve module) go through `skill-cli.exitError`.
+
+### Argument Parsing
+
+#### `parseFunctionParams(argv)`
+
+Returns `{ functionName, kwargs }` from the `*_data_cli.js` calling convention:
+
+```bash
+node foo_data_cli.js get_stock_daily '{"symbol":"000001.XSHE","count":30}'
+node foo_data_cli.js --function get_stock_daily --params '{"symbol":"000001.XSHE"}'
+```
+
+The first positional is `functionName`. The second positional is treated as JSON,
+or fall back to the `--function / --params` flag pair.
+
+### Discovery & Smoke Test
+
+#### `listInterfaces(functionMap, source)`
+
+Renders `functionMap = { name: { desc, params } }` as
+`{ status: 'ok', source, interfaces: [{ name, description, params, source }, ...] }`.
+
+#### `testConnection(source)`
+
+`{ status: 'ok', source, message: 'CLI connection OK' }`. Used by `--test` in every
+`*_data_cli.js`.
+
+---
+
+## proxy-utils.js - HTTP Proxy Fetch Wrapper
+
+Thin wrapper around `undici`'s `ProxyAgent` so any caller can opt into
+`HTTPS_PROXY` / `HTTP_PROXY` without rewriting the request layer. All callers in
+`node_api/` use these helpers instead of touching `undici` directly.
+
+### Constants
+
+| Export | Description |
+|---|---|
+| `proxyUrl` | Value of `HTTPS_PROXY` or `HTTP_PROXY` at module load (empty string if unset) |
+| `hasProxy` | `true` when `proxyUrl` is non-empty |
+| `proxyFetch` | Default fetch function bound to module-load proxy |
+
+### `createProxyAgent()`
+
+Returns a new `undici.ProxyAgent` for the module-load `proxyUrl`, or `null` when
+no proxy is configured.
+
+### `createProxyFetch(customProxyUrl?)`
+
+Returns a `fetch`-compatible function `(url, options) => Promise<Response>` that
+dispatches through `undici` when a proxy is available. If no proxy URL is passed
+and none is configured, it forwards to `globalThis.fetch` at call time so tests
+can stub `global.fetch` without monkey-patching undici.
+
+**Note:** `proxyFetch` is captured at import time. For dynamically changing proxies
+(per-call), call `createProxyFetch` inside the request path instead of reusing
+the module-level binding.
+
+---
 ## Used By
 
 This common module is used by multiple projects:
@@ -578,6 +722,7 @@ This common module is used by multiple projects:
 - `10jqka_backtest` - 10JQKA backtest
 - `gemini_api` - Gemini API
 - `guorn_strategy` - Guorn strategy
+- `data_source` - Unified data-source CLI registry (Phase 1)
 
 ---
 
@@ -587,5 +732,8 @@ This common module is used by multiple projects:
 common/
 ├── paths.js           # Path management utilities
 ├── anti-detection.js  # Browser anti-detection toolkit
-└── http-security.js   # HTTP security client
+├── http-security.js   # HTTP security client
+├── skill-cli.js       # CLI argument parser + JSON output
+├── data-source-cli.js # Unified data source CLI helper (session discovery / auto-login)
+└── proxy-utils.js     # HTTP proxy fetch wrapper around undici
 ```

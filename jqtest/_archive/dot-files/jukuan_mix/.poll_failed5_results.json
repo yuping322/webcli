@@ -1,0 +1,18 @@
+[
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+    "backtestId": "133efcf5a538a8b85a21c2f2eccf821b",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+    "backtestId": "0e1294b4be540f9f9cdee7e468414d26",
+    "state": "3",
+    "algoReturnPct": null,
+    "tradeCount": 0
+  }
+]

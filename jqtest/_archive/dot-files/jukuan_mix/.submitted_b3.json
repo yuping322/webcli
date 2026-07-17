@@ -1,0 +1,16 @@
+[
+  {
+    "name": "mix_regime_k_shape_csi500",
+    "file": "regime_k_shape_csi500.py",
+    "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca",
+    "backtestId": "70d91352f1234c5026053e2bfc24215b",
+    "submittedAt": "2026-06-28T02:30:12.974Z"
+  },
+  {
+    "name": "mix_quality_value_buffett_csi500",
+    "file": "quality_value_buffett_csi500.py",
+    "algorithmId": "4b62cbf7e3369333fe9977a3f320d4e5",
+    "backtestId": "5200a7f2584812ae85b8d0fc7763b58f",
+    "submittedAt": "2026-06-28T02:30:34.160Z"
+  }
+]

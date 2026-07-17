@@ -1,0 +1,182 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "backtestId": "450463e501ae5dbee5fa28e65f916250",
+    "ctx": {
+      "algorithmId": "f31653b37519d9417810587b4edbfcdf",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "47ea9728c6003c3e013497d8165eb884bb60612010d9fab9b9189b32a733e729f86f48a598040fa1",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "49f1a74305cdac12e7e9b042634acbda",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "backtestId": "a179d55bc6c6849a93d21e1d79fe007d",
+    "ctx": {
+      "algorithmId": "4a80fdaf575224990ff5315ab7ef2fba",
+      "urlId": "fcb9c60dc65d200c70faed99ff7666f6",
+      "token": "2fa01ccc6b2aa7abf10a8d5d8dad9bf0fb807da53523e9fbff4dd7244c5521ed3144f4c1fa3d8d2e",
+      "name": "jukuan_wq_three_factors",
+      "userId": "eb0ce0b7c81976afdc9df34646848f22",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "backtestId": "70f9d4fd49469d1c781b631f36679bbe",
+    "ctx": {
+      "algorithmId": "a353cf31793aa127b807662f75cbceef",
+      "urlId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+      "token": "a49b5454e95d0f61c8c772bc12781f54f861ecc48a2497a4e5d97656cea03b7c53c2c47bbf52cf2a",
+      "name": "jukuan_csi1000_lowvol_stable",
+      "userId": "2b1ae45106121965b341e46aa0028cf8",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "backtestId": "c7fc7fa2543cb949c01e3ca4b82c141d",
+    "ctx": {
+      "algorithmId": "32616ff5552747e33182275d50bbb998",
+      "urlId": "766fb3467b60b75216bdab20ffe1493b",
+      "token": "a636e9a74b84ba9a0c486c41d6772e89926aee2a5a83d72763d333d5782db0b698e51c1b8c165382",
+      "name": "jukuan_best_v4_12factors",
+      "userId": "0d304e61bd1cdec6775f5c02a87b1eea",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82
+  },
+  {
+    "name": "jukuan_month_end_effect",
+    "backtestId": "3514f4b80ff4b7c563b9828f9780a32e",
+    "ctx": {
+      "algorithmId": "fe592117cc27b4396de44ba505eceb1e",
+      "urlId": "f2fecd80029b2d7b4dc3b541df735404",
+      "token": "9947356dd1b4d4f20e1dd44b601356e96158be3a19f092d366c592d26124616a818440b72e8045db",
+      "name": "jukuan_month_end_effect",
+      "userId": "3cdaddfbfc5952739c5a3e5b7168a34a",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "3",
+    "count": 60,
+    "ovNonZero": 57,
+    "ovLast": -3.42,
+    "bmLast": 7.6
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "backtestId": "90ba609c01d492289bac3f69e7836b24",
+    "ctx": {
+      "algorithmId": "f544e767e5d555a066d01ef18885c3a5",
+      "urlId": "d99f3a49bdf4e94c34c5429cc9874880",
+      "token": "3ed26862358a47573c96eb427ad5b972647e0a2aa3fb8e800f1ae731032baa60c960ae30e3219286",
+      "name": "jukuan_hs300_orthogonal",
+      "userId": "142812632d081cb3bdfe93db94ee734c",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "backtestId": "3ad292669b8ebfa97f795ce50e294065",
+    "ctx": {
+      "algorithmId": "89b106eb0ed5326c77537fe935d04da4",
+      "urlId": "3c2b15f6cea6073ac0355bed8e9bb741",
+      "token": "99d1f79a2d81d4d63af945945a7588aa5cd6a3ae67ae7c21f3f302201396395705ce0997104695e3",
+      "name": "jukuan_v7_close_amount_neut",
+      "userId": "a00c2f65669f0b0dcf24ddef5206fa47",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "backtestId": "188e3282d1b193fc8b4ff464bec724ef",
+    "ctx": {
+      "algorithmId": "1b6290e5bb797beb16ea4f7268c7a6d0",
+      "urlId": "474b0ae3eb6fb7bfce4e314073138001",
+      "token": "a05d57268b97b07100949cee58ae79d2212bd0986d3bf297f7bd12666bf12ab413147e2fee84cc3d",
+      "name": "jukuan_b_group_fundamental",
+      "userId": "d8c09b0702f60acf60fdc3136d2cdf91",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "backtestId": "39b123b6686dce279c6c574c40826e19",
+    "ctx": {
+      "algorithmId": "62eec64f51529aa8136e4bc5c17a30bb",
+      "urlId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+      "token": "e751cd42d01c1379df2a9669cf591b035cfe6a0b60c238bdfbefa41816a84184ac13c44e7e32c464",
+      "name": "jukuan_wq6_csi2000_k30",
+      "userId": "2a221db87efc030d89de87fbd79d5740",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82
+  },
+  {
+    "name": "jukuan_mom_lowvol_csi500",
+    "backtestId": "f7e1f5a100e5cebaff7bf8fee62f0071",
+    "ctx": {
+      "algorithmId": "78d1a7d70ee28ce301d476f8843b340a",
+      "urlId": "c2a368ae76f9529a91fd96fdbb9ca4fc",
+      "token": "a4c48e6d74fbcb13dcf9e6737e9adedebdfabe9ee92d0754779e8d6b0a68bcb9d04dceaf6cf81269",
+      "name": "jukuan_mom_lowvol_csi500",
+      "userId": "9119993f4feb4e5272337f98f66b67e0",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 61,
+    "ovLast": -6.45,
+    "bmLast": 10.11
+  }
+]

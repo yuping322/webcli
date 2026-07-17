@@ -1,0 +1,46 @@
+[
+  {
+    "name": "jukuan_alpha_zoo_top3_csi1000",
+    "btId": "e11475eb92731b9c358511245abb58d5",
+    "ovLast": 2.10,
+    "nz": 53,
+    "filterOk": 843,
+    "buyN": 2,
+    "sellN": 8,
+    "state": "2",
+    "passed": true
+  },
+  {
+    "name": "jukuan_moneyflow_atr_davol_csi1000",
+    "btId": "f64a0c0996e3e81e179c27987300b0d1",
+    "ovLast": 5.56,
+    "nz": 53,
+    "filterOk": 842,
+    "buyN": 2,
+    "sellN": 11,
+    "state": "2",
+    "passed": true
+  },
+  {
+    "name": "jukuan_final_alpha_v7_csi500",
+    "btId": "c71c970444cfdb6f19f6612c9430aa25",
+    "ovLast": 2.54,
+    "nz": 53,
+    "filterOk": 399,
+    "buyN": 2,
+    "sellN": 3,
+    "state": "2",
+    "passed": true
+  },
+  {
+    "name": "jukuan_north_smart_money_hs300",
+    "btId": "e9a5766c66150734ddca850facba10d6",
+    "ovLast": 6.11,
+    "nz": 53,
+    "filterOk": 251,
+    "buyN": 2,
+    "sellN": 9,
+    "state": "2",
+    "passed": true
+  }
+]

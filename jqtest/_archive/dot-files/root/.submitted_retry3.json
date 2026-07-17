@@ -1,0 +1,17 @@
+[
+  {
+    "name": "mix_high_return_csi1000",
+    "algorithmId": "45103edbed8e4c225f708a0b93477e74",
+    "backtestId": "de7ee0bf5b645523f42be850742d3fe9"
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "46531efa6f4c0ed0e20280cf60115580"
+  },
+  {
+    "name": "fusion_zoo_lhb_crossflow",
+    "algorithmId": "c011dcfaa7b95b6b516d875f063b858c",
+    "backtestId": "a68b7b70e4315a3fa0b9c868c80e306c"
+  }
+]

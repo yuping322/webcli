@@ -1,0 +1,152 @@
+[
+  {
+    "name": "mix_crossflow_rzye_hsgt_csi1000",
+    "algorithmId": "85913068ded01288e7b1d43c6b5c0ff1",
+    "backtestId": "857560f02e4a14a76ddb8ec3e88a96be",
+    "submittedAt": "2026-06-30T06:24:25.880Z"
+  },
+  {
+    "name": "mix_best_v4_12factors",
+    "algorithmId": "7f0b55f7e50d0137a8932b683249f602",
+    "backtestId": "a034134f46b0749a335142d3fb0bc306",
+    "submittedAt": "2026-06-30T06:24:25.881Z"
+  },
+  {
+    "name": "mix_regime_k_shape_csi500",
+    "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_fusion_event_v8_sw6",
+    "algorithmId": "1056663dc1b4fb1add5fc10065de4bae",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_north_smart_money_hs300",
+    "algorithmId": "f5fba660c3d402856b1193e942b4fde5",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_sw6_vp_sector_strategy",
+    "algorithmId": "f700e1f8c673f42da6e56885b4aca179",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_month_end_effect",
+    "algorithmId": "23837b50a28893248c0af10b67806b5a",
+    "backtestId": "1302387eee93f6dff81a5e2ff4792cb0",
+    "submittedAt": "2026-06-30T06:25:26.456Z"
+  },
+  {
+    "name": "mix2_quality_value_buffett_csi500",
+    "algorithmId": "5db083612924c0658986b090ec0ef12b",
+    "backtestId": "3eb836c72803a14109e61aa2df502695",
+    "submittedAt": "2026-06-30T06:25:32.356Z"
+  },
+  {
+    "name": "mix_mom_lowvol_csi500",
+    "algorithmId": "1d2503f34ff77fd23935f374c5e7a5b1",
+    "backtestId": "be561dc379a7e57edee4031eeb583b8b",
+    "submittedAt": "2026-06-30T06:25:48.563Z"
+  },
+  {
+    "name": "mix_low_drawdown_defensive_hs300",
+    "algorithmId": "3e6fa05543a9158319e2f51d9e693177",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_contrarian_smallcap_csi1000",
+    "algorithmId": "277cd6da2a6f62dbd41789a2d3160110",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_high_win_rate_csi500",
+    "algorithmId": "783b062b0588c49b996a4f7cc56fe8b7",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_final_alpha_v6_mpc_pe_csi500",
+    "algorithmId": "48da7bee3a8f7bf1da789ae09c753819",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_lhb_buy_rzye_csi1000",
+    "algorithmId": "e41057c95f35b92e9766d0a25c310b41",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+    "backtestId": "1750c9d49302ba41d9fe9b803a7e2b7c",
+    "submittedAt": "2026-06-30T06:27:01.285Z"
+  },
+  {
+    "name": "mix_jq_alt_factor_backtest",
+    "algorithmId": "6678488abd4a67a6d7428f2810390975",
+    "backtestId": "1c351838c0a6911f9f1bf05877d85a21",
+    "submittedAt": "2026-06-30T06:27:17.692Z"
+  },
+  {
+    "name": "fusion_zoo_lhb_crossflow",
+    "algorithmId": "c011dcfaa7b95b6b516d875f063b858c",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "fusion_regime_router",
+    "algorithmId": "6084edd2b9989df88265ea9b213ba48d",
+    "backtestId": "fc86d57300821bf0548ef23428ed3314",
+    "submittedAt": "2026-06-30T06:27:40.211Z"
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70",
+    "backtestId": "bf02d361127c2e6df0f912635ee1f87d",
+    "submittedAt": "2026-06-30T06:28:01.981Z"
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_high_return_csi1000",
+    "algorithmId": "45103edbed8e4c225f708a0b93477e74",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "north_smart_money_hs300",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  },
+  {
+    "name": "fusion_v4_winners",
+    "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4",
+    "backtestId": "0f9a5852ae1080d198e6b8f38c716992",
+    "submittedAt": "2026-06-30T06:29:08.313Z"
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vi"
+  }
+]

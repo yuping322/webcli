@@ -1,0 +1,38 @@
+[
+  {
+    "name": "quantgpt_best_v1_csi1000",
+    "label": "短周期(2.5月)",
+    "btId": "008c09c0f81871cb00ebee8833b5c070",
+    "result": {
+      "state": -1,
+      "error": "超时"
+    }
+  },
+  {
+    "name": "quantgpt_best_v1_hs300",
+    "label": "短周期(2.5月)",
+    "btId": "ada0cbd3ca404b635c5795b35c1acd24",
+    "result": {
+      "state": -1,
+      "error": "超时"
+    }
+  },
+  {
+    "name": "quantgpt_best_v1_csi1000",
+    "label": "1年",
+    "btId": "d04dd06f3216c2f2d40c5f07b2169c61",
+    "result": {
+      "state": -1,
+      "error": "超时"
+    }
+  },
+  {
+    "name": "quantgpt_best_v1_hs300",
+    "label": "1年",
+    "btId": "66cd1dbe8590291577c01caec68bb95c",
+    "result": {
+      "state": -1,
+      "error": "超时"
+    }
+  }
+]

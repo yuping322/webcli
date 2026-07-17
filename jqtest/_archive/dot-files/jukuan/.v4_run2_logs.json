@@ -1,0 +1,70 @@
+{
+  "jukuan_sw6_vp_sector": {
+    "state": "2",
+    "btId": "bb958f8c6e820604302649e33175501a",
+    "logs": 22,
+    "errors": [
+      "YYYY-MM-DD N:N:N - ERROR - [调仓] 失败: '&gt;' not supported between instances of 'dict_values' and 'int'",
+      "YYYY-MM-DD N:N:N - ERROR - [调仓] TRACEBACK:\nTraceback (most recent call last):\n  File &quot;/tmp/strategy/user_code.py&quot;, line N, in rebalance\n    weights = compute_vp_weights(context)\n  File &quot;/tmp/strategy/user_code.py&quot;, line N, in compute_vp_weights\n    if total_w &gt; N:\nTypeError: '"
+    ]
+  },
+  "jukuan_wq_three_factors": {
+    "state": "3",
+    "btId": "a6578beb7e9c114d0127b61b21280104",
+    "logs": 65,
+    "errors": [
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: 3X.XX, amount:N, commis",
+      "YYYY-MM-DD N:N:N - INFO  - 订单已委托：StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=YYYY-MM-DD N:N:N comment= error=)",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: N.N, amount:N, commissi",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: 1X.XX, amount:N, commis"
+    ]
+  },
+  "jukuan_csi1000_lowvol_stable": {
+    "state": "3",
+    "btId": "a8c4d7099985468bdf2064f71ad0f35b",
+    "logs": 64,
+    "errors": [
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: N.N, amount:N, commissi",
+      "YYYY-MM-DD N:N:N - INFO  - 订单已委托：StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=YYYY-MM-DD N:N:N comment= error=)",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: 1X.XX, amount:N, commis"
+    ]
+  },
+  "jukuan_best_v4_12factors": {
+    "state": "2",
+    "btId": "8114ee4bdee58a51d19d3b35e2c78408",
+    "logs": 100,
+    "errors": []
+  },
+  "jukuan_v7_close_amount_neut": {
+    "state": "3",
+    "btId": "2a0cfda231a309ea6d7d7d9e38425cff",
+    "logs": 92,
+    "errors": [
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: N.N, amount:N, commissi",
+      "YYYY-MM-DD N:N:N - INFO  - 订单已委托：StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=YYYY-MM-DD N:N:N comment= error=)",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: 1X.XX, amount:N, commis",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: 3X.XX, amount:N, commis",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: 2X.XX, amount:N, commis"
+    ]
+  },
+  "jukuan_b_group_fundamental": {
+    "state": "3",
+    "btId": "b965caa4b818dd6c74be7985fcd694e7",
+    "logs": 59,
+    "errors": [
+      "YYYY-MM-DD N:N:N - INFO  - [filter] N -&gt; N stocks, skip={'paused': N, 'N': N, 'st': N, 'low_price': N, 'limit': N, 'days': N, 'mc': N, 'error': N}",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: N.N, amount:N, commissi",
+      "YYYY-MM-DD N:N:N - INFO  - 订单已委托：StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=YYYY-MM-DD N:N:N comment= error=)",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: 1X.XX, amount:N, commis",
+      "YYYY-MM-DD N:N:N - INFO  - order StockOrder(entrust_id=N security=XXXXXX.XXXX mode=OrderAmount: _amount=N style=MarketOrderStyle: _limit_price=X.XX side=long action=open margin=False entrust_time=YYYY-MM-DD N:N:N cancel_time=None finish_time=None comment= error=) trade price: 5X.XX, amount:N, commis"
+    ]
+  },
+  "jukuan_wq6_csi2000_k30": {
+    "state": "2",
+    "btId": "61f5d16a3b5d81e1bc886234852bccb1",
+    "logs": 19,
+    "errors": [
+      "YYYY-MM-DD N:N:N - INFO  - [filter] N -&gt; N stocks, skip={'paused': N, 'N': N, 'st': N, 'price': N, 'limit': N, 'days': N, 'liquidity': N, 'error': N}, liquid_set_size=N"
+    ]
+  }
+}

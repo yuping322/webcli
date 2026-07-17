@@ -1,0 +1,16 @@
+[
+  {
+    "name": "jukuan2_f15_moneyflow",
+    "file": "f15_moneyflow.py",
+    "algorithmId": "e10a59561948cea35675d4d94e0dd967",
+    "backtestId": "8914427cb96c2d87e0ac9601e70b8117",
+    "submittedAt": "2026-06-26T05:25:27.348Z"
+  },
+  {
+    "name": "jukuan2_m6_positive_alpha",
+    "file": "m6_positive_alpha.py",
+    "algorithmId": "0d1fe2d87a9a65045bbbb8192611c046",
+    "backtestId": "477a6a3c04eddf806486b64f5de6e02e",
+    "submittedAt": "2026-06-26T05:25:48.500Z"
+  }
+]

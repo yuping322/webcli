@@ -1,0 +1,30 @@
+[
+  {
+    "name": "mix_jq_sector_rotation",
+    "file": "jq_sector_rotation.py",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "ce1cea37ee6fcce4606574598e789d11",
+    "submittedAt": "2026-06-29T14:23:53.041Z"
+  },
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "file": "jq_best9f_csi1000_k10.py",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+    "backtestId": "8913c1b1f049e6f6a108d6ebb5991096",
+    "submittedAt": "2026-06-29T14:23:53.074Z"
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "file": "jq_temporal_factor_backtest.py",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "backtestId": "f9e97693b274269075bfd6be2f742c8f",
+    "submittedAt": "2026-06-29T14:24:14.337Z"
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "file": "jq_v9_hs300_backtest.py",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+    "backtestId": "05f0787c9ce127f2b920b0b8723fc971",
+    "submittedAt": "2026-06-29T14:24:20.307Z"
+  }
+]

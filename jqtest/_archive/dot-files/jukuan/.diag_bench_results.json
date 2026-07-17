@@ -1,0 +1,23 @@
+{
+  "CSI1000": {
+    "state": "2",
+    "ovLast": 0,
+    "benchLast": 37.99,
+    "ov_len": 235,
+    "bench_len": 235
+  },
+  "CSI500": {
+    "state": "2",
+    "ovLast": 0,
+    "benchLast": 46.62,
+    "ov_len": 235,
+    "bench_len": 235
+  },
+  "HS300": {
+    "state": "2",
+    "ovLast": 0,
+    "benchLast": 25.55,
+    "ov_len": 235,
+    "bench_len": 235
+  }
+}

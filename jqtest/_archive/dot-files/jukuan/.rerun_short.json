@@ -1,0 +1,62 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "backtestId": "eb755ec8c4b06a899bf00b51bedd44af",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82,
+    "status": "done"
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "backtestId": "3b87f929f521890cdf9fb1665d1e4451",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82,
+    "status": "done"
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "backtestId": "b147f92281098246f94eb58940eda423",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82,
+    "status": "done"
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "backtestId": "53e75bcf7e4b9405531c019711f64a2d",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 61,
+    "ovLast": -8.64,
+    "bmLast": 7.82,
+    "status": "done"
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "backtestId": "6079ddbb83f5506d532b898ed205d805",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82,
+    "status": "done"
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "backtestId": "924a903230a4ad9d6687b1b0ac4e0dde",
+    "state": "2",
+    "count": 61,
+    "ovNonZero": 0,
+    "ovLast": 0,
+    "bmLast": 7.82,
+    "status": "done"
+  }
+]

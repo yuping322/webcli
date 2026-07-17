@@ -1,0 +1,16 @@
+[
+  {
+    "name": "mix_crossflow_rzye_hsgt_csi1000",
+    "file": "crossflow_rzye_hsgt_csi1000.py",
+    "algorithmId": "85913068ded01288e7b1d43c6b5c0ff1",
+    "backtestId": "0ce1806b021a90efb1c02dbfe87947c5",
+    "submittedAt": "2026-06-28T02:29:21.887Z"
+  },
+  {
+    "name": "mix_north_smart_money_hs300",
+    "file": "north_smart_money_hs300.py",
+    "algorithmId": "f5fba660c3d402856b1193e942b4fde5",
+    "backtestId": "210af79c16874213ac6795dee779aa07",
+    "submittedAt": "2026-06-28T02:29:43.100Z"
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+    "backtestId": "0964462fdde9ee9505e96cb626bd4c61",
+    "context": {
+      "algorithmId": "69cbdcbd73ee4ddede8ec52c3f938b8f",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "00d6862ecbe1a55c33f93b5d23a3d7d6da3c05659052f7122f5ca2fd74b072270be7edba62f6d249",
+      "name": "这是一个简单的策略-248",
+      "userId": "0da0166c139b58e4ed5692cc56862052",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "file": "wq_three_factors.py",
+    "algorithmId": "fcb9c60dc65d200c70faed99ff7666f6",
+    "backtestId": "35d8b2cf0e31914bf5020e8704cc3714",
+    "context": {
+      "algorithmId": "191462b11f432accd5512a5c80da24ea",
+      "urlId": "fcb9c60dc65d200c70faed99ff7666f6",
+      "token": "6a158d7095ef5a2314ae5a78a2545c282459f5f5a85fa3b93367aae6f3a91da5d40be1359f74855b",
+      "name": "这是一个简单的策略-249",
+      "userId": "ef7dfb1256e6848587df826c51170ec0",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "file": "csi1000_lowvol_stable.py",
+    "algorithmId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+    "backtestId": "a3e5c3475e380945aa7601fcff932389",
+    "context": {
+      "algorithmId": "abecf3a3e3c7f2e6e0155faf223e3266",
+      "urlId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+      "token": "b3ceba119e887f99dc0edbd9667fd834ee857e81f7207ad2742e9f0095a3237d63528901d597724a",
+      "name": "这是一个简单的策略-250",
+      "userId": "b8b3851d09a19ff0b46e8ffa6e61f3d5",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "file": "best_v4_12factors.py",
+    "algorithmId": "766fb3467b60b75216bdab20ffe1493b",
+    "backtestId": "e35287bbf987ce718dc71c00ea13b216",
+    "context": {
+      "algorithmId": "138625335a42a11280503b3f8c31c684",
+      "urlId": "766fb3467b60b75216bdab20ffe1493b",
+      "token": "f19bab118e0238b1417ada33b6363c66cd10e217b101d7541450631205605d9532ebeadf7845cab0",
+      "name": "这是一个简单的策略-251",
+      "userId": "6263daa0a26088957a55f0a5238fd477",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_month_end_effect",
+    "file": "month_end_effect.py",
+    "algorithmId": "f2fecd80029b2d7b4dc3b541df735404",
+    "backtestId": "bd22b7dfd3f12983f826ffcc010d597e",
+    "context": {
+      "algorithmId": "aa1437c276995d9cfb6c5c4ca141345d",
+      "urlId": "f2fecd80029b2d7b4dc3b541df735404",
+      "token": "faed85a23feeee26844a0c78436846e17213eacae3bfb2c3e648e164f3ed6f56bfae00241e9224d4",
+      "name": "这是一个简单的策略-252",
+      "userId": "f493a5e524a4d4a9b8474bbd04a23f20",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "file": "hs300_orthogonal_factors.py",
+    "algorithmId": "d99f3a49bdf4e94c34c5429cc9874880",
+    "backtestId": "14f3159491db89836228cd521c525a71",
+    "context": {
+      "algorithmId": "cb24aec0b258f3dd04b5c475aa173803",
+      "urlId": "d99f3a49bdf4e94c34c5429cc9874880",
+      "token": "254779c297400051305c6ae25afa775dde26cb6865556cbf25f2c51e4dc936afba886b782ef3442e",
+      "name": "这是一个简单的策略-253",
+      "userId": "1c3e54b717b7e35eb1236e2d7207f602",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "file": "v7_close_amount_neut.py",
+    "algorithmId": "3c2b15f6cea6073ac0355bed8e9bb741",
+    "backtestId": "5bde9707aeacb2023ccfd2624434af8a",
+    "context": {
+      "algorithmId": "4afbbd03910fa081d6fdb17c89ced85a",
+      "urlId": "3c2b15f6cea6073ac0355bed8e9bb741",
+      "token": "83522db0a98d0521859935617e5eaec59a1e6b966b6ce646ce882cf81e8d2a8058738be86e5876b9",
+      "name": "这是一个简单的策略-254",
+      "userId": "0d2d9bccd1dc2ddce78f8b0cd1c25d4a",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "file": "b_group_fundamental.py",
+    "algorithmId": "474b0ae3eb6fb7bfce4e314073138001",
+    "backtestId": "ca5ef466134b65ab46da7f94a052b838",
+    "context": {
+      "algorithmId": "eb88638c45d4e25e3c9c88c8fe8e19ad",
+      "urlId": "474b0ae3eb6fb7bfce4e314073138001",
+      "token": "76b28820b01888e31a9f39b2bde241807328bd016966099ea5a31bfa253407c65165667de53e664c",
+      "name": "这是一个简单的策略-255",
+      "userId": "74f1014242c2f03c20948d4249c80032",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "file": "wq6_csi2000_k30.py",
+    "algorithmId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+    "backtestId": "41bad0f18991ae7860cbf37533580759",
+    "context": {
+      "algorithmId": "463bb8f095a812bf4a1de6bbcece5a7b",
+      "urlId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+      "token": "15db6617aa4fd2999b48d3bf4e6b81dcc2ca430cb19af46c0f37dd6c6786ed8f95827f8c6430f92a",
+      "name": "这是一个简单的策略-256",
+      "userId": "176b2d52597a380e5aeaf33c8c7e0a6b",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  },
+  {
+    "name": "jukuan_mom_lowvol_csi500",
+    "file": "mom_lowvol_csi500.py",
+    "algorithmId": "c2a368ae76f9529a91fd96fdbb9ca4fc",
+    "backtestId": "20a4bafbef5af762b94bd55f446fe615",
+    "context": {
+      "algorithmId": "0fd71efd2fa77a97b582d0e87c5dbf1d",
+      "urlId": "c2a368ae76f9529a91fd96fdbb9ca4fc",
+      "token": "1a24a3335e0aedf9f1cb23fb37527ec4fb7ba7724ac9905ef462527724a96be6843999a081088968",
+      "name": "jukuan_mom_lowvol_csi500",
+      "userId": "d9aa12a6d0dd07efbbfbbe760e7fed15",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "status": "error",
+    "summary": {},
+    "resultData": {}
+  }
+]

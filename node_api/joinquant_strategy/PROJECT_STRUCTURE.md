@@ -265,3 +265,20 @@ cat data/THREE_BATCHES_SUMMARY.md
 ## 维护者
 
 项目位置: `/Users/yuping/Downloads/git/stock-website-crawler/skills/joinquant_strategy/`
+
+## 2026-07-03 整理日志
+
+### 清理
+- 废弃策略(不在batch-config中)移至 `jqtest/_archive/strategies/`:
+  - `fusion_v9_hs300/`, `quantgpt_v10_prime_csi1000/`, `quantgpt_v11_alpha_ultimate/`, `quantgpt_v8_alpha_csi1000/`
+- 旧proto脚本(`_*.mjs`, `jukuan_*.js`)移至 `node_api/_archive/`
+- 临时日志文件清理 (`jqtest/.batch-*.log`, `jqtest/submit_v*_pw.mjs`)
+
+### 修复
+- `joinquant-strategy-client.js`: `runBacktest` 添加 50001 重试 (3次 × 30秒间隔)
+- 已清除 state 中的错误条目，可用 `resume-batch` 重试
+
+### 结果 (2026-07-03)
+- 87个任务中 32 完成，41 因 JQ 50001 失败，14 未提交
+- 正收益策略: `b_group_fundamental` (+11.31%, Sharpe 0.39)
+- 50001 错误需要在 JQ 低峰期重试

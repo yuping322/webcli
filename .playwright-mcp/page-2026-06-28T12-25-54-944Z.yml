@@ -1,0 +1,41 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - link "joinQuant" [ref=e6] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e7]:
+          - list [ref=e8]:
+            - listitem [ref=e9]:
+              - link "首页" [ref=e10] [cursor=pointer]:
+                - /url: /
+            - listitem [ref=e11]:
+              - link "量化研究平台" [ref=e12] [cursor=pointer]:
+                - /url: javascript:void(0)
+            - listitem [ref=e13]:
+              - link "聚宽社区" [ref=e14] [cursor=pointer]:
+                - /url: /community/new
+            - listitem [ref=e15]:
+              - link "帮助" [ref=e16] [cursor=pointer]:
+                - /url: javascript:void(0)
+            - listitem [ref=e17]:
+              - link "聚宽投资" [ref=e18] [cursor=pointer]:
+                - /url: javascript:void(0)
+            - listitem [ref=e19]:
+              - link "JQData本地数据" [ref=e20] [cursor=pointer]:
+                - /url: javascript:void(0)
+            - listitem [ref=e21]:
+              - link "平台会员" [ref=e22] [cursor=pointer]:
+                - /url: javascript:void(0)
+            - listitem [ref=e23]:
+              - link "登录" [ref=e24] [cursor=pointer]:
+                - /url: /user/login/index?type=login
+            - listitem [ref=e25]:
+              - link "注册" [ref=e26] [cursor=pointer]:
+                - /url: /user/register/index?type=register
+    - generic [ref=e29]:
+      - img "404" [ref=e30]
+      - generic [ref=e31]: 对不起，您访问的页面不存在！
+  - generic [ref=e32]:
+    - list:
+      - listitem [ref=e33] [cursor=pointer]

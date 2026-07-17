@@ -1,0 +1,52 @@
+[
+  {
+    "name": "jukuan2_f7_f15_resonance",
+    "file": "f7_f15_resonance.py",
+    "algorithmId": "334263298dfa610a6d2e0cc0b2fd4bb1"
+  },
+  {
+    "name": "jukuan2_rolling_ic_fusion_v4",
+    "file": "rolling_ic_fusion_v4.py",
+    "algorithmId": "8eb7cc2431ca2b92748c7e62b7c12192"
+  },
+  {
+    "name": "jukuan2_fusion_s5_v8_lhb",
+    "file": "fusion_s5_v8_lhb.py",
+    "algorithmId": "71ad8b402696e0f90e7407b199062cb8"
+  },
+  {
+    "name": "jukuan2_s5_lowvol_momentum",
+    "file": "s5_lowvol_momentum.py",
+    "algorithmId": "227c700c734cf6eb61d58b68a28b1c45"
+  },
+  {
+    "name": "jukuan2_s4_ohlcv",
+    "file": "s4_ohlcv.py",
+    "algorithmId": "6179042eb6dbe4749aac0f33ae3a63bf"
+  },
+  {
+    "name": "jukuan2_f15_moneyflow",
+    "file": "f15_moneyflow.py",
+    "algorithmId": "e10a59561948cea35675d4d94e0dd967"
+  },
+  {
+    "name": "jukuan2_f7_52w_high",
+    "file": "f7_52w_high.py",
+    "algorithmId": "173af654e44772ab2849406e6bc553d0"
+  },
+  {
+    "name": "jukuan2_m6_positive_alpha",
+    "file": "m6_positive_alpha.py",
+    "algorithmId": "0d1fe2d87a9a65045bbbb8192611c046"
+  },
+  {
+    "name": "jukuan2_v8_s2_multi_alpha",
+    "file": "v8_s2_multi_alpha.py",
+    "algorithmId": "4d14fcccade60db23355091f9523e361"
+  },
+  {
+    "name": "jukuan2_v20_alpha_system",
+    "file": "v20_alpha_system.py",
+    "algorithmId": "ef4e546b34f2136287839c85d67fcc20"
+  }
+]

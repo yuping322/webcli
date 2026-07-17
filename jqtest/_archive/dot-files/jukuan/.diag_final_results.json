@@ -1,0 +1,38 @@
+[
+  {
+    "name": "alpha_zoo_top3_csi1000",
+    "v1_pct": 2.1,
+    "v2_pct": -3.27,
+    "diff": -5.37,
+    "v1_dd": -12.100000000000001,
+    "v2_dd": -11.82,
+    "verdict": "v1 WINS"
+  },
+  {
+    "name": "moneyflow_atr_davol_csi1000",
+    "v1_pct": 5.56,
+    "v2_pct": 4.77,
+    "diff": -0.79,
+    "v1_dd": -20.35,
+    "v2_dd": -14.990000000000002,
+    "verdict": "v1 WINS"
+  },
+  {
+    "name": "final_alpha_v7_csi500",
+    "v1_pct": 2.54,
+    "v2_pct": -1.09,
+    "diff": -3.63,
+    "v1_dd": -12.84,
+    "v2_dd": -9.959999999999999,
+    "verdict": "v1 WINS"
+  },
+  {
+    "name": "north_smart_money_hs300",
+    "v1_pct": 6.11,
+    "v2_pct": 6.11,
+    "diff": 0.0,
+    "v1_dd": -6.16,
+    "v2_dd": -6.16,
+    "verdict": "TIED"
+  }
+]

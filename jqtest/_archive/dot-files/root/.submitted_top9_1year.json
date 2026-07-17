@@ -1,0 +1,68 @@
+[
+  {
+    "name": "fusion_v4_winners",
+    "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4",
+    "backtestId": "708801aea486caa16253a8ab9329ec50",
+    "submittedAt": "2026-06-30T01:49:41.850Z"
+  },
+  {
+    "name": "mix_high_return_csi1000",
+    "algorithmId": "45103edbed8e4c225f708a0b93477e74",
+    "backtestId": "c1dfad8f9ef80cf06bf3fadee002a227",
+    "submittedAt": "2026-06-30T01:49:42.215Z"
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "algorithmId": "edd92d46c500a69e7b531b6103cd3890",
+    "backtestId": "668b69ad6b9287517bbf345b9cc6e4d8",
+    "submittedAt": "2026-06-30T01:50:03.399Z"
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vip/charge'>提高数量</a>\"}"
+  },
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "algorithmId": "ec7ccc28c59dbbd205f9c5ea9f9c2d70",
+    "backtestId": "1a4f979054d5e15877e9f3109c14b398",
+    "submittedAt": "2026-06-30T01:50:30.625Z"
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "algorithmId": "e4ed7d34a1bd430757a465806c650079",
+    "backtestId": "df331ee22b41f3841e907721c5c8dc40",
+    "submittedAt": "2026-06-30T01:50:36.539Z"
+  },
+  {
+    "name": "north_smart_money_hs300",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vip/charge'>提高数量</a>\"}"
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vip/charge'>提高数量</a>\"}"
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+    "backtestId": "0373e018eca7e18705aa581160367f5e",
+    "submittedAt": "2026-06-30T01:51:24.895Z"
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "algorithmId": "84889c548d0c7fb64a940c2339acb100",
+    "backtestId": "765bbdb121a9d49d7ffd0ccee0882a24"
+  },
+  {
+    "name": "north_smart_money_hs300",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "backtestId": "22eb10082a83529960e32457a93b2f05"
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "042e1697589efbbad37164aff5dc0878"
+  }
+]

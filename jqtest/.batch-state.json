@@ -1,0 +1,475 @@
+{
+  "completed": {
+    "alpha_zoo_top3_csi1000__strategy": {
+      "status": "done",
+      "sharpe": -0.81727736959332,
+      "max_drawdown": 0.4767397458971,
+      "algorithm_return": -0.3625639011,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.38970588235294,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T14:33:33.504Z"
+    },
+    "alpha_zoo_top3_csi1000__v3": {
+      "status": "done",
+      "sharpe": -0.75801266886019,
+      "max_drawdown": 0.44829426615226,
+      "algorithm_return": -0.2668897838,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.27761194029851,
+      "trading_days": 727,
+      "version": "v3",
+      "time": "2026-07-02T14:34:07.872Z"
+    },
+    "best_v4_12factors__strategy": {
+      "status": "done",
+      "sharpe": -0.32446319511117,
+      "max_drawdown": 0.36993310685107,
+      "algorithm_return": -0.078531720600001,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.38622754491018,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T14:38:45.807Z"
+    },
+    "crossflow_rzye_hsgt_csi1000__strategy": {
+      "status": "done",
+      "sharpe": -0.49236726868147,
+      "max_drawdown": 0.34846714413354,
+      "algorithm_return": -0.1471131201,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.4525993883792,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T14:41:14.443Z"
+    },
+    "crossflow_rzye_hsgt_csi1000__v3": {
+      "status": "done",
+      "annual_return": -0.053250643850318,
+      "annual_algo_return": -0.053250643850318,
+      "sharpe": -0.49236726868147,
+      "max_drawdown": 0.34846714413354,
+      "algorithm_return": -0.1471131201,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.4525993883792,
+      "trading_days": 727,
+      "version": "v3",
+      "backtestId": "e3168bbcd5ceb3de2128f4dc24bf1d79",
+      "time": "2026-07-02T14:42:51Z"
+    },
+    "b_group_fundamental__strategy": {
+      "status": "done",
+      "annual_return": 0.11313957286524,
+      "annual_algo_return": 0.11313957286524,
+      "sharpe": 0.3898873351768,
+      "max_drawdown": 0.19574082519825,
+      "algorithm_return": 0.3657345688,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.5,
+      "trading_days": 727,
+      "version": "strategy",
+      "backtestId": "88ccc0f0614d45743aece533950a2d1e",
+      "time": "2026-07-02T14:47:02Z"
+    },
+    "final_alpha_v6_mpc_pe_csi500__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.0321477532904,
+      "sharpe": -0.59680281329087,
+      "max_drawdown": 0.31471572870015,
+      "algorithm_return": -0.090646476599996,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.41237113402062,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T15:16:37.064Z"
+    },
+    "final_alpha_v7_csi500__v2": {
+      "status": "done",
+      "annual_algo_return": -0.028340069564937,
+      "sharpe": -2.0148890547646,
+      "max_drawdown": 0.099492785224342,
+      "algorithm_return": -0.0802038961,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.28571428571429,
+      "trading_days": 727,
+      "version": "v2",
+      "time": "2026-07-02T15:16:55.053Z"
+    },
+    "fusion_event_v8_sw6__strategy": {
+      "status": "done",
+      "annual_algo_return": 0.13199782938281,
+      "sharpe": 0.341714958891,
+      "max_drawdown": 0.49818183097287,
+      "algorithm_return": 0.4341117286,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.4954128440367,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T15:17:13.084Z"
+    },
+    "north_smart_money_hs300__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.0072311562572362,
+      "sharpe": -0.24878369131621,
+      "max_drawdown": 0.28071931888842,
+      "algorithm_return": -0.020883456400002,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.42439024390244,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T15:17:31.088Z"
+    },
+    "quantgpt_best_v1_csi1000__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.15691429381106,
+      "sharpe": -0.92434249579813,
+      "max_drawdown": 0.47128463529485,
+      "algorithm_return": -0.3912555987,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.29396984924623,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T15:18:01.075Z"
+    },
+    "quantgpt_v3_real_hs300__strategy": {
+      "status": "done",
+      "annual_algo_return": 0.08742230922974,
+      "sharpe": 0.33676827525482,
+      "max_drawdown": 0.21203675534925,
+      "algorithm_return": 0.2759864951,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.47527472527473,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T15:18:19.116Z"
+    },
+    "rolling_ic_fusion_v4__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.078574450805341,
+      "sharpe": -1.4875011960073,
+      "max_drawdown": 0.23492068016025,
+      "algorithm_return": -0.2117746329,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.48160860362679,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T15:18:37.096Z"
+    },
+    "f7_f15_resonance__strategy": {
+      "status": "done",
+      "annual_algo_return": 0.019771198857615,
+      "sharpe": -0.26778557907256,
+      "max_drawdown": 0.090702931886924,
+      "algorithm_return": 0.058585580900002,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.43177189409369,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T15:40:51.266Z"
+    },
+    "contrarian_smallcap_csi1000__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.087346894337696,
+      "sharpe": -0.6347221761105,
+      "max_drawdown": 0.44464454831919,
+      "algorithm_return": -0.2333995316,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.41009463722397,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:32:13.352Z"
+    },
+    "csi1000_lowvol_stable__strategy": {
+      "status": "done",
+      "annual_algo_return": 0.093913454097289,
+      "sharpe": 0.31099588169326,
+      "max_drawdown": 0.23583604356849,
+      "algorithm_return": 0.2982623382,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.53115264797508,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:32:31.375Z"
+    },
+    "dividend_lowvol_hs300__strategy": {
+      "status": "done",
+      "annual_algo_return": 0.052847380547692,
+      "sharpe": 0.13424478456075,
+      "max_drawdown": 0.10017263666124,
+      "algorithm_return": 0.1615519658,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.54615384615385,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:32:49.365Z"
+    },
+    "f15_moneyflow__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.49775328785978,
+      "sharpe": -3.1671743000155,
+      "max_drawdown": 0.87046788055553,
+      "algorithm_return": -0.8650207739,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.39889540904384,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:33:07.416Z"
+    },
+    "f7_52w_high__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.075421968047688,
+      "sharpe": -1.1778087129918,
+      "max_drawdown": 0.28199766704967,
+      "algorithm_return": -0.2039068215,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.53857172089216,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:33:37.367Z"
+    },
+    "final_alpha_v7_csi1000__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.13031840258627,
+      "sharpe": -1.0258537857523,
+      "max_drawdown": 0.48312273299812,
+      "algorithm_return": -0.3337155226,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.35305719921105,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:34:07.317Z"
+    },
+    "final_alpha_v7_csi500__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.0032374727540909,
+      "sharpe": -0.24938472880014,
+      "max_drawdown": 0.25791440167506,
+      "algorithm_return": -0.0093855218999999,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.47152619589977,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:34:25.404Z"
+    },
+    "final_alpha_v7_csi500__v3": {
+      "status": "done",
+      "annual_algo_return": -0.041406066032761,
+      "sharpe": -0.82680501367937,
+      "max_drawdown": 0.22678269558507,
+      "algorithm_return": -0.1157121884,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.28537170263789,
+      "trading_days": 727,
+      "version": "v3",
+      "time": "2026-07-02T16:34:43.387Z"
+    },
+    "fusion_regime_router__strategy": {
+      "status": "done",
+      "annual_algo_return": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "algorithm_return": 0,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:35:13.409Z"
+    },
+    "fusion_v4_winners__strategy": {
+      "status": "done",
+      "annual_algo_return": 0.0088061037890279,
+      "sharpe": -0.12884893572803,
+      "max_drawdown": 0.5016916218225,
+      "algorithm_return": 0.025823857759997,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.33132530120482,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:35:56.447Z"
+    },
+    "fusion_zoo_lhb_crossflow__strategy": {
+      "status": "done",
+      "annual_algo_return": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "algorithm_return": 0,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:36:13.517Z"
+    },
+    "high_return_csi1000__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.19279481466258,
+      "sharpe": -1.1048515187733,
+      "max_drawdown": 0.56113669551022,
+      "algorithm_return": -0.4635746337,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.29876543209877,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:36:31.414Z"
+    },
+    "high_sharpe_csi500__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.015104558831187,
+      "sharpe": -0.28642699741516,
+      "max_drawdown": 0.31657525207054,
+      "algorithm_return": -0.043294017,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.41,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:36:49.433Z"
+    },
+    "high_win_rate_csi500__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.01370473726234,
+      "sharpe": -0.39266016222062,
+      "max_drawdown": 0.29009801806368,
+      "algorithm_return": -0.039334482200001,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.47990543735225,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:37:19.450Z"
+    },
+    "hs300_orthogonal_factors__strategy": {
+      "status": "done",
+      "annual_algo_return": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "algorithm_return": 0,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:37:37.424Z"
+    },
+    "jq_alt_factor_backtest__strategy": {
+      "status": "done",
+      "annual_algo_return": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "algorithm_return": 0,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T16:37:55.448Z"
+    },
+    "jq_best9f_csi1000_k10__strategy": {
+      "status": "done",
+      "annual_algo_return": 0,
+      "sharpe": 0,
+      "max_drawdown": 0,
+      "algorithm_return": 0,
+      "benchmark_return": 0.20912829811418,
+      "win_ratio": 0,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T17:05:42.942Z"
+    },
+    "jq_sector_rotation__strategy": {
+      "status": "done",
+      "annual_algo_return": -0.54044161677906,
+      "sharpe": -1.3908206084147,
+      "max_drawdown": 0.93511611809658,
+      "algorithm_return": -0.8957474384,
+      "benchmark_return": 0.19586311191927,
+      "win_ratio": 0.29939460649422,
+      "trading_days": 727,
+      "version": "strategy",
+      "time": "2026-07-02T17:06:01.246Z"
+    },
+    "f15_moneyflow__v3": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:50:01.534Z"
+    },
+    "f7_52w_high__v3": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:50:11.643Z"
+    },
+    "f7_f15_resonance__v3": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:50:21.739Z"
+    },
+    "fusion_event_v8_sw6__v3": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:50:31.826Z"
+    },
+    "fusion_s5_v8_lhb__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:50:41.947Z"
+    },
+    "fusion_s5_v8_lhb__v3": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:50:52.200Z"
+    },
+    "high_sharpe_csi500__v3": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:51:02.510Z"
+    },
+    "jq_temporal_factor_backtest__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:51:12.629Z"
+    },
+    "jq_v9_hs300_backtest__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:51:22.734Z"
+    },
+    "lhb_buy_rzye_csi1000__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:51:32.874Z"
+    },
+    "low_drawdown_defensive_hs300__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:51:42.990Z"
+    },
+    "m6_positive_alpha__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:51:53.081Z"
+    },
+    "m6_positive_alpha__v3": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:52:03.173Z"
+    },
+    "mom_lowvol_csi500__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:52:13.274Z"
+    },
+    "mom_lowvol_csi500__v3": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:52:23.368Z"
+    },
+    "money_flow_dominant_csi1000__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:52:33.486Z"
+    },
+    "moneyflow_atr_davol_csi1000__strategy": {
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'userId')",
+      "time": "2026-07-03T02:52:43.601Z"
+    }
+  },
+  "running": {},
+  "submitted": {}
+}

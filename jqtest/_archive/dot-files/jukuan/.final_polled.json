@@ -1,0 +1,146 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "id": "040ed8ec4e754d659f9b33cc80d69aa8",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "id": "18cdc44c45b633edcff390ecc5a85a44",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "id": "34330adb1c3f3bfdff6ad380eeab8305",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "id": "a2366cf679b1d939c9e4f1a0ca9f930f",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  },
+  {
+    "name": "jukuan_month_end_effect",
+    "id": "fb1f3cc952f8d7d19683ddcc75fe486a",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "3",
+    "count": 59,
+    "ovNonZero": 56,
+    "ovLast": -3.42,
+    "bmLast": 6.57
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "id": "2bef003c6fb4a1638c256a0500b7605e",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "id": "607633b011ba551b664632ec581a371d",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "id": "f8d74288a178f60612634a549d621210",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "id": "28cd2d270595c8a4963d10cbc8545d99",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  },
+  {
+    "name": "jukuan_mom_lowvol_csi500",
+    "id": "5219b359f9c646c2147dccc9920b556c",
+    "ctx": {
+      "algorithmId": "dc56f6a601fb692a6f29202d0919a739",
+      "urlId": "a006b2c3368c6761d02fb651dc6ee19c",
+      "token": "e1c341314a57a7fc7b5c065962e5200846e77c07b37ec908ba5fa5e78924f56b7cc5d06784912dec",
+      "name": "jukuan_sw6_vp_sector",
+      "userId": "c53c82a6e89311cd3bf728b1d1222f1e",
+      "pyVersion": "3",
+      "backtestType": "1"
+    },
+    "state": "2"
+  }
+]

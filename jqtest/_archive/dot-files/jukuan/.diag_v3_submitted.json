@@ -1,0 +1,42 @@
+[
+  {
+    "name": "jukuan_alpha_zoo_top3_csi1000",
+    "file": "alpha_zoo_top3_csi1000_v3.py",
+    "algorithmId": "a5a01bc2d49eb955f01e901123392aab",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T01:51:57.149Z",
+    "backtestId": "49afe698387fa58d9e7bf98bec1c03ec"
+  },
+  {
+    "name": "jukuan_moneyflow_atr_davol_csi1000",
+    "file": "moneyflow_atr_davol_csi1000_v3.py",
+    "algorithmId": "3021f7c80f03ef9b966d2cbbf7dc6768",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T01:52:44.605Z",
+    "backtestId": "7dc26ada5d1d0c7f10dd755a950b3247"
+  },
+  {
+    "name": "jukuan_final_alpha_v7_csi500",
+    "file": "final_alpha_v7_csi500_v3.py",
+    "algorithmId": "663456cbbc4fd3059c4d6bdb9f84897a",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T01:53:32.187Z",
+    "backtestId": "eb6b66c5ddd5b97dbe006085545020ad"
+  },
+  {
+    "name": "jukuan_north_smart_money_hs300",
+    "file": "north_smart_money_hs300_v3.py",
+    "algorithmId": "7a929c59b782d7daf48fcff08708d5ff",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000",
+    "submittedAt": "2026-06-30T01:54:19.405Z",
+    "backtestId": "a67b8637b740933daab67a5a3956482c"
+  }
+]

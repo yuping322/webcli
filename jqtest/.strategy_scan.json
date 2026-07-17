@@ -1,0 +1,854 @@
+{
+ "alpha_zoo_top3_csi1000": {
+  "weights": {
+   "value_flow": 1.0,
+   "flow_reversal": 1.0,
+   "turnover_limit": 1.0
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/alpha_zoo_top3_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "b_group_fundamental": {
+  "weights": {
+   "profit": 0.3,
+   "value": 0.3,
+   "growth": 0.25,
+   "analyst": 0.15
+  },
+  "select_num": 25,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/b_group_fundamental/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_fundamental_scores"
+  ]
+ },
+ "best_v4_12factors": {
+  "weights": {},
+  "select_num": 20,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/best_v4_12factors/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "contrarian_smallcap_csi1000": {
+  "weights": {
+   "rev_5d": 0.35,
+   "rev_20d": 0.2,
+   "small_cap": 0.3,
+   "low_amount": 0.15
+  },
+  "select_num": 20,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/contrarian_smallcap_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "crossflow_rzye_hsgt_csi1000": {
+  "weights": {
+   "margin_delta": 1.0,
+   "hsgt_delta": 1.0,
+   "short_rev": 1.0,
+   "low_amount": 1.0,
+   "small_cap": 1.0
+  },
+  "select_num": 20,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/crossflow_rzye_hsgt_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "csi1000_lowvol_stable": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/csi1000_lowvol_stable/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_composite_score"
+  ]
+ },
+ "dividend_lowvol_hs300": {
+  "weights": {
+   "dividend": 0.4,
+   "low_vol": 0.3,
+   "ep": 0.3
+  },
+  "select_num": 25,
+  "pool": "000300.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/dividend_lowvol_hs300/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "f15_moneyflow": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/f15_moneyflow/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "f7_52w_high": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/f7_52w_high/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "f7_f15_resonance": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/f7_f15_resonance/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_F7",
+   "compute_F15"
+  ]
+ },
+ "final_alpha_v6_mpc_pe_csi500": {
+  "weights": {
+   "mpc_pe": 0.25,
+   "margin_repay": 0.1,
+   "north_div": 0.1,
+   "value_pb": 0.05,
+   "calendar_total": 0.2,
+   "month_end": 0.15,
+   "pre_holiday": 0.05,
+   "cash": 0.3
+  },
+  "select_num": 30,
+  "pool": "000905.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/final_alpha_v6_mpc_pe_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "final_alpha_v7_csi1000": {
+  "weights": {
+   "mpc": 1.0,
+   "mpc_voladj": 1.0,
+   "mpc_pe_voladj": 1.0,
+   "roe_reversal": 1.0,
+   "bps_indneut": 1.0,
+   "np_skew": 1.0
+  },
+  "select_num": 30,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/final_alpha_v7_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "final_alpha_v7_csi500": {
+  "weights": {
+   "value": 1.0,
+   "profit": 1.0,
+   "flow": 1.0,
+   "reversal": 1.0,
+   "pv_corr": 1.0,
+   "low_vol": 1.0
+  },
+  "select_num": 30,
+  "pool": "000905.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/final_alpha_v7_csi500/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "fusion_event_v8_sw6": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/fusion_event_v8_sw6/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "fusion_regime_router": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/fusion_regime_router/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "fusion_s5_v8_lhb": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/fusion_s5_v8_lhb/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_factors_cross_section",
+   "compute_cross_sectional_ic"
+  ]
+ },
+ "fusion_v4_winners": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/fusion_v4_winners/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "fusion_zoo_lhb_crossflow": {
+  "weights": {
+   "zoo": 0.5,
+   "lhb": 0.25,
+   "crossflow": 0.25
+  },
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/fusion_zoo_lhb_crossflow/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "high_return_csi1000": {
+  "weights": {
+   "flow": 0.3,
+   "mom": 0.25,
+   "small_cap": 0.25,
+   "vol_break": 0.2
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/high_return_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "high_sharpe_csi500": {
+  "weights": {
+   "pv_bivar": 1.0,
+   "vol_decay": 1.0,
+   "vwap_amount": 1.0,
+   "rev_groupz": 1.0,
+   "mom_log": 1.0,
+   "corr_log": 1.0
+  },
+  "select_num": 30,
+  "pool": "000905.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/high_sharpe_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "high_win_rate_csi500": {
+  "weights": {
+   "low_vol": 1.0,
+   "quality": 1.0,
+   "value": 1.0,
+   "cv_stable": 1.0
+  },
+  "select_num": 30,
+  "pool": "000905.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/high_win_rate_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "hs300_orthogonal_factors": {
+  "weights": {},
+  "select_num": 30,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/hs300_orthogonal_factors/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_orthogonal_scores"
+  ]
+ },
+ "jq_alt_factor_backtest": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_alt_factor_backtest/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "jq_best9f_csi1000_k10": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_best9f_csi1000_k10/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_factors"
+  ]
+ },
+ "jq_sector_rotation": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_sector_rotation/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "jq_temporal_enhance_backtest": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_temporal_enhance_backtest/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_factor",
+   "compute_scores"
+  ]
+ },
+ "jq_temporal_factor_backtest": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_temporal_factor_backtest/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "jq_v9_hs300_backtest": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/jq_v9_hs300_backtest/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_all_factors"
+  ]
+ },
+ "lhb_buy_rzye_csi1000": {
+  "weights": {
+   "lhb_sentiment": 1.0,
+   "lhb_buy_margin": 1.0,
+   "lhb_1m_margin": 1.0,
+   "cross_flow": 1.0
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/lhb_buy_rzye_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "low_drawdown_defensive_hs300": {
+  "weights": {
+   "low_vol": 0.25,
+   "quality": 0.25,
+   "value": 0.2,
+   "cv_stable": 0.15,
+   "pv_corr": 0.15
+  },
+  "select_num": 25,
+  "pool": "000300.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/low_drawdown_defensive_hs300/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "m6_positive_alpha": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/m6_positive_alpha/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "mom_lowvol_csi500": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/mom_lowvol_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "money_flow_dominant_csi1000": {
+  "weights": {
+   "flow_20": 0.3,
+   "reversal": 0.25,
+   "davol": 0.25,
+   "north_flow": 0.2
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/money_flow_dominant_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "moneyflow_atr_davol_csi1000": {
+  "weights": {
+   "money_flow": 0.5,
+   "low_vol": 0.25,
+   "davol": 0.25
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/moneyflow_atr_davol_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "month_end_effect": {
+  "weights": {},
+  "select_num": 15,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/month_end_effect/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_calendar_scores"
+  ]
+ },
+ "north_smart_money_hs300": {
+  "weights": {
+   "hold_mom": 1.0,
+   "hold_change": 1.0,
+   "flow_intensity": 1.0,
+   "value_mom": 1.0,
+   "flow_surge": 1.0,
+   "smart_money": 1.0
+  },
+  "select_num": 30,
+  "pool": "000300.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/north_smart_money_hs300/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "pure_52w_high_csi500": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/pure_52w_high_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "pure_momentum_csi500": {
+  "weights": {
+   "mom_5d": 1.0,
+   "mom_20d": 1.0,
+   "mom_60d": 1.0
+  },
+  "select_num": 30,
+  "pool": "000905.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/pure_momentum_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "pure_moneyflow_csi500": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/pure_moneyflow_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "pure_reversal_csi1000": {
+  "weights": {
+   "rev_1d": 1.0,
+   "rev_5d": 1.0,
+   "rev_20d": 1.0
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/pure_reversal_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quality_value_buffett_csi500": {
+  "weights": {},
+  "select_num": 25,
+  "pool": "000905.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quality_value_buffett_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quantgpt_best_v1_csi1000": {
+  "weights": {
+   "money_flow": 0.5,
+   "low_vol": 0.25,
+   "davol": 0.25,
+   "pb_pure": 0.0,
+   "residual_vol": 0.0,
+   "reversal": 0.0,
+   "cov_vr_rev": 0.0
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_best_v1_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quantgpt_best_v1_hs300": {
+  "weights": {
+   "money_flow": 0.5,
+   "low_vol": 0.25,
+   "davol": 0.25,
+   "pb_pure": 0.0,
+   "residual_vol": 0.0,
+   "reversal": 0.0,
+   "cov_vr_rev": 0.0
+  },
+  "select_num": 30,
+  "pool": "000300.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_best_v1_hs300/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quantgpt_v12_ultimate_csi1000": {
+  "weights": {
+   "flow": 0.25,
+   "atr": 0.15,
+   "mcts": 0.13,
+   "davol": 0.12,
+   "pb": 0.1,
+   "residual": 0.1,
+   "ar": 0.08,
+   "mom": 0.07
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v12_ultimate_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quantgpt_v13_prime_csi1000": {
+  "weights": {
+   "money_flow": 0.3,
+   "atr": 0.25,
+   "pb": 0.15,
+   "ema": 0.1,
+   "mcts": 0.1,
+   "resvol": 0.1
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v13_prime_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v14_prime_csi1000": {
+  "weights": {
+   "flow": 0.35,
+   "atr": 0.25,
+   "pb": 0.15,
+   "mcts": 0.15,
+   "residual": 0.1
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v14_prime_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v15_primeplus_csi1000": {
+  "weights": {
+   "flow": 0.3,
+   "atr": 0.22,
+   "mcts": 0.13,
+   "pb": 0.12,
+   "davol": 0.12,
+   "residual": 0.06,
+   "vroc": 0.05
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v15_primeplus_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v16_cleanprime_csi1000": {
+  "weights": {
+   "money_flow": 0.35,
+   "atr": 0.25,
+   "pb": 0.15,
+   "mcts": 0.15,
+   "residual": 0.1
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v16_cleanprime_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v17_bestshot_csi1000": {
+  "weights": {
+   "money_flow": 0.38,
+   "atr": 0.22,
+   "pb": 0.15,
+   "davol": 0.15,
+   "residual": 0.1
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v17_bestshot_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v18_peak_csi1000": {
+  "weights": {
+   "money_flow": 0.28,
+   "atr": 0.2,
+   "pb": 0.15,
+   "davol": 0.13,
+   "residual": 0.09,
+   "vroc": 0.15
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v18_peak_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v19_peak_csi1000": {
+  "weights": {
+   "money_flow": 0.28,
+   "atr": 0.2,
+   "pb": 0.15,
+   "davol": 0.13,
+   "residual": 0.09,
+   "vroc": 0.15
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v19_peak_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v2_real_csi1000": {
+  "weights": {
+   "tvstd": 0.25,
+   "davol": 0.25,
+   "ema": 0.25,
+   "resvol": 0.25
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v2_real_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v2_real_hs300": {
+  "weights": {
+   "tvstd": 0.25,
+   "davol": 0.25,
+   "ema": 0.25,
+   "resvol": 0.25
+  },
+  "select_num": 30,
+  "pool": "000300.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v2_real_hs300/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v3_real_csi1000": {
+  "weights": {
+   "money_flow": 0.3,
+   "tvstd": 0.2,
+   "davol": 0.2,
+   "ema": 0.15,
+   "resvol": 0.15,
+   "old_ema_placeholder": 0.25
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v3_real_csi1000/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v3_real_hs300": {
+  "weights": {
+   "money_flow": 0.3,
+   "tvstd": 0.2,
+   "davol": 0.2,
+   "ema": 0.15,
+   "resvol": 0.15,
+   "old_ema_placeholder": 0.25
+  },
+  "select_num": 30,
+  "pool": "000300.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v3_real_hs300/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": []
+ },
+ "quantgpt_v4_alpha_csi1000": {
+  "weights": {
+   "money_flow": 0.3,
+   "low_vol": 0.2,
+   "davol": 0.15,
+   "pb": 0.15,
+   "reversal": 0.1,
+   "residual": 0.1
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v4_alpha_csi1000/strategy.py",
+  "rebalance": "monthly_day3",
+  "factor_funcs": []
+ },
+ "quantgpt_v5_alpha_csi1000": {
+  "weights": {
+   "money_flow": 0.35,
+   "low_vol": 0.2,
+   "davol": 0.15,
+   "pb": 0.15,
+   "reversal": 0.1,
+   "residual": 0.05
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v5_alpha_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quantgpt_v6_alpha_csi1000": {
+  "weights": {
+   "money_flow": 0.4,
+   "low_vol": 0.25,
+   "pb": 0.2,
+   "davol": 0.15
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v6_alpha_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quantgpt_v7_alpha_csi1000": {
+  "weights": {
+   "money_flow": 0.35,
+   "low_vol": 0.25,
+   "mcts_cv": 0.15,
+   "pb": 0.15,
+   "davol": 0.1
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v7_alpha_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quantgpt_v8_alpha_hs300": {
+  "weights": {
+   "money_flow": 0.4,
+   "low_vol": 0.3,
+   "mcts_cv": 0.15,
+   "pb": 0.15
+  },
+  "select_num": 20,
+  "pool": "000300.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v8_alpha_hs300/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "quantgpt_v9_alpha_csi1000": {
+  "weights": {
+   "money_flow": 0.35,
+   "mcts_ensemble": 0.3,
+   "low_vol": 0.2,
+   "pb": 0.15
+  },
+  "select_num": 25,
+  "pool": "000852.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v9_alpha_csi1000/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "regime_k_shape_csi500": {
+  "weights": {
+   "low_vol": 1.5,
+   "low_vol_long": 1.0,
+   "quality": 1.8,
+   "value": 1.3,
+   "reversal": 1.2,
+   "cv_stable": 1.0,
+   "momentum": 0.3,
+   "tech_break": 0.5
+  },
+  "select_num": 30,
+  "pool": "000905.XSHG",
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/regime_k_shape_csi500/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "rolling_ic_fusion_v4": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/rolling_ic_fusion_v4/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "s4_ohlcv": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/s4_ohlcv/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "s5_lowvol_momentum": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/s5_lowvol_momentum/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "sw6_vp_sector_strategy": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/sw6_vp_sector_strategy/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_vp_weights",
+   "compute_sector_factor_scores"
+  ]
+ },
+ "v20_alpha_system": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/v20_alpha_system/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_d1_factors",
+   "compute_d2_factors",
+   "compute_d3_factors",
+   "compute_d4_factors",
+   "compute_d5_factors",
+   "compute_d6_factors"
+  ]
+ },
+ "v7_close_amount_neut": {
+  "weights": {},
+  "select_num": 40,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/v7_close_amount_neut/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_neutralized_scores"
+  ]
+ },
+ "v8_s2_multi_alpha": {
+  "weights": {},
+  "select_num": null,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/v8_s2_multi_alpha/strategy.py",
+  "rebalance": null,
+  "factor_funcs": []
+ },
+ "wq6_csi2000_k30": {
+  "weights": {},
+  "select_num": 30,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/wq6_csi2000_k30/strategy.py",
+  "rebalance": "monthly_day1",
+  "factor_funcs": [
+   "compute_wq6_scores"
+  ]
+ },
+ "wq_three_factors": {
+  "weights": {
+   "vwap": 1.0,
+   "volmom": 1.0,
+   "debt": 1.0
+  },
+  "select_num": 25,
+  "pool": null,
+  "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/wq_three_factors/strategy.py",
+  "rebalance": null,
+  "factor_funcs": [
+   "compute_scores"
+  ]
+ }
+}

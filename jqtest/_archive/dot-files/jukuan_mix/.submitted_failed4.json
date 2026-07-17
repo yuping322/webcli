@@ -1,0 +1,23 @@
+[
+  {
+    "name": "mix_jq_sector_rotation",
+    "file": "jq_sector_rotation.py",
+    "algorithmId": "da9278addf42893f3967c0ad17cb136b",
+    "backtestId": "9033539fd1ad0ba013693723f3db3d53",
+    "submittedAt": "2026-06-29T14:31:12.646Z"
+  },
+  {
+    "name": "mix_jq_best9f_csi1000_k10",
+    "file": "jq_best9f_csi1000_k10.py",
+    "algorithmId": "8859c7e59f1c667e5ad5d159248d658e",
+    "backtestId": "95b601a71f32b0fce61c3ce753ed0687",
+    "submittedAt": "2026-06-29T14:31:12.649Z"
+  },
+  {
+    "name": "mix_jq_v9_hs300_backtest",
+    "file": "jq_v9_hs300_backtest.py",
+    "algorithmId": "dc0b29c7d7ceb599bd7dc1c34e8db82a",
+    "backtestId": "60c49ea974d1125860c7dfb5ea6f5827",
+    "submittedAt": "2026-06-29T14:31:33.917Z"
+  }
+]

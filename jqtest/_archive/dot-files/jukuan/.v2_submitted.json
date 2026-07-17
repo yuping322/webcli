@@ -1,0 +1,42 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+    "backtestId": "396068a3cdc6c5884be7fb5c47deb50a",
+    "submittedAt": "2026-06-25T02:33:00.640Z",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000"
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "file": "csi1000_lowvol_stable.py",
+    "algorithmId": "46a32c4ab287908f5bfae4d93e4b7bb7",
+    "backtestId": "09cd509dd9e2bcd3812a3f4f678928e5",
+    "submittedAt": "2026-06-25T02:33:42.904Z",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000"
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "file": "best_v4_12factors.py",
+    "algorithmId": "766fb3467b60b75216bdab20ffe1493b",
+    "backtestId": "7c6e1208e5a3b65be69f755808c5d3dc",
+    "submittedAt": "2026-06-25T02:34:25.175Z",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000"
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "file": "wq6_csi2000_k30.py",
+    "algorithmId": "2aca2451dbd9b2c87a4be351c2c4dc1f",
+    "backtestId": "7b776d30d235fa6ed9465c892f568641",
+    "submittedAt": "2026-06-25T02:35:07.525Z",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000"
+  }
+]

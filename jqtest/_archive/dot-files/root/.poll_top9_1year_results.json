@@ -1,0 +1,65 @@
+[
+  {
+    "name": "fusion_v4_winners",
+    "backtestId": "708801aea486caa16253a8ab9329ec50",
+    "state": "2",
+    "algoReturnPct": "51.63%",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_high_return_csi1000",
+    "backtestId": "c1dfad8f9ef80cf06bf3fadee002a227",
+    "state": "2",
+    "algoReturnPct": "3.90%",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_money_flow_dominant_csi1000",
+    "backtestId": "668b69ad6b9287517bbf345b9cc6e4d8",
+    "state": "2",
+    "algoReturnPct": "1.00%",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_final_alpha_v7_csi1000",
+    "backtestId": "1a4f979054d5e15877e9f3109c14b398",
+    "state": "2",
+    "algoReturnPct": "11.36%",
+    "tradeCount": 242
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "backtestId": "df331ee22b41f3841e907721c5c8dc40",
+    "state": "2",
+    "algoReturnPct": "14.75%",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "backtestId": "0373e018eca7e18705aa581160367f5e",
+    "state": "2",
+    "algoReturnPct": "13.97%",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_jq_temporal_factor_backtest",
+    "backtestId": "765bbdb121a9d49d7ffd0ccee0882a24",
+    "state": "2",
+    "algoReturnPct": "1.95%",
+    "tradeCount": 242
+  },
+  {
+    "name": "north_smart_money_hs300",
+    "backtestId": "22eb10082a83529960e32457a93b2f05",
+    "state": "2",
+    "algoReturnPct": "0.00%",
+    "tradeCount": 242
+  },
+  {
+    "name": "mix_jq_sector_rotation",
+    "backtestId": "042e1697589efbbad37164aff5dc0878",
+    "state": "2",
+    "algoReturnPct": "21.33%",
+    "tradeCount": 242
+  }
+]

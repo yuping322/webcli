@@ -1,0 +1,93 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "joinQuant" [ref=e6] [cursor=pointer]:
+        - /url: /
+      - navigation [ref=e7]:
+        - list [ref=e8]:
+          - listitem [ref=e9]:
+            - link "首页" [ref=e10] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=e11]:
+            - link "量化研究平台" [ref=e12] [cursor=pointer]:
+              - /url: javascript:void(0)
+          - listitem [ref=e13]:
+            - link "聚宽社区" [ref=e14] [cursor=pointer]:
+              - /url: /community/new
+          - listitem [ref=e15]:
+            - link "帮助" [ref=e16] [cursor=pointer]:
+              - /url: javascript:void(0)
+          - listitem [ref=e17]:
+            - link "聚宽投资" [ref=e18] [cursor=pointer]:
+              - /url: javascript:void(0)
+          - listitem [ref=e19]:
+            - link "JQData本地数据" [ref=e20] [cursor=pointer]:
+              - /url: javascript:void(0)
+          - listitem [ref=e21]:
+            - link "平台会员" [ref=e22] [cursor=pointer]:
+              - /url: javascript:void(0)
+          - listitem [ref=e23]:
+            - link "登录" [ref=e24] [cursor=pointer]:
+              - /url: /user/login/index?type=login
+          - listitem [ref=e25]:
+            - link "注册" [ref=e26] [cursor=pointer]:
+              - /url: /user/register/index?type=register
+  - generic [ref=e29]:
+    - list [ref=e31]:
+      - listitem [ref=e32] [cursor=pointer]: 验证码登录
+      - listitem [ref=e33] [cursor=pointer]: 密码登录
+    - list [ref=e34]:
+      - listitem [ref=e35]:
+        - generic [ref=e37]:
+          - textbox "手机号" [ref=e38]
+          - textbox "请输入密码" [ref=e39]
+          - button "登 录" [disabled] [ref=e40]
+    - generic [ref=e41]:
+      - generic [ref=e42]:
+        - checkbox "阅读并接受聚宽用户协议及隐私政策" [ref=e43]
+        - text: 阅读并接受聚宽
+        - link "用户协议" [ref=e44] [cursor=pointer]:
+          - /url: https://cdn.joinquant.com/std/user/protocol/user.pdf
+        - text: 及
+        - link "隐私政策" [ref=e45] [cursor=pointer]:
+          - /url: https://cdn.joinquant.com/std/user/protocol/privacy.pdf
+      - link "忘记密码？" [ref=e46] [cursor=pointer]:
+        - /url: /user/account/forgetpwd
+    - paragraph [ref=e50]: 微信登录
+  - contentinfo [ref=e53]:
+    - generic [ref=e54]:
+      - generic [ref=e55]:
+        - generic [ref=e56]: 关于
+        - link "联系我们：hi@joinquant.com" [ref=e58] [cursor=pointer]:
+          - /url: javascript:void(0);
+        - link "加入我们" [ref=e60] [cursor=pointer]:
+          - /url: https://app.mokahr.com/m/social-recruitment/joinquant/92346
+      - generic [ref=e61]:
+        - generic [ref=e62]: 帮助
+        - link "常见问题" [ref=e64] [cursor=pointer]:
+          - /url: /faq?f=home&m=footer
+        - link "API文档" [ref=e66] [cursor=pointer]:
+          - /url: /api?f=home&m=footer
+        - link "Python教程" [ref=e68] [cursor=pointer]:
+          - /url: /study#link=python?f=home&m=footer
+        - link "Python 2 to 3" [ref=e70] [cursor=pointer]:
+          - /url: /view/algorithm/pythonConversion?utm_source=bottom
+      - generic [ref=e71]:
+        - generic [ref=e72]: 友情链接
+        - link "果仁网" [ref=e74] [cursor=pointer]:
+          - /url: https://guorn.com/?f=joinquant
+      - generic [ref=e75]:
+        - generic [ref=e76]: 关注我们
+        - link "知乎专栏" [ref=e78] [cursor=pointer]:
+          - /url: https://zhuanlan.zhihu.com/JoinQuant?f=home&m=footer
+        - link "雪球" [ref=e80] [cursor=pointer]:
+          - /url: https://xueqiu.com/JoinQuant/profile?f=home&m=footer
+      - paragraph [ref=e83]: 微信公众号
+      - generic [ref=e84]:
+        - text: "@2026 @joinquant.com |"
+        - link "京ICP备17068639号-5" [ref=e85] [cursor=pointer]:
+          - /url: https://beian.miit.gov.cn
+        - text: "| 增值电信业务经营许可证：京B2-20212305"
+  - generic [ref=e86]:
+    - list:
+      - listitem [ref=e87] [cursor=pointer]

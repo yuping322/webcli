@@ -1,0 +1,12 @@
+[
+  {
+    "name": "quantgpt_v2_real_csi1000",
+    "algorithmId": "309d6ce09510e7dc894137e2cdbbff7f",
+    "btId": "d73cfae3e34aa2b9bf77b6794f2ab01f"
+  },
+  {
+    "name": "quantgpt_v2_real_hs300",
+    "algorithmId": "ef8db4a70027e80bb5eacfbd88a91987",
+    "btId": "aa837af95b445113f81f623043903f7d"
+  }
+]

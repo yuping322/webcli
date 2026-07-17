@@ -1,0 +1,52 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "file": "0964462fdde9ee9505e96cb626bd4c61",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "file": "35d8b2cf0e31914bf5020e8704cc3714",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_csi1000_lowvol_stable",
+    "file": "a3e5c3475e380945aa7601fcff932389",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_best_v4_12factors",
+    "file": "e35287bbf987ce718dc71c00ea13b216",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_month_end_effect",
+    "file": "bd22b7dfd3f12983f826ffcc010d597e",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_hs300_orthogonal",
+    "file": "14f3159491db89836228cd521c525a71",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_v7_close_amount_neut",
+    "file": "5bde9707aeacb2023ccfd2624434af8a",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_b_group_fundamental",
+    "file": "ca5ef466134b65ab46da7f94a052b838",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_wq6_csi2000_k30",
+    "file": "41bad0f18991ae7860cbf37533580759",
+    "status": "error"
+  },
+  {
+    "name": "jukuan_mom_lowvol_csi500",
+    "file": "20a4bafbef5af762b94bd55f446fe615",
+    "status": "error"
+  }
+]

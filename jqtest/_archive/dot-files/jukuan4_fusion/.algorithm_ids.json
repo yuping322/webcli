@@ -1,0 +1,22 @@
+[
+  {
+    "name": "fusion_zoo_lhb_crossflow",
+    "file": "fusion_zoo_lhb_crossflow.py",
+    "algorithmId": "c011dcfaa7b95b6b516d875f063b858c"
+  },
+  {
+    "name": "fusion_regime_router",
+    "file": "fusion_regime_router.py",
+    "algorithmId": "6084edd2b9989df88265ea9b213ba48d"
+  },
+  {
+    "name": "fusion_v4_winners",
+    "file": "fusion_v4_winners.py",
+    "algorithmId": "d056a908bd8dd03ed374eda43bcac5f4"
+  },
+  {
+    "name": "fusion_event_v8_sw6",
+    "file": "fusion_event_v8_sw6.py",
+    "algorithmId": "e4ed7d34a1bd430757a465806c650079"
+  }
+]

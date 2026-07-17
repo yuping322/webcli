@@ -1,0 +1,15 @@
+[
+  {
+    "name": "mix_month_end_effect",
+    "file": "month_end_effect.py",
+    "algorithmId": "23837b50a28893248c0af10b67806b5a",
+    "backtestId": "cb5af18e175a672c0ecfd8f1aa582fee",
+    "submittedAt": "2026-06-28T02:31:54.405Z"
+  },
+  {
+    "name": "mix_mom_lowvol_csi500",
+    "file": "mom_lowvol_csi500.py",
+    "algorithmId": "1d2503f34ff77fd23935f374c5e7a5b1",
+    "error": "Failed to start backtest: {\"data\":null,\"status\":\"2\",\"code\":\"20000\",\"msg\":\"当前并行编译或回测数量最多2个。<a target='new' href='/view/vip/charge'>提高数量</a>\"}"
+  }
+]

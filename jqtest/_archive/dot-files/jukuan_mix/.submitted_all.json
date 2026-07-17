@@ -1,0 +1,72 @@
+[
+  {
+    "name": "mix_best_v4_12factors",
+    "file": "best_v4_12factors.py",
+    "algorithmId": "7f0b55f7e50d0137a8932b683249f602",
+    "backtestId": "2b3001bc7842e246836a74f075525240",
+    "submittedAt": "2026-06-29T09:32:14.550Z"
+  },
+  {
+    "name": "mix_crossflow_rzye_hsgt_csi1000",
+    "file": "crossflow_rzye_hsgt_csi1000.py",
+    "algorithmId": "85913068ded01288e7b1d43c6b5c0ff1",
+    "backtestId": "64379a5b6eaa6ef42e26a3c4284ff2a2",
+    "submittedAt": "2026-06-29T09:32:35.857Z"
+  },
+  {
+    "name": "mix_regime_k_shape_csi500",
+    "file": "regime_k_shape_csi500.py",
+    "algorithmId": "18ad5adade9ee0f47497cc9b8d1fd5ca",
+    "backtestId": "fca81dd24ebe353d652ce93c0fbeba67",
+    "submittedAt": "2026-06-29T09:32:57.258Z"
+  },
+  {
+    "name": "mix_fusion_event_v8_sw6",
+    "file": "fusion_event_v8_sw6.py",
+    "algorithmId": "1056663dc1b4fb1add5fc10065de4bae",
+    "backtestId": "6f65f34c2459fb53f3312bc42c2365a4",
+    "submittedAt": "2026-06-29T09:33:18.575Z"
+  },
+  {
+    "name": "mix_north_smart_money_hs300",
+    "file": "north_smart_money_hs300.py",
+    "algorithmId": "f5fba660c3d402856b1193e942b4fde5",
+    "backtestId": "f8697bbb90dbf3b8d433ece1838ba936",
+    "submittedAt": "2026-06-29T09:33:39.835Z"
+  },
+  {
+    "name": "mix_high_sharpe_csi500",
+    "file": "high_sharpe_csi500.py",
+    "algorithmId": "0c45b709c4477d713bdaea6e693d4c08",
+    "backtestId": "2753fa8c7e8950842166de6b4852d86e",
+    "submittedAt": "2026-06-29T09:34:01.286Z"
+  },
+  {
+    "name": "mix_sw6_vp_sector_strategy",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "f700e1f8c673f42da6e56885b4aca179",
+    "backtestId": "c96c6ce1ec9f2aef1c0d7568aec211e1",
+    "submittedAt": "2026-06-29T09:34:22.684Z"
+  },
+  {
+    "name": "mix_month_end_effect",
+    "file": "month_end_effect.py",
+    "algorithmId": "23837b50a28893248c0af10b67806b5a",
+    "backtestId": "e53b967b2cd824cf7c5320491a66cce6",
+    "submittedAt": "2026-06-29T09:34:43.946Z"
+  },
+  {
+    "name": "mix2_quality_value_buffett_csi500",
+    "file": "quality_value_buffett_csi500.py",
+    "algorithmId": "5db083612924c0658986b090ec0ef12b",
+    "backtestId": "fd82359833c2028b38814b481f8ec986",
+    "submittedAt": "2026-06-29T09:35:19.346Z"
+  },
+  {
+    "name": "mix_mom_lowvol_csi500",
+    "file": "mom_lowvol_csi500.py",
+    "algorithmId": "1d2503f34ff77fd23935f374c5e7a5b1",
+    "backtestId": "144a7717bb88b2adf85b430c65d69e1c",
+    "submittedAt": "2026-06-29T09:35:40.604Z"
+  }
+]

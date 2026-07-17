@@ -1,0 +1,22 @@
+[
+  {
+    "name": "jukuan_sw6_vp_sector",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "a006b2c3368c6761d02fb651dc6ee19c",
+    "backtestId": "ad4ebd98832a072eb6ffbf3258376cca",
+    "submittedAt": "2026-06-29T08:59:17.463Z",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000"
+  },
+  {
+    "name": "jukuan_wq_three_factors",
+    "file": "wq_three_factors.py",
+    "algorithmId": "fcb9c60dc65d200c70faed99ff7666f6",
+    "backtestId": "9f16439cb2abf75a89d7214e530d5ba8",
+    "submittedAt": "2026-06-29T08:59:33.714Z",
+    "startTime": "2026-03-20",
+    "endTime": "2026-06-21",
+    "capital": "1000000"
+  }
+]

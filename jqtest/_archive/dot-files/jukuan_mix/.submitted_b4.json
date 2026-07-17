@@ -1,0 +1,16 @@
+[
+  {
+    "name": "mix_fusion_event_v8_sw6",
+    "file": "fusion_event_v8_sw6.py",
+    "algorithmId": "1056663dc1b4fb1add5fc10065de4bae",
+    "backtestId": "a848b491445da514f9c97ea5f5d6c32e",
+    "submittedAt": "2026-06-28T02:31:03.357Z"
+  },
+  {
+    "name": "mix_sw6_vp_sector_strategy",
+    "file": "sw6_vp_sector_strategy.py",
+    "algorithmId": "f700e1f8c673f42da6e56885b4aca179",
+    "backtestId": "e93c8cd12e139ee2b05a363c1a89f90c",
+    "submittedAt": "2026-06-28T02:31:24.561Z"
+  }
+]
