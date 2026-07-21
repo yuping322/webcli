@@ -5,7 +5,7 @@ BigQuant 数据源，通过 Notebook 远程执行获取各类金融数据。支�
 ## 目录结构
 
 ```
-data_source/bigquant/
+node_api/data_source/bigquant/
 ├── run-skill.js                   # 统一入口（自动登录）
 ├── bigquant_data_cli.js           # CLI 脚本（薄 CLI）
 ├── bigquant_data_executor.py      # 执行器（Notebook 端运行，包含全部 API）
@@ -20,13 +20,13 @@ data_source/bigquant/
 
 ```bash
 # 列出所有方法
-node data_source/bigquant/run-skill.js list-methods
+node node_api/data_source/bigquant/run-skill.js list-methods
 
 # 获取数据（自动登录）
-node data_source/bigquant/run-skill.js fetch-data --function get_stock_daily --params '{"symbol":"000001.SZ","count":5}'
+node node_api/data_source/bigquant/run-skill.js fetch-data --function get_stock_daily --params '{"symbol":"000001.SZ","count":5}'
 
 # 测试连接
-node data_source/bigquant/run-skill.js test
+node node_api/data_source/bigquant/run-skill.js test
 ```
 
 ### 通过 CLI 直接调用
@@ -34,21 +34,21 @@ node data_source/bigquant/run-skill.js test
 ```bash
 # 列出方法
 BIGQUANT_SESSION_FILE=/path/to/session.json \
-node data_source/bigquant/bigquant_data_cli.js --list
+node node_api/data_source/bigquant/bigquant_data_cli.js --list
 
 # 获取数据
 BIGQUANT_SESSION_FILE=/path/to/session.json \
-node data_source/bigquant/bigquant_data_cli.js --function get_stock_daily --params '{"symbol":"000001.SZ","count":5}'
+node node_api/data_source/bigquant/bigquant_data_cli.js --function get_stock_daily --params '{"symbol":"000001.SZ","count":5}'
 ```
 
 ### 运行测试
 
 ```bash
 # 在 BigQuant Notebook 中运行测试
-python data_source/bigquant/test_bigquant_data.py
+python node_api/data_source/bigquant/test_bigquant_data.py
 
 # 运行特定测试
-python data_source/bigquant/test_bigquant_data.py test_stock_daily
+python node_api/data_source/bigquant/test_bigquant_data.py test_stock_daily
 ```
 
 ## 方法列表（40+）

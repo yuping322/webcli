@@ -1,0 +1,21 @@
+{
+  "method": "risk_premium_timing_v1",
+  "period": "2012-05-28~2026-07-21",
+  "pe_source": "stock_zh_index_hist_csindex(000300)",
+  "treasury_source": "bond_zh_us_rate",
+  "rp_mean": 0.1379,
+  "rp_std": 0.5793,
+  "strategy": {
+    "AnnRet%": 0.19,
+    "Sharpe": -0.149,
+    "MaxDD%": 29.37,
+    "WinRate%": 49.7
+  },
+  "buy_hold": {
+    "AnnRet%": 4.25,
+    "Sharpe": 0.103,
+    "MaxDD%": 46.31,
+    "WinRate%": 49.4
+  },
+  "excess_pct": -43.39
+}

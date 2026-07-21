@@ -1,0 +1,9 @@
+{
+  "method": "ETF cross-sectional IC demo",
+  "n_symbols": 6,
+  "n_dates": 2415,
+  "mean_ic": -0.2962033874599314,
+  "t_stat": -40.54088091818077,
+  "note": "Limited to 7 ETFs, not stock-level data. True factor IC requires JQ platform for stock data.",
+  "limitation": "Stock-level data download from akshare failed (network). Need JQ platform or tushare pro."
+}

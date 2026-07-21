@@ -1,0 +1,23 @@
+{
+  "index": "000905.XSHG",
+  "n_stocks": 300,
+  "date_range": [
+    "2021-01-01",
+    "2026-07-20"
+  ],
+  "columns": [
+    "date",
+    "股票代码",
+    "open",
+    "close",
+    "high",
+    "low",
+    "volume",
+    "amount",
+    "amplitude",
+    "pct_chg",
+    "change",
+    "turnover",
+    "code"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "data_info": {
+    "n_stocks": 300,
+    "train_cutoff": "2024-01-01"
+  },
+  "CGO": {
+    "direction": "SHORT",
+    "training_ic": -0.0963,
+    "t_stat": -20.59,
+    "significant": true,
+    "is_sharpe": 0.09,
+    "oos_sharpe": -1.93,
+    "oos_ann": -21.34,
+    "decay": -21.5
+  },
+  "Momentum": {
+    "direction": "SHORT",
+    "training_ic": -0.0449,
+    "t_stat": -6.6,
+    "significant": true,
+    "is_sharpe": -1.79,
+    "oos_sharpe": -1.91,
+    "oos_ann": -24.09,
+    "decay": 1.07
+  },
+  "PCA_pv": {
+    "direction": "SKIP",
+    "training_ic": 0.0027,
+    "t_stat": 0.73,
+    "significant": false,
+    "is_sharpe": 0,
+    "oos_sharpe": 0,
+    "oos_ann": 0,
+    "decay": null
+  },
+  "RSRS_beta": {
+    "direction": "SHORT",
+    "training_ic": -0.0293,
+    "t_stat": -7.53,
+    "significant": true,
+    "is_sharpe": -2.24,
+    "oos_sharpe": -3.48,
+    "oos_ann": -23.97,
+    "decay": 1.55
+  },
+  "Reversal_5d": {
+    "direction": "LONG",
+    "training_ic": 0.0122,
+    "t_stat": 2.08,
+    "significant": true,
+    "is_sharpe": 0,
+    "oos_sharpe": -2.69,
+    "oos_ann": -24.27,
+    "decay": null
+  },
+  "a6_2": {
+    "direction": "SKIP",
+    "training_ic": -0.0063,
+    "t_stat": -1.83,
+    "significant": false,
+    "is_sharpe": 0,
+    "oos_sharpe": 0,
+    "oos_ann": 0,
+    "decay": null
+  },
+  "pv_corr": {
+    "direction": "SHORT",
+    "training_ic": -0.0286,
+    "t_stat": -7.22,
+    "significant": true,
+    "is_sharpe": 0,
+    "oos_sharpe": -3.96,
+    "oos_ann": -28.62,
+    "decay": null
+  }
+}

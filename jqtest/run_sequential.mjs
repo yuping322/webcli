@@ -6,7 +6,7 @@ import { JoinQuantStrategyClient } from '../node_api/joinquant_strategy/request/
 
 const STATE_FILE = new URL('.batch-state.json', import.meta.url).pathname;
 const RESULTS_FILE = new URL('.batch-results.ndjson', import.meta.url).pathname;
-const PENDING_FILE = new URL('.pending-tasks.json', import.meta.url).pathname;
+const PENDING_FILE = process.env.PENDING_FILE || new URL('.pending-tasks.json', import.meta.url).pathname;
 
 const { tasks, defaults } = JSON.parse(fs.readFileSync(PENDING_FILE, 'utf8'));
 const start = defaults.start;

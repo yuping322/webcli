@@ -13,7 +13,10 @@ export function createProxyFetch(customProxyUrl) {
     // Return a function that uses the current global.fetch at call time (for testability)
     return (url, options = {}) => global.fetch(url, options);
   }
-  console.log(`🔌 使用代理: ${targetProxy}`);
+  // Important: route via stderr. cli.js consumers rely on stdout carrying
+  // parseable JSON, so a console.log() here would corrupt every JSON-only
+  // contract downstream.
+  console.error(`🔌 使用代理: ${targetProxy}`);
   const dispatcher = new ProxyAgent(targetProxy);
   return (url, options = {}) => undiciFetch(url, { ...options, dispatcher });
 }

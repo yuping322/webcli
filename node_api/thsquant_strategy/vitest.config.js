@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['../tests/thsquant_strategy/**/*.test.js'],
+    include: ['tests/**/*.test.js'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
@@ -15,7 +15,7 @@ export default defineConfig({
         '*.js'
       ],
       exclude: [
-        '__tests__/**',
+        'tests/**',
         'data/**',
         'examples/**',
         'node_modules/**'

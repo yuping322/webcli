@@ -97,9 +97,38 @@ test('CLI --list-sources returns JSON sources array', () => {
     cwd: repoNodeApiDir,
     encoding: 'utf8',
   });
-  const obj = JSON.parse(out);
+  // Some upstream tooling (e.g. dotenv loaders used by common_auth) prints
+  // informational lines to stdout that precede our JSON. The CLI's outputResult
+  // prints a pretty multi-line object, so search for the FIRST '{' (start of
+  // the JSON object) and consume everything from there to the matching '}'.
+  // Upstream tooling (dotenvx prints env-injection hints with leading
+  // '◇ injected env ...', common_auth prints info lines, the registry prints
+  // '[data_source/registry] auto-discovered: ...') can leak onto stdout. Find
+  // the first JSON object that starts at the beginning of a line, then parse
+  // through the matching closing brace.
+  const lines = out.split('\n');
+  let startLine = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim().startsWith('{')) { startLine = i; break; }
+  }
+  assert.ok(startLine >= 0, `no JSON object in output:\n${out}`);
+  let depth = 0;
+  let endIdx = -1;
+  for (let i = startLine; i < lines.length; i++) {
+    for (const ch of lines[i]) {
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) { endIdx = i; break; }
+      }
+    }
+    if (endIdx >= 0) break;
+  }
+  assert.ok(endIdx >= 0, `unbalanced braces in output:\n${out}`);
+  const obj = JSON.parse(lines.slice(startLine, endIdx + 1).join('\n'));
   assert.equal(obj.status, 'ok');
   assert.ok(Array.isArray(obj.sources));
+  assert.ok(obj.sources.includes('bigquant'), `expected bigquant registered, got ${JSON.stringify(obj.sources)}`);
 });
 
 test('CLI --source=<missing> exits non-zero with a clear error', () => {
@@ -117,4 +146,69 @@ test('CLI --source=<missing> exits non-zero with a clear error', () => {
   }
   assert.notEqual(code, 0, 'expected non-zero exit');
   assert.ok(stderr.includes('unknown site'), `expected 'unknown site' in stderr, got: ${stderr}`);
+});
+
+test('Phase 2: all three providers auto-register', async () => {
+  const reg = await import(registryUrl + '?v=integration-' + Math.random());
+  reg._reset();
+  const list = await reg.autoRegister({ dir: dataSourceDir, siteFilter: ['bigquant', 'ricequant', 'joinquant'] });
+  for (const site of ['bigquant', 'ricequant', 'joinquant']) {
+    assert.ok(list.includes(site), `missing ${site}: ${JSON.stringify(list)}`);
+    const p = reg.getProvider(site);
+    assert.equal(p.site, site);
+    assert.ok(p.METHODS && Object.keys(p.METHODS).length > 10, `${site} should expose >10 methods, got ${Object.keys(p.METHODS || {}).length}`);
+    assert.ok(p.executor, `${site} should have an executor path`);
+    assert.ok(p.executor.endsWith('.py'), `${site} executor should be .py`);
+  }
+});
+
+test('Phase 2: --list-sources exposes all three providers', () => {
+  const out = execFileSync('node', [cliPath, '--list-sources'], {
+    cwd: repoNodeApiDir,
+    encoding: 'utf8',
+  });
+  const text = out.split('\n').filter((l) => !l.trim().startsWith('[')).join('\n');
+  const lines = text.split('\n');
+  let startLine = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim().startsWith('{')) { startLine = i; break; }
+  }
+  assert.ok(startLine >= 0, 'no JSON object in --list-sources output');
+  let depth = 0, endIdx = -1;
+  for (let i = startLine; i < lines.length && endIdx < 0; i++) {
+    for (const ch of lines[i]) {
+      if (ch === '{') depth++;
+      else if (ch === '}') { depth--; if (depth === 0) { endIdx = i; break; } }
+    }
+  }
+  const obj = JSON.parse(lines.slice(startLine, endIdx + 1).join('\n'));
+  for (const site of ['bigquant', 'ricequant', 'joinquant']) {
+    assert.ok(obj.sources.includes(site), `${site} missing from --list-sources`);
+  }
+});
+
+test('Phase 2: --list works for every provider', () => {
+  for (const site of ['bigquant', 'ricequant', 'joinquant']) {
+    const out = execFileSync('node', [cliPath, '--source=' + site, '--list'], {
+      cwd: repoNodeApiDir,
+      encoding: 'utf8',
+    });
+    const text = out.split('\n').filter((l) => !l.trim().startsWith('[')).join('\n');
+    const lines = text.split('\n');
+    let startLine = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].trim().startsWith('{')) { startLine = i; break; }
+    }
+    assert.ok(startLine >= 0, `${site}: no JSON object`);
+    let depth = 0, endIdx = -1;
+    for (let i = startLine; i < lines.length && endIdx < 0; i++) {
+      for (const ch of lines[i]) {
+        if (ch === '{') depth++;
+        else if (ch === '}') { depth--; if (depth === 0) { endIdx = i; break; } }
+      }
+    }
+    const obj = JSON.parse(lines.slice(startLine, endIdx + 1).join('\n'));
+    assert.equal(obj.status, 'ok', `${site}: status not ok`);
+    assert.ok(Array.isArray(obj.interfaces) && obj.interfaces.length > 10, `${site}: should expose >10 functions`);
+  }
 });

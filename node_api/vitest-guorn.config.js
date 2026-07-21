@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['guorn_strategy/__tests__/**/*.test.js'],
+    include: ['guorn_strategy/tests/**/*.test.js'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
@@ -15,13 +15,13 @@ export default defineConfig({
       ],
       exclude: [
         '**/node_modules/**',
-        '**/__tests__/**',
+        '**/tests/**',
         '**/data/**'
       ]
     },
     testTimeout: 30000,
     hookTimeout: 30000,
-    setupFiles: ['./guorn_strategy/__tests__/setup.js'],
+    setupFiles: ['./guorn_strategy/tests/setup.js'],
     resolve: {
       alias: {
         '../../request': path.resolve(__dirname, 'guorn_strategy/request'),

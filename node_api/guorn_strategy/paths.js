@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
-import { createPaths } from '../common/paths.js';
+import { createPaths, toScreamingSnake } from '../common/paths.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -17,3 +17,7 @@ export const DATA_ROOT = paths.dataRoot;
 export const OUTPUT_ROOT = paths.outputRoot;
 export const SESSION_FILE = paths.sessionFile;
 export const DEFAULT_STRATEGY_URL = paths.DEFAULT_STRATEGY_URL;
+
+// Canonical PATHS object (see node_api/SKILL_GUIDE.md §2). Flat exports above
+// are kept for backwards compatibility with existing import sites.
+export const PATHS = toScreamingSnake(paths);

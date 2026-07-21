@@ -1,0 +1,45 @@
+{
+  "defaults": {
+    "start": "2024-01-01",
+    "end": "2026-06-30",
+    "capital": "1000000",
+    "freq": "day",
+    "max_wait": 1200,
+    "concurrency": 2,
+    "submit_delay_ms": 10000
+  },
+  "tasks": [
+    {
+      "key": "b_group_fundamental__oos",
+      "name": "b_group_fundamental",
+      "version": "oos",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/b_group_fundamental/strategy.py",
+      "algorithmId": "FILL_ME_JQ_ALGORITHM_ID",
+      "capital": "1000000"
+    },
+    {
+      "key": "dividend_lowvol_hs300__oos",
+      "name": "dividend_lowvol_hs300",
+      "version": "oos",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/dividend_lowvol_hs300/strategy.py",
+      "algorithmId": "FILL_ME_JQ_ALGORITHM_ID",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v3_real_hs300__oos",
+      "name": "quantgpt_v3_real_hs300",
+      "version": "oos",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v3_real_hs300/strategy.py",
+      "algorithmId": "FILL_ME_JQ_ALGORITHM_ID",
+      "capital": "1000000"
+    },
+    {
+      "key": "quantgpt_v5_alpha_csi1000__oos",
+      "name": "quantgpt_v5_alpha_csi1000",
+      "version": "oos",
+      "file": "/Users/fengzhi/Downloads/git/webcli/jqtest/strategies/quantgpt_v5_alpha_csi1000/strategy.py",
+      "algorithmId": "FILL_ME_JQ_ALGORITHM_ID",
+      "capital": "1000000"
+    }
+  ]
+}

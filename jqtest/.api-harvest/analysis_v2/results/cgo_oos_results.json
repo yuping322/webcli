@@ -1,0 +1,28 @@
+[
+  {
+    "ETF": "上证50",
+    "Window": 100,
+    "Thresh": 0.0,
+    "Decay": -225.7,
+    "TrainS": 0.318,
+    "TestS": -0.399,
+    "TrainR": 8.6,
+    "TestR": -6.8,
+    "TrainMDD": -77.9,
+    "TestMDD": -39.4,
+    "NTrades": 594
+  },
+  {
+    "ETF": "上证50",
+    "Window": 100,
+    "Thresh": 0.05,
+    "Decay": -122.1,
+    "TrainS": 0.534,
+    "TestS": -0.118,
+    "TrainR": 9.9,
+    "TestR": -0.7,
+    "TrainMDD": -38.3,
+    "TestMDD": -11.3,
+    "NTrades": 386
+  }
+]

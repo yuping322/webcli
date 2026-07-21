@@ -1,0 +1,44 @@
+{
+  "1.买入持有": {
+    "AnnRet%": 4.82,
+    "Sharpe": 0.232,
+    "MaxDD%": 22.89,
+    "WinRate%": 53.3,
+    "Excess%": 12.38
+  },
+  "2.风险平价(等Vol)": {
+    "AnnRet%": 5.14,
+    "Sharpe": 0.72,
+    "MaxDD%": 4.78,
+    "WinRate%": 52.9,
+    "Excess%": 14.41
+  },
+  "3.全天候(固定权重)": {
+    "AnnRet%": 3.18,
+    "Sharpe": 0.107,
+    "MaxDD%": 18.37,
+    "WinRate%": 50.3,
+    "Excess%": 2.05
+  },
+  "4.AW+RSRS(wls_right)": {
+    "AnnRet%": -0.51,
+    "Sharpe": -0.173,
+    "MaxDD%": 19.33,
+    "WinRate%": 50.3,
+    "Excess%": -18.62
+  },
+  "4.AW+RSRS(dull)": {
+    "AnnRet%": -0.51,
+    "Sharpe": -0.18,
+    "MaxDD%": 17.93,
+    "WinRate%": 50.3,
+    "Excess%": -18.62
+  },
+  "4.AW+RSRS(wls_right_dull)": {
+    "AnnRet%": -0.51,
+    "Sharpe": -0.174,
+    "MaxDD%": 19.33,
+    "WinRate%": 50.5,
+    "Excess%": -18.62
+  }
+}

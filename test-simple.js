@@ -5,7 +5,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const RUN_SKILL = path.join(__dirname, 'data_source/joinquant/run-skill.js');
+const RUN_SKILL = path.join(__dirname, 'node_api/data_source/joinquant/run-skill.js');
 
 const WORK_DIR = '/Users/yuping/Downloads/git/newwebcli/webcli-final';
 

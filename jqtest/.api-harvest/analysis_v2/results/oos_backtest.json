@@ -1,0 +1,646 @@
+{
+  "jq45671_oos": [
+    {
+      "train_sharpe": 0.6292,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 1.1467,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": -0.8226,
+      "ret_decay": 0.0,
+      "n_train": 31,
+      "n_oos": 31,
+      "series": "B4",
+      "total": 62
+    },
+    {
+      "train_sharpe": 1.0155,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.2599,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 0.744,
+      "ret_decay": 0.0,
+      "n_train": 31,
+      "n_oos": 32,
+      "series": "B5",
+      "total": 63
+    },
+    {
+      "train_sharpe": 1.0652,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.7436,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 0.3019,
+      "ret_decay": 0.0,
+      "n_train": 96,
+      "n_oos": 97,
+      "series": "JQ558",
+      "total": 193
+    },
+    {
+      "train_sharpe": 0.8302,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.9373,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": -0.129,
+      "ret_decay": 0.0,
+      "n_train": 33,
+      "n_oos": 33,
+      "series": "TOP",
+      "total": 66
+    }
+  ],
+  "version_oos": [
+    {
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_ann_ret": 0.0094,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 57,
+      "n_oos": 57,
+      "strategy_name": "RFScore7+PB10 等权 动态PB/hold_num [基线 version A0]",
+      "total": 114
+    },
+    {
+      "train_sharpe": 0.8279,
+      "train_ann_ret": 0.133,
+      "oos_sharpe": 0.0,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 1.0,
+      "ret_decay": 1.0,
+      "n_train": 28,
+      "n_oos": 28,
+      "strategy_name": "卖出规则深度研究 7组S1-S7对比 [exit规则 v2 2022-2024]",
+      "total": 56
+    },
+    {
+      "train_sharpe": 3.0016,
+      "train_ann_ret": 0.8935,
+      "oos_sharpe": 3.005,
+      "oos_ann_ret": 0.9186,
+      "sharpe_decay": -0.0011,
+      "ret_decay": -0.0281,
+      "n_train": 13,
+      "n_oos": 13,
+      "strategy_name": "JQ社区#47562 小市值再优化 1/4月空仓+银华日利 [周度 年化98%]",
+      "total": 26
+    },
+    {
+      "train_sharpe": 1.1663,
+      "train_ann_ret": 0.3715,
+      "oos_sharpe": 1.2619,
+      "oos_ann_ret": 0.3977,
+      "sharpe_decay": -0.082,
+      "ret_decay": -0.0703,
+      "n_train": 27,
+      "n_oos": 28,
+      "strategy_name": "JQ社区#43083 14只核心ETF轮动 移动止盈止损 [白酒/创新药/AI/纳指]",
+      "total": 55
+    },
+    {
+      "train_sharpe": 1.0899,
+      "train_ann_ret": 0.3372,
+      "oos_sharpe": 1.2433,
+      "oos_ann_ret": 0.3449,
+      "sharpe_decay": -0.1408,
+      "ret_decay": -0.023,
+      "n_train": 24,
+      "n_oos": 25,
+      "strategy_name": "JQ社区#38141 小盘股 HS300 MA20择时 动态仓位 [周度 胜率78%]",
+      "total": 49
+    },
+    {
+      "train_sharpe": 0.3396,
+      "train_ann_ret": 0.1191,
+      "oos_sharpe": -0.2105,
+      "oos_ann_ret": 0.0223,
+      "sharpe_decay": 1.6198,
+      "ret_decay": 0.8128,
+      "n_train": 6,
+      "n_oos": 7,
+      "strategy_name": "RFScore7 PB10 精简版 NoFallback [release最简版]",
+      "total": 13
+    },
+    {
+      "train_sharpe": 0.4365,
+      "train_ann_ret": 0.15,
+      "oos_sharpe": 0.2093,
+      "oos_ann_ret": 0.0932,
+      "sharpe_decay": 0.5204,
+      "ret_decay": 0.3785,
+      "n_train": 21,
+      "n_oos": 21,
+      "strategy_name": "JQ社区#34314 RSRS修正标准分+ETF动量轮动 创业板/HS300/CSI500 [每日]",
+      "total": 42
+    },
+    {
+      "train_sharpe": 0.5201,
+      "train_ann_ret": 0.0712,
+      "oos_sharpe": 0.2336,
+      "oos_ann_ret": 0.055,
+      "sharpe_decay": 0.5509,
+      "ret_decay": 0.2277,
+      "n_train": 36,
+      "n_oos": 37,
+      "strategy_name": "V5 红利+价值+质量 动态调仓+止损+均线过滤 [月度 10只]",
+      "total": 73
+    },
+    {
+      "train_sharpe": 0.2971,
+      "train_ann_ret": 0.0992,
+      "oos_sharpe": 0.0873,
+      "oos_ann_ret": 0.0567,
+      "sharpe_decay": 0.7062,
+      "ret_decay": 0.4279,
+      "n_train": 6,
+      "n_oos": 7,
+      "strategy_name": "RFScore7+Dividend 50/50 合成 [combo红利+质量]",
+      "total": 13
+    },
+    {
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": -0.1604,
+      "oos_ann_ret": -0.0,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 4,
+      "n_oos": 4,
+      "strategy_name": "归因实验 E 平安银行000001 一次性全仓 [version E demo 246字符]",
+      "total": 8
+    },
+    {
+      "train_sharpe": 0.1467,
+      "train_ann_ret": 0.0631,
+      "oos_sharpe": 0.0231,
+      "oos_ann_ret": 0.0456,
+      "sharpe_decay": 0.8423,
+      "ret_decay": 0.278,
+      "n_train": 2,
+      "n_oos": 2,
+      "strategy_name": "RFScore7+PB10 Skills正式版 [release v2 with fallback]",
+      "total": 4
+    },
+    {
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": -1.1068,
+      "oos_ann_ret": -0.9669,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 5,
+      "n_oos": 5,
+      "strategy_name": "尾盘二板小市值 2日K线形态扫描 排序买最小 [2021-2023]",
+      "total": 10
+    },
+    {
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 4,
+      "n_oos": 4,
+      "strategy_name": "研沙盒 200+因子全量训练+OSS上传+PCA/SVM [因子研究 all-in]",
+      "total": 8
+    },
+    {
+      "train_sharpe": -0.7121,
+      "train_ann_ret": -0.0039,
+      "oos_sharpe": -0.7156,
+      "oos_ann_ret": -0.0042,
+      "sharpe_decay": 0.005,
+      "ret_decay": 0.0554,
+      "n_train": 2,
+      "n_oos": 2,
+      "strategy_name": "归因实验 C RFScore=7 纯质量 无PB [归因验证 version C]",
+      "total": 4
+    }
+  ],
+  "ranked": [
+    {
+      "train_sharpe": 3.0016,
+      "train_ann_ret": 0.8935,
+      "oos_sharpe": 3.005,
+      "oos_ann_ret": 0.9186,
+      "sharpe_decay": -0.0011,
+      "ret_decay": -0.0281,
+      "n_train": 13,
+      "n_oos": 13,
+      "strategy_name": "JQ社区#47562 小市值再优化 1/4月空仓+银华日利 [周度 年化98%]",
+      "total": 26
+    },
+    {
+      "train_sharpe": 1.1663,
+      "train_ann_ret": 0.3715,
+      "oos_sharpe": 1.2619,
+      "oos_ann_ret": 0.3977,
+      "sharpe_decay": -0.082,
+      "ret_decay": -0.0703,
+      "n_train": 27,
+      "n_oos": 28,
+      "strategy_name": "JQ社区#43083 14只核心ETF轮动 移动止盈止损 [白酒/创新药/AI/纳指]",
+      "total": 55
+    },
+    {
+      "train_sharpe": 1.0899,
+      "train_ann_ret": 0.3372,
+      "oos_sharpe": 1.2433,
+      "oos_ann_ret": 0.3449,
+      "sharpe_decay": -0.1408,
+      "ret_decay": -0.023,
+      "n_train": 24,
+      "n_oos": 25,
+      "strategy_name": "JQ社区#38141 小盘股 HS300 MA20择时 动态仓位 [周度 胜率78%]",
+      "total": 49
+    },
+    {
+      "train_sharpe": 0.8302,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.9373,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": -0.129,
+      "ret_decay": 0.0,
+      "n_train": 33,
+      "n_oos": 33,
+      "series": "TOP",
+      "total": 66
+    },
+    {
+      "train_sharpe": 0.6292,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 1.1467,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": -0.8226,
+      "ret_decay": 0.0,
+      "n_train": 31,
+      "n_oos": 31,
+      "series": "B4",
+      "total": 62
+    },
+    {
+      "train_sharpe": 1.0652,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.7436,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 0.3019,
+      "ret_decay": 0.0,
+      "n_train": 96,
+      "n_oos": 97,
+      "series": "JQ558",
+      "total": 193
+    },
+    {
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_ann_ret": 0.0094,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 57,
+      "n_oos": 57,
+      "strategy_name": "RFScore7+PB10 等权 动态PB/hold_num [基线 version A0]",
+      "total": 114
+    },
+    {
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": -0.1604,
+      "oos_ann_ret": -0.0,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 4,
+      "n_oos": 4,
+      "strategy_name": "归因实验 E 平安银行000001 一次性全仓 [version E demo 246字符]",
+      "total": 8
+    },
+    {
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": -1.1068,
+      "oos_ann_ret": -0.9669,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 5,
+      "n_oos": 5,
+      "strategy_name": "尾盘二板小市值 2日K线形态扫描 排序买最小 [2021-2023]",
+      "total": 10
+    },
+    {
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.0,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 4,
+      "n_oos": 4,
+      "strategy_name": "研沙盒 200+因子全量训练+OSS上传+PCA/SVM [因子研究 all-in]",
+      "total": 8
+    },
+    {
+      "train_sharpe": -0.7121,
+      "train_ann_ret": -0.0039,
+      "oos_sharpe": -0.7156,
+      "oos_ann_ret": -0.0042,
+      "sharpe_decay": 0.005,
+      "ret_decay": 0.0554,
+      "n_train": 2,
+      "n_oos": 2,
+      "strategy_name": "归因实验 C RFScore=7 纯质量 无PB [归因验证 version C]",
+      "total": 4
+    },
+    {
+      "train_sharpe": 1.0155,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.2599,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 0.744,
+      "ret_decay": 0.0,
+      "n_train": 31,
+      "n_oos": 32,
+      "series": "B5",
+      "total": 63
+    },
+    {
+      "train_sharpe": 0.5201,
+      "train_ann_ret": 0.0712,
+      "oos_sharpe": 0.2336,
+      "oos_ann_ret": 0.055,
+      "sharpe_decay": 0.5509,
+      "ret_decay": 0.2277,
+      "n_train": 36,
+      "n_oos": 37,
+      "strategy_name": "V5 红利+价值+质量 动态调仓+止损+均线过滤 [月度 10只]",
+      "total": 73
+    },
+    {
+      "train_sharpe": 0.4365,
+      "train_ann_ret": 0.15,
+      "oos_sharpe": 0.2093,
+      "oos_ann_ret": 0.0932,
+      "sharpe_decay": 0.5204,
+      "ret_decay": 0.3785,
+      "n_train": 21,
+      "n_oos": 21,
+      "strategy_name": "JQ社区#34314 RSRS修正标准分+ETF动量轮动 创业板/HS300/CSI500 [每日]",
+      "total": 42
+    },
+    {
+      "train_sharpe": 0.2971,
+      "train_ann_ret": 0.0992,
+      "oos_sharpe": 0.0873,
+      "oos_ann_ret": 0.0567,
+      "sharpe_decay": 0.7062,
+      "ret_decay": 0.4279,
+      "n_train": 6,
+      "n_oos": 7,
+      "strategy_name": "RFScore7+Dividend 50/50 合成 [combo红利+质量]",
+      "total": 13
+    },
+    {
+      "train_sharpe": 0.1467,
+      "train_ann_ret": 0.0631,
+      "oos_sharpe": 0.0231,
+      "oos_ann_ret": 0.0456,
+      "sharpe_decay": 0.8423,
+      "ret_decay": 0.278,
+      "n_train": 2,
+      "n_oos": 2,
+      "strategy_name": "RFScore7+PB10 Skills正式版 [release v2 with fallback]",
+      "total": 4
+    },
+    {
+      "train_sharpe": 0.8279,
+      "train_ann_ret": 0.133,
+      "oos_sharpe": 0.0,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 1.0,
+      "ret_decay": 1.0,
+      "n_train": 28,
+      "n_oos": 28,
+      "strategy_name": "卖出规则深度研究 7组S1-S7对比 [exit规则 v2 2022-2024]",
+      "total": 56
+    },
+    {
+      "train_sharpe": 0.3396,
+      "train_ann_ret": 0.1191,
+      "oos_sharpe": -0.2105,
+      "oos_ann_ret": 0.0223,
+      "sharpe_decay": 1.6198,
+      "ret_decay": 0.8128,
+      "n_train": 6,
+      "n_oos": 7,
+      "strategy_name": "RFScore7 PB10 精简版 NoFallback [release最简版]",
+      "total": 13
+    }
+  ],
+  "summary": {
+    "n_series": 18,
+    "median_train_sharpe": 0.4783,
+    "median_oos_sharpe": 0.14830000000000002,
+    "median_sharpe_decay": 0.0025,
+    "median_ret_decay": 0.0,
+    "pct_oos_positive": 61.111111111111114,
+    "pct_decay_negative": 27.77777777777778,
+    "sharpe_decay_25p": -0.000825,
+    "sharpe_decay_75p": 0.667375
+  },
+  "overfit_flags": [
+    {
+      "name": "B4",
+      "issues": [
+        "OOS反超训练期(decay=-82%), 数据挖掘偏态"
+      ],
+      "severity": "medium",
+      "train_sharpe": 0.6292,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 1.1467,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": -0.8226,
+      "ret_decay": 0.0,
+      "n_train": 31,
+      "n_oos": 31,
+      "series": "B4",
+      "total": 62
+    },
+    {
+      "name": "B5",
+      "issues": [
+        "Sharpe衰减74%, 训练期1.02→OOS0.26"
+      ],
+      "severity": "high",
+      "train_sharpe": 1.0155,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": 0.2599,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 0.744,
+      "ret_decay": 0.0,
+      "n_train": 31,
+      "n_oos": 32,
+      "series": "B5",
+      "total": 63
+    },
+    {
+      "name": "卖出规则深度研究 7组S1-S7对比 [exit规则 v2 2022-2024]",
+      "issues": [
+        "Sharpe衰减100%, 训练期0.83→OOS0.00"
+      ],
+      "severity": "high",
+      "train_sharpe": 0.8279,
+      "train_ann_ret": 0.133,
+      "oos_sharpe": 0.0,
+      "oos_ann_ret": 0.0,
+      "sharpe_decay": 1.0,
+      "ret_decay": 1.0,
+      "n_train": 28,
+      "n_oos": 28,
+      "strategy_name": "卖出规则深度研究 7组S1-S7对比 [exit规则 v2 2022-2024]",
+      "total": 56
+    },
+    {
+      "name": "RFScore7 PB10 精简版 NoFallback [release最简版]",
+      "issues": [
+        "Sharpe衰减162%, 训练期0.34→OOS-0.21",
+        "OOS亏损(OOS Sharpe=-0.21)"
+      ],
+      "severity": "high",
+      "train_sharpe": 0.3396,
+      "train_ann_ret": 0.1191,
+      "oos_sharpe": -0.2105,
+      "oos_ann_ret": 0.0223,
+      "sharpe_decay": 1.6198,
+      "ret_decay": 0.8128,
+      "n_train": 6,
+      "n_oos": 7,
+      "strategy_name": "RFScore7 PB10 精简版 NoFallback [release最简版]",
+      "total": 13
+    },
+    {
+      "name": "JQ社区#34314 RSRS修正标准分+ETF动量轮动 创业板/HS300/CSI500 [每日]",
+      "issues": [
+        "Sharpe衰减52%, 训练期0.44→OOS0.21"
+      ],
+      "severity": "medium",
+      "train_sharpe": 0.4365,
+      "train_ann_ret": 0.15,
+      "oos_sharpe": 0.2093,
+      "oos_ann_ret": 0.0932,
+      "sharpe_decay": 0.5204,
+      "ret_decay": 0.3785,
+      "n_train": 21,
+      "n_oos": 21,
+      "strategy_name": "JQ社区#34314 RSRS修正标准分+ETF动量轮动 创业板/HS300/CSI500 [每日]",
+      "total": 42
+    },
+    {
+      "name": "V5 红利+价值+质量 动态调仓+止损+均线过滤 [月度 10只]",
+      "issues": [
+        "Sharpe衰减55%, 训练期0.52→OOS0.23"
+      ],
+      "severity": "medium",
+      "train_sharpe": 0.5201,
+      "train_ann_ret": 0.0712,
+      "oos_sharpe": 0.2336,
+      "oos_ann_ret": 0.055,
+      "sharpe_decay": 0.5509,
+      "ret_decay": 0.2277,
+      "n_train": 36,
+      "n_oos": 37,
+      "strategy_name": "V5 红利+价值+质量 动态调仓+止损+均线过滤 [月度 10只]",
+      "total": 73
+    },
+    {
+      "name": "RFScore7+Dividend 50/50 合成 [combo红利+质量]",
+      "issues": [
+        "Sharpe衰减71%, 训练期0.30→OOS0.09"
+      ],
+      "severity": "high",
+      "train_sharpe": 0.2971,
+      "train_ann_ret": 0.0992,
+      "oos_sharpe": 0.0873,
+      "oos_ann_ret": 0.0567,
+      "sharpe_decay": 0.7062,
+      "ret_decay": 0.4279,
+      "n_train": 6,
+      "n_oos": 7,
+      "strategy_name": "RFScore7+Dividend 50/50 合成 [combo红利+质量]",
+      "total": 13
+    },
+    {
+      "name": "归因实验 E 平安银行000001 一次性全仓 [version E demo 246字符]",
+      "issues": [
+        "OOS亏损(OOS Sharpe=-0.16)"
+      ],
+      "severity": "medium",
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": -0.1604,
+      "oos_ann_ret": -0.0,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 4,
+      "n_oos": 4,
+      "strategy_name": "归因实验 E 平安银行000001 一次性全仓 [version E demo 246字符]",
+      "total": 8
+    },
+    {
+      "name": "RFScore7+PB10 Skills正式版 [release v2 with fallback]",
+      "issues": [
+        "Sharpe衰减84%, 训练期0.15→OOS0.02"
+      ],
+      "severity": "high",
+      "train_sharpe": 0.1467,
+      "train_ann_ret": 0.0631,
+      "oos_sharpe": 0.0231,
+      "oos_ann_ret": 0.0456,
+      "sharpe_decay": 0.8423,
+      "ret_decay": 0.278,
+      "n_train": 2,
+      "n_oos": 2,
+      "strategy_name": "RFScore7+PB10 Skills正式版 [release v2 with fallback]",
+      "total": 4
+    },
+    {
+      "name": "尾盘二板小市值 2日K线形态扫描 排序买最小 [2021-2023]",
+      "issues": [
+        "OOS亏损(OOS Sharpe=-1.11)"
+      ],
+      "severity": "high",
+      "train_sharpe": 0.0,
+      "train_ann_ret": 0.0,
+      "oos_sharpe": -1.1068,
+      "oos_ann_ret": -0.9669,
+      "sharpe_decay": 0.0,
+      "ret_decay": 0.0,
+      "n_train": 5,
+      "n_oos": 5,
+      "strategy_name": "尾盘二板小市值 2日K线形态扫描 排序买最小 [2021-2023]",
+      "total": 10
+    },
+    {
+      "name": "归因实验 C RFScore=7 纯质量 无PB [归因验证 version C]",
+      "issues": [
+        "OOS亏损(OOS Sharpe=-0.72)"
+      ],
+      "severity": "high",
+      "train_sharpe": -0.7121,
+      "train_ann_ret": -0.0039,
+      "oos_sharpe": -0.7156,
+      "oos_ann_ret": -0.0042,
+      "sharpe_decay": 0.005,
+      "ret_decay": 0.0554,
+      "n_train": 2,
+      "n_oos": 2,
+      "strategy_name": "归因实验 C RFScore=7 纯质量 无PB [归因验证 version C]",
+      "total": 4
+    }
+  ],
+  "conclusion": {
+    "total_series": 18,
+    "severe_overfit": 7,
+    "median_sharpe_decay": 0.0025
+  }
+}

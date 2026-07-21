@@ -1,0 +1,31 @@
+{
+  "method": "etf_sentiment_adapter_v1",
+  "period": "2021-03-08~2026-07-21",
+  "n_etfs": 11,
+  "mean_rsrs_breadth": 0.0,
+  "mean_mom_dispersion": 0.091,
+  "mean_high_ratio": 0.545,
+  "mean_vol_regime": 0.18,
+  "mean_cgo_dispersion": 0.0,
+  "composite_mean": 0.0,
+  "hs300_backtest": {
+    "strategy": {
+      "AnnRet%": -2.84,
+      "Sharpe": -0.439,
+      "MaxDD%": 25.18,
+      "WinRate%": 13.6
+    },
+    "buy_hold": {
+      "AnnRet%": -1.58,
+      "Sharpe": -0.202,
+      "MaxDD%": 40.38,
+      "WinRate%": 48.2
+    },
+    "excess_pct": -6.63,
+    "signal_mean": 0.013,
+    "long_pct": 13.8,
+    "flat_pct": 73.7,
+    "short_pct": 12.5,
+    "n_days": 1302
+  }
+}

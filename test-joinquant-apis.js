@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const RUN_SKILL = path.join(__dirname, 'data_source/joinquant/run-skill.js');
+const RUN_SKILL = path.join(__dirname, 'node_api/data_source/joinquant/run-skill.js');
 
 const WORK_DIR = '/Users/yuping/Downloads/git/newwebcli/webcli-final';
 
@@ -192,7 +192,7 @@ function generateReport(results) {
 
     if (test.success) successCount++;
 
-    const command = `node data_source/joinquant/run-skill.js fetch-data --function ${test.name} --params '${JSON.stringify(test.params)}'`;
+    const command = `node node_api/data_source/joinquant/run-skill.js fetch-data --function ${test.name} --params '${JSON.stringify(test.params)}'`;
     report += '**命令**:\n```bash\n';
     report += command;
     report += '\n```\n\n';

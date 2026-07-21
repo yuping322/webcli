@@ -3,6 +3,34 @@ import { dirname, join, resolve } from 'path';
 
 const metaDir = dirname(fileURLToPath(import.meta.url));
 
+// Map of camelCase field names returned by createPaths() to the SCREAMING_SNAKE
+// keys used by the legacy flat-export convention. Targets that adopt the
+// canonical PATHS object should run createPaths() through toScreamingSnake()
+// so `PATHS.SESSION_FILE === SESSION_FILE` holds for any field both produce.
+const SNAKE_KEYS = {
+  root: 'ROOT',
+  skillRoot: 'SKILL_ROOT',
+  browserRoot: 'BROWSER_ROOT',
+  requestRoot: 'REQUEST_ROOT',
+  dataRoot: 'DATA_ROOT',
+  outputRoot: 'OUTPUT_ROOT',
+  sessionFile: 'SESSION_FILE',
+  contractFile: 'CONTRACT_FILE',
+  rawCaptureFile: 'RAW_CAPTURE_FILE',
+  data: 'DATA',
+  browser: 'BROWSER',
+  request: 'REQUEST',
+  examples: 'EXAMPLES',
+  conversationsFile: 'CONVERSATIONS_FILE',
+  userDataDir: 'USER_DATA_DIR',
+};
+
+export function toScreamingSnake(paths) {
+  return Object.fromEntries(
+    Object.entries(paths).map(([k, v]) => [SNAKE_KEYS[k] ?? k, v]),
+  );
+}
+
 export function createPaths(importMetaUrl, siteName, options = {}) {
   const currentDir = dirname(fileURLToPath(importMetaUrl));
   const { pattern, extras } = options;

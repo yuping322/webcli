@@ -2,7 +2,7 @@
 """Extract function signatures from ricequant_data_executor.py and generate METHODS dict for CLI"""
 import re, json
 
-with open('data_source/ricequant/ricequant_data_executor.py', 'r') as f:
+with open('node_api/data_source/ricequant/ricequant_data_executor.py', 'r') as f:
     content = f.read()
 
 # Extract all function definitions

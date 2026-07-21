@@ -96,7 +96,7 @@ Session 文件保存在 `data/session.json`，有效期约 7 天。
 | `node test-session.js` | 测试 Session 有效性 |
 | `node check-task.js` | 检查任务状态 |
 | `node check-all-tasks.js` | 检查所有任务 |
-| `node data_source/bigquant_data_cli.js` | 数据查询 CLI |
+| `node node_api/data_source/cli.js --source=bigquant` | 数据查询 CLI |
 
 ### 浏览器自动化命令 (实验性)
 
@@ -349,10 +349,10 @@ node test-session.js
 
 ### bigquant_data_cli.js
 
-数据查询 CLI (位于 `data_source/` 目录)。
+数据查询 CLI 已迁入 `node_api/data_source/` 统一接入面 (`cli.js --source=bigquant`)。
 
 ```bash
-node data_source/bigquant_data_cli.js <function> [json_args]
+node node_api/data_source/cli.js --source=bigquant <function> [json_args]
 ```
 
 **可用函数：**
@@ -374,13 +374,13 @@ node data_source/bigquant_data_cli.js <function> [json_args]
 
 ```bash
 # 获取股票日线
-node data_source/bigquant_data_cli.js get_stock_daily '{"symbol":"000001.XSHE","count":30}'
+node node_api/data_source/cli.js --source=bigquant get_stock_daily '{"symbol":"000001.XSHE","count":30}'
 
 # 获取交易日历
-node data_source/bigquant_data_cli.js get_trading_calendar '{"count":10}'
+node node_api/data_source/cli.js --source=bigquant get_trading_calendar '{"count":10}'
 
 # 获取涨停股池
-node data_source/bigquant_data_cli.js get_limit_up_pool '{"date":"2024-01-02"}'
+node node_api/data_source/cli.js --source=bigquant get_limit_up_pool '{"date":"2024-01-02"}'
 ```
 
 ---
@@ -481,13 +481,13 @@ print("最大回撤: -8.3%")
 
 ```bash
 # 获取股票日线
-node data_source/bigquant_data_cli.js get_stock_daily '{"symbol":"000001.XSHE","count":30}'
+node node_api/data_source/cli.js --source=bigquant get_stock_daily '{"symbol":"000001.XSHE","count":30}'
 
 # 获取交易日历
-node data_source/bigquant_data_cli.js get_trading_calendar '{"count":10}'
+node node_api/data_source/cli.js --source=bigquant get_trading_calendar '{"count":10}'
 
 # 获取涨停股池
-node data_source/bigquant_data_cli.js get_limit_up_pool '{"date":"2024-01-02"}'
+node node_api/data_source/cli.js --source=bigquant get_limit_up_pool '{"date":"2024-01-02"}'
 ```
 
 ### 在策略代码中查询
